@@ -11,7 +11,7 @@ const { isSafeExternalImageUrl, isFallbackImagePath, REJECT_PATH_PATTERN } = req
 const { repoLocalPath } = require('../render/article-image-resolver');
 const koLocale = require('../render/locale/ko');
 const enLocale = require('../render/locale/en');
-const HAL_PRIORITIES_HEADING = 'HAL 팀이 이번 주 먼저 점검할 일';
+const HAL_PRIORITIES_HEADING = koLocale.halPriorities;
 const {
   toLegacyEditorIssue
 } = require('../../shared/domain/newsletter-domain-normalize');
@@ -105,7 +105,7 @@ function briefingSection(markdown) {
 // three-line editorial briefing. All existing briefing formats keep their original count rule.
 function issueHighlightsCount(markdown) {
   const heading = String(markdown).match(/^## 1\. (.+)$/m)?.[1];
-  return [koLocale.issueCore, enLocale.issueCore, HAL_PRIORITIES_HEADING].includes(heading?.trim()) ? mainArticleBlocks(markdown).length : null;
+  return [koLocale.issueCore, enLocale.issueCore, HAL_PRIORITIES_HEADING, enLocale.halPriorities].includes(heading?.trim()) ? mainArticleBlocks(markdown).length : null;
 }
 
 function hasReferencesSection(markdown) {
@@ -151,7 +151,7 @@ function mainArticleBlocks(markdown) {
   const blocks = [];
   for (let i = 0; i < matches.length; i += 1) {
     const title = matches[i][2].trim();
-    if (i === 0 && matches[i][1] === '1' && title === HAL_PRIORITIES_HEADING) continue;
+    if (i === 0 && matches[i][1] === '1' && [HAL_PRIORITIES_HEADING, enLocale.halPriorities].includes(title)) continue;
     if (NON_ARTICLE_NUMBERED_TITLES.has(title)) continue;
 
     const start = matches[i].index + matches[i][0].length;

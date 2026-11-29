@@ -849,6 +849,25 @@ test('seed change URL resolves through REST detail with the registry source that
   assert.equal(heif.candidate.source.id, 'androidx-gerrit-heifwriter-changes');
 });
 
+test('registered camera changes keep the layer of their changed files through collection', async () => {
+  const { normalizeCandidate } = require('../../../cli/collect-news-candidates');
+  const cases = [
+    ['platform/frameworks/support', 'camera/camera-camera2-pipe/src/main/java/androidx/camera/Foo.kt', 'camerax'],
+    ['platform/frameworks/base', 'core/java/android/hardware/camera2/impl/CameraDeviceImpl.java', 'camera2_framework'],
+    ['platform/frameworks/av', 'services/camera/libcameraservice/CameraService.cpp', 'camera_service'],
+    ['platform/hardware/interfaces', 'camera/device/aidl/android/hardware/camera/device/ICameraDevice.aidl', 'hal_interface'],
+    ['platform/hardware/google/camera', 'common/hal/camera_hal/camera_device.cc', 'hal_implementation'],
+    ['platform/frameworks/av', 'services/camera/libcameraservice/tests/CameraServiceTest.cpp', 'platform_camera_test']
+  ];
+  for (const [project, file, layer] of cases) {
+    const { candidate } = await resolveSeed(
+      `https://android-review.googlesource.com/c/${project}/+/4381410`,
+      seedChange({ project }), { files: [file] }
+    );
+    assert.deepEqual(normalizeCandidate(candidate).camera_change_layers, [layer], file);
+  }
+});
+
 test('seed change URL keeps the list resolver contracts and reports why no candidate was made', async () => {
   const url = 'https://android-review.googlesource.com/c/platform/frameworks/support/+/4381410';
   assert.equal((await resolveSeed(url, seedChange(), { files: ['compose/ui/ui/src/main/Foo.kt'] })).reason,
@@ -856,8 +875,8 @@ test('seed change URL keeps the list resolver contracts and reports why no candi
   assert.equal((await resolveSeed(url, seedChange({ project: 'platform/frameworks/av' }))).reason,
     'gerrit_change_identity_mismatch');
   assert.equal((await resolveSeed(url, seedChange({ status: 'ABANDONED' }))).reason, 'gerrit_change_not_eligible');
-  const unregistered = 'https://android-review.googlesource.com/c/platform/frameworks/base/+/4381410';
-  assert.equal((await resolveSeed(unregistered, seedChange({ project: 'platform/frameworks/base' }), {
+  const unregistered = 'https://android-review.googlesource.com/c/platform/vendor/example/+/4381410';
+  assert.equal((await resolveSeed(unregistered, seedChange({ project: 'platform/vendor/example' }), {
     files: ['core/java/android/hardware/camera2/CameraDevice.java']
   })).reason, 'gerrit_change_has_no_registry_source');
   assert.equal((await resolveSeed('https://example.com/c/platform/frameworks/support/+/4381410', seedChange())).reason,

@@ -140,6 +140,8 @@ function sourceExtractionPromptGuardrails() {
 // writer와 reviewer가 같은 기준을 사용하되, 사실 오류와 설명 품질의 판정 경로는 구분한다.
 function articleInterpretationCriteriaPrompt() {
   return [
+    '첫 섹션에 쓰일 camera_hal_takeaway에는 영향을 받는 기기·경로와 증상, 처음 확인할 로그·메타데이터·테스트를 적고, 후속 추적이면 그 조건을 밝히세요. 3A·토치는 결과 프레임은 오지만 요청 모드가 반영되지 않는 경우와 결과 콜백 자체가 끊기는 경우를 구별하세요.',
+    '변경 계층은 공식 변경의 저장소·모듈·파일 경로로 판정해 source_subtitle과 본문에 쓰세요. 플랫폼 Camera2 API·프레임워크 구현, CameraService, HAL 인터페이스·구현, 커널 드라이버, 테스트를 구분하세요. AndroidX Camera2 Pipe는 CameraX 계층입니다. HAL 메타데이터나 버퍼가 증상 조건이면 그 연결은 HAL 팀 점검 사항에 쓰세요. 플랫폼 직접 변경을 선정하지 못했으면 실제 확인한 공개 범위와 조사 공백을 적으세요. 전체 플랫폼의 변경 건수를 추정하지 마세요.',
     sourceGroundedProsePrompt(),
     '기사 유형별 실무 해석 기준: 유형은 원문 근거에 따라 작성 기준으로만 활용하며 새 status/owner/action enum이나 공개 필드를 만들지 마세요.',
     'HAL/Framework/Driver 변경: 무엇이 바뀌는지, 어떤 스택·브랜치·버전·조건에 해당하는지, 확인할 동작과 한계를 설명하세요. 적용 스택·브랜치는 source에서 확인되는 것만 명명하고 사내 브랜치·제품·담당자를 추측하지 마세요. Framework 정책과 HAL 계약, 특정 커널/드라이버와 일반 Android HAL을 구분하세요.',
@@ -176,6 +178,7 @@ function sourceGroundedProsePrompt() {
 // These are examples of evidence boundaries, not keyword or topic gates.
 function publicInterpretationReviewPrompt() {
   return [
+    '공식 원문의 변경 경로와 기사 분류를 대조하세요. AndroidX Camera2 Pipe를 플랫폼 Camera2 변경으로 쓰거나 HAL이 반환한 값 때문에 생긴 증상을 HAL 구현 수정으로 썼다면 구체적인 경로와 함께 지적하세요.',
     sourceGroundedProsePrompt(),
     '공개 설명 대조: headline·lead·body_markdown(legacy body_paragraphs)·camera_hal_takeaway만 독자가 읽은 설명으로 평가하세요. claims, verified_facts, reader_checkpoints, decision_metadata, hal_signal_capsule, editorial_story에만 있는 조건이나 한계는 공개 설명의 누락을 메우지 못합니다.',
     '첫 화면 가독성 검토: headline·lead·camera_hal_takeaway만 읽어도 핵심 변화, 적용 대상이나 관련 업무, 확인 또는 관찰할 판단이 이해되는지 보세요. 설명 없는 전문 용어 나열과 같은 요약의 반복은 표현 품질 문제로 구체적으로 지적하되 문체만으로 사실 오류를 만들지 마세요. 쉬운 표현을 위해 원문의 조건·예외·제안 상태를 삭제한 경우에는 의미 손실을 별도로 지적하세요.',

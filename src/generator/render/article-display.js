@@ -1,4 +1,5 @@
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { sourceCameraLayers } = require('../../shared/domain/camera-change-layer');
 const { canonicalBucket, compareEditorialPriority } = require('../../shared/domain/aosp-camera-scope');
 const { isFallbackImagePath } = require('../../shared/render/image-candidates');
 const { publicArticleForSection } = require('../reporter/public-article-contract');
@@ -90,6 +91,9 @@ function titleMatches(section, patterns) {
 //  - camera_driver_image_pipeline bucket 은 제목이 SoC 카메라 블록을 다루면 SoC Platform 을 더한다.
 //  - generic_tech_watchlist bucket 은 AI 기사가 아니고 제목이 C++ 언어·툴체인을 다루면 C++.
 function articleTopicTags(section) {
+  const layers = ensureArray(section.camera_change_layers);
+  if (layers.some(layer => ['camera2_framework', 'camera_service', 'hal_interface', 'hal_implementation'].includes(layer))) return ['Camera HAL'];
+  if (layers.some(layer => ['androidx', 'camerax', 'platform_camera_test'].includes(layer))) return ['Android'];
   const bucket = canonicalBucket(sectionRelevanceBucket(section));
   if (bucket === 'android' && section.counts_as_soc_topic === true) return ['SoC Platform'];
   if (bucket === 'cpp_ai_tooling_fallback') return section.is_ai_related === false ||
@@ -112,7 +116,14 @@ function weeklyTopicTags(sections = []) {
 
 // Public article labels describe the topic, not editorial status or a mixed internal bucket.
 // This projection does not change stored buckets, archive filter tags, or selection eligibility.
+function cameraLayerLabel(section, locale = 'ko') {
+  const labels = CATEGORY_LABELS[locale === 'en' ? 'en' : 'ko'];
+  return sourceCameraLayers(section).filter(layer => Object.hasOwn(labels, layer)).map(layer => labels[layer]).join(' · ');
+}
+
 function articleCategoryLabel(section = {}, { locale = 'ko' } = {}) {
+  const layer = cameraLayerLabel(section, locale);
+  if (layer) return layer;
   const labels = CATEGORY_LABELS[locale === 'en' ? 'en' : 'ko'];
   const raw = sectionRelevanceBucket(section) || String(section.article_type || '').trim();
   const bucket = canonicalBucket(raw);
@@ -182,4 +193,4 @@ function articleDisplayRows(issue, { locale = 'ko', issueHref, archive } = {}) {
   });
 }
 
-module.exports = { articleCategoryLabel, articleDisplayRows, orderedArticleSections, resolvedArticleImage, sectionRelevanceBucket, weeklyTopicTags };
+module.exports = { articleCategoryLabel, articleDisplayRows, cameraLayerLabel, orderedArticleSections, resolvedArticleImage, sectionRelevanceBucket, weeklyTopicTags };

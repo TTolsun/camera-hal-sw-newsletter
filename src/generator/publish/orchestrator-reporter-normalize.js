@@ -1,3 +1,5 @@
+const { sourceCameraLayers } = require('../../shared/domain/camera-change-layer');
+
 // Orchestrator reporter-output normalization helpers.
 //
 // Single responsibility: turn raw LLM reporter output and editor sections into
@@ -144,6 +146,7 @@ function validateReporter(value, date, collectedCandidates = []) {
       throw new Error('Reporter candidate is missing title, source, or url.');
     }
     const collected = collectedCandidateFor(candidate, collectedByUrl);
+    candidate.camera_change_layers = sourceCameraLayers(collected);
     candidate.candidate_id = reporterCandidateId(candidate);
     candidate.camera_hal_relevance_score = numberOrDefault(candidate.camera_hal_relevance_score);
     candidate.android_camera_relevance_score = numberOrDefault(candidate.android_camera_relevance_score);
@@ -463,6 +466,7 @@ function sourceCandidateMetadataForSection(section, reporter) {
   const candidateUrl = candidate.url || candidate.article_url || candidate.articleUrl || '';
   return {
     source_candidate_url: candidateUrl,
+    camera_change_layers: sourceCameraLayers(candidate),
     source_candidate_hash: candidate.url_hash || normalizedUrlHash(candidateUrl),
     article_group_key: candidate.article_group_key || candidateGroupKey(candidate),
     tooling_workflow_type: candidate.tooling_workflow_type || '',

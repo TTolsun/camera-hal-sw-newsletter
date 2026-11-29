@@ -556,7 +556,7 @@
     {
       "id": "aosp-gerrit-camera-changes",
       "name": "AOSP Gerrit (camera changes under review)",
-      "sourceUrl": "https://android-review.googlesource.com/changes/?q=((project%3Aplatform%2Fframeworks%2Fav%20OR%20project%3Aplatform%2Fhardware%2Finterfaces)%20AND%20directory%3Acamera)%20OR%20project%3Aplatform%2Fhardware%2Fgoogle%2Fcamera&n=100",
+      "sourceUrl": "https://android-review.googlesource.com/changes/?q=(project%3Aplatform%2Fframeworks%2Fbase%20AND%20directory%3Acamera2)%20OR%20((project%3Aplatform%2Fframeworks%2Fav%20OR%20project%3Aplatform%2Fhardware%2Finterfaces)%20AND%20directory%3Acamera)%20OR%20project%3Aplatform%2Fhardware%2Fgoogle%2Fcamera&n=100",
       "rssUrl": null,
       "collectionModeHint": "rss-source",
       "category": "camera-hal",
@@ -565,7 +565,7 @@
       "enabled": true,
       "candidateOnly": false,
       "requiresCrossCheck": false,
-      "usageHint": "공개 AOSP Gerrit에서 platform/frameworks/av(camera·services/camera), platform/hardware/interfaces(camera), platform/hardware/google/camera의 변경을 제안·리뷰 단계에서 수집한다. 릴리스 소스 드롭이 확정 변경을 몇 달에 한 번 보여 주는 반면 이쪽은 그 앞 단계라, 둘은 proposal -> landed 관계로 함께 본다. 날짜는 MERGED면 submitted, NEW면 created를 쓰고 updated는 쓰지 않는다",
+      "usageHint": "공개 AOSP Gerrit에서 platform/frameworks/base(camera2), platform/frameworks/av(camera·services/camera), platform/hardware/interfaces(camera), platform/hardware/google/camera의 변경을 제안·리뷰 단계에서 수집한다. 릴리스 소스 드롭이 확정 변경을 몇 달에 한 번 보여 주는 반면 이쪽은 그 앞 단계라, 둘은 proposal -> landed 관계로 함께 본다. 날짜는 MERGED면 submitted, NEW면 created를 쓰고 updated는 쓰지 않는다",
       "keywords": [
         "AOSP",
         "Gerrit",

@@ -169,7 +169,7 @@ function recoverMarkdownSupplements(archive, stories, markdown) {
     const present = new Set(articleSnapshot(stories[index]).prose);
     for (const chunk of body.split(/\n\s*\n/).map(text => text.trim()).filter(Boolean)) {
       if (/^!\[[\s\S]*\]\([^\n]+\)$/.test(chunk) || /^_.*_$/.test(chunk) || /^<a id="[^"\n]+"><\/a>$/.test(chunk) ||
-        /^\[(?:이번 주 핵심으로|이 호의 핵심으로|목차로 돌아가기|Back to[^\]]*)\]\(#[^)]+\)$/.test(chunk) || chunk === '---') continue;
+        /^\[(?:HAL 팀이 이번 주 먼저 점검할 일로 돌아가기|이번 주 핵심으로|이 호의 핵심으로|목차로 돌아가기|Back to[^\]]*)\]\(#[^)]+\)$/.test(chunk) || chunk === '---') continue;
       const text = publicText(chunk);
       if (present.has(text) || text === recovered.perspectiveHeading) continue;
       if (/```|~~~|^\||^>|<\/?\w|!\[|\]\(/m.test(chunk)) throw new Error(`Unsupported Markdown-only block: ${stories[index].anchor}`);

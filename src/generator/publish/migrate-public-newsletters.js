@@ -56,7 +56,7 @@ function markdownUnits(markdown) {
   return markdown.slice(start).split(/\n\s*\n/).map(block => block.trim())
     .filter(block => block && block !== '---' && !/^<a id="[^"]+"[^>]*><\/a>$/.test(block) &&
       !/^### Camera HAL\/Driver (?:관점에서의 의미|perspective: what it means)$/.test(block) &&
-      !/^\[(?:이번 주 핵심으로|이 호의 핵심으로|목차로 돌아가기|Back to|Contents)/.test(block))
+      !/^\[(?:HAL 팀이 이번 주 먼저 점검할 일로 돌아가기|이번 주 핵심으로|이 호의 핵심으로|목차로 돌아가기|Back to|Contents)/.test(block))
     .map(block => block.replace(/^#{2,3} (?:\d+\. )?/, '').replace(/^\*\*(.*?)\*\*$/, '$1').replace(/!\[[^\]]*\]\(((?:\.\.\/)+assets\/images\/fallback\/[^)]+)\)/g, '![]($1)').replace(/\s+/g, ' ').trim());
 }
 

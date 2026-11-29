@@ -53,6 +53,7 @@ const MAX_SUMMARY_FILES = 4;
 
 // Gerrit 타임스탬프는 "2026-08-13 15:04:14.000000000" 형태의 UTC다(타임존 표기가 없다).
 const GERRIT_TIMESTAMP_PATTERN = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})/;
+const { cameraChangeLayers } = require('../domain/camera-change-layer');
 const CAMERA_PATH_PATTERN = /(^|\/)camera/i;
 
 // diff 목록에만 나오는 가짜 경로. 변경 파일 수에 넣으면 OWNERS 한 줄짜리 변경이 "파일 2개"가 된다.
@@ -373,6 +374,7 @@ function buildCandidate(source, origin, detail, scope, review, dateInfo, revisio
     api_or_component: cameraComponentLabel(detail.project, scope.camera),
     behavior_change: behaviorChange(detail, scope),
     gerrit_change_id: String(detail.change_id || ''),
+    camera_change_layers: cameraChangeLayers(detail.project, scope.camera),
     gerrit_change_number: Number(detail._number) || null,
     gerrit_change_status: String(detail.status || ''),
     gerrit_commit_sha: String(revisionSha || ''),
