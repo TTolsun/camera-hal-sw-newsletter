@@ -39,6 +39,7 @@ const {
   LINKED_EVIDENCE_LIMITATION_NOTE
 } = require('../../shared/common/quality-gate-policy');
 const { gerritTarget, parseGerritDocumentHeader } = require('../reporter/gerrit-source-reader');
+const { neutralizeBoundGerritStatusFacts } = require('../reporter/primary-reading-provenance');
 const { text } = require('./quality-text');
 // claim 이슈 카테고리 매핑은 레지스트리 모듈로 분리했다(OCP). 여기서는 그대로 재노출한다.
 const { claimIssueCategory } = require('./claim-issue-category');
@@ -415,7 +416,9 @@ function hasUnresolvedConfirmationClaim(section, candidate, factCheck) {
   });
   // 조각마다 지운다. 마침표 없이 끝난 상태 구절 바로 다음 필드에 linked evidence 한계 노트가 오면,
   // 이어 붙인 글에서는 그 노트의 주어가 같은 문장으로 보여 정상 구절까지 차단된다.
-  const leaves = linkedEvidenceArticleFields({ ...section, source_verification_notes: notes }).flatMap(textLeaves).filter(Boolean);
+  const leaves = linkedEvidenceArticleFields({
+    ...section, source_verification_notes: notes, confirmed_facts: neutralizeBoundGerritStatusFacts(section, candidate)
+  }).flatMap(textLeaves).filter(Boolean);
   let pieces = leaves;
   // A primary change's fetched status is not the status of its linked bugs.
   // Recognize only metadata-backed renderings of that state; leave other

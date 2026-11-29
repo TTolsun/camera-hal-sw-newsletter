@@ -104,7 +104,25 @@ function gerritSubmittedUtc(metadata) {
 
 const ATOMIC_GERRIT_MERGE_FACT = /^(AndroidX )?Gerrit Change ([1-9]\d*)\(커밋 ([a-f0-9]{40})\)[이가] (\d{4})년 (\d{1,2})월 (\d{1,2})일 MERGED 상태로 병합되었습니다\.$/;
 const BRANCH_GERRIT_MERGE_FACT = /^(Gerrit change ([1-9]\d*)\(([A-Za-z0-9._/-]+) 브랜치\)[이가] )(\d{4})년 (\d{1,2})월 (\d{1,2})일( MERGED 상태로 병합되었습니다\.)$/;
+const REVISION_BRANCH_GERRIT_MERGE_FACT = /^Gerrit change ([1-9]\d*)\s*\(Revision\s+([a-f0-9]{40})\)[이가]\s+([A-Za-z0-9._/-]+)\s+브랜치에\s+MERGED\s+상태로\s+(?:제출|병합)되었습니다[.]?$/;
 const SCOPED_DIFF_NOTE = /^Primary source: 원문 Gerrit 변경의 status=(MERGED|NEW|ABANDONED)와 전체 diff\(\+([0-9]+)\/-([0-9]+)\)를 확인하였으며 연결된 외부 링크 내용은 미확인 상태입니다\.$/;
+
+// Keep the sentence boundary in the linked-evidence scan. The stored claims remain unchanged.
+function neutralizeBoundGerritStatusFacts(section, candidate) {
+  const facts = section.confirmed_facts;
+  const statements = ensureArray(facts).map(fact =>
+    typeof fact === 'string' ? REVISION_BRANCH_GERRIT_MERGE_FACT.exec(fact.trim()) : null);
+  if (!statements.some(Boolean) || !candidate || section.source_candidate_url !== candidate.url ||
+      !ensureArray(section.sources).some(source => source?.url === candidate.url)) return facts;
+  const bound = boundGerritRevision(candidate);
+  if (!bound || bound.diffOmitted || !gerritSubmittedUtc(bound.metadata)) return facts;
+  const { change_number, revision, branch } = bound.metadata;
+  return facts.map((fact, index) => {
+    const match = statements[index];
+    return match && match[1] === String(change_number) && match[2] === revision && match[3] === branch
+      ? 'Primary source status.' : fact;
+  });
+}
 
 function diffLineCounts(documents) {
   const text = documents.map(doc => doc.text).join('');
@@ -195,5 +213,6 @@ function withEditorPrimarySourceBoundaries(input, candidates) {
 
 module.exports = {
   bindPrimaryReadingNotes, editorPrimarySourceBoundary, normalizePrimaryGerritMergeFacts,
-  withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT, isBoundCameraXQuirkPatch
+  withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT, isBoundCameraXQuirkPatch,
+  neutralizeBoundGerritStatusFacts
 };

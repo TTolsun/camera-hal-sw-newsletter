@@ -148,6 +148,27 @@ test('primary reading adjudication exempts only the scope-bound note, leaving un
   }
   const truncated = { ...candidate, article_source_reading: { status: 'read', documents: [{ ...doc, truncated: true }] } };
   assert.equal(blocked(section, truncated, review), true);
+
+  const statusFact = `Gerrit change 123(Revision ${revision})이 main 브랜치에 MERGED 상태로 병합되었습니다.`;
+  const metadata = { ...section, source_verification_notes: [unresolved], confirmed_facts: [statusFact] };
+  assert.equal(blocked(metadata, candidate), false);
+  assert.deepEqual(metadata.confirmed_facts, [statusFact]);
+  for (const fact of [
+    statusFact.replace('123', '124'),
+    statusFact.replace(revision, 'b'.repeat(40)),
+    statusFact.replace(' main ', ' release '),
+    statusFact.replace('병합되었습니다', '병합되지 않았습니다'),
+    statusFact + ' 상용 펌웨어에 반영되었습니다.',
+    statusFact + ' Linked evidence was verified.'
+  ]) {
+    assert.equal(blocked({ ...metadata, confirmed_facts: [fact] }, candidate), true, fact);
+  }
+  assert.equal(blocked({ ...metadata, confirmed_facts: [statusFact, 'Linked evidence was verified.'] }, candidate), true);
+  assert.equal(blocked(metadata, truncated), true);
+  const incomplete = { ...candidate, article_source_reading: { status: 'read', documents: [{ ...doc, parts: 2 }] } };
+  assert.equal(blocked(metadata, incomplete, review), true);
+  assert.equal(blocked(metadata, { ...candidate, gerrit_commit_sha: 'b'.repeat(40) }, review), true);
+  assert.equal(blocked({ ...metadata, sources: [{ url: 'https://example.com/other' }] }, candidate, review), true);
 });
 
 test('a locator-only review does not send an already supported article to the prose repair pass', () => {
