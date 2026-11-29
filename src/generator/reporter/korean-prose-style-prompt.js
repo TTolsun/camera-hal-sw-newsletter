@@ -5,8 +5,30 @@
 // 판정 기준이나 발행 관문은 바꾸지 않으며, 문장을 읽기 쉽게 만드는 방향만 안내합니다.
 // 영어 번역에는 쓰지 않으므로 공유 지침(readable-prose-prompt)과 파일을 나눕니다.
 
+const fs = require('node:fs');
+const path = require('node:path');
+const skillPath = path.resolve(__dirname, '../../../.agents/skills/humanizer/SKILL.md');
+
+// 대화용 출력 양식은 제외하고, 실제 스킬의 문장 점검 기준과 의미 보존 항목을 사용한다.
+function humanizerChecklist() {
+  const skill = fs.readFileSync(skillPath, 'utf8');
+  const checklist = ['2단계:', '4.5단계:'].map(prefix => {
+    const section = skill.split(/^### /m).find(text => text.startsWith(prefix));
+    const items = section?.split(/\r?\n/).filter(line => line.startsWith('- '));
+    if (!items?.length) throw new Error('Missing humanizer checklist: ' + prefix);
+    return items.join('\n');
+  });
+  return [
+    'humanizer: 한국어 공개 문장을 쓴 다음 아래 항목으로 윤문하고 초안과 대조하세요.',
+    ...checklist,
+    '코드 식별자, 수치와 단위, 출처 URL 및 근거 연결을 유지하세요. 수정량이 크면 원문으로 돌아가 최소한으로 고치세요.',
+    '점검은 내부적으로 수행하고 기존 단계의 JSON 형식으로만 응답하세요.'
+  ].join('\n');
+}
+
 function koreanProseStylePrompt() {
   return [
+    humanizerChecklist(),
     '한국어 문장 말투: 보고서처럼 무겁게 쓰지 말고, 바쁜 엔지니어에게 설명하듯 자연스러운 한국어로 쓰세요.',
     '핵심 대상(주어)을 문장 앞에 두세요. lead를 "~을 막기 위해", "~하도록" 같은 목적절로 시작하지 말고, 무엇이 어떻게 바뀌었는지를 먼저 말한 뒤 이유를 덧붙이세요.',
     '한 문장에는 조건을 하나만 담으세요. 세부 조건은 다음 문장으로 넘기고, 한 문장이 길어지면 둘로 나누세요. 이때 조건을 삭제하지 말고 해당 주장 바로 옆 문장에 유지하세요.',
