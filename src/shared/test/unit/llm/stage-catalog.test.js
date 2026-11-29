@@ -64,8 +64,19 @@ test('source diff review uses the fact-check model, sampling and identity', () =
   assert.equal(review.definition.statusRole, 'factcheck');
 });
 
-test('catalog가 production stage 26개를 정의한다', () => {
-  assert.equal(Object.keys(LLM_STAGES).length, 26);
+test('source-only anchors use the fact-check policy but keep their own cost identity', () => {
+  const anchors = runFor(LLM_STAGES.ARTICLE_SOURCE_ANCHORS);
+  assert.equal(anchors.definition.modelGroup, LLM_STAGE_GROUPS.FACTCHECK);
+  assert.equal(anchors.definition.sampling.temperatureProfile, TEMPERATURE_PROFILES.FACTCHECK);
+  assert.equal(anchors.definition.statusRole, 'factcheck');
+  const { buildCostReport } = require('../../../llm/llm-cost');
+  const calls = [anchors, runFor(LLM_STAGES.ARTICLE_SOURCE_REVIEW)].map(stageRunIdentity);
+  const report = buildCostReport({ calls });
+  assert.deepEqual(report.by_stage.map(row => row.stage_key).sort(), ['article_source_anchors#1', 'article_source_review#1']);
+});
+
+test('catalog가 production stage 27개를 정의한다', () => {
+  assert.equal(Object.keys(LLM_STAGES).length, 27);
   const ids = Object.values(LLM_STAGES).map(definition => definition.id);
   assert.equal(new Set(ids).size, ids.length, 'definition id가 중복이다');
 });

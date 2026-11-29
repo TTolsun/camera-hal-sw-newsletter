@@ -1,4 +1,5 @@
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { SOURCE_GAP_TEXT, unverifiedSpecificityChecks } = require('./source-gap-diagnostics');
 const {
   isFinalSelected
 } = require('../select/selection-diagnostics');
@@ -213,8 +214,7 @@ function sectionHasFactCheckMustFix(section, factCheck) {
 }
 
 function sectionHasSourceGap(section, factCheck) {
-  const localGap = /source gap|rolling page|no dated release|missing source|needs cross-check|needs-cross-check|출처\s*공백|소스\s*갭/i
-    .test(sectionText(section));
+  const localGap = SOURCE_GAP_TEXT.test(sectionText({ ...section, specificity_checks: unverifiedSpecificityChecks(section, factCheck) }));
   if (localGap) return true;
   return ensureArray(factCheck?.source_gaps).some(item => factCheckItemMentionsSection(item, section));
 }
@@ -787,7 +787,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
     applyDeductionDescriptors(state, storyBodyDeductions(section, index, editor, location));
     sourceIntegrityViolationCount += applyDeductionDescriptors(state, sourceBindingDeductions(section, binding, scope, location));
     if (binding.status === 'bound') {
-      addLinkedEvidenceQualityDeductions(state, section, binding.candidate, location);
+      addLinkedEvidenceQualityDeductions(state, section, binding.candidate, location, factCheck);
     }
     const claimValidation = validateArticleClaims({
       section,

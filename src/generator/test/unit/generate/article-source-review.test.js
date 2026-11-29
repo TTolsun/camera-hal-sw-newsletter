@@ -83,22 +83,37 @@ test('Gerrit reviews verify the claimed source fragment and allow genuinely abse
   const [input] = sourceReviewInput(issue, report);
   const known = input.gerrit_patch_evidence.lines.find(line => /new diagnostic/.test(line.text));
   const passage = input.public_passages[0].id;
-  const fragment = { passage_id: passage, evidence_id: known.evidence_id, line: known.line, quote: 'new diagnostic' };
-  const duplicate = { ...fragment, line: known.line - 1, quote: 'old diagnostic' };
+  const document = input.source_documents.find(doc => doc.evidence_id === known.evidence_id);
+  const lines = document.text.split('\n');
+  const fragment = {
+    passage_id: passage, evidence_id: known.evidence_id, source_url: document.url, part: document.part,
+    start_line: known.line, end_line: known.line, quote: 'new diagnostic'
+  };
+  const multiline = { ...fragment, quote: lines.slice(known.line - 2, known.line).join('\n') };
+  const duplicate = { ...fragment, start_line: known.line - 1, end_line: known.line - 1, quote: 'old diagnostic' };
   for (const [value, accepted] of [
-    [fragment, true], [{ ...fragment, line: known.line - 1 }, true],
-    [{ ...fragment, line: undefined }, true], [duplicate, true],
-    [{ ...duplicate, line: undefined }, false], [{ ...duplicate, line: known.line }, false],
+    [fragment, true], [{ ...fragment, start_line: known.line - 1 }, true],
+    [{ passage_id: passage, evidence_id: known.evidence_id, quote: fragment.quote }, true],
+    [multiline, true], [duplicate, true],
+    [{ ...duplicate, start_line: undefined, end_line: undefined }, false],
+    [{ ...duplicate, start_line: known.line, end_line: known.line }, false],
+    [{ ...multiline, quote: lines[known.line - 2] + '\n' + lines[known.line] }, false],
+    [{ ...fragment, source_url: 'https://example.com/foreign' }, false],
+    [{ ...fragment, part: document.part + 1 }, false],
     [{ ...fragment, quote: 'invented quote' }, false], [{ ...fragment, evidence_id: 'source-body:foreign' }, false],
     [{ ...fragment, passage_id: '9:headline:0' }, false], [null, false]
   ]) {
+    let calls = 0;
     const result = await reviewArticleSources(issue, report, { article_quality: [verdict()] }, async (system, prompt, schema) => {
+      if (++calls === 2) assert.match(prompt, /이전 위치 표기 오류는 기사 결함이 아닙니다/);
       assert.match(prompt, /source_documents/);
       assert.match(prompt, /primary_fragments/);
       assert.ok(schema.properties.article_quality.items.required.includes('primary_fragments'));
       const response = verdict();
       for (const check of Object.values(response.briefing_checks)) check.evidence_passage_ids = [passage];
-      response.primary_fragments = [{ ...fragment, check: 'effect_boundaries' }];
+      response.primary_fragments = [
+        { ...fragment, check: 'effect_boundaries' }, { ...fragment, check: 'public_verification' }
+      ];
       if (value) response.primary_fragments.push({ ...value, check: 'scope_and_behavior' });
       Object.assign(response.briefing_checks.effect_boundaries, {
         source_behavior: 'New warning, same return.', article_behavior: 'Describes a warning.'
@@ -108,8 +123,17 @@ test('Gerrit reviews verify the claimed source fragment and allow genuinely abse
       return { article_quality: [response] };
     });
     assert.equal(result.article_quality[0].publishable, accepted);
-    if (accepted) assert.equal(result.article_quality[0].source_review.briefing_checks.scope_and_behavior
-      .primary_fragments[0].line, value.quote === duplicate.quote ? duplicate.line : known.line);
+    const review = result.article_quality[0].source_review;
+    assert.equal(calls, accepted ? 1 : 2);
+    assert.deepEqual(review.material_omissions, []);
+    if (accepted) {
+      const [span] = review.briefing_checks.scope_and_behavior.primary_fragments;
+      assert.equal(span.start_line, value.quote === duplicate.quote || value.quote === multiline.quote ? known.line - 1 : known.line);
+      assert.equal(span.end_line, value.quote === duplicate.quote ? known.line - 1 : known.line);
+    } else {
+      assert.equal(review.locator_only, true);
+      assert.ok(review.locator_issues.some(item => item.reason_code === 'invalid_primary_fragment'));
+    }
   }
 });
 
@@ -173,6 +197,120 @@ test('source review findings can block but never override an earlier rejection',
   assert.equal(retained.article_quality[0].publishable, false);
 });
 
+test('only the affected source review retries bad locators without rewriting the draft', async () => {
+  const second = 'https://example.com/second';
+  const issue = { sections: [...editor.sections, { ...editor.sections[0], sources: [{ url: second }] }] };
+  const before = structuredClone(issue);
+  const pack = { selected_capsules: [...capsules.selected_capsules, {
+    url: second, article_source_reading: { documents: [{ evidence_id: 'body:second', url: second, text: 'Second source' }] }
+  }] };
+  const calls = [];
+  const result = await reviewArticleSources(issue, pack, { article_quality: [verdict(), { ...verdict(), section_index: 1 }] },
+    async (_system, prompt) => {
+      const [row] = JSON.parse(prompt.split('\n')[0]);
+      calls.push(row.section_index);
+      const response = { ...verdict(), section_index: row.section_index };
+      if (calls.length === 1) response.briefing_checks.scope_and_behavior.evidence = 'unrelated passage';
+      if (calls.length === 2) assert.match(prompt, /invalid_public_passage/);
+      return { article_quality: [response] };
+    });
+  assert.deepEqual(calls, [0, 0, 1]);
+  assert.deepEqual(issue, before);
+  assert.ok(result.article_quality.every(item => item.publishable && !item.source_review.locator_issues));
+});
+
+test('actual source-review findings remain actionable even when a locator is invalid', async () => {
+  let calls = 0;
+  const response = verdict(true, ['The requested input is missing.']);
+  response.briefing_checks.scope_and_behavior.evidence = 'unrelated passage';
+  const result = await reviewArticleSources(editor, capsules, { article_quality: [verdict()] },
+    async () => { calls++; return { article_quality: [response] }; });
+  const review = result.article_quality[0].source_review;
+  assert.equal(calls, 1);
+  assert.equal(review.locator_only, false);
+  assert.deepEqual(review.material_omissions, ['The requested input is missing.']);
+  assert.equal(result.article_quality[0].publishable, false);
+});
+
+test('source-only criteria are batched, grounded, and reused after a public repair without seeing the draft', async () => {
+  const url = 'https://example.com/synthetic#update';
+  const quote = 'A successful refresh returns the updated generation counter.';
+  const doc = { url, evidence_id: 'release-note:' + url, part: 1 };
+  const pack = sourceText => ({ selected_capsules: [{ url, source_extraction: {
+    source_type: 'release_note', source: { url }, release: {
+      version: 'update', sections: [{ heading: 'Refresh', items: [{ source_text: sourceText }] }]
+    }
+  } }] });
+  const issue = { sections: [{ ...editor.sections[0], sources: [{ url }] }] };
+  const state = { article_quality: [verdict()] };
+  const anchorCache = new Map();
+  let anchorCalls = 0;
+  let reviewCalls = 0;
+  const request = async (_system, prompt, schema) => {
+    if (schema.properties.articles) {
+      anchorCalls++;
+      assert.doesNotMatch(prompt, /Generic advice|public_article|material_omissions/);
+      const [source] = JSON.parse(prompt);
+      assert.deepEqual(Object.keys(source), ['source_digest', 'source_documents']);
+      const criterion = { ...doc, source_url: url, kind: 'observable',
+        description: 'Use the generation counter to distinguish an updated result.',
+        quote: source.source_documents[0].lines.at(-1).text };
+      return { articles: [{ source_digest: source.source_digest, criteria: [criterion] }] };
+    }
+    reviewCalls++;
+    const [row] = JSON.parse(prompt.split('\n')[0]);
+    const [anchor] = row.source_only_anchors;
+    const response = verdict();
+    const passage = row.public_passages.find(item => item.id.includes('body_markdown'));
+    for (const check of Object.values(response.briefing_checks)) check.evidence = passage.text;
+    response.anchor_assessments = [{ anchor_id: anchor.anchor_id, passage_id: passage.id,
+      outcome: passage.text === 'Generic advice' ? 'material_defect' : 'satisfied',
+      reason: 'The update cannot be distinguished without the generation counter.' }];
+    return { article_quality: [response] };
+  };
+  const first = await reviewArticleSources(issue, pack(quote), state, request, { anchorCache });
+  assert.equal(first.article_quality[0].publishable, false);
+  assert.equal(first.article_quality[0].source_review.source_only_review.status, 'verified');
+  const [finding] = first.article_quality[0].source_review.source_only_anchor_findings;
+  assert.equal(finding.quote, quote);
+  assert.equal(finding.source_url, url);
+  assert.equal(finding.start_line, 3);
+  assert.match(first.article_quality[0].source_review.material_omissions[0], /generation counter/);
+  const repaired = structuredClone(issue);
+  repaired.sections[0].public_article.body_markdown = quote;
+  const second = await reviewArticleSources(repaired, pack(quote), state, request, { anchorCache });
+  assert.equal(second.article_quality[0].publishable, true);
+  assert.equal(anchorCalls, 1);
+  assert.equal(reviewCalls, 2);
+  await reviewArticleSources(repaired, pack(quote + ' Revised source.'), state, request, { anchorCache });
+  assert.equal(anchorCalls, 2);
+});
+
+test('source-only criteria cannot promote foreign, duplicated or missing responses', async () => {
+  const { sourceReviewAnchors } = require('../../../quality/source-review-anchors');
+  const url = 'https://example.com/synthetic#change';
+  const evidence_id = 'release-note:' + url;
+  const quote = 'The updated counter distinguishes a fresh response.';
+  const rows = [{ source_documents: [{ evidence_id, url, text: quote, excerpt: true }] }];
+  for (const mode of ['foreign', 'duplicate', 'missing', 'empty']) {
+    const [result] = await sourceReviewAnchors(rows, async (_system, prompt) => {
+      const [source] = JSON.parse(prompt);
+      const item = { source_digest: source.source_digest, criteria: [{
+        source_url: mode === 'foreign' ? 'https://example.com/other' : url,
+        evidence_id, part: 1, kind: 'observable', quote, description: 'Compare the returned counter.'
+      }] };
+      if (mode === 'empty') item.criteria = [];
+      return { articles: mode === 'missing' ? [] : mode === 'duplicate' ? [item, item] : [item] };
+    }, new Map());
+    assert.deepEqual(result.criteria, []);
+    assert.equal(result.status, mode === 'empty' ? 'no_applicable_criteria' : 'invalid_response');
+  }
+  const cache = new Map();
+  const stop = new Error('Provider failed before returning criteria');
+  await assert.rejects(sourceReviewAnchors(rows, async () => { throw stop; }, cache), error => error === stop);
+  assert.equal(cache.size, 0);
+});
+
 test('public briefing omissions block a previously approved article and retain actionable feedback', async () => {
   const omissions = ['Public body omits the early-close condition and the next-session observation',
     'Public body omits the release and product inclusion uncertainty'];
@@ -213,7 +351,7 @@ test('missing dimension review blocks the article for retry while justified nona
   delete missing.briefing_checks;
   const blocked = await reviewArticleSources(editor, capsules, { article_quality: [verdict()] }, async () => ({ article_quality: [missing] }));
   assert.equal(blocked.article_quality[0].publishable, false);
-  assert.match(blocked.article_quality[0].reason, /Incomplete article briefing review/);
+  assert.ok(blocked.article_quality[0].source_review.locator_issues.every(item => item.reason_code === 'incomplete_briefing_review'));
   const design = verdict();
   design.briefing_checks.public_verification = { applicable: false, satisfied: false, evidence: '', reason: 'Design discussion, not a bug fix' };
   const result = await reviewArticleSources(editor, capsules, { article_quality: [verdict()] }, async () => ({ article_quality: [design] }));
@@ -280,7 +418,7 @@ test('malformed passage references and missing behavioral comparisons fail close
     review.briefing_checks.effect_boundaries = check;
     const result = await reviewArticleSources(editor, capsules, { article_quality: [verdict()] }, async () => ({ article_quality: [review] }));
     assert.equal(result.article_quality[0].publishable, false);
-    assert.match(result.article_quality[0].reason, /Incomplete article briefing review/);
+    assert.ok(result.article_quality[0].source_review.locator_issues.some(item => item.reason_code === 'incomplete_briefing_review'));
   }
 });
 

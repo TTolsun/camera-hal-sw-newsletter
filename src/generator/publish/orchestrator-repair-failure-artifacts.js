@@ -154,6 +154,12 @@ function writeReviewableRepairFailureArtifacts({
       repair_failure: serializedError
     }
   ];
+  const completedAttempt = fallbackRetryHistory.at(-2);
+  if (completedAttempt?.attempt === attempt) {
+    // A terminal source-review failure can arrive after the attempt was recorded.
+    fallbackRetryHistory.splice(-2, 2, { ...completedAttempt, status: STATUS_FAILED_REPAIR_REVIEWABLE,
+      repair_failure: serializedError });
+  }
 
   writeNewsletterDate(date, rootDir);
   fs.mkdirSync(newsroomDir, { recursive: true });

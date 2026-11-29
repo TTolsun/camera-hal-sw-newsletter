@@ -204,10 +204,17 @@ function validateTargetedRepairResult({
 // section_key(stableSectionKey)를 echo한다. 각 patch를 현재 editor의 실제
 // index로 다시 매핑해 applyRepairPatches가 의도한 section만 수정하게 하고,
 // 사라졌거나 범위를 벗어난 section을 가리키는 patch는 거부한다.
-function remapRepairPatchSections(sections, patches) {
+function remapRepairPatchSections(sections, patches, allowedIndices) {
   const normalized = [];
   const violations = [];
   for (const patch of ensureArray(patches)) {
+    if (allowedIndices && (!patch || typeof patch !== 'object' || Array.isArray(patch) ||
+      patch.op !== 'replace' || typeof patch.path !== 'string' || typeof patch.value !== 'string' ||
+      (patch.section_index !== undefined && !Number.isInteger(patch.section_index)) ||
+      (patch.section_key !== undefined && (typeof patch.section_key !== 'string' || !patch.section_key.trim())))) {
+      violations.push({ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'malformed_scoped_patch', patch });
+      continue;
+    }
     const key = patch && patch.section_key ? String(patch.section_key).trim() : '';
     let index = Number.isInteger(patch && patch.section_index) ? patch.section_index : -1;
     if (key) {
@@ -219,6 +226,14 @@ function remapRepairPatchSections(sections, patches) {
     }
     if (index < 0 || index >= sections.length) {
       violations.push({ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'section_index_out_of_range', section_index: patch ? patch.section_index : undefined, patch });
+      continue;
+    }
+    if (allowedIndices && key && patch.section_index !== undefined && patch.section_index !== index) {
+      violations.push({ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'section_target_mismatch', section_index: patch.section_index, section_key: key, patch });
+      continue;
+    }
+    if (allowedIndices && !allowedIndices.has(index)) {
+      violations.push({ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'section_outside_repair_scope', section_index: index, patch });
       continue;
     }
     normalized.push({ ...patch, section_index: index, section_key: stableSectionKey(sections[index]) });
@@ -233,7 +248,8 @@ function remapRepairPatchSections(sections, patches) {
 // reviewable 실패로 보고), 정상이면 가드를 통과한 patched editor를 반환한다.
 function applyRepairPatchesAndValidate({
   editor,
-  patches = [],
+  patches,
+  allowedSectionIndices,
   reporter = { candidates: [] },
   date,
   seedEvidencePack = null,
@@ -241,7 +257,18 @@ function applyRepairPatchesAndValidate({
 } = {}) {
   const baseEditor = cloneJson(editor);
   const beforeSections = ensureArray(baseEditor.sections);
-  const { normalized, violations: remapViolations } = remapRepairPatchSections(beforeSections, patches);
+  let allowedIndices;
+  if (allowedSectionIndices !== undefined) {
+    if (!Array.isArray(allowedSectionIndices) || allowedSectionIndices.some(index =>
+      !Number.isInteger(index) || index < 0 || index >= beforeSections.length)) {
+      return { ok: false, editor: baseEditor, violations: [{ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'invalid_repair_scope' }] };
+    }
+    if (!Array.isArray(patches)) {
+      return { ok: false, editor: baseEditor, violations: [{ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'malformed_patch_list' }] };
+    }
+    allowedIndices = new Set(allowedSectionIndices);
+  }
+  const { normalized, violations: remapViolations } = remapRepairPatchSections(beforeSections, patches, allowedIndices);
   if (remapViolations.length > 0) {
     return { ok: false, editor: baseEditor, violations: remapViolations };
   }

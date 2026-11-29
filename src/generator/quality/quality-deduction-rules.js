@@ -1,6 +1,7 @@
 'use strict';
 
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { verifiedPrimaryReadingNotes } = require('./source-gap-diagnostics');
 const {
   candidateUrls,
   candidateCanonicalUrl
@@ -381,7 +382,7 @@ function labeledPrimaryDocuments(documents, sourceLabels, evidenceLabels) {
   return found;
 }
 
-function hasUnresolvedConfirmationClaim(section, candidate) {
+function hasUnresolvedConfirmationClaim(section, candidate, factCheck) {
   const documents = candidate?.article_source_reading?.status === 'read'
     ? ensureArray(candidate.article_source_reading.documents).filter(doc =>
       doc.url === candidate.url && doc.evidence_id && doc.text && doc.truncated === false)
@@ -396,7 +397,9 @@ function hasUnresolvedConfirmationClaim(section, candidate) {
     const sourceLabels = verificationNotes.filter(note => /^Source URL:\s*https?:\/\/\S+\s*$/i.test(note));
     const evidenceLabels = verificationNotes.filter(note => /^Evidence ID:\s*source-body:[a-zA-Z0-9_-]+\s*$/i.test(note));
     const labeledDocuments = labeledPrimaryDocuments(documents, sourceLabels, evidenceLabels);
-    const notes = verificationNotes.filter(note => {
+    const reviewedNotes = verifiedPrimaryReadingNotes(section, candidate, factCheck);
+    const notes = verificationNotes.filter((note, index) => {
+    if (reviewedNotes.has(index)) return false;
     const value = text(note);
     const urls = value.match(/https?:\/\/[^\s<>"')]+/g) || [];
     const evidenceIds = value.match(/source-body:[a-zA-Z0-9_-]+/g) || [];
@@ -473,7 +476,7 @@ function linkedEvidenceDiagnostics(candidate = {}) {
   };
 }
 
-function addLinkedEvidenceQualityDeductions(state, section, candidate, location) {
+function addLinkedEvidenceQualityDeductions(state, section, candidate, location, factCheck) {
   const diagnostics = linkedEvidenceDiagnostics(candidate);
   if (!diagnostics.present) return;
 
@@ -498,7 +501,7 @@ function addLinkedEvidenceQualityDeductions(state, section, candidate, location)
   const explicitRuntimeEvidence = LINKED_EVIDENCE_RUNTIME_TERMS.test(evidenceText);
   const overclaimReasons = [];
 
-  if (diagnostics.hasUnresolvedEvidence && hasUnresolvedConfirmationClaim(section, candidate)) {
+  if (diagnostics.hasUnresolvedEvidence && hasUnresolvedConfirmationClaim(section, candidate, factCheck)) {
     overclaimReasons.push('Article describes unresolved linked evidence as confirmed detail.');
   }
   if (impactType === IMPACT_TYPES.BUILD_DEPENDENCY_FIX && runtimeClaim) {

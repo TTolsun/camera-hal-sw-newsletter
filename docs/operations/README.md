@@ -49,6 +49,12 @@ node src/generator/publish/summarize-evaluation-cost.js fresh run-a .tmp/run-a
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | |
 
+### 기사별 원문 검토와 보정 기록
+
+- `fact-check-report-attempt-N.json`의 `article_quality[].source_review`에서 기사별 원문 검토를 확인합니다. `material_omissions`는 본문에서 빠진 설명을, `unaddressed_source_conflicts`는 해결되지 않은 상충 근거를 기록합니다. `verified_source_gap_review`가 있으면 원문으로 검증한 출처 메모 판정입니다. `locator_only=true`와 `locator_issues`는 인용 위치를 검증하지 못한 상태를 표시합니다. 인용 위치만 틀리면 해당 조건에서 같은 기사와 원문을 한 차례 더 검토할 수 있으며, 검증이 끝내 실패한 기사는 통과로 집계하지 않습니다.
+- `retry-history.json`의 `repair_plan`과 `repair_actions`에서 대상 기사와 선택한 보정 경로를 확인합니다. 상세 산출물을 보존한 실행에서는 `editor-repair-patches-attempt-N.json`에서 요청한 기사 인덱스와 필드를, `editor-repair-attempt-N.json`에서 보정 뒤 원고를 확인합니다. 일부 기사를 고치는 요청은 해당 기사의 직접 근거, 교차 인용 출처와 같은 기사 그룹의 자료를 사용합니다. 지정 범위를 벗어난 패치가 섞이면 해당 응답 전체를 거부합니다.
+- 비용 JSON의 호출 `stage_id`로 `article_source_review`, `editor.repair`, `fact_checker.repair`, `post_generation_quality_judge`를 구분합니다. 인용 위치 재검토와 최초 원문 검토는 모두 `article_source_review`에 기록됩니다. 평가에서 두 비용을 나눌 때는 개별 요청과 일치하는 응답 기록을 사용합니다. 같은 요청의 이전 응답을 재사용했으면 원래 취득 비용과 새 호출 비용을 각각 기록합니다.
+
 ## 🔎 PR Review Flow
 
 PR을 검토할 때는 상단 요약부터 본 뒤 필요하면 artifact로 내려갑니다.

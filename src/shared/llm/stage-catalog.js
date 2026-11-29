@@ -171,6 +171,16 @@ const BASE_STAGES = {
     statusRole: 'factcheck',
     label: { kind: LABEL_KINDS.ATTEMPT, prefix: 'article-source-review' }
   }),
+  ARTICLE_SOURCE_ANCHORS: defineStage({
+    id: 'article_source_anchors',
+    modelGroup: LLM_STAGE_GROUPS.FACTCHECK,
+    sampling: {
+      temperatureProfile: TEMPERATURE_PROFILES.FACTCHECK,
+      thinkingProfile: THINKING_PROFILES.FACTCHECK
+    },
+    statusRole: 'factcheck',
+    label: { kind: LABEL_KINDS.ATTEMPT, prefix: 'article-source-anchors' }
+  }),
   BACKGROUND_CONTEXT: defineStage({
     // 기사마다 짧은 배경 문단을 붙이는 보조 stage라 reporter model에 default temperature,
     // thinking 없음으로 비용을 아낀다. 의도된 설정이다(#979 2번).

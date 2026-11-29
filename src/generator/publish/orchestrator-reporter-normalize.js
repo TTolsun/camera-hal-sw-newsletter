@@ -286,6 +286,21 @@ function reviewReporterCapsules(date, reporter, capsuleReport, editor, options =
   return capsuleInputForCandidates(date, candidates, capsuleReport, options);
 }
 
+function repairReporterCapsules(date, reporter, capsuleReport, sections, options = {}) {
+  const candidateMap = reporterCandidateUrlMap(reporter);
+  const sourceUrls = sections.flatMap(section => [
+    section.source_candidate_url,
+    ...ensureArray(section.sources).map(source => source?.url),
+    ...ensureArray(section.public_article?.source_links).map(link => link?.url),
+    ...ensureArray(section.claims).flatMap(claim => ensureArray(claim?.source_urls))
+  ]).filter(Boolean);
+  const references = new Set(sourceUrls.map(url => candidateForSourceUrl(url, candidateMap)).filter(Boolean));
+  const groups = new Set(sections.map(section => section.article_group_key).filter(Boolean));
+  const candidates = ensureArray(reporter.candidates).filter(candidate => references.has(candidate) ||
+    groups.has(candidate.article_group_key || candidateGroupKey(candidate)));
+  return capsuleInputForCandidates(date, candidates, capsuleReport, options);
+}
+
 function reserveReporterCapsules(date, reporter, capsuleReport, options = {}) {
   return capsuleInputForCandidates(date, ensureArray(reporter.candidates).filter(isReserveCandidate), capsuleReport, options);
 }
@@ -541,6 +556,7 @@ module.exports = {
   syncReporterSelectionToMain,
   selectedReporterCapsules,
   reviewReporterCapsules,
+  repairReporterCapsules,
   reserveReporterCapsules,
   reporterCandidateCapsules,
   reporterImageCandidatesForSection,

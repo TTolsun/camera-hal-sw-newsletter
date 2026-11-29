@@ -127,7 +127,9 @@ const {
   recommendedFixMentionsSection,
   articleResultMatchesSection,
   articleResultForSection,
-  sectionMatchesRepairItem
+  sectionMatchesRepairItem,
+  hasPendingSourceLocatorReview,
+  sourceReviewNeededAfterRepair
 } = require('./orchestrator-repair-plan');
 const {
   fallbackCategories,
@@ -470,6 +472,7 @@ async function main() {
   // 루프 밖에서 잡아 둬야 attempt 시작 초기화가 직전 attempt 값이 아닌 결정론 값으로 되돌린다.
   const deterministicCatchUpUsedCount = shortlistReport.catch_up_used_count;
   const deterministicCatchUpArticles = shortlistReport.catch_up_articles;
+  const sourceReviewAnchorCache = new Map();
 
   for (let attempt = 1; attempt <= totalAttempts; attempt += 1) {
     generationRunState.currentQualityAttempt = attempt;
@@ -735,7 +738,9 @@ async function main() {
     // budget is spent. The final review below still checks newly repaired prose.
     factCheck = await reviewArticleSources(
       editor, articleCapsuleReport, factCheck,
-      (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args)
+      (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
+      { anchorCache: sourceReviewAnchorCache,
+        requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args) }
     );
     generationRunState.factCheck = factCheck;
     writeJson(path.join(newsroomDir, `fact-check-report-attempt-${attempt}.json`), factCheck);
@@ -766,6 +771,8 @@ async function main() {
     let completionFallbackToPrepass;
     let repairPlan;
     let skippedRepairPlan;
+    const priorLocatorReview = hasPendingSourceLocatorReview(factCheck) ? factCheck : null;
+    const priorLocatorDraftJson = priorLocatorReview ? JSON.stringify(editor) : '';
     const passResult = await runRepairAndCompletionPasses({
       date,
       reporter,
@@ -815,10 +822,14 @@ async function main() {
       skippedRepairPlan
     } = passResult);
 
-    factCheck = await reviewArticleSources(
-      editor, articleCapsuleReport, factCheck,
-      (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args)
-    );
+    if (sourceReviewNeededAfterRepair(priorLocatorReview, priorLocatorDraftJson, factCheck, editor)) {
+      factCheck = await reviewArticleSources(
+        editor, articleCapsuleReport, factCheck,
+        (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
+        { anchorCache: sourceReviewAnchorCache, priorLocatorReview,
+          requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args) }
+      );
+    }
     generationRunState.factCheck = factCheck;
     ({ editor, qualityReport } = runQualityGateAndPersist(editor, factCheck, attempt, 'attempt', qualityGateContext));
 
@@ -826,7 +837,8 @@ async function main() {
     // 전부 다시 생성하지 않고 그 기사만 강등해 같은 게이트를 다시 통과시킨다(원인이 unpublishable뿐이고
     // 기사 수 하한을 지키며 게이트가 PASS일 때만; 아니면 null이라 기존 경로). 첫 게이트(위)의 NEEDS_FIX는
     // 그대로 repair로 간다.
-    const reviewSalvage = salvageUnpublishableAfterReview({
+    const locatorReviewPending = hasPendingSourceLocatorReview(factCheck);
+    const reviewSalvage = locatorReviewPending ? null : salvageUnpublishableAfterReview({
       date, editor, reporter, factCheck, qualityReport, shortlistReport, seedEvidencePack,
       attempt, totalAttempts, qualityGateContext
     });
@@ -893,6 +905,17 @@ async function main() {
     console.log(`Quality attempt ${attempt}/${totalAttempts}: score ${qualityReport.score}/${qualityReport.threshold}, status ${qualityReport.status}, deductions ${ensureArray(qualityReport.deductions).length}, locked articles ${lockedSections.length}, rejected duplicates ${rejectedDuplicateHeadlines.length}.`);
     if (lockBlockers.length > 0) {
       console.warn(`Quality attempt ${attempt}/${totalAttempts} has issue-level lock blocker(s): ${lockBlockers.join('; ')}.`);
+    }
+
+    if (locatorReviewPending) {
+      const stage = 'article-source-review';
+      const error = Object.assign(new Error('Source-review locators remain unverified after the bounded review. The draft requires source review before publication.'), {
+        field: 'source_review.primary_fragments', stage
+      });
+      writeReviewableRepairFailureArtifacts({
+        date, newsroomDir, error, reporter, factCheck, qualityReport, retryHistory, shortlistReport, attempt, stage
+      });
+      return;
     }
 
     if (qualityReport.status === 'PASS' && qualityReport.score >= qualityReport.threshold) break;

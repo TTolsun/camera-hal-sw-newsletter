@@ -35,6 +35,9 @@ function validateFactCheck(value) {
   for (const item of ensureArray(value.article_quality)) {
     const review = item?.source_review;
     if (!review) continue; // Historical reports predate the source comparison.
+    // Only the source-review adapter may attach a receipt after validating its bound evidence.
+    delete review.verified_source_gap_review;
+    delete review.locator_review_identity;
     const findings = [
       ...ensureArray(review.material_omissions),
       ...ensureArray(review.unaddressed_source_conflicts)
@@ -54,7 +57,7 @@ function validateFactCheck(value) {
   value.article_quality = ensureArray(value.article_quality).map(item => ({
     section_index: numberOrDefault(item?.section_index, -1),
     headline: String(item?.headline || ''),
-    publishable: item?.publishable !== false,
+    publishable: item?.publishable === true,
     // #654: preserve the fact-checker's confidence self-assessment through this reshape so the
     // quality gate can surface it. We pass the raw string here; canonicalization to
     // high/medium/low/unspecified stays in newsletter-quality's normalizeVerdictConfidence so
