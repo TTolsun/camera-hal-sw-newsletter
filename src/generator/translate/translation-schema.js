@@ -1,15 +1,18 @@
 'use strict';
 
 const { sectionKey, referenceKey, translationSourceHash } = require('../render/apply-translation');
+const { hasKoreanText } = require('../../shared/common/korean-text');
 
 // Project only display prose; identity and metadata cannot be authored by the model.
 function translationInput(issue, sourceText) {
+  const referenceTitles = (issue.references || []).filter(source => source.url && hasKoreanText(source.title));
   return {
     schemaVersion: 1,
     weekly_key: issue.weekly_key,
     source_hash: translationSourceHash(sourceText),
     title: issue.title,
     summary: issue.summary,
+    ...(referenceTitles.length ? { reference_titles: Object.fromEntries(referenceTitles.map(source => [source.url, source.title])) } : {}),
     sections: (issue.sections || []).map(section => {
       const article = section.public_article || {};
       return {
@@ -51,6 +54,7 @@ function translationSchema(input) {
   return object({
     schemaVersion: { type: 'INTEGER' }, weekly_key: string, source_hash: string,
     title: string, summary: string,
+    ...(input.reference_titles ? { reference_titles: object(Object.fromEntries(Object.keys(input.reference_titles).map(url => [url, string]))) } : {}),
     sections: { type: 'ARRAY', items: object(section) },
     watch_points: { type: 'ARRAY', items: string },
     reference_articles: { type: 'ARRAY', items: object(reference) }
@@ -83,7 +87,7 @@ function normalizeTranslationResponse(response, input) {
     if (!Array.isArray(result?.[group])) continue;
     result[group] = result[group].map(item => stripAddedBackticks(input[group].find(source => source.id === item?.id), item));
   }
-  for (const field of ['title', 'summary', 'watch_points']) {
+  for (const field of ['title', 'summary', 'watch_points', 'reference_titles']) {
     if (Object.hasOwn(result || {}, field)) result[field] = stripAddedBackticks(input[field], result[field]);
   }
   for (const [group, fields] of [['sections', ['lead', 'source_subtitle', 'image_alt']], ['reference_articles', ['note']]]) {

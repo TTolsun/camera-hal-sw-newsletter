@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "weekly_key": "2026-W49",
+  "source_hash": "sha256:7e79a58b097daa776281ea2320840ff6bb0c1445bbdd3df1196afe25309fae7d",
+  "title": "2026 W48 (11.23 ~ 11.29)",
+  "summary": "Start with devices where torch or 3A requests hang and Xiaomi devices where stabilized preview stalls after a restart. Record the CameraX version used by the test app and check which fixes it contains. We found no direct changes to platform Camera2, CameraService or the HAL in the records reviewed. For November 23–29 (KST), we checked public Gerrit merge titles and changed paths in frameworks/base (Camera2 API and framework), frameworks/av (CameraService), hardware/interfaces and hardware/libhardware (HAL interfaces), system/media (metadata) and cts (compatibility tests). Access to some per-path Gitiles logs was limited. The review did not cover private vendor or SoC HAL implementations or establish which changes shipped in device images.",
+  "reference_titles": {
+    "https://android.googlesource.com/superprojects/androidx/+/2dfb96e1686336fac7ef50dcd177869a4d8b0908": "Camera2 Pipe update3A change",
+    "https://github.com/androidx/androidx/commit/75d4f1d3b49c5690d78b9cb202026420128fe98e": "CameraX torch and 3A timeout change",
+    "https://github.com/androidx/androidx/commit/99d24a0ce3ef87d71a96338559b9c190f3d4285d": "AndroidX workaround for Xiaomi devices",
+    "https://android.googlesource.com/platform/frameworks/support/+/9f78b3400f8fd9e89e92061ca06c588ba5e6c89e": "Session teardown and reopen test change",
+    "https://github.com/androidx/androidx/commit/5688b18563dd36a1b211d4a2cae8138109f36096": "AndroidX memory budget change",
+    "https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com/": "linux-media v3 patch submission",
+    "https://android.googlesource.com/superprojects/androidx/+/8f38acc6dda2ea0297daa6e6978b8bb1275cb186": "CameraGraphSimulator now models request template metadata",
+    "https://android.googlesource.com/platform/frameworks/support/+/95f787a45497b9a54579fbd1a20c6709b4e07ffc": "Which component reports HDR support?",
+    "https://android-review.googlesource.com/": "AOSP public Gerrit"
+  },
+  "sections": [
+    {
+      "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4466169",
+      "headline": "When a torch request hangs, check whether capture results are still arriving",
+      "body_markdown": "On November 25, AndroidX added frame-count and time limits to Camera2 Pipe’s update3A(). If frames keep arriving but the results never report the requested mode, the wait can end with FRAME_LIMIT_REACHED or TIME_LIMIT_REACHED. Torch on and off requests use the same path and inherit its default limits. A separate CameraX change merged on November 24 limits how long torch on, torch off and 3A metering-region updates can wait in elapsed time. That limit still applies if the camera graph stays open but stops delivering frames.\n\n### What to check on the device\n\nRun two cases. In the first, keep returning results without the requested mode. In the second, stop the result callbacks. Record when the call completes in each case. After restoring frame delivery, verify that the next torch request also completes.",
+      "why_it_matters": "If results keep arriving, compare the requested FLASH_MODE with the value in each result. For a 3A request, compare the relevant AE, AF or AWB mode. If callbacks stop, measure the time from the last result to request completion.",
+      "lead": "If a torch or 3A request never completes, first check whether the app is still receiving capture result callbacks.",
+      "source_subtitle": "CameraX / Camera2 Pipe",
+      "image_alt": "Torch and 3A request diagnostics",
+      "source_titles": {
+        "https://android.googlesource.com/superprojects/androidx/+/2dfb96e1686336fac7ef50dcd177869a4d8b0908": "Camera2 Pipe update3A change",
+        "https://github.com/androidx/androidx/commit/75d4f1d3b49c5690d78b9cb202026420128fe98e": "CameraX torch and 3A timeout change"
+      }
+    },
+    {
+      "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+      "headline": "Xiaomi 14T Pro preview can stall after a session reopens",
+      "body_markdown": "On the Xiaomi 14T Pro and Redmi K70 Ultra, reusing the same stabilized preview Surface after stopping a session could trigger a burst of ERROR_CAMERA_REQUEST errors. The next session could then stop delivering frames. AndroidX now skips stopRepeating() and abortCaptures() when stopping a session on these devices. Work on the session shutdown sequence is still open.\n\nA separate change that week updated UseCaseCombinationTest. During teardown, it waits up to 5 seconds for outstanding frames to drain, then checks for 2 consecutive seconds with no frames. In the stop-and-reopen test, it allows up to 15 seconds for 10 frames to arrive. These limits are pass criteria for this AndroidX test.\n\n### What to check on the device\n\nCompare reopening with the same Surface against reopening with a new one. Attribute each frame to its session before counting it as evidence that preview has resumed.",
+      "why_it_matters": "Check whether the stall requires reusing the same Surface. Log the session ID alongside each frame number so you can tell late frames from the old session apart from frames delivered by the new one.",
+      "lead": "On the Xiaomi 14T Pro and Redmi K70 Ultra, stopping and restarting a stabilized preview can leave the next session without frames.",
+      "source_subtitle": "CameraX / Camera2 Pipe",
+      "image_alt": "Preview session checks on the Xiaomi 14T Pro",
+      "source_titles": {
+        "https://github.com/androidx/androidx/commit/99d24a0ce3ef87d71a96338559b9c190f3d4285d": "AndroidX workaround for Xiaomi devices",
+        "https://android.googlesource.com/platform/frameworks/support/+/9f78b3400f8fd9e89e92061ca06c588ba5e6c89e": "Session teardown and reopen test change"
+      }
+    },
+    {
+      "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+      "headline": "When CameraPipe includes HAL pipeline depth in its memory budget",
+      "body_markdown": "When CameraPipe estimates memory use for a large repeating stream, it sets aside headroom based on HAL pipeline depth. If the HAL does not reserve that many buffers for the stream, CameraPipe can overestimate memory use and evict buffered frames too soon under memory pressure. AndroidX added ImageSourceConfig.enablePipelineMemoryReservation, which defaults to true. Turning it off for such a stream removes the pipeline-depth margin from the estimate. The calculation also skips external Surface streams without a CameraPipe-managed ImageSource.\n\n### What to check on the device\n\nFor a high-resolution repeating stream, log the actual buffer allocation, CameraPipe’s estimated requirement and the time of each eviction. Check whether the estimate exceeded the allocation at that point before deciding whether to disable the option.",
+      "why_it_matters": "If a high-resolution repeating stream drops buffered frames early, compare the actual buffer allocation with CameraPipe’s estimate at the moment of eviction.",
+      "lead": "CameraPipe can evict buffered frames too early if the headroom it budgets for pipeline depth exceeds what the HAL actually reserves.",
+      "source_subtitle": "CameraX / Camera2 Pipe",
+      "image_alt": "CameraPipe stream memory budget and HAL pipeline depth",
+      "source_titles": {
+        "https://github.com/androidx/androidx/commit/5688b18563dd36a1b211d4a2cae8138109f36096": "AndroidX memory budget change"
+      }
+    }
+  ],
+  "watch_points": [],
+  "reference_articles": [
+    {
+      "id": "https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com/",
+      "title": "Qualcomm CAMSS patch proposes start-of-frame timestamps for capture buffers",
+      "note": "The v3 patch submitted on November 28 (KST) proposes using the counter value that the CSID latches at the start of a frame as the V4L2 buffer timestamp. The frame-sync event timestamp is outside its scope. The author’s measurements cover only the QCM2290 and IMX219 combination. For products that synchronize images with IMU samples, check whether the HAL uses this buffer timestamp and track the patch’s merge status."
+    },
+    {
+      "id": "https://android.googlesource.com/superprojects/androidx/+/8f38acc6dda2ea0297daa6e6978b8bb1275cb186",
+      "title": "CameraGraphSimulator now models request template metadata",
+      "note": "On a device, a Camera2 request template can supply default values for keys the app does not set. The simulator omitted those defaults, so simulated results could differ from device results. AndroidX populated its test templates with defaults read from the front and rear cameras of a Pixel 10 Pro. It also retains values from partial results in the final result for the same frame. Compare the target device’s default request with the simulated request. To exercise the two paths independently, check one key the test never sets and another supplied only in a partial result."
+    },
+    {
+      "id": "https://android.googlesource.com/platform/frameworks/support/+/95f787a45497b9a54579fbd1a20c6709b4e07ffc",
+      "title": "Which component reports HDR support?",
+      "note": "On the Samsung SM-F766U, CameraX VideoCapture selected HDR10+ for an HDR_UNSPECIFIED_10_BIT request. The test failed because its output used the Recorder’s list of supported profiles, which did not include HDR10+. The revised test output uses the camera’s supported dynamic ranges and resolutions. For a camera-output test, use the camera’s capabilities. For a recording test, use combinations supported by both the camera and encoder."
+    }
+  ]
+}

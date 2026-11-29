@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-alternate-href="/camera-hal-sw-newsletter/newsletters/2026-W49/index.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 W48 Camera SW Newsletter (Published W49)</title>
+  <link rel="alternate" hreflang="ko" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W49/index.html" />
+  <link rel="alternate" hreflang="en" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W49/index.html" />
+  <link rel="alternate" hreflang="x-default" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W49/index.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="description" content="Start with devices where torch or 3A requests hang and Xiaomi devices where stabilized preview stalls after a restart. Record the CameraX version used by the test app and check which fixes it contains. We found no direct changes to platform Camera2, CameraService or the HAL in the records reviewed. For November 23–29 (KST), we checked public Gerrit merge titles and changed paths in frameworks/base (Camera2 API and framework), frameworks/av (CameraService), hardware/interfaces and hardware/libhardware (HAL interfaces), system/media (metadata) and cts (compatibility tests). Access to some per-path Gitiles logs was limited. The review did not cover private vendor or SoC HAL implementations or establish which changes shipped in device images." />
+  <link rel="canonical" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W49/index.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Camera SW Newsletter" />
+  <meta property="og:title" content="2026 W48 Camera SW Newsletter (Published W49)" />
+  <meta property="og:description" content="Start with devices where torch or 3A requests hang and Xiaomi devices where stabilized preview stalls after a restart. Record the CameraX version used by the test app and check which fixes it contains. We found no direct changes to platform Camera2, CameraService or the HAL in the records reviewed. For November 23–29 (KST), we checked public Gerrit merge titles and changed paths in frameworks/base (Camera2 API and framework), frameworks/av (CameraService), hardware/interfaces and hardware/libhardware (HAL interfaces), system/media (metadata) and cts (compatibility tests). Access to some per-path Gitiles logs was limited. The review did not cover private vendor or SoC HAL implementations or establish which changes shipped in device images." />
+  <meta property="og:url" content="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W49/index.html" />
+  <meta property="og:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026 W48 Camera SW Newsletter (Published W49)" />
+  <meta name="twitter:description" content="Start with devices where torch or 3A requests hang and Xiaomi devices where stabilized preview stalls after a restart. Record the CameraX version used by the test app and check which fixes it contains. We found no direct changes to platform Camera2, CameraService or the HAL in the records reviewed. For November 23–29 (KST), we checked public Gerrit merge titles and changed paths in frameworks/base (Camera2 API and framework), frameworks/av (CameraService), hardware/interfaces and hardware/libhardware (HAL interfaces), system/media (metadata) and cts (compatibility tests). Access to some per-path Gitiles logs was limited. The review did not cover private vendor or SoC HAL implementations or establish which changes shipped in device images." />
+  <meta name="twitter:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="stylesheet" href="../../../css/styles.css" />
+  <script src="../../../assets/js/site-header.js" defer></script>
+</head>
+<body class="homepage newsletter-issue-page">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header homepage-site-header">
+    <div class="homepage-nav content-wrap">
+      <a class="site-brand homepage-brand" href="../../../en/index.html" aria-label="Camera SW Newsroom">
+        <img class="brand-logo" src="../../../assets/images/brand/HALley-logo.png" alt="" width="30" height="30">
+        <span class="brand-name">Camera SW <span class="brand-subtitle">Newsroom</span></span>
+      </a>
+      <div class="nav-links homepage-nav-links" aria-label="Primary navigation">
+        <a href="../../../en/index.html">Home</a>
+        <a href="../../../en/archive.html">Archive</a>
+        <a href="https://github.com/TTolsun/camera-hal-sw-newsletter">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="site-main article-page newsletter-main">
+    <article class="wrap issue-wrap">
+      <header class="article-header issue-hero">
+        <a class="issue-back" href="../../index.html">← Newsroom</a>
+        <div class="article-meta issue-hero-meta">
+          <span class="issue-kicker">2026.11.23 – 11.29</span>
+        </div>
+        <h1 class="issue-title"><span>2026 W48</span></h1>
+        <p class="issue-publish-badge">Published W49</p>
+        
+        <div class="tag-row issue-tags"><span class="tag">Android</span></div>
+      </header>
+
+      <section class="section issue-briefing" id="issue-briefing" tabindex="-1" aria-labelledby="issue-briefing-title">
+        <div class="issue-briefing-card">
+          <h2 id="issue-briefing-title">What the HAL team should check first this week</h2>
+          <ol class="reader-brief-items"><li>
+            <a href="#article-when-a-torch-request-hangs-check-whether-capture-results-are-still-arriving">When a torch request hangs, check whether capture results are still arriving</a> <span class="issue-story-category">AndroidX</span>
+            <p class="reader-brief-takeaway">If results keep arriving, compare the requested FLASH_MODE with the value in each result. For a 3A request, compare the relevant AE, AF or AWB mode. If callbacks stop, measure the time from the last result to request completion.</p>
+          </li><li>
+            <a href="#article-xiaomi-14t-pro-preview-can-stall-after-a-session-reopens">Xiaomi 14T Pro preview can stall after a session reopens</a> <span class="issue-story-category">AndroidX</span>
+            <p class="reader-brief-takeaway">Check whether the stall requires reusing the same Surface. Log the session ID alongside each frame number so you can tell late frames from the old session apart from frames delivered by the new one.</p>
+          </li><li>
+            <a href="#article-when-camerapipe-includes-hal-pipeline-depth-in-its-memory-budget">When CameraPipe includes HAL pipeline depth in its memory budget</a> <span class="issue-story-category">AndroidX</span>
+            <p class="reader-brief-takeaway">If a high-resolution repeating stream drops buffered frames early, compare the actual buffer allocation with CameraPipe’s estimate at the moment of eviction.</p>
+          </li></ol><details class="reader-brief-context"><summary>About this issue</summary><p class="reader-brief-intro">Start with devices where torch or 3A requests hang and Xiaomi devices where stabilized preview stalls after a restart. Record the CameraX version used by the test app and check which fixes it contains. We found no direct changes to platform Camera2, CameraService or the HAL in the records reviewed. For November 23–29 (KST), we checked public Gerrit merge titles and changed paths in frameworks/base (Camera2 API and framework), frameworks/av (CameraService), hardware/interfaces and hardware/libhardware (HAL interfaces), system/media (metadata) and cts (compatibility tests). Access to some per-path Gitiles logs was limited. The review did not cover private vendor or SoC HAL implementations or establish which changes shipped in device images.</p></details>
+        </div>
+        
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-when-a-torch-request-hangs-check-whether-capture-results-are-still-arriving" tabindex="-1" aria-labelledby="article-when-a-torch-request-hangs-check-whether-capture-results-are-still-arriving-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 1">01</span>
+          <span class="issue-story-category">AndroidX</span>
+        </div>
+        <h2 id="article-when-a-torch-request-hangs-check-whether-capture-results-are-still-arriving-title" class="article-title">When a torch request hangs, check whether capture results are still arriving</h2>
+        <p class="article-source-subtitle">CameraX / Camera2 Pipe</p>
+        <p class="article-lead">If a torch or 3A request never completes, first check whether the app is still receiving capture result callbacks.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>If results keep arriving, compare the requested FLASH_MODE with the value in each result. For a 3A request, compare the relevant AE, AF or AWB mode. If callbacks stop, measure the time from the last result to request completion.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Torch and 3A request diagnostics" loading="lazy" decoding="async">
+        </figure>
+        <p>On November 25, AndroidX added frame-count and time limits to Camera2 Pipe’s update3A(). If frames keep arriving but the results never report the requested mode, the wait can end with FRAME_LIMIT_REACHED or TIME_LIMIT_REACHED. Torch on and off requests use the same path and inherit its default limits. A separate CameraX change merged on November 24 limits how long torch on, torch off and 3A metering-region updates can wait in elapsed time. That limit still applies if the camera graph stays open but stops delivering frames.</p>
+        <h3 class="article-subheading">What to check on the device</h3>
+        <p>Run two cases. In the first, keep returning results without the requested mode. In the second, stop the result callbacks. Record when the call completes in each case. After restoring frame delivery, verify that the next torch request also completes.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android.googlesource.com/superprojects/androidx/+/2dfb96e1686336fac7ef50dcd177869a4d8b0908">Camera2 Pipe update3A change</a></li><li><a href="https://github.com/androidx/androidx/commit/75d4f1d3b49c5690d78b9cb202026420128fe98e">CameraX torch and 3A timeout change</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          <a href="#article-xiaomi-14t-pro-preview-can-stall-after-a-session-reopens" aria-label="Next article: Xiaomi 14T Pro preview can stall after a session reopens">Next article →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-xiaomi-14t-pro-preview-can-stall-after-a-session-reopens" tabindex="-1" aria-labelledby="article-xiaomi-14t-pro-preview-can-stall-after-a-session-reopens-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 2">02</span>
+          <span class="issue-story-category">AndroidX</span>
+        </div>
+        <h2 id="article-xiaomi-14t-pro-preview-can-stall-after-a-session-reopens-title" class="article-title">Xiaomi 14T Pro preview can stall after a session reopens</h2>
+        <p class="article-source-subtitle">CameraX / Camera2 Pipe</p>
+        <p class="article-lead">On the Xiaomi 14T Pro and Redmi K70 Ultra, stopping and restarting a stabilized preview can leave the next session without frames.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>Check whether the stall requires reusing the same Surface. Log the session ID alongside each frame number so you can tell late frames from the old session apart from frames delivered by the new one.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Preview session checks on the Xiaomi 14T Pro" loading="lazy" decoding="async">
+        </figure>
+        <p>On the Xiaomi 14T Pro and Redmi K70 Ultra, reusing the same stabilized preview Surface after stopping a session could trigger a burst of ERROR_CAMERA_REQUEST errors. The next session could then stop delivering frames. AndroidX now skips stopRepeating() and abortCaptures() when stopping a session on these devices. Work on the session shutdown sequence is still open.</p>
+        <p>A separate change that week updated UseCaseCombinationTest. During teardown, it waits up to 5 seconds for outstanding frames to drain, then checks for 2 consecutive seconds with no frames. In the stop-and-reopen test, it allows up to 15 seconds for 10 frames to arrive. These limits are pass criteria for this AndroidX test.</p>
+        <h3 class="article-subheading">What to check on the device</h3>
+        <p>Compare reopening with the same Surface against reopening with a new one. Attribute each frame to its session before counting it as evidence that preview has resumed.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://github.com/androidx/androidx/commit/99d24a0ce3ef87d71a96338559b9c190f3d4285d">AndroidX workaround for Xiaomi devices</a></li><li><a href="https://android.googlesource.com/platform/frameworks/support/+/9f78b3400f8fd9e89e92061ca06c588ba5e6c89e">Session teardown and reopen test change</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          <a href="#article-when-a-torch-request-hangs-check-whether-capture-results-are-still-arriving" aria-label="Previous article: When a torch request hangs, check whether capture results are still arriving">← Previous article</a>
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          <a href="#article-when-camerapipe-includes-hal-pipeline-depth-in-its-memory-budget" aria-label="Next article: When CameraPipe includes HAL pipeline depth in its memory budget">Next article →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-when-camerapipe-includes-hal-pipeline-depth-in-its-memory-budget" tabindex="-1" aria-labelledby="article-when-camerapipe-includes-hal-pipeline-depth-in-its-memory-budget-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 3">03</span>
+          <span class="issue-story-category">AndroidX</span>
+        </div>
+        <h2 id="article-when-camerapipe-includes-hal-pipeline-depth-in-its-memory-budget-title" class="article-title">When CameraPipe includes HAL pipeline depth in its memory budget</h2>
+        <p class="article-source-subtitle">CameraX / Camera2 Pipe</p>
+        <p class="article-lead">CameraPipe can evict buffered frames too early if the headroom it budgets for pipeline depth exceeds what the HAL actually reserves.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>If a high-resolution repeating stream drops buffered frames early, compare the actual buffer allocation with CameraPipe’s estimate at the moment of eviction.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="CameraPipe stream memory budget and HAL pipeline depth" loading="lazy" decoding="async">
+        </figure>
+        <p>When CameraPipe estimates memory use for a large repeating stream, it sets aside headroom based on HAL pipeline depth. If the HAL does not reserve that many buffers for the stream, CameraPipe can overestimate memory use and evict buffered frames too soon under memory pressure. AndroidX added ImageSourceConfig.enablePipelineMemoryReservation, which defaults to true. Turning it off for such a stream removes the pipeline-depth margin from the estimate. The calculation also skips external Surface streams without a CameraPipe-managed ImageSource.</p>
+        <h3 class="article-subheading">What to check on the device</h3>
+        <p>For a high-resolution repeating stream, log the actual buffer allocation, CameraPipe’s estimated requirement and the time of each eviction. Check whether the estimate exceeded the allocation at that point before deciding whether to disable the option.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://github.com/androidx/androidx/commit/5688b18563dd36a1b211d4a2cae8138109f36096">AndroidX memory budget change</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          <a href="#article-xiaomi-14t-pro-preview-can-stall-after-a-session-reopens" aria-label="Previous article: Xiaomi 14T Pro preview can stall after a session reopens">← Previous article</a>
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          
+        </nav>
+      </section>
+
+      <section class="section issue-reference-articles" aria-labelledby="issue-reference-articles-title">
+        <h2 id="issue-reference-articles-title">Further reading</h2>
+        <ul class="reference-articles-list"><li><a href="https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com/">Qualcomm CAMSS patch proposes start-of-frame timestamps for capture buffers</a><span class="reference-meta">linux-media (2026-11-28) · The v3 patch submitted on November 28 (KST) proposes using the counter value that the CSID latches at the start of a frame as the V4L2 buffer timestamp. The frame-sync event timestamp is outside its scope. The author’s measurements cover only the QCM2290 and IMX219 combination. For products that synchronize images with IMU samples, check whether the HAL uses this buffer timestamp and track the patch’s merge status.</span></li><li><a href="https://android.googlesource.com/superprojects/androidx/+/8f38acc6dda2ea0297daa6e6978b8bb1275cb186">CameraGraphSimulator now models request template metadata</a><span class="reference-meta">AndroidX (2026-11-25) · On a device, a Camera2 request template can supply default values for keys the app does not set. The simulator omitted those defaults, so simulated results could differ from device results. AndroidX populated its test templates with defaults read from the front and rear cameras of a Pixel 10 Pro. It also retains values from partial results in the final result for the same frame. Compare the target device’s default request with the simulated request. To exercise the two paths independently, check one key the test never sets and another supplied only in a partial result.</span></li><li><a href="https://android.googlesource.com/platform/frameworks/support/+/95f787a45497b9a54579fbd1a20c6709b4e07ffc">Which component reports HDR support?</a><span class="reference-meta">AndroidX (2026-11-27) · On the Samsung SM-F766U, CameraX VideoCapture selected HDR10+ for an HDR_UNSPECIFIED_10_BIT request. The test failed because its output used the Recorder’s list of supported profiles, which did not include HDR10+. The revised test output uses the camera’s supported dynamic ranges and resolutions. For a camera-output test, use the camera’s capabilities. For a recording test, use combinations supported by both the camera and encoder.</span></li></ul>
+      </section>
+
+      <section class="section issue-references" aria-labelledby="issue-references-title">
+        <h2 id="issue-references-title">References</h2>
+        <div class="reference-list"><ul><li><a href="https://android.googlesource.com/superprojects/androidx/+/2dfb96e1686336fac7ef50dcd177869a4d8b0908">Camera2 Pipe update3A change</a></li><li><a href="https://github.com/androidx/androidx/commit/75d4f1d3b49c5690d78b9cb202026420128fe98e">CameraX torch and 3A timeout change</a></li><li><a href="https://github.com/androidx/androidx/commit/99d24a0ce3ef87d71a96338559b9c190f3d4285d">AndroidX workaround for Xiaomi devices</a></li><li><a href="https://android.googlesource.com/platform/frameworks/support/+/9f78b3400f8fd9e89e92061ca06c588ba5e6c89e">Session teardown and reopen test change</a></li><li><a href="https://github.com/androidx/androidx/commit/5688b18563dd36a1b211d4a2cae8138109f36096">AndroidX memory budget change</a></li><li><a href="https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com/">linux-media v3 patch submission</a> — <a href="https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com/T/#t">Full patch series</a></li><li><a href="https://android.googlesource.com/superprojects/androidx/+/8f38acc6dda2ea0297daa6e6978b8bb1275cb186">CameraGraphSimulator now models request template metadata</a></li><li><a href="https://android.googlesource.com/platform/frameworks/support/+/95f787a45497b9a54579fbd1a20c6709b4e07ffc">Which component reports HDR support?</a></li><li><a href="https://android-review.googlesource.com/">AOSP public Gerrit</a></li></ul></div>
+      </section>
+
+      <nav class="issue-footer-navigation" aria-label="Issue navigation">
+        <a href="../../index.html">← Back to newsroom</a>
+        <span aria-hidden="true">·</span>
+        <a href="../../archive.html">View all issues →</a>
+      </nav>
+
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="content-wrap footer-inner">
+      <div class="footer-cols">
+        <div class="footer-col">
+          <span class="footer-col-title">Newsletter</span>
+          <a class="footer-link" href="../../../en/index.html">Home</a>
+          <a class="footer-link" href="../../../en/archive.html">Archive</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Topics</span>
+          <span class="footer-note">Camera HAL · Android</span>
+          <span class="footer-note">Driver · Image Processing</span>
+          <span class="footer-note">AI · SoC Platform · C++</span>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Resources</span>
+          <a class="footer-link" href="../../../learning/ai-engineering/index.html">AI Engineering Lab</a>
+          <a class="footer-link" href="https://github.com/TTolsun/camera-hal-sw-newsletter">GitHub</a>
+          <span class="footer-note">RSS (coming soon)</span>
+          <span class="footer-note">Editorial policy (coming soon)</span>
+        </div>
+      </div>
+      <div class="footer-legal"><small>© 2026 Camera SW Newsletter · Collected by the Gemini newsroom, reviewed and published by people.</small></div>
+    </div>
+  </footer>
+</body>
+</html>

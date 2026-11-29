@@ -58,6 +58,22 @@ test('translate has its own model group, environment override and flash-lite fal
   assert.equal(readRuntimeConfig({ NEWSROOM_TRANSLATE_MODEL: 'manual-model' }).llmStageModels.translate, 'manual-model');
 });
 
+test('issue-level reference titles can be translated without changing reference URLs', t => {
+  const { target, overlay } = sample(t);
+  const url = 'https://example.com/standalone-reference';
+  target.issue.references.push({ url, title: '공식 변경 기록' });
+  const sourceText = JSON.stringify(target.issue);
+  const input = translationInput(target.issue, sourceText);
+  overlay.source_hash = input.source_hash;
+  assert.deepEqual(input.reference_titles, { [url]: '공식 변경 기록' });
+  assert.throws(() => translationChecks(target.issue, overlay, sourceText), /Missing translation/);
+  overlay.reference_titles = { [url]: 'Official change record' };
+  const { issue } = translationChecks(target.issue, overlay, sourceText);
+  assert.deepEqual(issue.references.at(-1), { url, title: 'Official change record' });
+  overlay.reference_titles['https://example.com/other'] = 'Different URL';
+  assert.throws(() => translationChecks(target.issue, overlay, sourceText), /cannot override/);
+});
+
 test('projection uses published URL identities and excludes evidence/media metadata', t => {
   const { target, overlay } = sample(t);
   const input = translationInput(target.issue, target.sourceText);
