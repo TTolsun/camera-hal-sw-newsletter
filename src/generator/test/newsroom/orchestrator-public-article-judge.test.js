@@ -348,6 +348,8 @@ test('judge-triggered repair receives only documents bound to its existing secti
   });
   const sourceInput = repairInput.split('Section-bound source documents for repair (review suggestions are not evidence) JSON:\n')[1].split('\n\n')[0];
   assert.deepEqual(JSON.parse(sourceInput), [{ section_index: 0, source_documents: [document] }]);
+  const { technicalEvidencePrecisionPrompt } = require('../../reporter/technical-briefing-contract');
+  assert.ok(repairInput.includes(technicalEvidencePrecisionPrompt()));
   assert.doesNotMatch(repairInput, /UNRELATED_SOURCE/);
   assert.deepEqual(articleCapsuleReport, before);
   assert.deepEqual(result.sections.map(section => section.sources), editor.sections.map(section => section.sources));

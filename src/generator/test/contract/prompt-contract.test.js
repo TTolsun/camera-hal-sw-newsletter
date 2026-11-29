@@ -30,10 +30,11 @@ test('technical briefing guidance reaches writing stages while preserving source
 });
 
 test('writing and review share the same public technical briefing requirements', () => {
-  const { technicalBriefingContractPrompt } = require('../../reporter/technical-briefing-contract');
+  const { technicalBriefingContractPrompt, technicalEvidencePrecisionPrompt } = require('../../reporter/technical-briefing-contract');
   for (const build of [editorSystemPrompt, editorCompletionSystemPrompt, editorRepairPatchSystemPrompt,
     factCheckSystemPrompt, factCheckRepairSystemPrompt, factCheckCompletionSystemPrompt]) {
     assert.ok(build().includes(technicalBriefingContractPrompt()));
+    assert.ok(build().includes(technicalEvidencePrecisionPrompt()));
   }
 });
 

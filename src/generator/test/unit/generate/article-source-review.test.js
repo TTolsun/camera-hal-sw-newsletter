@@ -49,15 +49,23 @@ test('legacy public paragraphs remain reviewable without leaking their QA', () =
 });
 
 test('unsupported public state or effect verdicts block even when omission arrays are empty', async () => {
+  const { technicalEvidencePrecisionPrompt } = require('../../../reporter/technical-briefing-contract');
+  const issue = structuredClone(editor);
+  issue.sections[0].public_article.camera_hal_takeaway = 'Check the observation before inferring a cause.';
   for (const reason of ['Review mail does not establish current merge status',
     'Vendor benchmark does not establish the proposed C++ workflow effect']) {
     const rejected = { ...verdict(false), reason };
-    const result = await reviewArticleSources(editor, capsules, { article_quality: [verdict()] },
+    const result = await reviewArticleSources(issue, capsules, { article_quality: [verdict()] },
       async (system, prompt) => {
         assert.match(system, /최소 대조 예시 1/);
         assert.match(system, /최소 대조 예시 2/);
         assert.match(system, /source에 없는 항목을 material_omissions로 만들지/);
         assert.doesNotMatch(prompt, /internal claims/);
+        assert.ok(system.includes(technicalEvidencePrecisionPrompt()));
+        assert.match(system, /제목·리드·요지에 독립적으로 쓰인 효과도 원문과 대조/);
+        assert.match(prompt, /Actual conditions/);
+        assert.match(prompt, /0:camera_hal_takeaway:0/);
+        assert.match(prompt, /Check the observation before inferring a cause/);
         return { article_quality: [rejected] };
       });
     assert.equal(result.article_quality[0].publishable, false);

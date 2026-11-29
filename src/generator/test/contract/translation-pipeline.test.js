@@ -128,6 +128,9 @@ test('one failed response is retried once with check feedback and stage telemetr
     assert.match(system, /unmerged/);
     assert.match(system, /plain English in headline, lead, and camera_hal_takeaway/);
     assert.match(system, /support conditions, exceptions, uncertainty/);
+    assert.match(system, /Compare each English headline, lead, body paragraph, and why_it_matters separately/);
+    assert.match(system, /Do not introduce an extra effect in why_it_matters/);
+    if (calls === 0) assert.equal(JSON.parse(prompt).display_text.sections[0].why_it_matters, 'IPU6 동작을 확인하세요.');
     const { readableProsePrompt } = require('../../reporter/readable-prose-prompt');
     assert.ok(system.includes(readableProsePrompt()));
     assert.match(system, /full English body/);
