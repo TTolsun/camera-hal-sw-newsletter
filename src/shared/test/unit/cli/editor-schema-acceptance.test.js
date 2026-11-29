@@ -96,6 +96,25 @@ test('called with only an environment, the probe measures the routed editor mode
   assert.deepEqual(seen, configuredModelsForGroup(testConfig(), LLM_STAGES.EDITOR.modelGroup));
 });
 
+test('the probe can target only Gemini 3.5 Flash-Lite through the CLI environment', async () => {
+  const model = 'gemini-3.5-flash-lite';
+  const provider = fakeProvider({ buildRequest: geminiProvider.buildRequest });
+  let request;
+  provider.execute = async args => {
+    request = args.request;
+    return { text: '{}' };
+  };
+
+  const results = await probeSchemaAcceptance({
+    provider,
+    env: { NEWSROOM_EDITOR_MODEL: model, LLM_FALLBACK_MODELS: model }
+  });
+
+  assert.deepEqual(results, [{ model, accepted: true, reason: '' }]);
+  assert.equal(request.model, model);
+  assert.deepEqual(request.config.thinkingConfig, { thinkingLevel: 'MEDIUM' });
+});
+
 test('the default schema is the editor schema the pipeline actually uses', async () => {
   const seen = [];
   const provider = fakeProvider({
@@ -150,7 +169,8 @@ test('a 200 response that is not usable JSON does not count as acceptance', asyn
 
   // 프로덕션은 텍스트 추출 + JSON 파싱까지 통과해야 성공으로 본다. 예외가 안 났다는 것만으로
   // 수용 처리하면 프로덕션이 못 쓰는 스키마가 초록불을 받는다.
-  assert.notEqual(results[0].accepted, true);
+  assert.equal(results[0].accepted, null);
+  assert.equal(summarizeAcceptance(results).ok, false);
 });
 
 test('a model that rejects the schema is recorded with the provider reason', async () => {

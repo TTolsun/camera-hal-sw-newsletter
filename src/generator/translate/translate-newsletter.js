@@ -140,10 +140,23 @@ function tableCell(value) {
 }
 
 async function translateNewsletter(root, target, options = {}) {
-  const result = await translateIssue(target, options);
-  if (fs.readFileSync(target.sourcePath, 'utf8') !== target.sourceText) throw new Error('Translation source changed during generation');
   const llm = require('../../shared/llm/llm-client');
-  const report = llm.buildCostReport({ date: target.issue.date, calls: llm.getLlmCostCalls() });
+  const callOffset = llm.getLlmCostCalls().length;
+  let result;
+  let report;
+  try {
+    result = await translateIssue(target, options);
+    if (fs.readFileSync(target.sourcePath, 'utf8') !== target.sourceText) throw new Error('Translation source changed during generation');
+  } finally {
+    const calls = llm.getLlmCostCalls().slice(callOffset).filter(call => call.stage_id === 'translate');
+    report = llm.buildCostReport({ date: target.issue.date, calls });
+    if (options.debugDir) {
+      fs.mkdirSync(options.debugDir, { recursive: true });
+      fs.writeFileSync(path.join(options.debugDir, 'translation-cost-report.json'), JSON.stringify({
+        ...report, weekly_key: target.key, source_hash: target.sourceHash
+      }, null, 2) + '\n', 'utf8');
+    }
+  }
   const cost = llm.buildCostReportMarkdown(report);
   fs.writeFileSync(path.join(target.dir, 'translation.en.json'), `${JSON.stringify(result.overlay, null, 2)}\n`, 'utf8');
   writeEnglishEditions(root, [target.key]);
