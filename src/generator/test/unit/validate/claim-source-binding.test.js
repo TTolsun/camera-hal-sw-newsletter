@@ -83,6 +83,62 @@ test('framework evidence advertises its claim boundary while direct HAL misclass
   assert.equal(direct.supports_direct_hal_contract, true);
 });
 
+test('revision-pinned CameraX quirk evidence cannot alone support a normative HAL contract classification', () => {
+  const url = 'https://android-review.googlesource.com/c/platform/frameworks/support/+/123';
+  const halUrl = 'https://example.com/hardware/ICameraDeviceSession.aidl';
+  const revision = 'a'.repeat(40);
+  const implementation = 'camera/camera-test/src/main/java/androidx/camera/test/quirk/ExampleQuirk.kt';
+  const testPath = 'camera/camera-test/src/test/java/androidx/camera/test/quirk/ExampleQuirkTest.kt';
+  const symptom = 'The author observed a vendor HAL hang during the camera request.';
+  const primaryId = 'source-body:quirk';
+  const metadata = { change_number: 123, project: 'platform/frameworks/support', status: 'MERGED',
+    revision, files: [implementation, testPath] };
+  const primary = { url, evidence_id: primaryId, revision, truncated: false, part: 1, parts: 1,
+    text: `Official Gerrit metadata (UTC timestamps):\n${JSON.stringify(metadata, null, 2)}\n\nComplete revision patch (commit message and diff):\nFrom ${revision} synthetic\n${symptom}\n` +
+      metadata.files.map(file => `diff --git a/${file} b/${file}\n+Synthetic change\n`).join('') };
+  const candidate = { url, gerrit_commit_sha: revision, summary: symptom,
+    article_source_reading: { status: 'read', documents: [primary] },
+    source_extraction: { evidence_blocks: [primary] },
+    linked_evidence: [
+      { evidence_id: 'independent:mention', url: halUrl, fetch_status: 'resolved', source_text: 'See ICameraDeviceSession.aidl for the vendor HAL.' },
+      { evidence_id: 'independent:normative', url: halUrl, fetch_status: 'resolved',
+        source_text: 'The Camera HAL API contract requires a stream status response to configuration requests.' }
+    ] };
+  const flags = Object.fromEntries(buildAllowedClaimEvidence(candidate).map(item => [item.evidence_id, item.supports_direct_hal_contract]));
+  assert.equal(flags[primaryId], false);
+  assert.equal(flags['independent:mention'], false);
+  assert.equal(flags['independent:normative'], true);
+  assert.ok(Object.entries(flags).some(([id, supported]) => id.includes('source-summary') && supported === false));
+
+  const verify = ({ impact = 'direct_hal_contract', evidenceIds = [primaryId], sourceUrls = [url], fact = symptom } = {}) =>
+    validateArticleClaims({
+      candidate, strict: true,
+      section: {
+        sources: [{ url }], article_sections: { verified_facts: [fact] },
+        claims: [{ claim_id: 'synthetic-fact', claim_type: 'fact', text: fact, impact_level: impact,
+          evidence_ids: evidenceIds, source_urls: sourceUrls }]
+      }
+    }).claim_results[0];
+  assert.ok(verify().issues.some(issue => issue.reason_code === 'direct_hal_claim_without_direct_evidence' &&
+    issue.claim_id === 'synthetic-fact' && issue.field === 'impact_level'));
+  assert.equal(verify({ impact: 'app_api_or_framework_adjacent' }).bound, true);
+  assert.ok(verify({ evidenceIds: [primaryId, 'independent:mention'], sourceUrls: [url, halUrl] }).issues.some(issue =>
+    issue.reason_code === 'direct_hal_claim_without_direct_evidence'));
+  assert.equal(verify({
+    evidenceIds: ['independent:normative'], sourceUrls: [halUrl],
+    fact: candidate.linked_evidence[1].source_text
+  }).bound, true);
+
+  for (const changed of [
+    { ...primary, text: primary.text.replace('diff --git a/' + implementation, 'diff --git a/elsewhere') },
+    { ...primary, truncated: true },
+    { ...primary, parts: 2 }
+  ]) {
+    const outsideScope = { ...candidate, article_source_reading: { status: 'read', documents: [changed] } };
+    assert.equal(buildAllowedClaimEvidence(outsideScope).find(item => item.evidence_id === primaryId).supports_direct_hal_contract, true);
+  }
+});
+
 function candidate(overrides = {}) {
   return {
     title: 'CameraX release notes',

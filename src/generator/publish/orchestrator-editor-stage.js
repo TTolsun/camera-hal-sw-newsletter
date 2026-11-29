@@ -56,7 +56,8 @@ const { warnResolvedImageFallbacks } = require('./orchestrator-image-warnings');
 const { writeCanonicalReviewArtifacts } = require('./orchestrator-artifact-writers');
 const { generationRunState } = require('./orchestrator-run-state');
 const { editorFacingEditorialPlan } = require('./orchestrator-editorial-plan-stage');
-const { withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT } = require('../reporter/primary-reading-provenance');
+const { EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT } = require('../reporter/primary-reading-provenance');
+const { withEditorGerritEvidence, GERRIT_EVIDENCE_WRITING_PROMPT } = require('../reporter/gerrit-patch-evidence');
 
 async function runEditorStage({
   date,
@@ -82,7 +83,7 @@ async function runEditorStage({
   retryHistory,
   root
 }) {
-  const articleInput = withEditorPrimarySourceBoundaries(
+  const articleInput = withEditorGerritEvidence(
     selectedReporterCapsules(date, reporter, articleCapsuleReport, { seedEvidencePack }), reporter.candidates);
   const editorDraft = await callLlmJson(
     editorStage,
@@ -96,6 +97,7 @@ async function runEditorStage({
       editorRetryContract ? `Editor retry output contract JSON:\n${JSON.stringify(editorRetryContract, null, 2)}` : '',
       `Primary selected article capsule JSON:\n${JSON.stringify(articleInput, null, 2)}`,
       EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT,
+      articleInput.candidates.some(candidate => candidate.gerrit_patch_evidence) ? GERRIT_EVIDENCE_WRITING_PROMPT : '',
       `Background context JSON:\n${JSON.stringify(backgroundContextReport, null, 2)}`,
       // #700: editorial plan은 필수 단계라 여기 도달하면 항상 존재한다. coverage 권한 신호
       // (coverage_decision/impact_level)는 editorFacingEditorialPlan이 빼므로 editor가 선택된 기사를

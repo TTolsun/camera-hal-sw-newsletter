@@ -34,7 +34,7 @@ function bindPrimaryReadingNotes(section, candidate = {}) {
   return [...scopedNotes, `Source URL: ${document.url}`, ...documents.map(doc => `Evidence ID: ${doc.evidence_id}`)];
 }
 
-function editorPrimarySourceBoundary(candidate) {
+function boundGerritRevision(candidate) {
   const reading = candidate.article_source_reading;
   if (reading?.status !== 'read' || !Array.isArray(reading.documents) || !candidate.url) return null;
   let target;
@@ -56,14 +56,41 @@ function editorPrimarySourceBoundary(candidate) {
   const { metadata } = header;
   if (String(metadata?.change_number) !== target.number || metadata.project !== target.project ||
       metadata.revision !== first.revision || !['NEW', 'MERGED', 'ABANDONED'].includes(metadata.status)) return null;
+  return { metadata, documents, diffOmitted: header.diffOmitted };
+}
+
+const CAMERAX_QUIRK_PATH = /^camera\/camera-[a-z\d-]+\/src\/(main|test|androidTest)\/(?:java|kotlin)\/androidx\/camera\/(?:[\w-]+\/)*quirk\/[\w-]+Quirk(?:Test)?\.(?:kt|java)$/;
+
+function isBoundCameraXQuirkPatch(candidate) {
+  if (!candidate.gerrit_commit_sha) return false;
+  const bound = boundGerritRevision(candidate);
+  if (!bound || bound.diffOmitted || bound.metadata.project !== 'platform/frameworks/support') return false;
+  const files = ensureArray(bound.metadata.files);
+  const scopes = files.map(file => CAMERAX_QUIRK_PATH.exec(file)?.[1]);
+  if (scopes.includes(undefined) || !scopes.includes('main') || !scopes.some(scope => scope !== 'main')) return false;
+
+  const body = bound.documents.map(doc => doc.text).join('');
+  if (!body.includes(`\nFrom ${bound.metadata.revision} `)) return false;
+  const diffPaths = [...body.matchAll(/^diff --git (.*)$/gm)].map(([, line]) => {
+    const match = /^a\/(\S+) b\/(\S+)$/.exec(line);
+    return match && match[1] === match[2] ? match[1] : null;
+  });
+  return diffPaths.length === files.length && new Set(diffPaths).size === files.length &&
+    diffPaths.every(file => files.includes(file));
+}
+
+function editorPrimarySourceBoundary(candidate) {
+  const bound = boundGerritRevision(candidate);
+  if (!bound) return null;
+  const { metadata, documents, diffOmitted } = bound;
   return {
     source_url: candidate.url,
-    evidence_ids: evidenceIds,
-    revision: first.revision,
+    evidence_ids: documents.map(doc => doc.evidence_id),
+    revision: metadata.revision,
     status: metadata.status,
     ...(metadata.status === 'MERGED' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(metadata.submitted)
       ? { submitted_utc: metadata.submitted } : {}),
-    reading_scope: first.diff_omitted ? 'commit_message_and_file_list' : 'commit_message_and_diff',
+    reading_scope: diffOmitted ? 'commit_message_and_file_list' : 'commit_message_and_diff',
     ...(candidate.linked_evidence_summary?.has_unresolved_evidence === true ? { linked_evidence_unresolved: true } : {})
   };
 }
@@ -104,5 +131,5 @@ function withEditorPrimarySourceBoundaries(input, candidates) {
 
 module.exports = {
   bindPrimaryReadingNotes, editorPrimarySourceBoundary, normalizePrimaryGerritMergeFacts,
-  withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT
+  withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT, isBoundCameraXQuirkPatch
 };

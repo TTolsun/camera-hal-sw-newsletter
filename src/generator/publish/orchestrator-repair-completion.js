@@ -95,6 +95,7 @@ const {
   buildCompletionExclusionContext
 } = require('./orchestrator-completion');
 const { callLlmJson } = require('./orchestrator-llm-instrumentation');
+const { withEditorGerritEvidence, GERRIT_EVIDENCE_WRITING_PROMPT } = require('../reporter/gerrit-patch-evidence');
 const { runQualityGateAndPersist } = require('./orchestrator-quality-gate-runner');
 const {
   validatePublicArticleJudgeOrRepair
@@ -351,10 +352,15 @@ async function runRepairAndCompletionPasses({
               }
               : {})
           }));
+        const patchInput = withEditorGerritEvidence(
+          reviewReporterCapsules(date, reporter, articleCapsuleReport, editor, { seedEvidencePack }), reporter.candidates);
+        const patchPrompt = [editorRepairPatchSystemPrompt(),
+          patchInput.candidates.some(candidate => candidate.gerrit_patch_evidence) ? GERRIT_EVIDENCE_WRITING_PROMPT : ''
+        ].filter(Boolean).join('\n');
         const patchResponse = await callLlmJson(
           repairStage,
-          editorRepairPatchSystemPrompt(),
-          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nCurrent draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(reviewReporterCapsules(date, reporter, articleCapsuleReport, editor, { seedEvidencePack }), null, 2)}\n\nCurrent fact-check JSON:\n${JSON.stringify(factCheck, null, 2)}\n\nCurrent quality deductions JSON:\n${JSON.stringify(ensureArray(qualityReport?.deductions), null, 2)}`,
+          patchPrompt,
+          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nCurrent draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(patchInput, null, 2)}\n\nCurrent fact-check JSON:\n${JSON.stringify(factCheck, null, 2)}\n\nCurrent quality deductions JSON:\n${JSON.stringify(ensureArray(qualityReport?.deductions), null, 2)}`,
           editorRepairPatchSchema
         );
         const patches = ensureArray(patchResponse && patchResponse.patches);

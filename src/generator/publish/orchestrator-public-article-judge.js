@@ -27,7 +27,8 @@ const {
   publicArticleJudgeArtifactScope
 } = require('./orchestrator-judge-helpers');
 const { reviewReporterCapsules } = require('./orchestrator-reporter-normalize');
-const { withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT } = require('../reporter/primary-reading-provenance');
+const { EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT } = require('../reporter/primary-reading-provenance');
+const { withEditorGerritEvidence, GERRIT_EVIDENCE_WRITING_PROMPT } = require('../reporter/gerrit-patch-evidence');
 const { technicalEvidencePrecisionPrompt } = require('../reporter/technical-briefing-contract');
 const { sourceReviewInput } = require('../quality/article-source-review');
 const { DERIVED_STAGE_KINDS, derivedStageRun } = require('../../shared/llm/stage-catalog');
@@ -44,7 +45,7 @@ async function repairEditorSemanticWithLlm({
   validationError
 }, { callLlmJson }) {
   const beforeSectionCount = ensureArray(invalidEditor?.sections).length;
-  const sourceInput = withEditorPrimarySourceBoundaries(
+  const sourceInput = withEditorGerritEvidence(
     reviewReporterCapsules(date, reporter || { candidates: [] }, articleCapsuleReport, invalidEditor, { seedEvidencePack }),
     reporter?.candidates);
   return callLlmJson(
@@ -65,6 +66,7 @@ async function repairEditorSemanticWithLlm({
       'sections.hal_signal_capsule failure는 validation error가 가리킨 각 section에 why_now, reader_owners, check_within_2_weeks, impact_axes, do_not_overstate key를 모두 가진 hal_signal_capsule을 채우세요. 제공된 capsule metadata와 해당 article evidence 범위 안에서 다섯 key를 전부 빈 값 없이 작성하고, 다른 field는 바꾸지 마세요.',
       'sections.claims failure는 source-backed article_sections.verified_facts[]의 각 항목마다 matching claim_type=fact claim이 있도록 claims를 추가하거나 조정하세요. (confirmed_facts / evidence_summary는 claim 바인딩 대상이 아닙니다.)',
       'validation error JSON의 details.issues[].uncovered_facts[](article_index/field/text)와 deterministic_repair_failure_reason_codes를 먼저 읽고, 그 verified_fact에만 정확히 대응하는 claim_type=fact claim을 추가하세요. 목록에 없는 fact나 section은 건드리지 말고, 새 fact·evidence_id·source URL은 만들지 마세요.',
+      'sections.claims의 direct_hal_claim_without_direct_evidence 오류가 claim_id와 field=impact_level을 가리키면, 원문이 문장 자체를 뒷받침하는 경우 그 claim의 impact_level만 실제 계층으로 교정하세요. 프레임워크 우회나 기기 증상을 설명한 문장, 근거 ID, 출처와 다른 claim은 그대로 두세요. 근거 없는 계약 변경 주장을 분류만 바꾸어 남기지 마세요.',
       'Claim repair에는 허용된 claim_type과 impact_level 값만 사용하세요. 직접 HAL contract를 뒷받침하는 근거가 없으면 CameraX/adaptive UI impact는 app_api_or_framework_adjacent로 매핑하세요.',
       'briefing failure는 briefing을 정확히 3개 item으로 고치고 draft의 나머지는 보존하세요.',
       'sections.identifier_notation failure는 details.issues[].field가 가리킨 산문에서 observed 표기를 expected 원문 표기로 복원하세요. 사실 필드와 source 제목을 수정해 검사를 피하지 말고, 기사 수·순서·출처와 나머지 문장은 보존하세요.',
@@ -79,6 +81,7 @@ async function repairEditorSemanticWithLlm({
       lockedContext,
       `Current draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(sourceInput, null, 2)}`,
       '아래 기준은 validation error가 지목한 필드를 수정할 때만 적용하세요. ' + EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT,
+      sourceInput.candidates.some(candidate => candidate.gerrit_patch_evidence) ? GERRIT_EVIDENCE_WRITING_PROMPT : '',
       technicalEvidencePrecisionPrompt(),
       `Editor semantic validation error JSON:\n${JSON.stringify(validationError, null, 2)}`,
       `Invalid editor draft JSON:\n${JSON.stringify(invalidEditor, null, 2)}`,

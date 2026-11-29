@@ -21,6 +21,98 @@ test('source review isolates public prose from candidate summaries and internal 
   assert.match(JSON.stringify(input), /Actual conditions/);
 });
 
+function gerritReviewFixture() {
+  const url = 'https://android-review.googlesource.com/c/platform/example/+/123';
+  const revision = 'a'.repeat(40);
+  const document = { url, revision, truncated: false, parts: 2 };
+  const first = [
+    'Official Gerrit metadata (UTC timestamps):',
+    JSON.stringify({ change_number: 123, project: 'platform/example', revision, status: 'NEW' }, null, 2),
+    '', 'Complete revision patch (commit message and diff):',
+    'diff --git a/Controller.kt b/Controller.kt', '@@ -1,2 +1,2 @@',
+    '-    warn("old diagnostic")', '+    warn("new diagnostic")', '     return FAIL', ''
+  ].join('\n');
+  const second = [
+    'diff --git a/src/test/ControllerTest.kt b/src/test/ControllerTest.kt', '@@ -1,1 +1,2 @@',
+    '     assertEquals(FAIL, result)', '+    assertTrue(warnings.isNotEmpty())'
+  ].join('\n');
+  const candidate = { url, gerrit_commit_sha: revision, article_source_reading: { status: 'read', documents: [
+    { ...document, part: 1, evidence_id: 'source-body:implementation', text: first },
+    { ...document, part: 2, evidence_id: 'source-body:tests', text: second }
+  ] } };
+  const issue = { sections: [{ ...editor.sections[0], source_candidate_url: url, sources: [{ url }] }] };
+  return { issue, candidate, report: { selected_capsules: [candidate] } };
+}
+
+test('the Gerrit review samples named diff sides and tests without dropping source documents', () => {
+  const { issue, candidate, report } = gerritReviewFixture();
+  const [input] = sourceReviewInput(issue, report);
+  assert.deepEqual(input.source_documents, candidate.article_source_reading.documents);
+  assert.match(input.gerrit_patch_evidence.scope, /Selected lines only/);
+  for (const [pattern, expected] of [
+    [/old diagnostic/, ['source-body:implementation', 'deletion', false]],
+    [/new diagnostic/, ['source-body:implementation', 'addition', false]],
+    [/return FAIL/, ['source-body:implementation', 'context', false]],
+    [/assertTrue/, ['source-body:tests', 'addition', true]]
+  ]) {
+    const row = input.gerrit_patch_evidence.lines.find(line => pattern.test(line.text));
+    assert.deepEqual([row.evidence_id, row.kind, Boolean(row.test_assertion)], expected);
+    const original = input.source_documents.find(doc => doc.evidence_id === row.evidence_id);
+    assert.equal(original.text.split('\n')[row.line - 1], row.text);
+  }
+  candidate.article_source_reading.documents.pop();
+  const [partial] = sourceReviewInput(issue, report);
+  assert.equal(partial.gerrit_patch_evidence, undefined);
+  assert.equal(partial.source_documents.length, 1);
+});
+
+test('editor source projection tolerates an absent reporter and ignores unmatched capsule receipts', () => {
+  const { withEditorGerritEvidence } = require('../../../reporter/gerrit-patch-evidence');
+  const { candidate } = gerritReviewFixture();
+  const input = { candidates: [{ ...candidate, primary_source_boundary: { evidence_ids: ['unverified'] } }] };
+  assert.deepEqual(withEditorGerritEvidence(input), input);
+  assert.deepEqual(withEditorGerritEvidence(input, [{ ...candidate, url: 'https://example.com/other' }]), input);
+  const [output] = withEditorGerritEvidence(input, [candidate]).candidates;
+  assert.ok(output.gerrit_patch_evidence);
+  assert.deepEqual(output.article_source_reading, candidate.article_source_reading);
+});
+
+test('Gerrit reviews verify the claimed source fragment and allow genuinely absent diagnostics', async () => {
+  const { issue, candidate, report } = gerritReviewFixture();
+  candidate.article_source_reading.documents[0].text += '\nA note repeats old diagnostic verbatim.';
+  const [input] = sourceReviewInput(issue, report);
+  const known = input.gerrit_patch_evidence.lines.find(line => /new diagnostic/.test(line.text));
+  const passage = input.public_passages[0].id;
+  const fragment = { passage_id: passage, evidence_id: known.evidence_id, line: known.line, quote: 'new diagnostic' };
+  const duplicate = { ...fragment, line: known.line - 1, quote: 'old diagnostic' };
+  for (const [value, accepted] of [
+    [fragment, true], [{ ...fragment, line: known.line - 1 }, true],
+    [{ ...fragment, line: undefined }, true], [duplicate, true],
+    [{ ...duplicate, line: undefined }, false], [{ ...duplicate, line: known.line }, false],
+    [{ ...fragment, quote: 'invented quote' }, false], [{ ...fragment, evidence_id: 'source-body:foreign' }, false],
+    [{ ...fragment, passage_id: '9:headline:0' }, false], [null, false]
+  ]) {
+    const result = await reviewArticleSources(issue, report, { article_quality: [verdict()] }, async (system, prompt, schema) => {
+      assert.match(prompt, /source_documents/);
+      assert.match(prompt, /primary_fragments/);
+      assert.ok(schema.properties.article_quality.items.required.includes('primary_fragments'));
+      const response = verdict();
+      for (const check of Object.values(response.briefing_checks)) check.evidence_passage_ids = [passage];
+      response.primary_fragments = [{ ...fragment, check: 'effect_boundaries' }];
+      if (value) response.primary_fragments.push({ ...value, check: 'scope_and_behavior' });
+      Object.assign(response.briefing_checks.effect_boundaries, {
+        source_behavior: 'New warning, same return.', article_behavior: 'Describes a warning.'
+      });
+      Object.assign(response.briefing_checks.diagnostic_attribution, { applicable: false, satisfied: false,
+        evidence_passage_ids: [], reason: 'The article proposes no diagnostic.' });
+      return { article_quality: [response] };
+    });
+    assert.equal(result.article_quality[0].publishable, accepted);
+    if (accepted) assert.equal(result.article_quality[0].source_review.briefing_checks.scope_and_behavior
+      .primary_fragments[0].line, value.quote === duplicate.quote ? duplicate.line : known.line);
+  }
+});
+
 test('internal QA cannot supply a missing public test condition or source limitation', () => {
   const section = structuredClone(editor.sections[0]);
   section.public_article = {
