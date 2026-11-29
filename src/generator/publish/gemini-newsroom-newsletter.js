@@ -473,6 +473,7 @@ async function main() {
   const deterministicCatchUpUsedCount = shortlistReport.catch_up_used_count;
   const deterministicCatchUpArticles = shortlistReport.catch_up_articles;
   const sourceReviewAnchorCache = new Map();
+  const sourceReviewReadbackCache = new Map();
 
   for (let attempt = 1; attempt <= totalAttempts; attempt += 1) {
     generationRunState.currentQualityAttempt = attempt;
@@ -739,8 +740,9 @@ async function main() {
     factCheck = await reviewArticleSources(
       editor, articleCapsuleReport, factCheck,
       (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
-      { anchorCache: sourceReviewAnchorCache,
-        requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args) }
+      { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache,
+        requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
+        requestReadback: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_READBACK, { qualityAttempt: attempt, totalAttempts }), ...args) }
     );
     generationRunState.factCheck = factCheck;
     writeJson(path.join(newsroomDir, `fact-check-report-attempt-${attempt}.json`), factCheck);
@@ -826,8 +828,9 @@ async function main() {
       factCheck = await reviewArticleSources(
         editor, articleCapsuleReport, factCheck,
         (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
-        { anchorCache: sourceReviewAnchorCache, priorLocatorReview,
-          requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args) }
+        { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache, priorLocatorReview,
+          requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
+          requestReadback: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_READBACK, { qualityAttempt: attempt, totalAttempts }), ...args) }
       );
     }
     generationRunState.factCheck = factCheck;

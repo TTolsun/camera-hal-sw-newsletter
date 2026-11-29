@@ -28,6 +28,7 @@ const EXPECTED_LABELS = [
   [LLM_STAGES.FACT_CHECKER, 'fact-checker attempt 1/2'],
   [LLM_STAGES.BACKGROUND_CONTEXT, 'background-context attempt 1/2'],
   [LLM_STAGES.ARTICLE_SOURCE_REVIEW, 'article-source-review attempt 1/2'],
+  [LLM_STAGES.ARTICLE_SOURCE_READBACK, 'article-source-readback attempt 1/2'],
   [LLM_STAGES.EDITORIAL_PLAN, 'editorial-plan attempt 1/2'],
   [LLM_STAGES.EDITOR_REPAIR, 'editor repair attempt 1/2'],
   [LLM_STAGES.FACT_CHECKER_REPAIR, 'fact-checker repair attempt 1/2'],
@@ -64,19 +65,23 @@ test('source diff review uses the fact-check model, sampling and identity', () =
   assert.equal(review.definition.statusRole, 'factcheck');
 });
 
-test('source-only anchors use the fact-check policy but keep their own cost identity', () => {
+test('source anchors and public readback use fact-check policy and distinct cost identities', () => {
   const anchors = runFor(LLM_STAGES.ARTICLE_SOURCE_ANCHORS);
-  assert.equal(anchors.definition.modelGroup, LLM_STAGE_GROUPS.FACTCHECK);
-  assert.equal(anchors.definition.sampling.temperatureProfile, TEMPERATURE_PROFILES.FACTCHECK);
-  assert.equal(anchors.definition.statusRole, 'factcheck');
+  const readback = runFor(LLM_STAGES.ARTICLE_SOURCE_READBACK);
+  for (const run of [anchors, readback]) {
+    assert.equal(run.definition.modelGroup, LLM_STAGE_GROUPS.FACTCHECK);
+    assert.equal(run.definition.sampling.temperatureProfile, TEMPERATURE_PROFILES.FACTCHECK);
+    assert.equal(run.definition.statusRole, 'factcheck');
+  }
   const { buildCostReport } = require('../../../llm/llm-cost');
-  const calls = [anchors, runFor(LLM_STAGES.ARTICLE_SOURCE_REVIEW)].map(stageRunIdentity);
+  const calls = [anchors, readback, runFor(LLM_STAGES.ARTICLE_SOURCE_REVIEW)].map(stageRunIdentity);
   const report = buildCostReport({ calls });
-  assert.deepEqual(report.by_stage.map(row => row.stage_key).sort(), ['article_source_anchors#1', 'article_source_review#1']);
+  assert.deepEqual(report.by_stage.map(row => row.stage_key).sort(),
+    ['article_source_anchors#1', 'article_source_readback#1', 'article_source_review#1']);
 });
 
-test('catalog가 production stage 27개를 정의한다', () => {
-  assert.equal(Object.keys(LLM_STAGES).length, 27);
+test('catalog가 production stage 28개를 정의한다', () => {
+  assert.equal(Object.keys(LLM_STAGES).length, 28);
   const ids = Object.values(LLM_STAGES).map(definition => definition.id);
   assert.equal(new Set(ids).size, ids.length, 'definition id가 중복이다');
 });

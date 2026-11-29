@@ -171,6 +171,16 @@ const BASE_STAGES = {
     statusRole: 'factcheck',
     label: { kind: LABEL_KINDS.ATTEMPT, prefix: 'article-source-review' }
   }),
+  ARTICLE_SOURCE_READBACK: defineStage({
+    id: 'article_source_readback',
+    modelGroup: LLM_STAGE_GROUPS.FACTCHECK,
+    sampling: {
+      temperatureProfile: TEMPERATURE_PROFILES.FACTCHECK,
+      thinkingProfile: THINKING_PROFILES.FACTCHECK
+    },
+    statusRole: 'factcheck',
+    label: { kind: LABEL_KINDS.ATTEMPT, prefix: 'article-source-readback' }
+  }),
   ARTICLE_SOURCE_ANCHORS: defineStage({
     id: 'article_source_anchors',
     modelGroup: LLM_STAGE_GROUPS.FACTCHECK,

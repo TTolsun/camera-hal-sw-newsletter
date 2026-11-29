@@ -261,12 +261,28 @@ test('source-only criteria are batched, grounded, and reused after a public repa
   const issue = { sections: [{ ...editor.sections[0], sources: [{ url }] }] };
   const state = { article_quality: [verdict()] };
   const anchorCache = new Map();
+  const readbackCache = new Map();
   let anchorCalls = 0;
+  let readbackCalls = 0;
   let reviewCalls = 0;
-  const request = async (_system, prompt, schema) => {
+  const requestReadback = async (_system, prompt) => {
+    readbackCalls++;
+    assert.doesNotMatch(prompt, /source_documents|source_only_anchors|material_omissions/);
+    const [{ article_digest, public_passages }] = JSON.parse(prompt);
+    const passage = public_passages.find(({ field }) => field === 'body_markdown');
+    const absent = { status: 'not_found', passage_id: '', quote: '' };
+    return { articles: [{ article_digest, observations: {
+      condition: absent,
+      observable: passage.text === quote ? { status: 'found', passage_id: passage.id, quote } : absent,
+      decision_rule: absent, headline_effect: absent, takeaway_effect: absent
+    } }] };
+  };
+  const options = { anchorCache, readbackCache, requestReadback };
+  const request = async (system, prompt, schema) => {
     if (schema.properties.articles) {
       anchorCalls++;
       assert.doesNotMatch(prompt, /Generic advice|public_article|material_omissions/);
+      assert.match(system, /결과를 가르는 관측값·비교 기준·임계값·테스트 단언/);
       const [source] = JSON.parse(prompt);
       assert.deepEqual(Object.keys(source), ['source_digest', 'source_documents']);
       const criterion = { ...doc, source_url: url, kind: 'observable',
@@ -279,13 +295,17 @@ test('source-only criteria are batched, grounded, and reused after a public repa
     const [anchor] = row.source_only_anchors;
     const response = verdict();
     const passage = row.public_passages.find(item => item.id.includes('body_markdown'));
+    const observable = row.public_readback.observations.observable;
+    assert.equal(observable?.quote, passage.text === quote ? quote : undefined);
+    assert.match(prompt, /같은 용어가 있다는 이유로 충족 처리하지 마세요/);
+    assert.match(prompt, /headline_effect와 takeaway_effect/);
     for (const check of Object.values(response.briefing_checks)) check.evidence = passage.text;
     response.anchor_assessments = [{ anchor_id: anchor.anchor_id, passage_id: passage.id,
       outcome: passage.text === 'Generic advice' ? 'material_defect' : 'satisfied',
       reason: 'The update cannot be distinguished without the generation counter.' }];
     return { article_quality: [response] };
   };
-  const first = await reviewArticleSources(issue, pack(quote), state, request, { anchorCache });
+  const first = await reviewArticleSources(issue, pack(quote), state, request, options);
   assert.equal(first.article_quality[0].publishable, false);
   assert.equal(first.article_quality[0].source_review.source_only_review.status, 'verified');
   const [finding] = first.article_quality[0].source_review.source_only_anchor_findings;
@@ -295,12 +315,14 @@ test('source-only criteria are batched, grounded, and reused after a public repa
   assert.match(first.article_quality[0].source_review.material_omissions[0], /generation counter/);
   const repaired = structuredClone(issue);
   repaired.sections[0].public_article.body_markdown = quote;
-  const second = await reviewArticleSources(repaired, pack(quote), state, request, { anchorCache });
+  const second = await reviewArticleSources(repaired, pack(quote), state, request, options);
   assert.equal(second.article_quality[0].publishable, true);
   assert.equal(anchorCalls, 1);
+  assert.equal(readbackCalls, 2);
   assert.equal(reviewCalls, 2);
-  await reviewArticleSources(repaired, pack(quote + ' Revised source.'), state, request, { anchorCache });
+  await reviewArticleSources(repaired, pack(quote + ' Revised source.'), state, request, options);
   assert.equal(anchorCalls, 2);
+  assert.equal(readbackCalls, 2);
 });
 
 test('source-only criteria cannot promote foreign, duplicated or missing responses', async () => {

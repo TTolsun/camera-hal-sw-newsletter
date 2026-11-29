@@ -5,6 +5,7 @@ const { technicalBriefingContractPrompt } = require('../reporter/technical-brief
 const { gerritPatchEvidence } = require('../reporter/gerrit-patch-evidence');
 const { locatePrimaryFragments, MAX_QUOTE_CHARS, MAX_QUOTE_LINES } = require('./source-review-locators');
 const { sourceReviewAnchors, assessReviewAnchors, anchorAssessmentSchema } = require('./source-review-anchors');
+const { readBackPublicArticles } = require('./source-review-readback');
 const { sourceGapReviewInput, verifiedSourceGapReview, articleReviewIdentity } = require('./source-gap-diagnostics');
 
 const BRIEFING_CHECKS = ['scope_and_behavior', 'public_verification', 'release_limitations', 'effect_boundaries', 'diagnostic_attribution'];
@@ -124,6 +125,11 @@ const ANCHOR_REVIEW_PROMPT = '\nsource_only_anchors는 공개 원고와 별도�
   '기준의 description은 편집 기준이며 사실 근거는 인용과 원문입니다. 기사에서 이미 말한 주장과 기사 전체가 약속하는 핵심 주제를 모두 고려하세요. 원문으로 확인되는 필수 조건·관측이 빠졌거나 강도가 과장된 경우에만 material_defect를 쓰고, 범위를 보여 주는 공개 passage_id와 필요한 최소 보완을 reason에 적으세요. ' +
   '본문이 핵심을 이미 충족하면 satisfied, 기사 판단에 영향 없는 세부사항이면 out_of_scope입니다. 원문의 모든 세부사항·모든 테스트를 요구하지 마세요. 기존 발행 검사와 사실 판단은 별도로 유지합니다.';
 
+const READBACK_REVIEW_PROMPT = '\npublic_readback은 원문을 보지 않은 독립 판독에서 찾은 공개 구절입니다. 판독 결과를 사실 근거나 종합 판정으로 쓰지 마세요. null은 찾지 못했다는 뜻이므로 원고를 직접 확인하세요. ' +
+  '원문 기준과 공개 판독을 대조할 때 같은 용어가 있다는 이유로 충족 처리하지 마세요. 발동 조건, 실제 관찰 신호, 결과를 가르는 기준과 그 적용 범위가 공개 문맥에서 함께 읽히는지 확인하세요. ' +
+  '기사 주제가 약속한 핵심 동작이나 판단에 관측·비교가 필수이고 실제 원고에서 빠졌거나 틀렸을 때만 대응 anchor에 material_defect를 남기세요. 관련 관측이 없거나 독자 판단에 영향이 없으면 수리 대상으로 삼지 마세요. ' +
+  'headline_effect와 takeaway_effect가 지목한 구절과 해당 공개 필드 전체에서 원인·실측·기기 또는 계층 범위에 대한 가장 강한 주장을 원문과 비교하세요. 근거 없는 단정은 관련 anchor의 material_defect 또는 effect_boundaries의 사유에 공개 passage ID와 원문 근거 및 최소 수정 사항을 적으세요.';
+
 class ArticleSourceReviewContractError extends Error {}
 
 async function requestArticleReview(article, request, locatorIssues = []) {
@@ -143,6 +149,7 @@ async function requestArticleReview(article, request, locatorIssues = []) {
       JSON.stringify([article]) + '\nbriefing_checks는 check 이름이 각각 한 번만 나오는 5개 항목의 배열로 작성하세요. scope_and_behavior는 적용 조건과 변경 전후, public_verification은 공개 본문의 구체적인 확인 조건과 관찰 결과, release_limitations는 현재 반영 상태와 릴리스·제품 반영의 미확인 범위, effect_boundaries는 실제 변경 계층과 효과의 한계이며 diagnostic_attribution은 현장 진단과 테스트 및 실측의 구분입니다. source_behavior와 article_behavior는 article_quality 항목에 적으세요. source_behavior에는 원문 ID와 실제 변경의 조건·결과·진단을 적고 기존 diff 문맥과 구분하세요. 가능 여부 조회를 실행 성공으로 해석하지 마세요. article_behavior에는 제목, 리드, 본문, 요지 및 제안한 점검의 각 효과를 대조하여 뒷받침되지 않는 주장과 필드를 명명하세요. 각 항목의 applicable과 satisfied를 별도로 판정하세요. 적용 가능한 항목이 충족되면 evidence_passage_ids에 해당 기사의 public_passages ID를 선택하세요. 서로 떨어진 조건과 수정 설명은 별도 ID로 참조하세요. 본문을 다시 인용하거나 합쳐 쓰지 마세요. 선택한 문단의 실제 의미가 기준을 충족하는지 대조하세요. 누락이면 satisfied=false, evidence_passage_ids=[], reason에 자동 편집기가 보완할 내용을 적으세요. 버그 수정에는 네 항목 모두 적용됩니다. 설계 제안 등의 비적용 항목은 applicable=false로 두고 reason에 이유를 설명하세요. 종합 publishable 판정으로 개별 누락을 덮지 마세요.' +
       (article.gerrit_patch_evidence ? GERRIT_REVIEW_PROMPT : '') + (article.source_gap_check ? SOURCE_GAP_REVIEW_PROMPT : '') +
       (article.source_only_anchors?.length ? ANCHOR_REVIEW_PROMPT : '') +
+      (article.public_readback ? READBACK_REVIEW_PROMPT : '') +
       (locatorIssues.length ? '\n같은 기사와 원문을 한 번 더 검토합니다. 이전 위치 표기 오류는 기사 결함이 아닙니다. 이 문서에서만 인용을 다시 찾고 실제 기사 결함은 원문 근거와 함께 별도로 적으세요. 다시 확인할 항목: ' +
         JSON.stringify(locatorIssues) : ''),
       { type: 'OBJECT', properties: { article_quality: { type: 'ARRAY', items: reviewSchema(article) } }, required: ['article_quality'] }
@@ -250,7 +257,7 @@ function locatorReviewIdentity(section, article) {
 }
 
 async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
-  anchorCache, priorLocatorReview, requestAnchors = request
+  anchorCache, priorLocatorReview, requestAnchors = request, readbackCache, requestReadback = request
 } = {}) {
   const input = sourceReviewInput(editor, capsuleReport);
   if (!input.length) return factCheck;
@@ -270,6 +277,12 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
     anchorReviews = await sourceReviewAnchors(toReview, requestAnchors, anchorCache);
     toReview.forEach((article, index) => {
       if (anchorReviews[index].criteria.length) article.source_only_anchors = anchorReviews[index].criteria;
+    });
+  }
+  if (readbackCache) {
+    const readbacks = await readBackPublicArticles(toReview, requestReadback, readbackCache);
+    toReview.forEach((article, index) => {
+      if (readbacks[index]) article.public_readback = readbacks[index];
     });
   }
   const verdicts = [];
