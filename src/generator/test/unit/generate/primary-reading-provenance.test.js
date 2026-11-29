@@ -10,7 +10,7 @@ const candidate = { url: 'https://example.com/change', article_source_reading: {
 function gerritSource({ status = 'MERGED', diffOmitted = false } = {}) {
   const url = 'https://android-review.googlesource.com/c/platform/test/+/123';
   const revision = 'a'.repeat(40);
-  const metadata = { change_number: 123, project: 'platform/test', revision, status, submitted: '2026-05-08 01:02:03.000000000' };
+  const metadata = { change_number: 123, project: 'platform/test', branch: 'release/main', revision, status, submitted: '2026-05-08 01:02:03.000000000' };
   const document = { url, revision, truncated: false, parts: 2, diff_omitted: diffOmitted };
   const header = 'Official Gerrit metadata (UTC timestamps):\n' + JSON.stringify(metadata, null, 2) + '\n\n';
   return {
@@ -115,6 +115,53 @@ test('editor normalization rewrites only exact primary merge metadata and retain
   }
   const unbound = { ...section, sources: [{ url: 'https://example.com/unbound' }], source_candidate_url: source.url };
   assert.deepEqual(normalizeEditorSection(unbound, 0, { candidates: [source] }).confirmed_facts, section.confirmed_facts);
+});
+
+test('editor normalizes a localized merge date only for an atomic fact matching its source branch and date', () => {
+  const source = gerritSource();
+  const fact = 'Gerrit change 123(release/main 브랜치)가 2026년 5월 8일 MERGED 상태로 병합되었습니다.';
+  const alternatives = [fact.replace('release/main', 'other'), fact.replace('8일', '9일'),
+    fact.replace('123', '124'), fact.replace('MERGED', 'NEW'), `${fact} All linked bugs were verified.`,
+    `${fact} 외부 이슈도 확인했습니다.`, `원문에 따르면 ${fact}`];
+  const draft = { sources: [{ url: source.url }], headline: 'Primary source', confirmed_facts: [fact, ...alternatives] };
+  const normalize = (value, candidate) => normalizeEditorSection(value, 0, { candidates: [candidate] });
+  const normalized = normalize(draft, source);
+  assert.deepEqual(normalized.confirmed_facts, [fact.replace('2026년 5월 8일', '2026-05-08'), ...alternatives]);
+  assert.deepEqual(normalize(normalized, source).confirmed_facts, normalized.confirmed_facts);
+  for (const candidate of [gerritSource({ diffOmitted: true }), gerritSource({ status: 'NEW' }),
+    { ...source, article_source_reading: { ...source.article_source_reading, documents: source.article_source_reading.documents.slice(1) } }]) {
+    assert.deepEqual(normalize(draft, candidate).confirmed_facts, draft.confirmed_facts);
+  }
+  assert.deepEqual(normalize({ ...draft, sources: [{ url: 'https://example.com/another-source' }] }, source).confirmed_facts,
+    draft.confirmed_facts);
+});
+
+test('editor scopes a primary diff note only with a complete matching receipt and accurate change counts', () => {
+  const source = gerritSource();
+  const [second, first] = source.article_source_reading.documents;
+  first.text += '\ndiff --git a/A.kt b/A.kt\n--- a/A.kt\n+++ b/A.kt\n@@ -1,2 +1,3 @@\n-old\n+new';
+  second.text = ' first line\n+new second line\n context\n-- \npatch version';
+  const primary = 'Primary source: 원문 Gerrit 변경의 status=MERGED와 전체 diff(+2/-1)를 확인하였으며 연결된 외부 링크 내용은 미확인 상태입니다.';
+  const unresolved = 'Linked evidence: unresolved — 링크 대상의 내용은 확인하지 못함.';
+  const labels = [`Source URL: ${source.url}`, 'Evidence ID: source-body:first', 'Evidence ID: source-body:next'];
+  const normalize = (notes, candidate = source) => normalizeEditorSection({
+    sources: [{ url: source.url }], headline: 'Primary source', source_verification_notes: notes
+  }, 0, { candidates: [candidate] }).source_verification_notes;
+  assert.deepEqual(normalize([...labels, primary, unresolved]), [...labels, primary.replace('전체 diff', 'diff'), unresolved]);
+  for (const note of [primary.replace('+2', '+3'), primary.replace('MERGED', 'NEW'),
+    primary.replace('미확인', '확인'), `${primary} All linked URLs were verified.`,
+    primary.replace('원문 Gerrit', 'https://example.com 외부 자료와 Gerrit')]) {
+    assert.deepEqual(normalize([...labels, note, unresolved]), [...labels, note, unresolved]);
+  }
+  for (const parts of [labels.slice(0, 2), [...labels, 'Source URL: https://example.com/other'],
+    labels.map(label => label.replace('source-body:next', 'source-body:first'))]) {
+    assert.deepEqual(normalize([...parts, primary, unresolved]), [...parts, primary, unresolved]);
+  }
+  const truncated = structuredClone(source);
+  truncated.article_source_reading.documents[1].truncated = true;
+  for (const invalid of [truncated, gerritSource({ diffOmitted: true })]) {
+    assert.deepEqual(normalize([...labels, primary, unresolved], invalid), [...labels, primary, unresolved]);
+  }
 });
 
 test('existing primary evidence reference receives canonical fetched-document labels without rewriting claims', () => {

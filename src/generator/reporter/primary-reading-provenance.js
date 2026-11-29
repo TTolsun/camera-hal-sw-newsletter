@@ -15,7 +15,9 @@ function bindPrimaryReadingNotes(section, candidate = {}) {
     return document ? [`Source URL: ${document.url}`, `Evidence ID: ${document.evidence_id}`] : [note];
   });
   if (candidate.article_source_reading?.status !== 'read') return notes;
-  if (notes.some(note => /^(Source URL|Evidence ID):/i.test(String(note)))) return notes;
+  if (notes.some(note => /^(Source URL|Evidence ID):/i.test(String(note)))) {
+    return normalizeScopedDiffNotes(section, candidate, notes);
+  }
   const ids = [...new Set(notes.flatMap(note => String(note).match(/source-body:[a-zA-Z0-9_-]+/g) || []))];
   if (!ids.length) return notes;
   const documents = ids.map(id => (candidate.article_source_reading.documents || []).find(doc =>
@@ -83,35 +85,97 @@ function editorPrimarySourceBoundary(candidate) {
   const bound = boundGerritRevision(candidate);
   if (!bound) return null;
   const { metadata, documents, diffOmitted } = bound;
+  const submittedUtc = gerritSubmittedUtc(metadata);
   return {
     source_url: candidate.url,
     evidence_ids: documents.map(doc => doc.evidence_id),
     revision: metadata.revision,
     status: metadata.status,
-    ...(metadata.status === 'MERGED' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(metadata.submitted)
-      ? { submitted_utc: metadata.submitted } : {}),
+    ...(submittedUtc ? { submitted_utc: submittedUtc } : {}),
     reading_scope: diffOmitted ? 'commit_message_and_file_list' : 'commit_message_and_diff',
     ...(candidate.linked_evidence_summary?.has_unresolved_evidence === true ? { linked_evidence_unresolved: true } : {})
   };
 }
 
+function gerritSubmittedUtc(metadata) {
+  return metadata.status === 'MERGED' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(metadata.submitted)
+    ? metadata.submitted : '';
+}
+
 const ATOMIC_GERRIT_MERGE_FACT = /^(AndroidX )?Gerrit Change ([1-9]\d*)\(커밋 ([a-f0-9]{40})\)[이가] (\d{4})년 (\d{1,2})월 (\d{1,2})일 MERGED 상태로 병합되었습니다\.$/;
+const BRANCH_GERRIT_MERGE_FACT = /^(Gerrit change ([1-9]\d*)\(([A-Za-z0-9._/-]+) 브랜치\)[이가] )(\d{4})년 (\d{1,2})월 (\d{1,2})일( MERGED 상태로 병합되었습니다\.)$/;
+const SCOPED_DIFF_NOTE = /^Primary source: 원문 Gerrit 변경의 status=(MERGED|NEW|ABANDONED)와 전체 diff\(\+([0-9]+)\/-([0-9]+)\)를 확인하였으며 연결된 외부 링크 내용은 미확인 상태입니다\.$/;
+
+function diffLineCounts(documents) {
+  const text = documents.map(doc => doc.text).join('');
+  const firstDiff = text.search(/^diff --git /m);
+  if (firstDiff < 0) return null;
+  let oldLines = 0;
+  let newLines = 0;
+  let additions = 0;
+  let deletions = 0;
+  let hasHunk = false;
+  for (const line of text.slice(firstDiff).split(/\r?\n/)) {
+    if (oldLines === 0 && newLines === 0) {
+      const range = line.match(/^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/);
+      if (!range) continue;
+      hasHunk = true;
+      oldLines = Number(range[1] ?? 1);
+      newLines = Number(range[2] ?? 1);
+      continue;
+    }
+    if (line.startsWith('\\ No newline at end of file')) continue;
+    if (line.startsWith('+')) { additions += 1; newLines -= 1; }
+    else if (line.startsWith('-')) { deletions += 1; oldLines -= 1; }
+    else if (line.startsWith(' ')) { oldLines -= 1; newLines -= 1; }
+    else return null;
+    if (oldLines < 0 || newLines < 0) return null;
+  }
+  return hasHunk && oldLines === 0 && newLines === 0 ? { additions, deletions } : null;
+}
+
+function normalizeScopedDiffNotes(section, candidate, notes) {
+  if (!notes.some(note => SCOPED_DIFF_NOTE.test(note)) ||
+      !ensureArray(section.sources).some(source => source.url === candidate.url)) return notes;
+  const bound = boundGerritRevision(candidate);
+  if (!bound || bound.diffOmitted || candidate.linked_evidence_summary?.has_unresolved_evidence !== true) return notes;
+  const urls = notes.filter(note => /^Source URL:/i.test(note));
+  const ids = notes.filter(note => /^Evidence ID:/i.test(note));
+  if (urls.length !== 1 || urls[0] !== `Source URL: ${candidate.url}` || ids.length !== bound.documents.length ||
+      !bound.documents.every(doc => ids.includes(`Evidence ID: ${doc.evidence_id}`))) return notes;
+  const counts = diffLineCounts(bound.documents);
+  if (!counts) return notes;
+  return notes.map(note => {
+    const match = SCOPED_DIFF_NOTE.exec(note);
+    if (!match || match[0] !== note || match[1] !== bound.metadata.status ||
+        Number(match[2]) !== counts.additions || Number(match[3]) !== counts.deletions) return note;
+    return note.replace('전체 diff', 'diff');
+  });
+}
 
 // Canonicalize only the standalone primary metadata record, never article prose or linked claims.
 function normalizePrimaryGerritMergeFacts(section, candidate) {
   const facts = section.confirmed_facts;
   if (!section.sources.some(source => source.url === candidate.url) ||
-      !facts.some(fact => typeof fact === 'string' && ATOMIC_GERRIT_MERGE_FACT.test(fact))) return facts;
-  const boundary = editorPrimarySourceBoundary(candidate);
-  if (!boundary?.submitted_utc) return facts;
-  const { number, project } = gerritTarget(boundary.source_url);
-  const submittedDate = boundary.submitted_utc.slice(0, 10);
+      !facts.some(fact => typeof fact === 'string' &&
+        (ATOMIC_GERRIT_MERGE_FACT.test(fact) || BRANCH_GERRIT_MERGE_FACT.test(fact)))) return facts;
+  const bound = boundGerritRevision(candidate);
+  const submittedDate = bound && gerritSubmittedUtc(bound.metadata).slice(0, 10);
+  if (!submittedDate) return facts;
+  const { revision: sourceRevision, branch: sourceBranch, change_number: changeNumber, project } = bound.metadata;
   return facts.map(fact => {
+    const branchMatch = typeof fact === 'string' && BRANCH_GERRIT_MERGE_FACT.exec(fact);
+    if (branchMatch && branchMatch[0] === fact) {
+      const [, prefix, change, branch, year, month, day, suffix] = branchMatch;
+      const date = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
+      return !bound.diffOmitted && change === String(changeNumber) && branch === sourceBranch && date === submittedDate
+        ? `${prefix}${date}${suffix}` : fact;
+    }
     const match = typeof fact === 'string' && ATOMIC_GERRIT_MERGE_FACT.exec(fact);
     if (!match || match[0] !== fact) return fact;
     const [, owner = '', change, revision, year, month, day] = match;
     const date = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
-    if (change !== number || revision !== boundary.revision || date !== submittedDate ||
+    if (change !== String(changeNumber) || revision !== sourceRevision || date !== submittedDate ||
         (owner && project !== 'platform/frameworks/support')) return fact;
     return `${owner}Gerrit change ${change} ${date} MERGED (revision ${revision}).`;
   });
