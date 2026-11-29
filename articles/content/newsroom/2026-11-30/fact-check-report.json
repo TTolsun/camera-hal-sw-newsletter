@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "must_fix": [],
+  "recommended_fixes": [
+    "토치·3A 변경 기사: 원문 커밋(75d4f1d3b49c5690d78b9cb202026420128fe98e)의 메타데이터 타임스탬프는 2026-11-21T06:38:47Z로 제공되어 있으므로, 본문의 '11월 24일에는 CameraX에 별도 수정이 들어갔다'는 표현을 작성일/병합일 기준인지 명확히 하거나 원문 일시와 일치시키는 것을 권장합니다."
+  ],
+  "source_gaps": [],
+  "source_gap_count": 0,
+  "article_quality": [
+    {
+      "section_index": 0,
+      "headline": "토치 요청이 끝나지 않을 때, 결과 프레임부터 확인한다",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "Camera2 Pipe의 update3A()에 기본 프레임 수 제한(DEFAULT_FRAME_LIMIT=60)과 시간 제한(DEFAULT_TIME_LIMIT_NS=3s)을 추가해 요청 모드가 캡처 결과에 반영되지 않을 때 무한 대기하는 문제를 방지하고, CameraX의 UseCaseCameraRequestControlImpl에서 setTorchOnAsync, setTorchOffAsync, update3aRegions에 월클록 타임아웃을 적용함.",
+        "article_explanation": "토치 및 3A 요청이 완료되지 않을 때 결과 콜백 수신 여부에 따른 진단 절차와, update3A의 FRAME_LIMIT_REACHED / TIME_LIMIT_REACHED 조기 종료 메커니즘, 그리고 프레임 전달 중단 상황에서도 동작하는 CameraX의 실제 경과 시간 제한을 충실히 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": []
+      },
+      "reason": "토치 및 3A 요청 멈춤 시 HAL 결과 프레임과 타이밍을 점검할 수 있는 명확한 진단 기준과 상한 메커니즘을 엔지니어 관점에서 구체적으로 제공함."
+    },
+    {
+      "section_index": 1,
+      "headline": "Xiaomi 14T Pro, 세션을 다시 열 때 멈추는 프리뷰",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "Xiaomi 14T Pro / Redmi K70 Ultra(rothko) 기기에서 손떨림 보정이 활성화된 프리뷰 Surface를 세션 종료 후 재사용할 때 발생하는 HAL의 ERROR_CAMERA_REQUEST 폭주 및 프리뷰 멈춤 현상을 회피하기 위해 DisableAbortCapturesOnStopQuirk를 적용하고, UseCaseCombinationTest에서 잔여 프레임 드레인(최대 5초 대기, 2초 유휴)과 재오픈 타임아웃(15초)을 안정화함.",
+        "article_explanation": "특정 기기 식별 조건(rothko), 손떨림 보정 프리뷰 재사용 시의 실패 증상(ERROR_CAMERA_REQUEST 폭주), Quirk를 통한 stopRepeating/abortCaptures 건너뛰기 우회책, 그리고 세션 종료·재오픈 테스트의 구체적인 대기 수치와 현장 진단법을 정확하게 다룸.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": []
+      },
+      "reason": "특정 OEM/SoC 조합에서 발생하는 프리뷰 재개 정지 이슈의 원인, Quirk 우회 동작, 세션 ID 기반 판별 절차를 실무적으로 정확히 안내함."
+    },
+    {
+      "section_index": 2,
+      "headline": "CameraPipe가 HAL 파이프라인 깊이를 메모리 예산에 반영하는 조건",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "ImageSourceConfig.enablePipelineMemoryReservation(기본값 true)을 신설하여 HAL 파이프라인 깊이에 상응하는 실제 버퍼 예약이 없는 대형 반복 스트림에서 파이프라인 마진(repeatingFrameSizeBytes * clampedPipelineDepth)을 메모리 예산 계산에서 제외할 수 있도록 하고, 관리되는 ImageSource가 없는 외부 Surface 스트림은 바이트 계산에서 건너뛰도록 개선함.",
+        "article_explanation": "CameraPipe가 대형 반복 스트림의 메모리 요구량을 계산할 때 HAL 파이프라인 깊이만큼 마진을 할당하여 보관 프레임을 조기 해제하는 문제와, 새로 추가된 옵트아웃 옵션 및 외부 Surface 스트림 제외 동작, 실제 할당량 대조 진단법을 명확히 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": []
+      },
+      "reason": "CameraPipe의 메모리 트림 정책과 HAL 파이프라인 깊이 간의 상호작용 및 버퍼 조기 해제 문제의 해결책을 수치와 함께 명확히 설명함."
+    }
+  ],
+  "final_comment": "모든 본문 기사와 단신이 제공된 Gerrit 병합 커밋, GitHub androidx 변경, linux-media 패치 원문의 내용과 일치합니다. 플랫폼 Camera2/CameraService/HAL 변경 부재에 대한 브리핑 명시도 정확하며, 과장이나 근거 없는 추론 없이 기술 사양과 현장 진단 기준이 적절하게 서술되었습니다."
+}

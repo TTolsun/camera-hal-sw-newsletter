@@ -1,5 +1,81 @@
 [
   {
+    "weeklyKey": "2026-W49",
+    "weekStartDate": "2026-11-30",
+    "weekEndDate": "2026-12-06",
+    "date": "2026-11-30",
+    "title": "2026 W49",
+    "summary": "토치 요청이 끝나지 않을 때, 결과 프레임부터 확인한다\nXiaomi 14T Pro, 세션을 다시 열 때 멈추는 프리뷰\nCameraPipe가 HAL 파이프라인 깊이를 메모리 예산에 반영하는 조건",
+    "html": "newsletters/2026-W49/index.html",
+    "md": "newsletters/2026-W49/newsletter.md",
+    "tags": [
+      "Android"
+    ],
+    "article_count": 3,
+    "article_images": [
+      "assets/images/fallback/android.svg"
+    ],
+    "lead_article_image": "assets/images/fallback/android.svg",
+    "reader_brief": {
+      "schema_version": 1,
+      "locale": "ko",
+      "intro": "토치·3A 요청이 끝나지 않는 기기와 손떨림 보정 프리뷰를 재개하면 화면이 멈추는 Xiaomi 기기부터 점검한다. 먼저 시험 앱이 쓰는 CameraX 버전과 두 수정이 그 버전에 들어갔는지 기록한다. 이번 호에서 확인한 플랫폼 Camera2·CameraService·HAL 직접 변경은 0건이다. 공개 Gerrit 병합 기록에서 frameworks/base(Camera2 API·프레임워크), frameworks/av(CameraService), hardware/interfaces와 hardware/libhardware(HAL 인터페이스), system/media(메타데이터), cts(호환성 시험)의 제목과 변경 경로를 KST 집계 기간에 맞춰 확인했다. 일부 Gitiles 경로별 로그는 접근이 제한됐고, 제조사·SoC의 비공개 HAL 구현과 출하 이미지 반영 여부는 조사 범위 밖이다.",
+      "items": [
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4466169",
+          "href": "newsletters/2026-W49/index.html#article-ql15k0",
+          "headline": "토치 요청이 끝나지 않을 때, 결과 프레임부터 확인한다",
+          "lead": "토치나 3A 요청이 끝나지 않으면 결과 콜백이 계속 오는지부터 본다.",
+          "takeaway": "결과가 계속 오면 토치는 요청·결과의 FLASH_MODE를, 3A는 해당 AE·AF·AWB 모드를 대조한다. 콜백이 끊겼다면 마지막 프레임이 온 뒤 요청이 끝날 때까지 시간을 잰다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+          "href": "newsletters/2026-W49/index.html#article-xiaomi-14t-pro",
+          "headline": "Xiaomi 14T Pro, 세션을 다시 열 때 멈추는 프리뷰",
+          "lead": "Xiaomi 14T Pro·Redmi K70 Ultra에서는 손떨림 보정 프리뷰를 중지했다가 재개할 때 다음 세션의 프레임 전달이 멈출 수 있다.",
+          "takeaway": "같은 Surface로 재개할 때만 멈추는지 본다. 세션 ID와 프레임 번호를 함께 기록해 이전 세션의 잔여 프레임을 구분한다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+          "href": "newsletters/2026-W49/index.html#article-camerapipe-hal",
+          "headline": "CameraPipe가 HAL 파이프라인 깊이를 메모리 예산에 반영하는 조건",
+          "lead": "카메라 파이프라인 깊이에 맞춰 잡은 메모리 여유분이 실제 예약량보다 크면 CameraPipe가 보관 프레임을 너무 일찍 버릴 수 있다.",
+          "takeaway": "고해상도 반복 스트림에서 보관한 프레임을 일찍 버린다면, 바로 그때 실제 버퍼 할당량과 CameraPipe의 추정량을 비교한다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        }
+      ]
+    },
+    "public_contract_version": "story-v2",
+    "coverage_week_key": "2026-W48",
+    "coverage_start_date": "2026-11-23",
+    "coverage_end_date": "2026-11-29",
+    "coverage_mode": "iso_week",
+    "generation_anchor_date": "2026-11-30"
+  },
+  {
     "weeklyKey": "2026-W48",
     "weekStartDate": "2026-11-23",
     "weekEndDate": "2026-11-29",
