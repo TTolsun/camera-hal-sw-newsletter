@@ -4,6 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const {
+  issueHighlightsCount,
   mainArticleBlocks,
   validateRenderedIssueStructure
 } = require('../../quality/rendered-issue-structure');
@@ -48,6 +49,13 @@ test('main article blocks count articles whose titles contain Action, 실행 or 
     { number: 3, title: TRICKY_TITLES[1] },
     { number: 4, title: TRICKY_TITLES[2] }
   ]);
+});
+
+test('HAL priorities in the first slot count as highlights while later articles stay subject to source checks', () => {
+  const heading = 'HAL 팀이 이번 주 먼저 점검할 일';
+  const markdown = [`## 1. ${heading}`, '- [기사](#article-test)', `## 2. ${heading}`].join('\n');
+  assert.equal(issueHighlightsCount(markdown), 1);
+  assert.deepEqual(blockSummary(mainArticleBlocks(markdown)), [{ number: 2, title: heading }]);
 });
 
 test('main article blocks skip the English briefing heading and keep English article titles', () => {
