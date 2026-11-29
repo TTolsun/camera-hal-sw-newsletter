@@ -36,6 +36,19 @@ test('evaluation costs treat an empty calls array as no measured cost and reject
   assert.throws(() => summarizeEvaluationCost({ totals: {} }, run), /calls array/);
 });
 
+test('evaluation costs honor an explicit billing usage gap while preserving legacy report costs', () => {
+  const call = { stage_id: 'editor', usage_metadata_present: true, prompt_tokens: 150, estimated_cost_usd: 0.02 };
+  const report = summarizeEvaluationCost({
+    calls: [call, { ...call, billing_usage_present: false }, { ...call, estimated_cost_usd: null }]
+  }, run);
+
+  assert.equal(report.totals.known_estimated_cost_usd, 0.02);
+  assert.equal(report.totals.unpriced_responses, 2);
+  assert.equal(report.totals.responses_without_billing_usage, 1);
+  assert.equal(report.calls[1].prompt_tokens, 150);
+  assert.equal(report.calls[1].estimated_cost_usd, null);
+});
+
 test('evaluation labels one run and counts its generation, revisions and translation once', () => {
   const date = '2026-11-23';
   const call = (stage_id, estimated_cost_usd) => ({ stage_id, estimated_cost_usd, usage_metadata_present: true });

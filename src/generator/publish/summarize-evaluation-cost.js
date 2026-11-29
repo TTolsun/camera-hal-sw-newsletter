@@ -21,6 +21,7 @@ function summarizeCalls(calls) {
     fallback_responses: calls.filter(call => call.fallback === true).length,
     unpriced_responses: calls.length - priced.length,
     responses_without_usage: calls.length - measured.length,
+    responses_without_billing_usage: calls.filter(call => call.billing_usage_present === false).length,
     responses_with_partial_usage: measured.filter(call => TOKEN_FIELDS.some(field => call[field] === null)).length,
     known_estimated_cost_usd: priced.length
       ? roundUsd(priced.reduce((sum, call) => sum + call.estimated_cost_usd, 0))
@@ -38,7 +39,8 @@ function normalizeCall(call) {
     field,
     call.usage_metadata_present === true && isNonNegativeNumber(call[field]) ? call[field] : null
   ]));
-  const costKnown = call.usage_metadata_present === true && isNonNegativeNumber(call.estimated_cost_usd) &&
+  const costKnown = call.usage_metadata_present === true && call.billing_usage_present !== false &&
+    isNonNegativeNumber(call.estimated_cost_usd) &&
     (call.estimated_cost_usd > 0 || TOKEN_FIELDS.every(field => tokens[field] !== null));
   return {
     stage_id: call.stage_id || 'unknown',
@@ -55,6 +57,7 @@ function normalizeCall(call) {
     requested_at: call.requested_at || null,
     latency_ms: isNonNegativeNumber(call.latency_ms) ? call.latency_ms : null,
     usage_metadata_present: call.usage_metadata_present ?? null,
+    billing_usage_present: call.billing_usage_present ?? null,
     ...tokens,
     estimated_cost_usd: costKnown ? call.estimated_cost_usd : null
   };
