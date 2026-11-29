@@ -128,8 +128,7 @@ const {
   articleResultMatchesSection,
   articleResultForSection,
   sectionMatchesRepairItem,
-  hasPendingSourceLocatorReview,
-  sourceReviewNeededAfterRepair
+  hasPendingSourceLocatorReview
 } = require('./orchestrator-repair-plan');
 const {
   fallbackCategories,
@@ -476,6 +475,7 @@ async function main() {
   const sourceReviewReadbackCache = new Map();
 
   for (let attempt = 1; attempt <= totalAttempts; attempt += 1) {
+    const sourceReviewVerdictCache = new Map();
     generationRunState.currentQualityAttempt = attempt;
     // #909/#1034: 재조정 provenance는 이번 attempt의 사실이다. attempt가 재조정 전에 죽으면 직전
     // attempt의 강등·승급·채점 기록이 그대로 status에 실려 다른 편성의 사유를 이번 실행 것으로
@@ -740,7 +740,7 @@ async function main() {
     factCheck = await reviewArticleSources(
       editor, articleCapsuleReport, factCheck,
       (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
-      { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache,
+      { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache, verdictCache: sourceReviewVerdictCache,
         requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
         requestReadback: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_READBACK, { qualityAttempt: attempt, totalAttempts }), ...args) }
     );
@@ -773,8 +773,6 @@ async function main() {
     let completionFallbackToPrepass;
     let repairPlan;
     let skippedRepairPlan;
-    const priorLocatorReview = hasPendingSourceLocatorReview(factCheck) ? factCheck : null;
-    const priorLocatorDraftJson = priorLocatorReview ? JSON.stringify(editor) : '';
     const passResult = await runRepairAndCompletionPasses({
       date,
       reporter,
@@ -824,15 +822,13 @@ async function main() {
       skippedRepairPlan
     } = passResult);
 
-    if (sourceReviewNeededAfterRepair(priorLocatorReview, priorLocatorDraftJson, factCheck, editor)) {
-      factCheck = await reviewArticleSources(
-        editor, articleCapsuleReport, factCheck,
-        (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
-        { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache, priorLocatorReview,
-          requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
-          requestReadback: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_READBACK, { qualityAttempt: attempt, totalAttempts }), ...args) }
-      );
-    }
+    factCheck = await reviewArticleSources(
+      editor, articleCapsuleReport, factCheck,
+      (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
+      { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache, verdictCache: sourceReviewVerdictCache,
+        requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
+        requestReadback: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_READBACK, { qualityAttempt: attempt, totalAttempts }), ...args) }
+    );
     generationRunState.factCheck = factCheck;
     ({ editor, qualityReport } = runQualityGateAndPersist(editor, factCheck, attempt, 'attempt', qualityGateContext));
 

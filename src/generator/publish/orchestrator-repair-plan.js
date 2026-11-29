@@ -363,9 +363,6 @@ function hasPendingSourceLocatorReview(factCheck) {
     verdict?.publishable === false && verdict.source_review?.locator_only === true);
 }
 
-function sourceReviewNeededAfterRepair(priorLocatorReview, priorDraftJson, factCheck, editor) {
-  return !priorLocatorReview || factCheck !== priorLocatorReview || JSON.stringify(editor) !== priorDraftJson;
-}
 
 function sectionMatchesRepairItem(section, item) {
   if (!section || !item) return false;
@@ -412,7 +409,6 @@ module.exports = {
   buildSectionRepairPlan,
   buildFullSectionRepairPlan,
   hasPendingSourceLocatorReview,
-  sourceReviewNeededAfterRepair,
   sectionMatchesRepairItem,
   sectionsMatchingRepairPlan,
   sectionsOutsideRepairPlan,

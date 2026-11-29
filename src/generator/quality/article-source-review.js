@@ -252,24 +252,36 @@ function assessArticleReview(raw, row) {
   return verdict;
 }
 
-function locatorReviewIdentity(section, article) {
-  return createHash('sha256').update(JSON.stringify([articleReviewIdentity(section), article.source_documents])).digest('hex');
+function factCheckGateIdentity(factCheck) {
+  return JSON.stringify([factCheck.status, factCheck.must_fix, factCheck.recommended_fixes,
+    factCheck.source_gaps, factCheck.source_gap_count]);
 }
 
 async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
-  anchorCache, priorLocatorReview, requestAnchors = request, readbackCache, requestReadback = request
+  anchorCache, verdictCache, requestAnchors = request, readbackCache, requestReadback = request
 } = {}) {
   const input = sourceReviewInput(editor, capsuleReport);
   if (!input.length) return factCheck;
+  const gateIdentity = factCheckGateIdentity(factCheck);
   const retained = new Map();
+  const snapshots = new Map();
   const toReview = input.filter(article => {
-    const previous = factCheck.article_quality?.find(item => item.section_index === article.section_index);
-    if (!previous || (previous.publishable !== true && previous.source_review?.locator_only !== true)) return true;
-    const identity = locatorReviewIdentity(editor.sections[article.section_index], article);
-    const prior = priorLocatorReview?.article_quality?.filter(item => item.publishable === false &&
-      item.source_review?.locator_only === true && item.source_review.locator_review_identity === identity);
-    if (prior?.length !== 1) return true;
-    retained.set(article.section_index, { ...prior[0], section_index: article.section_index });
+    if (!verdictCache) return true;
+    const index = article.section_index;
+    const previous = factCheck.article_quality?.filter(item => item.section_index === index);
+    if (previous?.length !== 1) return true;
+    const section = editor.sections[index];
+    const identity = createHash('sha256').update(JSON.stringify([
+      section.section_id, section.candidate_id, section.article_identity_key, articleReviewIdentity(section),
+      article, gateIdentity, Boolean(anchorCache), Boolean(readbackCache)
+    ])).digest('hex');
+    const prior = verdictCache.get(index);
+    const primary = JSON.stringify(previous[0]);
+    if (prior?.identity !== identity || (prior.primary !== primary && prior.merged !== primary)) {
+      snapshots.set(index, { identity, primary });
+      return true;
+    }
+    retained.set(index, JSON.parse(prior.merged));
     return false;
   });
   let anchorReviews;
@@ -287,7 +299,6 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
   }
   const verdicts = [];
   const verifiedSourceGaps = new Map();
-  const locatorIdentities = new Map();
   for (const [index, article] of toReview.entries()) {
     let verdict = assessArticleReview(await requestArticleReview(article, request), article);
     const previous = factCheck.article_quality?.find(item => item.section_index === article.section_index);
@@ -308,21 +319,21 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
       const { status, source_digest: sourceDigest } = anchorReviews[index];
       verdict.source_review.source_only_review = { status, ...(sourceDigest ? { source_digest: sourceDigest } : {}) };
     }
-    if (verdict.source_review.locator_only) {
-      locatorIdentities.set(article.section_index, locatorReviewIdentity(editor.sections[article.section_index], article));
-    }
     verdicts.push(verdict);
   }
   const reviewed = validateFactCheck({ article_quality: verdicts }).article_quality;
   for (const item of reviewed) {
     if (verifiedSourceGaps.has(item.section_index)) item.source_review.verified_source_gap_review = verifiedSourceGaps.get(item.section_index);
-    if (locatorIdentities.has(item.section_index)) item.source_review.locator_review_identity = locatorIdentities.get(item.section_index);
   }
   const merged = (factCheck.article_quality || []).map(previous => {
     if (retained.has(previous.section_index)) return retained.get(previous.section_index);
     const current = reviewed.find(v => v.section_index === previous.section_index);
-    return current ? { ...current, publishable: previous.publishable === true && current.publishable === true,
-      reason: [previous.reason, current.reason].filter(Boolean).join(' / ') } : previous;
+    if (!current) return previous;
+    const result = { ...current, publishable: previous.publishable === true && current.publishable === true,
+      reason: [previous.reason, current.reason].filter(Boolean).join(' / ') };
+    const snapshot = snapshots.get(previous.section_index);
+    if (snapshot) verdictCache.set(previous.section_index, { ...snapshot, merged: JSON.stringify(result) });
+    return result;
   });
   // Never let a missing primary verdict become publishable through this review.
   return { ...factCheck, article_quality: merged };
