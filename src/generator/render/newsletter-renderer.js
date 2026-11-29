@@ -1,5 +1,5 @@
 const { ensureArray } = require('../../shared/common/value-coercion');
-const { articleCategoryLabel: displayCategoryLabel, orderedArticleSections, resolvedArticleImage: resolveDisplayImage, sectionRelevanceBucket, weeklyTopicTags } = require('./article-display');
+const { articleCategoryLabel: displayCategoryLabel, cameraLayerLabel, orderedArticleSections, resolvedArticleImage: resolveDisplayImage, sectionRelevanceBucket, weeklyTopicTags } = require('./article-display');
 const { loreThreadUrl } = require('../../shared/common/article-groups');
 const { isFallbackImagePath } = require('../../shared/render/image-candidates');
 const {
@@ -33,6 +33,8 @@ const locales = { ko: require('./locale/ko'), en: require('./locale/en') };
 function createRenderer(locale = 'ko', archive = null) {
   const t = Object.hasOwn(locales, locale) ? locales[locale] : null;
   if (!t) throw new Error(`Unsupported locale: ${locale}`);
+  const highlightsHeading = archive ? (archive.daily ? t.issueCore : t.weeklyCore) : t.halPriorities;
+  const highlightsBackLabel = archive ? (archive.daily ? t.backToIssueHighlights : t.backToHighlights) : t.backToHalPriorities;
   const hasEnglishEdition = issue => Boolean(issue?.weekly_key) && archive?.daily !== true;
 
 function escapeHtml(value) {
@@ -260,12 +262,12 @@ function issueDisplayDate(issue = {}) {
 
 // Weekly pages list the week's article titles under the issue title, so the section is "이번 주 기사".
 function briefingHeading(issue = {}) {
-  return issue.weekly_key ? t.weeklyBriefing : t.briefing;
+  return issue.weekly_key ? highlightsHeading : t.briefing;
 }
 
 // HTML 페이지 전용 브리핑 박스 타이틀(mockup "이번 호 기사"). markdown 은 briefingHeading 유지.
 function briefingHeadingHtml(issue = {}) {
-  return issue.weekly_key ? t.issueBriefing : briefingHeading(issue);
+  return briefingHeading(issue);
 }
 
 // coverage 필드 3개(coverage_week_key/coverage_start_date/coverage_end_date, optional)가 모두
@@ -668,7 +670,8 @@ function publicArticleMarkdown(issue, heading, section, brief) {
   assertRenderableBody(publicArticle, storyContractVersion);
   const recovered = archivedArticle(section, issue);
   const perspectiveHeading = articlePerspectiveHeading(issue, section);
-  const subtitle = recovered?.subtitle || publicArticle.source_subtitle;
+  const layer = !archive && cameraLayerLabel(section, locale);
+  const subtitle = [layer, recovered?.subtitle || publicArticle.source_subtitle].filter(Boolean).join(' · ');
   const sourceSubtitle = subtitle
     ? `_${subtitle}_\n\n`
     : '';
@@ -921,20 +924,19 @@ function readerBriefForIssue(issue) {
     console.warn('newsletter-renderer: invalid reader_brief; using legacy briefing');
     return null;
   }
-  return brief;
+  if (archive) return brief;
+  return { ...brief, items: brief.items.map((item, index) => ({ ...item, layer: cameraLayerLabel(issue.sections[index], locale) })) };
 }
 
-// 기사가 1건인 호는 "이번 주 핵심" 상자가 본문 첫머리를 그대로 반복하므로 상자를 넣지 않습니다
-// (#1278 소유자 결정). 이번 호 소개 문장은 상자 대신 제목 아래에 둡니다.
-// 정확히 1건일 때만 뺍니다. 기사가 0건인 호는 예전처럼 상자를 두어, 구조 검사가 그 호를 그대로 잡게 합니다.
+// 보존본의 단일 기사 레이아웃은 유지한다. 새 주간호는 기사 한 건에도 첫 점검을 표시한다.
 function showsHighlights(brief) {
-  return Boolean(brief) && brief.items.length !== 1;
+  return Boolean(brief) && (!archive || brief.items.length !== 1);
 }
 
 // 기사 끝에서 돌아갈 곳입니다. 상자가 없는 단일 기사 호는 돌아갈 곳이 없어 링크를 두지 않습니다.
 function articleBackLink(brief) {
   if (!brief) return { href: 'issue-contents', label: t.backToContents };
-  return showsHighlights(brief) ? { href: 'issue-briefing', label: archive?.daily ? t.backToIssueHighlights : t.backToHighlights } : null;
+  return showsHighlights(brief) ? { href: 'issue-briefing', label: highlightsBackLabel } : null;
 }
 
 // 과거 호에서 제목과 요약이 완전히 같으면 화면에서만 반복을 생략합니다.
@@ -953,14 +955,14 @@ function readerBriefHtml(brief) {
   return `<ol class="reader-brief-items">${brief.items.map(item => {
     const [lead, meaning] = summaryProse(item.headline, item.lead, item.takeaway);
     return `<li>
-            <a href="#${escapeHtml(item.href.split('#')[1])}">${escapeHtml(item.headline)}</a>
+            <a href="#${escapeHtml(item.href.split('#')[1])}">${escapeHtml(item.headline)}</a>${item.layer ? ` <span class="issue-story-category">${escapeHtml(item.layer)}</span>` : ''}
             ${meaning ? `<p class="reader-brief-takeaway">${escapeHtml(meaning)}</p>` : lead ? paragraphHtml(lead) : ''}
           </li>`;
   }).join('')}</ol>${brief.intro ? `<details class="reader-brief-context"><summary>${t.aboutIssue}</summary><p class="reader-brief-intro">${escapeHtml(brief.intro)}</p></details>` : ''}`;
 }
 
 function readerBriefMarkdown(brief) {
-  const coreHeading = archive?.daily ? t.issueCore : t.weeklyCore;
+  const coreHeading = highlightsHeading;
   // 단일 기사 호: Markdown은 기사 번호(## 2.)와 구조 검사가 기대하는 ## 1. 섹션을 남기되 제목 링크만
   // 둔다. 소개 문장은 제목 아래에, 리드·의미 문장은 본문에 한 번씩만 나온다.
   if (!showsHighlights(brief)) {
@@ -969,7 +971,7 @@ function readerBriefMarkdown(brief) {
   }
   return `<a id="issue-briefing"></a>\n\n## 1. ${coreHeading}\n\n${brief.intro}\n\n` + brief.items.map(item => {
     const [lead, meaning] = summaryProse(item.headline, item.lead, item.takeaway);
-    return `- [${escapeMarkdownLinkText(item.headline)}](#${item.href.split('#')[1]})\n${meaning || lead ? `\n  ${meaning || lead}\n` : ''}`;
+    return `- [${escapeMarkdownLinkText(item.headline)}](#${item.href.split('#')[1]})${item.layer ? ` · ${item.layer}` : ''}\n${meaning || lead ? `\n  ${meaning || lead}\n` : ''}`;
   }).join('\n');
 }
 
@@ -996,7 +998,7 @@ function issueBriefingHtml(issue, brief) {
   if (brief && !showsHighlights(brief)) return '';
   return `<section class="section issue-briefing"${brief ? ' id="issue-briefing" tabindex="-1"' : ''} aria-labelledby="issue-briefing-title">
         <div class="issue-briefing-card">
-          <h2 id="issue-briefing-title">${brief ? (archive?.daily ? t.issueCore : t.weeklyCore) : briefingHeadingHtml(issue)}</h2>
+          <h2 id="issue-briefing-title">${brief ? highlightsHeading : briefingHeadingHtml(issue)}</h2>
           ${brief ? readerBriefHtml(brief) : `<ul>${bulletsHtml(issue.briefing)}</ul>`}
         </div>
         ${brief ? '' : contentsHtml(issue)}

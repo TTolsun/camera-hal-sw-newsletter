@@ -2,6 +2,8 @@ module.exports = {
   "skipToContent": "Skip to content",
   "aboutIssue": "About this issue",
   "weeklyCore": "This week’s highlights",
+  "halPriorities": "What the HAL team should check first this week",
+  "backToHalPriorities": "Back to this week’s HAL checks",
   "issueCore": "Issue highlights",
   "backToIssueHighlights": "Back to issue highlights",
   "backToHighlights": "Back to this week’s highlights",
@@ -53,6 +55,13 @@ module.exports = {
     "Only items relevant to camera pipelines, Android native performance and build, test or debug workflows were selected. This is not a regular Camera HAL edition."
   ],
   "categories": {
+    "platform_camera_test": "Platform camera tests",
+    "camerax": "CameraX · AndroidX",
+    "androidx": "AndroidX",
+    "camera2_framework": "Platform Camera2 API / framework",
+    "camera_service": "Platform CameraService",
+    "hal_interface": "Camera HAL interface",
+    "hal_implementation": "Camera HAL implementation",
     "direct_aosp_camera": "AOSP Camera",
     "camera_driver_image_pipeline": "Camera Driver · ISP",
     "android": "Android Platform",

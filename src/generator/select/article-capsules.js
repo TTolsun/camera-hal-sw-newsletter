@@ -487,6 +487,7 @@ function buildArticleCapsule(candidate, contextCandidates = [], options = {}) {
     // 키 자체를 뗀다.
     series_context: seriesContext(candidate),
     scope_relevance: {
+      ...(candidate.camera_change_layers?.length ? { camera_change_layers: candidate.camera_change_layers } : {}),
       aosp_camera_directness: number(candidate.aosp_camera_directness),
       driver_stack_relevance: number(candidate.driver_stack_relevance),
       soc_platform_relevance: number(candidate.soc_platform_relevance),

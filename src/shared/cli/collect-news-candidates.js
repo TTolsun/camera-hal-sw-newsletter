@@ -1330,6 +1330,7 @@ function normalizeCandidate(input) {
     // 사라져, 릴리스 드롭이 같은 변경을 실어 왔는지 선정 단계가 판단할 근거를 잃는다.
     gerrit_change_id: raw.gerrit_change_id || '',
     gerrit_change_number: raw.gerrit_change_number ?? null,
+    ...(raw.camera_change_layers?.length ? { camera_change_layers: raw.camera_change_layers } : {}),
     gerrit_change_status: raw.gerrit_change_status || '',
     gerrit_commit_sha: raw.gerrit_commit_sha || '',
     gerrit_effective_date_field: raw.gerrit_effective_date_field || '',

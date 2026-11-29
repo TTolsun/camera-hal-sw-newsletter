@@ -44,8 +44,8 @@ test('weekly highlights copy only public prose and put the introduction in one p
     const draft = issue();
     const html = buildHtml(draft);
     const md = buildMarkdown(draft);
-    assert.match(html, /id="issue-briefing-title">이번 주 핵심/);
-    assert.match(md, /## 1\. 이번 주 핵심/);
+    assert.match(html, /id="issue-briefing-title">HAL 팀이 이번 주 먼저 점검할 일/);
+    assert.match(md, /## 1\. HAL 팀이 이번 주 먼저 점검할 일/);
     assert.equal((html.match(/>Source-backed introduction\.</g) || []).length, 1);
     assert.equal((md.match(/Source-backed introduction\./g) || []).length, 1);
     assert.match(html, /Camera &lt;sample&gt; &amp; proposal/);
@@ -96,7 +96,7 @@ test('highlights replace contents and all navigation reaches focusable anchors i
       const md = buildMarkdown(issue(3), { locale });
       assert.match(md, /<a id="issue-briefing"><\/a>/);
       assert.doesNotMatch(md, /#issue-contents|## (?:목차|Contents)|Existing title list/);
-      const label = locale === 'ko' ? '이번 주 핵심으로' : 'Back to this week’s highlights';
+      const label = locale === 'ko' ? 'HAL 팀이 이번 주 먼저 점검할 일로 돌아가기' : 'Back to this week’s HAL checks';
       assert.equal(html.split(`href="#issue-briefing">${label}`).length - 1, 3);
       assert.equal(md.split(`[${label}](#issue-briefing)`).length - 1, 3);
       assert.match(html, /id="article-camera-sample-proposal-2" tabindex="-1"/);
@@ -120,33 +120,18 @@ test('single article and missing fields produce no empty box or fabricated media
   });
 });
 
-// 기사가 1건이면 "이번 주 핵심" 상자가 본문 첫머리를 그대로 반복하므로 넣지 않는다(#1278 소유자 결정).
-// 이번 호 소개는 제목 아래에 한 번 두고, 돌아갈 곳이 없으니 기사 끝 이동 링크도 두지 않는다.
-test('single article issues skip the highlights box and keep the introduction once', () => {
-  withSyntheticBuilder(() => {
-    for (const locale of ['ko', 'en']) {
-      const draft = issue(1);
-      const html = buildHtml(draft, { locale });
-      const md = buildMarkdown(draft, { locale });
-      assert.doesNotMatch(html, /class="section issue-briefing"|id="issue-briefing"|reader-brief-items|class="article-navigation"/);
-      // Markdown은 기사 번호와 구조 검사를 위해 ## 1. 섹션을 남기되 제목 링크만 둔다.
-      assert.doesNotMatch(md, /issue-briefing/);
-      assert.match(md, /## 1\. [^\n]+\n\n- \[Camera <sample> & proposal\]\(#[^)]+\)\n/);
-      assert.match(html, /<p class="subtitle">Source-backed introduction\.<\/p>/);
-      // <head>의 description 메타는 화면에 보이지 않으므로 본문만 센다.
-      const body = html.slice(html.indexOf('<body'));
-      assert.equal((body.match(/Source-backed introduction\./g) || []).length, 1);
-      assert.equal((md.match(/Source-backed introduction\./g) || []).length, 1);
-      for (const sentence of ['Public change remains a proposal.', 'The public application conditions remain unconfirmed.']) {
-        assert.equal(body.split(sentence).length - 1, 1, `${locale} html repeats: ${sentence}`);
-        assert.equal(md.split(sentence).length - 1, 1, `${locale} markdown repeats: ${sentence}`);
-      }
-    }
-    // 상자를 빼는 것은 정확히 1건일 때뿐이다. 0건인 호는 예전처럼 상자를 둔다.
-    const empty = buildHtml(issue(0));
-    assert.match(empty, /class="section issue-briefing"/);
-    assert.doesNotMatch(empty, /<p class="subtitle">/);
-  });
+test('a one-article weekly issue opens with the HAL check and links to the article', () => {
+  const draft = issue(1);
+  for (const locale of ['ko', 'en']) {
+    const html = buildHtml(draft, { locale });
+    const md = buildMarkdown(draft, { locale });
+    assert.match(html, /id="issue-briefing"/);
+    assert.match(html, /class="reader-brief-takeaway"/);
+    assert.ok(html.indexOf('id="issue-briefing"') < html.indexOf('class="article-title"'));
+    assert.equal(mainArticleBlocks(md).length, 1);
+    assert.match(md, /\]\(#issue-briefing\)/);
+  }
+  assert.match(buildHtml(issue(0)), /class="section issue-briefing"/);
 });
 
 test('legacy repeated headline summaries are displayed once without rewriting public fields', () => {
@@ -195,6 +180,28 @@ test('actual projection builder and renderer share final article identity, prose
   }
 });
 
+
+test('a generated weekly briefing and its articles distinguish Camera2 Pipe from platform Camera2', () => {
+  const { sourceCandidateMetadataForSection } = require('../../../publish/orchestrator-reporter-normalize');
+  const { weeklyTopicTags } = require('../../../render/article-display');
+  const draft = issue(2);
+  const candidates = [
+    { url: 'https://android-review.googlesource.com/c/platform/frameworks/support/+/1', camera_change_layers: ['camerax'] },
+    { url: 'https://android-review.googlesource.com/c/platform/frameworks/base/+/2', camera_change_layers: ['camera2_framework'] }
+  ];
+  for (const [i, section] of draft.sections.entries()) {
+    section.sources = [{ url: candidates[i].url }];
+    Object.assign(section, sourceCandidateMetadataForSection(section, { candidates }));
+    section.public_article.headline = ['Camera2 Pipe에서 HAL 결과 대기', 'Camera2 프레임워크에서 요청 갱신'][i];
+  }
+  for (const output of [buildMarkdown(draft), buildHtml(draft)]) {
+    for (const label of ['CameraX · AndroidX', '플랫폼 Camera2 API·프레임워크']) {
+      assert.equal(output.split(label).length - 1, 2, label);
+    }
+  }
+  assert.deepEqual(weeklyTopicTags([{ ...draft.sections[0], relevance_bucket: 'direct_aosp_camera' }]), ['Android']);
+  assert.deepEqual(weeklyTopicTags([{ ...draft.sections[1], relevance_bucket: 'android' }]), ['Camera HAL']);
+});
 
 test('future weekly issues reuse the shared reading surface in both locales', () => {
   // 상자는 기사가 2건 이상인 호에만 있다(단일 기사 호는 위 테스트가 다룬다).
