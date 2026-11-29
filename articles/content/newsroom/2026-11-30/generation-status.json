@@ -1,0 +1,1519 @@
+{
+  "status": "QUALITY_NEEDS_FIX",
+  "fact_check_status": "PASS",
+  "must_fix_count": 0,
+  "failure_kind": "editorial_reviewable",
+  "failure_class": "",
+  "quality_status": "NEEDS_FIX",
+  "quality_score": 53,
+  "quality_threshold": 60,
+  "publish_ready": true,
+  "selection_publish_ready": true,
+  "final_publish_ready": false,
+  "editor_review_required": true,
+  "date": "2026-11-30",
+  "failure_stage": "",
+  "failure_reason": "",
+  "quality_attempt_count": 2,
+  "quality_deduction_count": 12,
+  "stage_status_log": [
+    {
+      "stage_id": "reporter",
+      "role": "reporter",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "reporter attempt 1/2"
+    },
+    {
+      "stage_id": "background_context",
+      "role": "background-context",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "background-context attempt 1/2"
+    },
+    {
+      "stage_id": "editorial_plan",
+      "role": "editor",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "editorial-plan attempt 1/2"
+    },
+    {
+      "stage_id": "editor",
+      "role": "editor",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "editor attempt 1/2"
+    },
+    {
+      "stage_id": "editor.public_article_judge",
+      "role": "judge",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "editor attempt 1/2 public article judge"
+    },
+    {
+      "stage_id": "fact_checker",
+      "role": "factcheck",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "fact-checker attempt 1/2"
+    },
+    {
+      "stage_id": "article_source_review",
+      "role": "factcheck",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "article-source-review attempt 1/2"
+    },
+    {
+      "stage_id": "quality_gate",
+      "role": "quality_gate",
+      "attempt": 1,
+      "status": "failed",
+      "stage": "quality_gate",
+      "reason": "NEEDS_FIX"
+    },
+    {
+      "stage_id": "editor.repair",
+      "role": "repair",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "editor repair attempt 1/2"
+    },
+    {
+      "stage_id": "editor.repair.public_article_judge",
+      "role": "judge",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "editor repair attempt 1/2 public article judge"
+    },
+    {
+      "stage_id": "fact_checker.repair",
+      "role": "repair",
+      "attempt": 1,
+      "status": "passed",
+      "stage": "fact-checker repair attempt 1/2"
+    },
+    {
+      "stage_id": "quality_gate.repair",
+      "role": "quality_gate",
+      "attempt": 1,
+      "status": "failed",
+      "stage": "quality_gate",
+      "reason": "NEEDS_FIX"
+    },
+    {
+      "stage_id": "reporter",
+      "role": "reporter",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "reporter attempt 2/2"
+    },
+    {
+      "stage_id": "background_context",
+      "role": "background-context",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "background-context attempt 2/2"
+    },
+    {
+      "stage_id": "editorial_plan",
+      "role": "editor",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "editorial-plan attempt 2/2"
+    },
+    {
+      "stage_id": "editor",
+      "role": "editor",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "editor attempt 2/2"
+    },
+    {
+      "stage_id": "editor.semantic_repair",
+      "role": "repair",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "editor attempt 2/2 semantic repair"
+    },
+    {
+      "stage_id": "editor.public_article_judge",
+      "role": "judge",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "editor attempt 2/2 public article judge"
+    },
+    {
+      "stage_id": "fact_checker",
+      "role": "factcheck",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "fact-checker attempt 2/2"
+    },
+    {
+      "stage_id": "article_source_review",
+      "role": "factcheck",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "article-source-review attempt 2/2"
+    },
+    {
+      "stage_id": "quality_gate",
+      "role": "quality_gate",
+      "attempt": 2,
+      "status": "failed",
+      "stage": "quality_gate",
+      "reason": "NEEDS_FIX"
+    },
+    {
+      "stage_id": "editor.repair",
+      "role": "repair",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "editor repair attempt 2/2"
+    },
+    {
+      "stage_id": "editor.repair.public_article_judge",
+      "role": "judge",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "editor repair attempt 2/2 public article judge"
+    },
+    {
+      "stage_id": "fact_checker.repair",
+      "role": "repair",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "fact-checker repair attempt 2/2"
+    },
+    {
+      "stage_id": "quality_gate.repair",
+      "role": "quality_gate",
+      "attempt": 2,
+      "status": "failed",
+      "stage": "quality_gate",
+      "reason": "NEEDS_FIX"
+    },
+    {
+      "stage_id": "render",
+      "role": "render",
+      "attempt": 2,
+      "status": "passed",
+      "stage": "render"
+    }
+  ],
+  "quota_error_count": 0,
+  "invalid_json_count": 0,
+  "stage_key_format": "canonical-v1",
+  "model_usage": {
+    "reporter#1": {
+      "stage_key": "reporter#1",
+      "stage_id": "reporter",
+      "quality_attempt": 1,
+      "label": "reporter attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-2.5-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "background_context#1": {
+      "stage_key": "background_context#1",
+      "stage_id": "background_context",
+      "quality_attempt": 1,
+      "label": "background-context attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-2.5-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editorial_plan#1": {
+      "stage_key": "editorial_plan#1",
+      "stage_id": "editorial_plan",
+      "quality_attempt": 1,
+      "label": "editorial-plan attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-2.5-flash": {
+          "requests": 2,
+          "successes": 2,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor#1": {
+      "stage_key": "editor#1",
+      "stage_id": "editor",
+      "quality_attempt": 1,
+      "label": "editor attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor.public_article_judge#1": {
+      "stage_key": "editor.public_article_judge#1",
+      "stage_id": "editor.public_article_judge",
+      "quality_attempt": 1,
+      "label": "editor attempt 1/2 public article judge",
+      "parent_run_key": "editor#1",
+      "models": {
+        "gemini-2.5-flash-lite": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "fact_checker#1": {
+      "stage_key": "fact_checker#1",
+      "stage_id": "fact_checker",
+      "quality_attempt": 1,
+      "label": "fact-checker attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "article_source_review#1": {
+      "stage_key": "article_source_review#1",
+      "stage_id": "article_source_review",
+      "quality_attempt": 1,
+      "label": "article-source-review attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 10,
+          "successes": 10,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor.repair#1": {
+      "stage_key": "editor.repair#1",
+      "stage_id": "editor.repair",
+      "quality_attempt": 1,
+      "label": "editor repair attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor.repair.public_article_judge#1": {
+      "stage_key": "editor.repair.public_article_judge#1",
+      "stage_id": "editor.repair.public_article_judge",
+      "quality_attempt": 1,
+      "label": "editor repair attempt 1/2 public article judge",
+      "parent_run_key": "editor.repair#1",
+      "models": {
+        "gemini-2.5-flash-lite": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "fact_checker.repair#1": {
+      "stage_key": "fact_checker.repair#1",
+      "stage_id": "fact_checker.repair",
+      "quality_attempt": 1,
+      "label": "fact-checker repair attempt 1/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "reporter#2": {
+      "stage_key": "reporter#2",
+      "stage_id": "reporter",
+      "quality_attempt": 2,
+      "label": "reporter attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-2.5-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "background_context#2": {
+      "stage_key": "background_context#2",
+      "stage_id": "background_context",
+      "quality_attempt": 2,
+      "label": "background-context attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-2.5-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editorial_plan#2": {
+      "stage_key": "editorial_plan#2",
+      "stage_id": "editorial_plan",
+      "quality_attempt": 2,
+      "label": "editorial-plan attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-2.5-flash": {
+          "requests": 2,
+          "successes": 2,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor#2": {
+      "stage_key": "editor#2",
+      "stage_id": "editor",
+      "quality_attempt": 2,
+      "label": "editor attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor.semantic_repair#2": {
+      "stage_key": "editor.semantic_repair#2",
+      "stage_id": "editor.semantic_repair",
+      "quality_attempt": 2,
+      "label": "editor attempt 2/2 semantic repair",
+      "parent_run_key": "editor#2",
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor.public_article_judge#2": {
+      "stage_key": "editor.public_article_judge#2",
+      "stage_id": "editor.public_article_judge",
+      "quality_attempt": 2,
+      "label": "editor attempt 2/2 public article judge",
+      "parent_run_key": "editor#2",
+      "models": {
+        "gemini-2.5-flash-lite": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "fact_checker#2": {
+      "stage_key": "fact_checker#2",
+      "stage_id": "fact_checker",
+      "quality_attempt": 2,
+      "label": "fact-checker attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "article_source_review#2": {
+      "stage_key": "article_source_review#2",
+      "stage_id": "article_source_review",
+      "quality_attempt": 2,
+      "label": "article-source-review attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 10,
+          "successes": 10,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor.repair#2": {
+      "stage_key": "editor.repair#2",
+      "stage_id": "editor.repair",
+      "quality_attempt": 2,
+      "label": "editor repair attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "editor.repair.public_article_judge#2": {
+      "stage_key": "editor.repair.public_article_judge#2",
+      "stage_id": "editor.repair.public_article_judge",
+      "quality_attempt": 2,
+      "label": "editor repair attempt 2/2 public article judge",
+      "parent_run_key": "editor.repair#2",
+      "models": {
+        "gemini-2.5-flash-lite": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "fact_checker.repair#2": {
+      "stage_key": "fact_checker.repair#2",
+      "stage_id": "fact_checker.repair",
+      "quality_attempt": 2,
+      "label": "fact-checker repair attempt 2/2",
+      "parent_run_key": null,
+      "models": {
+        "gemini-3.8-flash": {
+          "requests": 1,
+          "successes": 1,
+          "invalid_json": 0,
+          "quota_errors": 0,
+          "api_errors": 0
+        }
+      }
+    }
+  },
+  "model_routing": {
+    "reporter#1": {
+      "stage_group": "reporter",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash",
+      "fallback_models": [
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "reporter#1",
+      "stage_id": "reporter",
+      "quality_attempt": 1,
+      "label": "reporter attempt 1/2",
+      "parent_run_key": null
+    },
+    "background_context#1": {
+      "stage_group": "reporter",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash",
+      "fallback_models": [
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "background_context#1",
+      "stage_id": "background_context",
+      "quality_attempt": 1,
+      "label": "background-context attempt 1/2",
+      "parent_run_key": null
+    },
+    "editorial_plan#1": {
+      "stage_group": "editorialPlan",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash",
+      "fallback_models": [
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editorial_plan#1",
+      "stage_id": "editorial_plan",
+      "quality_attempt": 1,
+      "label": "editorial-plan attempt 1/2",
+      "parent_run_key": null
+    },
+    "editor#1": {
+      "stage_group": "editor",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor#1",
+      "stage_id": "editor",
+      "quality_attempt": 1,
+      "label": "editor attempt 1/2",
+      "parent_run_key": null
+    },
+    "editor.public_article_judge#1": {
+      "stage_group": "judge",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash-lite",
+      "fallback_models": [
+        "gemini-2.5-flash"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor.public_article_judge#1",
+      "stage_id": "editor.public_article_judge",
+      "quality_attempt": 1,
+      "label": "editor attempt 1/2 public article judge",
+      "parent_run_key": "editor#1"
+    },
+    "fact_checker#1": {
+      "stage_group": "factcheck",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "fact_checker#1",
+      "stage_id": "fact_checker",
+      "quality_attempt": 1,
+      "label": "fact-checker attempt 1/2",
+      "parent_run_key": null
+    },
+    "article_source_review#1": {
+      "stage_group": "factcheck",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "article_source_review#1",
+      "stage_id": "article_source_review",
+      "quality_attempt": 1,
+      "label": "article-source-review attempt 1/2",
+      "parent_run_key": null
+    },
+    "editor.repair#1": {
+      "stage_group": "repair",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor.repair#1",
+      "stage_id": "editor.repair",
+      "quality_attempt": 1,
+      "label": "editor repair attempt 1/2",
+      "parent_run_key": null
+    },
+    "editor.repair.public_article_judge#1": {
+      "stage_group": "judge",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash-lite",
+      "fallback_models": [
+        "gemini-2.5-flash"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor.repair.public_article_judge#1",
+      "stage_id": "editor.repair.public_article_judge",
+      "quality_attempt": 1,
+      "label": "editor repair attempt 1/2 public article judge",
+      "parent_run_key": "editor.repair#1"
+    },
+    "fact_checker.repair#1": {
+      "stage_group": "factcheck",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "fact_checker.repair#1",
+      "stage_id": "fact_checker.repair",
+      "quality_attempt": 1,
+      "label": "fact-checker repair attempt 1/2",
+      "parent_run_key": null
+    },
+    "reporter#2": {
+      "stage_group": "reporter",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash",
+      "fallback_models": [
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "reporter#2",
+      "stage_id": "reporter",
+      "quality_attempt": 2,
+      "label": "reporter attempt 2/2",
+      "parent_run_key": null
+    },
+    "background_context#2": {
+      "stage_group": "reporter",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash",
+      "fallback_models": [
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "background_context#2",
+      "stage_id": "background_context",
+      "quality_attempt": 2,
+      "label": "background-context attempt 2/2",
+      "parent_run_key": null
+    },
+    "editorial_plan#2": {
+      "stage_group": "editorialPlan",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash",
+      "fallback_models": [
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editorial_plan#2",
+      "stage_id": "editorial_plan",
+      "quality_attempt": 2,
+      "label": "editorial-plan attempt 2/2",
+      "parent_run_key": null
+    },
+    "editor#2": {
+      "stage_group": "editor",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor#2",
+      "stage_id": "editor",
+      "quality_attempt": 2,
+      "label": "editor attempt 2/2",
+      "parent_run_key": null
+    },
+    "editor.semantic_repair#2": {
+      "stage_group": "repair",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor.semantic_repair#2",
+      "stage_id": "editor.semantic_repair",
+      "quality_attempt": 2,
+      "label": "editor attempt 2/2 semantic repair",
+      "parent_run_key": "editor#2"
+    },
+    "editor.public_article_judge#2": {
+      "stage_group": "judge",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash-lite",
+      "fallback_models": [
+        "gemini-2.5-flash"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor.public_article_judge#2",
+      "stage_id": "editor.public_article_judge",
+      "quality_attempt": 2,
+      "label": "editor attempt 2/2 public article judge",
+      "parent_run_key": "editor#2"
+    },
+    "fact_checker#2": {
+      "stage_group": "factcheck",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "fact_checker#2",
+      "stage_id": "fact_checker",
+      "quality_attempt": 2,
+      "label": "fact-checker attempt 2/2",
+      "parent_run_key": null
+    },
+    "article_source_review#2": {
+      "stage_group": "factcheck",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "article_source_review#2",
+      "stage_id": "article_source_review",
+      "quality_attempt": 2,
+      "label": "article-source-review attempt 2/2",
+      "parent_run_key": null
+    },
+    "editor.repair#2": {
+      "stage_group": "repair",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor.repair#2",
+      "stage_id": "editor.repair",
+      "quality_attempt": 2,
+      "label": "editor repair attempt 2/2",
+      "parent_run_key": null
+    },
+    "editor.repair.public_article_judge#2": {
+      "stage_group": "judge",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-2.5-flash-lite",
+      "fallback_models": [
+        "gemini-2.5-flash"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "editor.repair.public_article_judge#2",
+      "stage_id": "editor.repair.public_article_judge",
+      "quality_attempt": 2,
+      "label": "editor repair attempt 2/2 public article judge",
+      "parent_run_key": "editor.repair#2"
+    },
+    "fact_checker.repair#2": {
+      "stage_group": "factcheck",
+      "stage_group_known": true,
+      "routing_warning": "",
+      "primary_model": "gemini-3.8-flash",
+      "fallback_models": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "primary_resolved_by": "code_default",
+      "resolved_by": "code_default",
+      "global_override_applied": false,
+      "stage_key": "fact_checker.repair#2",
+      "stage_id": "fact_checker.repair",
+      "quality_attempt": 2,
+      "label": "fact-checker repair attempt 2/2",
+      "parent_run_key": null
+    }
+  },
+  "candidate_input": {
+    "mode": "artifact",
+    "candidate_artifact": "articles/content/collected-news/2026-11-30/merged-candidates.json",
+    "candidate_artifact_hash": "0141c8b334f67e3bd3a9b0814be9827ccc3c874fa9956d147400f737bb0a5b21",
+    "manifest": "articles/content/collected-news/2026-11-30/merged-candidate-manifest.json",
+    "manifest_type": "merged_candidate",
+    "manifest_status": "validated",
+    "llm_used": true,
+    "merge_mode": "gemini_source_discovery",
+    "candidate_count": 54
+  },
+  "run_context": {
+    "github_run_id": "46277529356",
+    "github_sha": "0d21cb7c8858882e56b34a60f1ed492af23f8783",
+    "github_ref": "refs/heads/main"
+  },
+  "locked_article_count": 0,
+  "repaired_section_count": 0,
+  "failed_section_count": 1,
+  "skipped_repair_section_count": 8,
+  "rejected_duplicate_article_count": 0,
+  "validate_ok": false,
+  "public_output_expected": false,
+  "weekly_output_status": "not_attempted",
+  "weekly_output_failure_reason": "",
+  "intro_letter_status": "not_attempted",
+  "intro_letter_reason": "",
+  "todo_found": false,
+  "empty_source_sections": [],
+  "source_gap_count": 0,
+  "stale_claim_status": "PASS",
+  "stale_claim_removed_count": 0,
+  "stale_claim_hard_failure_count": 0,
+  "completion_fallback_to_prepass": false,
+  "editor_semantic_validation": {
+    "name": "EditorSemanticValidationError",
+    "message": "Editor output failed article section contract validation.",
+    "details": {
+      "field": "sections.article_sections",
+      "expectedKeys": [
+        "verified_facts",
+        "background_context",
+        "hal_driver_impact",
+        "action_items",
+        "team_share_points"
+      ],
+      "allowedKeys": [
+        "verified_facts",
+        "background_context",
+        "hal_driver_impact",
+        "action_items",
+        "team_share_points",
+        "known_limitations",
+        "watch_items",
+        "do_not_claim"
+      ],
+      "actualCount": 5,
+      "sectionCount": 5,
+      "issues": [
+        {
+          "index": 1,
+          "headline": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+          "type": "empty_article_sections",
+          "keys": [
+            "action_items"
+          ]
+        },
+        {
+          "index": 2,
+          "headline": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+          "type": "empty_article_sections",
+          "keys": [
+            "action_items"
+          ]
+        },
+        {
+          "index": 3,
+          "headline": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+          "type": "empty_article_sections",
+          "keys": [
+            "action_items"
+          ]
+        },
+        {
+          "index": 4,
+          "headline": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+          "type": "empty_article_sections",
+          "keys": [
+            "action_items"
+          ]
+        },
+        {
+          "index": 5,
+          "headline": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+          "type": "empty_article_sections",
+          "keys": [
+            "action_items"
+          ]
+        }
+      ]
+    },
+    "field": "sections.article_sections",
+    "stage": "editor attempt 2/2",
+    "attempt": 2
+  },
+  "editor_public_article_judge": {
+    "date": "2026-11-30",
+    "overall_pass": true,
+    "section_count_expected": 5,
+    "section_count_actual": 5,
+    "sections": [
+      {
+        "section_index": 1,
+        "headline": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "public_article_pass": true,
+        "reader_checkpoints_pass": true,
+        "source_boundary_pass": true,
+        "public_prose_pass": true,
+        "issues": []
+      },
+      {
+        "section_index": 2,
+        "headline": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+        "public_article_pass": true,
+        "reader_checkpoints_pass": true,
+        "source_boundary_pass": true,
+        "public_prose_pass": true,
+        "issues": []
+      },
+      {
+        "section_index": 3,
+        "headline": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+        "public_article_pass": true,
+        "reader_checkpoints_pass": true,
+        "source_boundary_pass": true,
+        "public_prose_pass": true,
+        "issues": []
+      },
+      {
+        "section_index": 4,
+        "headline": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+        "public_article_pass": true,
+        "reader_checkpoints_pass": true,
+        "source_boundary_pass": true,
+        "public_prose_pass": true,
+        "issues": []
+      },
+      {
+        "section_index": 5,
+        "headline": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+        "public_article_pass": true,
+        "reader_checkpoints_pass": true,
+        "source_boundary_pass": true,
+        "public_prose_pass": true,
+        "issues": []
+      }
+    ]
+  },
+  "editor_desk_advisory": [],
+  "repairAttempted": true,
+  "repairSucceeded": true,
+  "input_candidate_count": 54,
+  "eligible_candidate_count": 12,
+  "eligible_candidate_urls": [
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4448047",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464430",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4465089",
+    "https://lore.kernel.org/linux-media/20261127134507.125513-1-hikmahgumelar@gmail.com/",
+    "https://lore.kernel.org/linux-media/20261125-hawi-camss-v5-0-d48c4feb1c2e@oss.qualcomm.com/",
+    "https://lore.kernel.org/linux-media/20261127-camss-titan17x-fixes-v1-0-541ab39e5889@gmail.com/",
+    "https://patchwork.libcamera.org/patch/29098/"
+  ],
+  "selected_article_count": 5,
+  "deterministic_selected_count": 5,
+  "rendered_main_article_count": 5,
+  "selected_group_count": 5,
+  "rendered_group_count": 5,
+  "explicitly_demoted_group_count": 0,
+  "hard_blocked_group_count": 0,
+  "rendered_outside_selection_count": 0,
+  "explicitly_demoted_outside_selection_count": 0,
+  "hard_blocked_outside_selection_count": 0,
+  "selected_representative_group_keys": [
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109"
+  ],
+  "rendered_group_keys": [
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109"
+  ],
+  "explicitly_demoted_group_keys": [],
+  "hard_blocked_group_keys": [],
+  "rendered_outside_selection_group_keys": [],
+  "explicitly_demoted_outside_selection_group_keys": [],
+  "hard_blocked_outside_selection_group_keys": [],
+  "group_coverage_ok": true,
+  "deterministic_selected_representative_group_keys": [
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109"
+  ],
+  "reconciliation_demoted_group_keys": [],
+  "reconciliation_demoted_groups": [],
+  "editorial_plan_scored_candidates": [
+    {
+      "candidate_key": "4bef21b4462ab627e5aff13b2eb1a33b73c42e462557e7b4be7733e2d26b26a8",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "950862a28090538cf5edb72af141f3ebd259ffb3cf5f7b8c246a385bb05aab77",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "47ae7cddbf0e09178cf8696d4a9955a30239cb05d39d0ff90af5bf742210a8c8",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "dc02fedb412ec6f6d6c15e735c314db1c716da771495e37f5f669958462ed188",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "e56c9386ad55420a00731e6ae6bc863be9877ab90c9927f28f4a43749e4a1895",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "52282fc3f64b414823a26dbab1315f9f4afcf2abb188fa0597b8e18efce54ff0",
+      "lineup_role": "reserve",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4448047",
+      "coverage_decision": "exclude",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "2849e0ac6d9a7961e3d890134cf7d8d5b82748ca0ecc692dc91504b47092e007",
+      "lineup_role": "reserve",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464430",
+      "coverage_decision": "exclude",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "bfcd39cb48f5a884f56d8d6289be1f51f23054d6e225c636eb5e611e0e23a33e",
+      "lineup_role": "reserve",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4465089",
+      "coverage_decision": "exclude",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "c896e4de4e321da54afda2a8dfc4902ab0e499f7a8474d64fd373af87e252b5e",
+      "lineup_role": "reserve",
+      "article_group_key": "lore-series:20261127134507.125513-hikmahgumelar@gmail.com",
+      "coverage_decision": "main_article",
+      "reason_code": "cap_clamp"
+    },
+    {
+      "candidate_key": "1dca179bfa821d0bd8ec50ba948d60aa768a1343b06edd07a1c2170e16d82906",
+      "lineup_role": "reserve",
+      "article_group_key": "lore-series:20261125-hawi-camss-v5-d48c4feb1c2e@oss.qualcomm.com",
+      "coverage_decision": "main_article",
+      "reason_code": "cap_clamp"
+    },
+    {
+      "candidate_key": "18041b219f2066f7d0875f37749c8b32b7181823642809c0f886e27a9dbf5aea",
+      "lineup_role": "reserve",
+      "article_group_key": "lore-series:20261127-camss-titan17x-fixes-v1-541ab39e5889@gmail.com",
+      "coverage_decision": "main_article",
+      "reason_code": "cap_clamp"
+    },
+    {
+      "candidate_key": "c4c4c7a29ef6b6c37d79998a87c417fa4f65da4662669759b32c9f5f5441cc58",
+      "lineup_role": "reserve",
+      "article_group_key": "patchwork-series:6394",
+      "coverage_decision": "exclude",
+      "reason_code": null
+    }
+  ],
+  "reconciliation_promoted_group_keys": [],
+  "reserve_candidate_count": 7,
+  "demoted_article_count": 0,
+  "fallback_topic_count": 0,
+  "reporter_candidate_count": 12,
+  "reporter_selected_count": 12,
+  "final_input_candidate_count": 54,
+  "final_eligible_candidate_count": 12,
+  "final_selected_article_count": 5,
+  "reporter_selected_but_final_excluded_count": 7,
+  "ai_selected_article_count": 5,
+  "underfilled": false,
+  "review_gate_passed": true,
+  "publish_gate_passed": false,
+  "min_final_articles": 1,
+  "max_final_articles": 5,
+  "absolute_min_reviewable_articles": 0,
+  "min_non_fallback_publish_ready_articles": 0,
+  "composition_mode": "NEEDS_FIX",
+  "publish_mode": "DEEP",
+  "publish_mode_detail": {
+    "mode": "DEEP",
+    "core_count": 5,
+    "adjacent_count": 0,
+    "context_count": 0,
+    "context_min_signals": 1
+  },
+  "selection_composition_mode": "NORMAL",
+  "composition_reason": "Normal composition: Primary Camera Stack topics satisfy the Newsletter Policy without supporting main articles.",
+  "composition_summary": {
+    "selected_article_count": 5,
+    "bucket_counts": {
+      "direct_aosp_camera": 5,
+      "camera_driver_image_pipeline": 0,
+      "android": 0,
+      "android_supporting": 0,
+      "cpp_ai_tooling_fallback": 0,
+      "generic_tech_watchlist": 0
+    },
+    "direct_aosp_camera_count": 5,
+    "camera_driver_image_pipeline_count": 0,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 0,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_topic_count": 5,
+    "supporting_main_article_count": 0,
+    "forbidden_main_article_count": 0,
+    "non_fallback_reviewable_article_count": 5,
+    "fallback_topic_count": 0
+  },
+  "eligible_composition_summary": {
+    "selected_article_count": 12,
+    "bucket_counts": {
+      "direct_aosp_camera": 8,
+      "camera_driver_image_pipeline": 4,
+      "android": 0,
+      "android_supporting": 0,
+      "cpp_ai_tooling_fallback": 0,
+      "generic_tech_watchlist": 0
+    },
+    "direct_aosp_camera_count": 8,
+    "camera_driver_image_pipeline_count": 4,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 0,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_topic_count": 12,
+    "supporting_main_article_count": 0,
+    "forbidden_main_article_count": 0,
+    "non_fallback_reviewable_article_count": 12,
+    "fallback_topic_count": 0
+  },
+  "candidate_pool_preflight_passed": true,
+  "candidate_shortage_reviewable": false,
+  "candidate_shortage_summary": {
+    "publishable_candidate_count": 12,
+    "required_publishable_candidate_count": 1,
+    "reserve_candidate_count": 7,
+    "required_reserve_candidate_count": 0,
+    "primary_camera_stack_candidate_count": 12,
+    "required_primary_camera_stack_candidate_count": 0,
+    "camera_stack_candidate_count": 12,
+    "required_camera_stack_candidate_count": 0,
+    "direct_camera_or_driver_candidate_count": 12,
+    "camera_adjacent_candidate_count": 0,
+    "supporting_candidate_count": 0,
+    "selected_article_count": 5,
+    "selected_primary_camera_stack_count": 5
+  },
+  "shortage_reason_codes": [],
+  "publish_gate_reason_codes": [],
+  "publish_gate_reason_summary": [],
+  "publish_ready_composition_policy": {
+    "primaryCameraStackMinRequired": 0,
+    "directAospCameraOrDriverMinRequired": 0,
+    "supportingMainMaxAllowed": 1,
+    "directAospCameraOrDriverBuckets": [
+      "direct_aosp_camera",
+      "camera_driver_image_pipeline"
+    ]
+  },
+  "source_parser_hints": [
+    {
+      "code": "SOURCE_COVERAGE_REVIEW",
+      "source_id": "unknown",
+      "reason": "No eligible Android candidate is available in this pool. Check collection results and selection exclusions; an empty bucket alone does not establish a parser defect."
+    },
+    {
+      "code": "CAMERA_DRIVER_SOURCE_SHORTAGE",
+      "source_id": "unknown",
+      "reason": "Add public SoC ISP/GPU/NPU/power/thermal/performance sources only when article-level camera or image pipeline impact is present."
+    }
+  ],
+  "non_fallback_reviewable_article_count": 5,
+  "eligible_non_fallback_reviewable_article_count": 12,
+  "primary_camera_stack_topic_count": 5,
+  "supporting_main_article_count": 0,
+  "forbidden_main_article_count": 0,
+  "direct_aosp_camera_count": 5,
+  "camera_driver_image_pipeline_count": 0,
+  "android_count": 0,
+  "android_multimedia_camera_output_count": 0,
+  "soc_platform_signal_count": 0,
+  "cpp_ai_tooling_fallback_count": 0,
+  "generic_tech_watchlist_count": 0,
+  "selection_warnings": [],
+  "selection_errors": [],
+  "selection_shortage_hints": [
+    "No eligible Android candidate is available in this pool. Check collection results and selection exclusions; an empty bucket alone does not establish a parser defect.",
+    "Add public SoC ISP/GPU/NPU/power/thermal/performance sources only when article-level camera or image pipeline impact is present."
+  ],
+  "headline_decision": {
+    "decision": "latest_camera_hal_article",
+    "reason": "latest_camera_hal_article",
+    "current_headline_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4439488",
+    "replacement_headline_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+    "previous_stored_current_score": null,
+    "runtime_decayed_score": null,
+    "last_scored_at": null,
+    "scored_at": "2026-11-30",
+    "retained": false,
+    "replaced": true,
+    "cleared": false,
+    "seeded": false,
+    "injected": false,
+    "snapshot_revalidated": true,
+    "revalidation_failure_reason": "",
+    "selected_normally": true,
+    "latest_inclusion_required": false,
+    "removed_due_to_headline_inclusion_count": 0
+  },
+  "headline_latest_inclusion": {
+    "included": false,
+    "mode": "none",
+    "injected_from_snapshot": false,
+    "snapshot_revalidated": true,
+    "removed_due_to_headline_inclusion_count": 0
+  },
+  "removed_due_to_headline_inclusion": [],
+  "article_exposure_coverage": null,
+  "release_class_catch_up": {
+    "pool_size": 1,
+    "admitted": 0,
+    "blocked_reason": "lineup_at_max",
+    "evidence_unchecked_skips": 0
+  },
+  "release_class_catch_up_after_reconciliation": {
+    "pool_size": 1,
+    "admitted": 0,
+    "blocked_reason": "shortlist_cap_no_capsule"
+  },
+  "republication_cooldown_blocked": {
+    "history_loaded": true,
+    "history_main_article_count": 73,
+    "count": 0,
+    "urls": []
+  },
+  "evidence_unchecked_main_blocked": {
+    "count": 1,
+    "candidate_urls": [
+      "https://github.com/anthropics/claude-code/releases/tag/v2.1.327"
+    ]
+  },
+  "exclusion_reason_summary": [
+    {
+      "reason": "final_selection_blocked=true",
+      "count": 23
+    },
+    {
+      "reason": "main_eligible=false",
+      "count": 23
+    },
+    {
+      "reason": "source_gap_risk=true",
+      "count": 23
+    },
+    {
+      "reason": "briefing_only=true",
+      "count": 16
+    },
+    {
+      "reason": "finalSelectionEligibility=watchlist",
+      "count": 16
+    },
+    {
+      "reason": "reference_only=true",
+      "count": 16
+    },
+    {
+      "reason": "missing dated evidence",
+      "count": 8
+    },
+    {
+      "reason": "finalSelectionEligibility=exclude",
+      "count": 7
+    },
+    {
+      "reason": "selection_window=reference_not_main",
+      "count": 7
+    },
+    {
+      "reason": "finalSelectionEligibility=unknown",
+      "count": 4
+    }
+  ],
+  "final_exclusion_reason_summary": [
+    {
+      "reason": "final_selection_blocked=true",
+      "count": 23
+    },
+    {
+      "reason": "main_eligible=false",
+      "count": 23
+    },
+    {
+      "reason": "source_gap_risk=true",
+      "count": 23
+    },
+    {
+      "reason": "briefing_only=true",
+      "count": 16
+    },
+    {
+      "reason": "finalSelectionEligibility=watchlist",
+      "count": 16
+    },
+    {
+      "reason": "reference_only=true",
+      "count": 16
+    },
+    {
+      "reason": "missing dated evidence",
+      "count": 8
+    },
+    {
+      "reason": "finalSelectionEligibility=exclude",
+      "count": 7
+    },
+    {
+      "reason": "selection_window=reference_not_main",
+      "count": 7
+    },
+    {
+      "reason": "finalSelectionEligibility=unknown",
+      "count": 4
+    }
+  ],
+  "candidate_selection_note": "Reporter-selected candidates are not necessarily publishable. Publication readiness is determined by deterministic final selection and quality validation.",
+  "coverage_week_key": "2026-W48",
+  "coverage_start_date": "2026-11-23",
+  "coverage_end_date": "2026-11-29",
+  "generation_anchor_date": "2026-11-30",
+  "carry_forward_status": "missing_expected",
+  "carry_source": null,
+  "not_yet_eligible_count": 0,
+  "not_yet_eligible_overflow": false,
+  "public_output_lane": "weekly",
+  "legacy_dated_output_enabled": false,
+  "weekly_page_structure_status": "not_written",
+  "weekly_page_structure_key": "2026-W49",
+  "weekly_page_structure_errors": [],
+  "public_newsletter_ready": false,
+  "review_publication_ready": false,
+  "diagnostics_only": true,
+  "homepage_visible_after_merge": false,
+  "public_state": "DIAGNOSTICS_ONLY",
+  "run_mode": "diagnostics_only",
+  "effective_homepage_visible": false,
+  "existing_public_artifact_detected": false,
+  "retention_valid": false,
+  "retention_error": "",
+  "public_artifact_policy": "hide_existing_public_artifact_after_latest_diagnostics_only",
+  "public_artifact_source": "none",
+  "reconciliation_required": false,
+  "reconciliation_action": "removed_newsletters_index_entry",
+  "reconciliation_reason": "latest diagnostics-only run has no effective public artifacts"
+}

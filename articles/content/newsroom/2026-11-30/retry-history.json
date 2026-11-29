@@ -1,0 +1,1105 @@
+[
+  {
+    "attempt": 1,
+    "model": "reporter=gemini-2.5-flash, editor=gemini-3.8-flash, public-article-judge=gemini-2.5-flash-lite, fact-checker=gemini-3.8-flash",
+    "score": 69,
+    "threshold": 60,
+    "status": "NEEDS_FIX",
+    "rendered_main_article_count": 5,
+    "locked_article_count": 0,
+    "demoted_article_count": 0,
+    "reserve_pool_opened": false,
+    "reserve_open_reason": "",
+    "reserve_candidates_used": [],
+    "candidate_rejections": [],
+    "underfilled_reason": "",
+    "completion_fallback_to_prepass": false,
+    "deductions": [
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, action_hint.",
+        "location": "briefing 1",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: action_hint.",
+        "location": "briefing 2",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Redmi Note 12, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "API 29 이상 비-LEGACY 기기 대상 미검증 비디오 해상도 필터링 로직 추가",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "API 29 이상 비-LEGACY 기기 대상 미검증 비디오 해상도 필터링 로직 추가",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "Android 9 DND 활성화 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Android 9 DND 활성화 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      }
+    ],
+    "selected_article_headlines": [
+      "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+      "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+      "Redmi Note 12, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+      "API 29 이상 비-LEGACY 기기 대상 미검증 비디오 해상도 필터링 로직 추가",
+      "Android 9 DND 활성화 시 CameraX 초기화 충돌 및 스레드 누수 수정"
+    ],
+    "locked_article_headlines": [],
+    "source_gap_sections": [],
+    "demoted_sections": [],
+    "replaced_sections": [],
+    "locked_sections": [],
+    "failed_sections": [
+      {
+        "index": 1,
+        "headline": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068"
+        ],
+        "source_titles": [
+          "Allow opting out of HAL pipeline memory reservation - platform/frameworks/support"
+        ]
+      }
+    ],
+    "regenerated_sections": [],
+    "rejected_retry_outputs": [],
+    "repair_actions": [
+      "repair-section(patch): CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가"
+    ],
+    "max_section_repairs": 1,
+    "repair_plan": [
+      {
+        "headline": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": {
+          "section_index": 0,
+          "headline": "CameraPipe, 스트림별 HAL 파이프라인 메모리 마진 제외 옵션 추가",
+          "publishable": false,
+          "confidence": "high",
+          "source_review": {
+            "core_change": "CameraPipe의 ImageSourceConfig에 enablePipelineMemoryReservation 옵션을 추가하여 HAL 버퍼 백업이 없는 대형 스트림의 파이프라인 메모리 마진 예약을 제외할 수 있게 하고, 관리되는 ImageSource가 없는 외부 서피스 스트림 크기를 0으로 처리하여 메모리 압박 시 조기 프레임 축출을 완화함",
+            "article_explanation": "적용 조건 및 변경 전후: HAL 버퍼 백업이 없는 대형 스트림에서 파이프라인 깊이 마진 합산으로 인한 조기 축출 문제와 enablePipelineMemoryReservation=false 설정 시 마진 제외 및 외부 서피스 크기 0 처리 동작을 설명함(body_markdown:0~2). 관찰 대상/확인 조건: 조기 축출 완화 여부를 검토할 수 있다는 일반적 언급만 있고 구체적인 재현 조건과 관찰 신호는 없음. 반영 한계: androidx-main 브랜치 소스 병합 상태이며 배포 라이브러리 포함 여부는 미확인임을 명시함(body_markdown:3).",
+            "material_omissions": [
+              "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068, 원문 구절: 'val streamConfigNoPipelineMargin = ... enablePipelineMemoryReservation = false ... assertThat(frameBuffer.size.value).isEqualTo(4)', 대형 스트림에서 enablePipelineMemoryReservation을 비활성화했을 때 메모리 압박 상황에서 프레임 버퍼가 조기 축출되지 않고 유지되는지 확인하는 구체적인 점검 조건과 관찰 신호가 공개 본문에 설명되지 않았습니다.",
+              "public_verification: HAL 버퍼 백업이 없는 스트림 구성에서 enablePipelineMemoryReservation 옵션을 끄고 메모리 압박 시 프레임 버퍼 유지 여부를 관찰하는 구체적인 확인 절차가 공개 본문에 결여되어 있습니다."
+            ],
+            "unaddressed_source_conflicts": [],
+            "briefing_checks": {
+              "scope_and_behavior": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "0:body_markdown:0",
+                  "0:body_markdown:1",
+                  "0:body_markdown:2"
+                ],
+                "reason": "HAL 버퍼 백업이 없는 대형 스트림 및 외부 서피스 스트림에서의 기존 메모리 마진 과다 계산과 수정 후 제외 로직을 명확히 설명함.",
+                "verified_passages": [
+                  {
+                    "id": "0:body_markdown:0",
+                    "text": "CameraPipe 내부의 FrameGraphResourceTrimmer는 메모리 부족 상황에서 프레임 버퍼를 안전하게 유지하거나 필요 시 정리하는 역할을 담당합니다. 기존 구조에서는 반복 스트림이 구성되면 앱 측 여유 공간 외에도 카메라 HAL 내부 파이프라인 깊이에 해당하는 메모리 마진을 항상 합산했습니다."
+                  },
+                  {
+                    "id": "0:body_markdown:1",
+                    "text": "이 계산 방식은 HAL이 관리하는 버퍼로 직접 백업되지 않는 대형 스트림이 존재할 때 문제가 되었습니다. 파이프라인 깊이만큼의 버퍼 공간이 추가로 예약된 것으로 간주되어, 전체 메모리 요구량이 과도하게 치솟고 결과적으로 버퍼링된 프레임이 조기에 축출되는 현상이 나타났습니다."
+                  },
+                  {
+                    "id": "0:body_markdown:2",
+                    "text": "이번에 병합된 패치는 ImageSourceConfig에 기본값이 참인 enablePipelineMemoryReservation 필드를 도입했습니다. 이 값이 거짓으로 설정된 스트림은 프레임 트리머의 파이프라인 마진 계산 대상에서 제외되어 순수 반복 마진만 적용받습니다. 아울러 관리되는 ImageSource가 없는 외부 서피스 스트림의 바이트 크기를 0으로 계산하여 불필요한 메모리 팽창을 방지하도록 구조를 변경했습니다."
+                  }
+                ]
+              },
+              "public_verification": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "HAL 버퍼 백업이 없는 스트림 구성에서 enablePipelineMemoryReservation 옵션을 끄고 메모리 압박 시 프레임 버퍼 유지 여부를 관찰하는 구체적인 확인 절차가 공개 본문에 결여되어 있습니다."
+              },
+              "release_limitations": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "0:body_markdown:3"
+                ],
+                "reason": "androidx-main 소스 병합 상태임을 밝히고 릴리스 라이브러리 포함 여부는 미확인임을 명확히 구분함.",
+                "verified_passages": [
+                  {
+                    "id": "0:body_markdown:3",
+                    "text": "이 변경은 현재 androidx-main 브랜치에 병합된 소스 코드 수준의 수정입니다. 배포 라이브러리 버전에 언제 포함될지는 아직 확인되지 않았으므로 상위 릴리스 노트를 추적할 필요가 있습니다."
+                  }
+                ]
+              },
+              "effect_boundaries": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "0:body_markdown:2",
+                  "0:camera_hal_takeaway:0"
+                ],
+                "reason": "HAL 드라이버 직접 수정이 아니며 상위 CameraPipe의 프레임워크 메모리 마진 계산 변경임을 명확히 밝히고 근거 없는 성공을 보장하지 않음.",
+                "source_behavior": "enablePipelineMemoryReservation이 false인 스트림은 clampedPipelineDepth 기반 파이프라인 마진(reservedBytesPerFrame * depth) 계산에서 제외되고, imageReaderSources가 없는 외부 스트림은 바이트 크기가 0으로 반환됨.",
+                "article_behavior": "해당 옵션이 거짓이면 프레임 트리머의 파이프라인 마진에서 제외되고 외부 서피스 스트림 바이트 크기가 0으로 계산되어 조기 축출이 완화된다고 설명함.",
+                "verified_passages": [
+                  {
+                    "id": "0:body_markdown:2",
+                    "text": "이번에 병합된 패치는 ImageSourceConfig에 기본값이 참인 enablePipelineMemoryReservation 필드를 도입했습니다. 이 값이 거짓으로 설정된 스트림은 프레임 트리머의 파이프라인 마진 계산 대상에서 제외되어 순수 반복 마진만 적용받습니다. 아울러 관리되는 ImageSource가 없는 외부 서피스 스트림의 바이트 크기를 0으로 계산하여 불필요한 메모리 팽창을 방지하도록 구조를 변경했습니다."
+                  },
+                  {
+                    "id": "0:camera_hal_takeaway:0",
+                    "text": "HAL 직접 변경은 아니지만, 상위 CameraPipe가 HAL의 REQUEST_PIPELINE_MAX_DEPTH를 기반으로 프레임워크 메모리 마진을 산정하는 방식을 조정합니다. HAL 버퍼 백업이 없는 대형 스트림을 구성할 때 프레임 축출 완화 여부를 검토할 수 있습니다."
+                  }
+                ]
+              },
+              "diagnostic_attribution": {
+                "applicable": false,
+                "satisfied": true,
+                "evidence_passage_ids": [],
+                "reason": "공개 기사에서 독자 수행용 현장 진단 절차를 별도로 제시하지 않았으므로 해당 항목은 적용되지 않습니다."
+              }
+            }
+          },
+          "reason": "대형 반복 스트림 및 외부 Surface 바인딩 시 발생하는 CameraPipe 메모리 과다 계산과 프레임 조기 축출 문제를 구체적인 클래스/필드명과 함께 설명하여 HAL/Framework 엔지니어에게 실질적 가치를 제공함. / 버그 수정의 완화를 검증할 수 있는 구체적인 입력 조건과 관찰 결과(점검 절차)가 공개 본문에서 누락되어 보완이 필요합니다. / Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068, 원문 구절: 'val streamConfigNoPipelineMargin = ... enablePipelineMemoryReservation = false ... assertThat(frameBuffer.size.value).isEqualTo(4)', 대형 스트림에서 enablePipelineMemoryReservation을 비활성화했을 때 메모리 압박 상황에서 프레임 버퍼가 조기 축출되지 않고 유지되는지 확인하는 구체적인 점검 조건과 관찰 신호가 공개 본문에 설명되지 않았습니다. / public_verification: HAL 버퍼 백업이 없는 스트림 구성에서 enablePipelineMemoryReservation 옵션을 끄고 메모리 압박 시 프레임 버퍼 유지 여부를 관찰하는 구체적인 확인 절차가 공개 본문에 결여되어 있습니다."
+        }
+      }
+    ],
+    "skipped_repair_sections": [
+      {
+        "headline": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "image-fallback",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": {
+          "section_index": 1,
+          "headline": "Xiaomi 14T Pro, 미리보기 재사용 시 HAL 오류 방지 쿼크 병합",
+          "publishable": false,
+          "confidence": "high",
+          "source_review": {
+            "core_change": "Xiaomi 14T Pro 및 Redmi K70 Ultra(rothko, mt6989)에서 손떨림 보정이 켜진 미리보기 Surface를 ON_STOP -> ON_RESUME 간 재사용할 때 세션 종료 시 stopRepeating()/abortCaptures() 호출로 인해 HAL이 ERROR_CAMERA_REQUEST(code 3) 오류를 대량 발생시키고 프레임 전달을 중단하는 문제를 해결하기 위해, DisableAbortCapturesOnStopQuirk에 rothko 기기를 등록하여 세션 중단 시 해당 호출을 건너뛰도록 우회 조치함.",
+            "article_explanation": "공개 본문은 (1) 적용 범위(Xiaomi 14T Pro/Redmi K70 Ultra, rothko)와 변경 전후 동작(세션 중단 시 abortCaptures 건너뛰기)을 설명하고, (2) 릴리스 한계(AOSP Gerrit 병합 단계이며 라이브러리 및 펌웨어 배포 미확인)를 명시했으나, (3) 독자가 현장에서 재현 조건(미리보기 안정화 활성화 후 라이프사이클 중단/재개)과 프레임 전달 수신 여부 또는 HAL 에러 로그 발생 여부를 확인하는 구체적인 점검 절차 및 관찰 지표를 설명하지 않았고 단순 '점검 필요' 수준에 그침.",
+            "material_omissions": [
+              "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443, 원문 구절: 'reusing the same Preview Surface across both immediate and brief-pause lifecycle transitions ... verifyFramesReceived'. 미리보기 안정화(preview stabilization)가 활성화된 Surface를 라이프사이클 정지 및 재개 시 재사용하여 프레임이 정상 수신되는지, ERROR_CAMERA_REQUEST 오류 로그 없이 세션이 이어지는지 점검하는 구체적인 관찰 지표가 공개 본문에 누락됨.",
+              "public_verification: 공개 본문에 손떨림 보정이 켜진 상태에서 라이프사이클을 전환할 때 프레임 수신 및 요청 오류 발생 여부를 관찰하는 구체적인 확인 조건과 관찰 결과가 제시되지 않았으며, 단순 점검 권고에 그쳤습니다.",
+              "diagnostic_attribution: camera_hal_takeaway에서 '해당 호출 순서를 점검할 필요가 있습니다'라고만 언급했을 뿐, 독자가 수행할 수 있는 조건별 관찰 신호와 점검 단계가 구체적으로 구분되어 제시되지 않았습니다."
+            ],
+            "unaddressed_source_conflicts": [],
+            "briefing_checks": {
+              "scope_and_behavior": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "1:body_markdown:0",
+                  "1:body_markdown:1",
+                  "1:body_markdown:2"
+                ],
+                "reason": "대상 단말(rothko)과 손떨림 방지 미리보기 Surface 재사용 시 세션 중단 호출 순서 충돌 문제, 그리고 쿼크 등록을 통한 abortCaptures 호출 건너뛰기 동작이 공개 본문에 설명되어 있습니다.",
+                "verified_passages": [
+                  {
+                    "id": "1:body_markdown:0",
+                    "text": "Xiaomi 14T Pro 및 Redmi K70 Ultra 기기에서 동영상 손떨림 방지가 적용된 미리보기 Surface를 사용할 때 세션 전환 문제가 보고되었습니다. 앱이 백그라운드로 이동했다가 다시 포그라운드로 복귀할 때 기존 Surface를 재사용하면 카메라 HAL이 ERROR_CAMERA_REQUEST(코드 3) 오류를 대량으로 쏟아내며 다음 세션의 프레임 전달이 멈추는 현상이 발생했습니다."
+                  },
+                  {
+                    "id": "1:body_markdown:1",
+                    "text": "원인은 세션을 닫는 과정에서 호출되는 stopRepeating() 및 abortCaptures() 호출 순서와 특정 벤더 HAL 동작의 충돌이었습니다. 안정화 스트림이 완전히 정리되지 않은 상태에서 캡처 중단 명령이 전달되면서 HAL 내부 상태가 꼬였던 것입니다."
+                  },
+                  {
+                    "id": "1:body_markdown:2",
+                    "text": "이번 수정은 해당 기기 식별값(Build.DEVICE rothko)을 DisableAbortCapturesOnStopQuirk 목록에 등록했습니다. 이에 따라 CameraPipe는 세션 중단 시점에 해당 메서드 호출을 건너뛰며, 재사용된 Surface가 다음 캡처 세션에 정상적으로 연결되도록 보장합니다."
+                  }
+                ]
+              },
+              "public_verification": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "공개 본문에 손떨림 보정이 켜진 상태에서 라이프사이클을 전환할 때 프레임 수신 및 요청 오류 발생 여부를 관찰하는 구체적인 확인 조건과 관찰 결과가 제시되지 않았으며, 단순 점검 권고에 그쳤습니다."
+              },
+              "release_limitations": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "1:body_markdown:3"
+                ],
+                "reason": "AOSP Gerrit에 병합된 단계이며 라이브러리 정식 릴리스와 상용 펌웨어 배포 시점은 별도 확인이 필요하다는 한계를 명확히 설명했습니다.",
+                "verified_passages": [
+                  {
+                    "id": "1:body_markdown:3",
+                    "text": "이 수정은 특정 기기 벤더 HAL의 비정상 반응을 프레임워크 레벨에서 우회하는 패치입니다. 현재는 AOSP Gerrit에 병합된 단계이며 라이브러리 정식 릴리스나 상용 펌웨어 배포 시점은 별도 확인이 필요합니다."
+                  }
+                ]
+              },
+              "effect_boundaries": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "1:body_markdown:2",
+                  "1:body_markdown:3"
+                ],
+                "reason": "HAL 자체의 근본 수정이 아닌 프레임워크(CameraPipe) 차원의 우회 패치임을 정확히 한정했습니다.",
+                "source_behavior": "DisableAbortCapturesOnStopQuirk에 rothko를 추가하여 CameraPipe 세션 종료 시 abortCaptures() 호출을 생략함으로써 Surface 재연결 시 HAL의 에러 플러딩을 회피함.",
+                "article_behavior": "프레임워크 레벨에서 캡처 중단 호출을 건너뛰는 우회책으로 정의하고 벤더 HAL 비정상 반응에 대한 우회 조치임을 설명함.",
+                "verified_passages": [
+                  {
+                    "id": "1:body_markdown:2",
+                    "text": "이번 수정은 해당 기기 식별값(Build.DEVICE rothko)을 DisableAbortCapturesOnStopQuirk 목록에 등록했습니다. 이에 따라 CameraPipe는 세션 중단 시점에 해당 메서드 호출을 건너뛰며, 재사용된 Surface가 다음 캡처 세션에 정상적으로 연결되도록 보장합니다."
+                  },
+                  {
+                    "id": "1:body_markdown:3",
+                    "text": "이 수정은 특정 기기 벤더 HAL의 비정상 반응을 프레임워크 레벨에서 우회하는 패치입니다. 현재는 AOSP Gerrit에 병합된 단계이며 라이브러리 정식 릴리스나 상용 펌웨어 배포 시점은 별도 확인이 필요합니다."
+                  }
+                ]
+              },
+              "diagnostic_attribution": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [
+                  "1:camera_hal_takeaway:0"
+                ],
+                "reason": "camera_hal_takeaway에서 '해당 호출 순서를 점검할 필요가 있습니다'라고만 언급했을 뿐, 독자가 수행할 수 있는 조건별 관찰 신호와 점검 단계가 구체적으로 구분되어 제시되지 않았습니다.",
+                "verified_passages": [
+                  {
+                    "id": "1:camera_hal_takeaway:0",
+                    "text": "MediaTek mt6989 기반 벤더 HAL이 abortCaptures 호출 시 세션 정리 과정에서 요청 오류를 반환하는 문제를 상위 레이어에서 우회했습니다. 유사 칩셋 기반 단말에서 라이프사이클 재진입 시 세션 오류가 발생한다면 해당 호출 순서를 점검할 필요가 있습니다."
+                  }
+                ]
+              }
+            }
+          },
+          "reason": "특정 MediaTek 단말에서 안정화 Surface 재사용 시 발생하는 HAL 에러 코드 3 및 프레임 프리징 현상과 프레임워크 우회책을 명확히 전달하여 현업 기기 대응에 직접적인 도움을 줌. / 공개 본문에 변경 전후 기전과 배포 한계는 제시되었으나, 독자가 현장에서 기기 동작을 관찰하거나 검증할 수 있는 구체적인 입력 조건과 관찰 신호가 누락되어 있습니다. / Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443, 원문 구절: 'reusing the same Preview Surface across both immediate and brief-pause lifecycle transitions ... verifyFramesReceived'. 미리보기 안정화(preview stabilization)가 활성화된 Surface를 라이프사이클 정지 및 재개 시 재사용하여 프레임이 정상 수신되는지, ERROR_CAMERA_REQUEST 오류 로그 없이 세션이 이어지는지 점검하는 구체적인 관찰 지표가 공개 본문에 누락됨. / public_verification: 공개 본문에 손떨림 보정이 켜진 상태에서 라이프사이클을 전환할 때 프레임 수신 및 요청 오류 발생 여부를 관찰하는 구체적인 확인 조건과 관찰 결과가 제시되지 않았으며, 단순 점검 권고에 그쳤습니다. / diagnostic_attribution: camera_hal_takeaway에서 '해당 호출 순서를 점검할 필요가 있습니다'라고만 언급했을 뿐, 독자가 수행할 수 있는 조건별 관찰 신호와 점검 단계가 구체적으로 구분되어 제시되지 않았습니다."
+        }
+      },
+      {
+        "headline": "Redmi Note 12, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "image-fallback",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "Redmi Note 12, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": {
+          "section_index": 2,
+          "headline": "Redmi Note 12, ZSL 사용 시 이미지 분석 색상 반전 방지 쿼크 적용",
+          "publishable": false,
+          "confidence": "high",
+          "source_review": {
+            "core_change": "Xiaomi Redmi Note 12 4G tapas 기기에서 Preview, ImageAnalysis, ZSL ImageCapture를 함께 바인딩할 때 Qualcomm CamX/CHI HAL이 U/V 크로마 플레인을 스왑하는 결함을 우회하기 위해, ZslDisablerQuirk의 대상을 기존 모델 접두사(23028RA60) 매칭에서 Build.DEVICE tapas 매칭으로 확장하여 ZSL을 비활성화하고 CameraInfo.isZslSupported가 false를 반환하도록 수정함 (topaz 등 비 tapas 모델은 제외).",
+            "article_explanation": "공개 본문은 YUV U/V 크로마 스왑 원인과 ZSL 비활성화 필요성, 기존 23028RA60 접두사 한계에서 Build.DEVICE tapas 기준으로 매칭 범위를 확대한 점, Gerrit 병합 상태 및 배포/펌웨어 미확인 범위를 설명했습니다. 그러나 리드에서 topaz 등 비 tapas 기종을 제외하는 원문 조건을 무시하고 'Redmi Note 12 전 모델'로 과장했으며, 독자가 현장에서 확인할 조건과 관찰 대상(예: isZslSupported 반환값 확인)을 전혀 제시하지 않았습니다.",
+            "material_omissions": [
+              "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428 - 'Matching Build.DEVICE == \"tapas\" under Xiaomi/Redmi/Poco disables ZSL across regional tapas variants while keeping non-tapas models (e.g., topaz) unaffected.': 리드에서 'Redmi Note 12 전 모델'로 단정했으나, 원문은 topaz 등 비 tapas 기종을 명시적으로 제외하고 tapas 변종에만 국한한다는 핵심 적용 범위 구분이 누락되었습니다.",
+              "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428 - 'We need to disable zero-shutter lag and return false for [androidx.camera.core.CameraInfo.isZslSupported].': 버그 수정 후 기기 동작 검증을 위해 바인딩 조건(Preview + ImageAnalysis + ZSL ImageCapture) 하에서 관찰할 구체적 신호(CameraInfo.isZslSupported 반환값 false 또는 표준 캡처 경로 전환)에 대한 설명이 누락되었습니다.",
+              "public_verification: 공개 본문에 독자가 수행해 볼 수 있는 트리거 조건(Preview/ImageAnalysis/ZSL 바인딩)과 관찰 신호(CameraInfo.isZslSupported의 false 반환 또는 정상 색상 출력)를 결합한 확인 제안이 전혀 기술되어 있지 않습니다.",
+              "effect_boundaries: 원문은 non-tapas 모델인 topaz(Redmi Note 12 4G NFC 등)를 명시적으로 제외하고 tapas 변종에만 쿼크를 한정했음에도, 리드에서 'Redmi Note 12 전 모델에서 ZSL 비활성화'로 효과 범위를 과장했습니다."
+            ],
+            "unaddressed_source_conflicts": [],
+            "briefing_checks": {
+              "scope_and_behavior": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "2:body_markdown:0",
+                  "2:body_markdown:2"
+                ],
+                "reason": "본문은 Preview, ImageAnalysis, ZSL 캡처 동시 구성 시 발생하는 U/V 크로마 플레인 스왑 결함과 기존 단일 모델 접두사 매칭에서 Build.DEVICE tapas 매칭으로 변경된 동작을 명시했습니다.",
+                "verified_passages": [
+                  {
+                    "id": "2:body_markdown:0",
+                    "text": "Xiaomi Redmi Note 12 4G 단말에서 미리보기와 이미지 분석, 그리고 무지연 셔터(ZSL) 캡처를 함께 활성화하면 분석 스트림의 색상이 왜곡되는 문제가 있었습니다. Qualcomm CamX/CHI HAL이 재처리 세션에서 YUV 데이터의 U와 V 크로마 플레인을 서로 뒤바꿔 출력했기 때문입니다."
+                  },
+                  {
+                    "id": "2:body_markdown:2",
+                    "text": "기존 CameraX의 ZslDisablerQuirk는 특정 모델 접두사(23028RA60)만 검사하여 다른 지역 출시 모델(23021RAAEG, 23027RAD4I 등)에서는 색상 반전이 그대로 발생했습니다. 이번 패치는 단말 식별자(Build.DEVICE tapas)를 기준으로 매칭하도록 수정하여 지역 변종 전체에 쿼크를 일괄 적용하도록 개선했습니다."
+                  }
+                ]
+              },
+              "public_verification": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "공개 본문에 독자가 수행해 볼 수 있는 트리거 조건(Preview/ImageAnalysis/ZSL 바인딩)과 관찰 신호(CameraInfo.isZslSupported의 false 반환 또는 정상 색상 출력)를 결합한 확인 제안이 전혀 기술되어 있지 않습니다."
+              },
+              "release_limitations": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "2:body_markdown:3"
+                ],
+                "reason": "AOSP Gerrit 병합 상태와 라이브러리 릴리스 및 제품 펌웨어 반영 일정의 미확인 범위를 명확히 분리하여 설명했습니다.",
+                "verified_passages": [
+                  {
+                    "id": "2:body_markdown:3",
+                    "text": "이 변경은 현재 AOSP Gerrit에 병합된 상태입니다. 실제 배포 라이브러리 탑재 여부와 제품 펌웨어 반영은 별도 일정 확인이 필요합니다."
+                  }
+                ]
+              },
+              "effect_boundaries": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [
+                  "2:lead:0",
+                  "2:body_markdown:2"
+                ],
+                "reason": "원문은 non-tapas 모델인 topaz(Redmi Note 12 4G NFC 등)를 명시적으로 제외하고 tapas 변종에만 쿼크를 한정했음에도, 리드에서 'Redmi Note 12 전 모델에서 ZSL 비활성화'로 효과 범위를 과장했습니다.",
+                "source_behavior": "Build.DEVICE == 'tapas'인 Xiaomi/Redmi/Poco 기기에서만 ZslDisablerQuirk가 적용되어 ZSL이 비활성화되고 isZslSupported가 false를 반환하며, topaz 등 비 tapas 기기는 쿼크가 적용되지 않습니다.",
+                "article_behavior": "Redmi Note 12 전 모델에서 ZSL을 비활성화하는 호환성 쿼크가 적용되었다고 약속하여 비 tapas 모델까지 포함하는 것처럼 설명했습니다.",
+                "verified_passages": [
+                  {
+                    "id": "2:lead:0",
+                    "text": "카메라 미리보기와 이미지 분석, 무지연 셔터를 함께 사용할 때 색상이 비정상적으로 뒤바뀌던 현상이 있었습니다. CameraX는 Redmi Note 12 전 모델에서 ZSL을 비활성화하는 호환성 쿼크를 적용했습니다."
+                  },
+                  {
+                    "id": "2:body_markdown:2",
+                    "text": "기존 CameraX의 ZslDisablerQuirk는 특정 모델 접두사(23028RA60)만 검사하여 다른 지역 출시 모델(23021RAAEG, 23027RAD4I 등)에서는 색상 반전이 그대로 발생했습니다. 이번 패치는 단말 식별자(Build.DEVICE tapas)를 기준으로 매칭하도록 수정하여 지역 변종 전체에 쿼크를 일괄 적용하도록 개선했습니다."
+                  }
+                ]
+              },
+              "diagnostic_attribution": {
+                "applicable": false,
+                "satisfied": true,
+                "evidence_passage_ids": [],
+                "reason": "기사 본문에서 현장 진단 절차를 별도로 제안하지 않았으므로 진단 귀속 왜곡 검사는 적용되지 않습니다."
+              }
+            }
+          },
+          "reason": "퀄컴 CamX/CHI HAL 재처리 경로의 크로마 평면 스왑 결함과 상위 ZSL 비활성화 쿼크 동작을 정확히 짚어주어 ISP 및 이미지 분석 파이프라인 엔지니어에게 유익함. / 리드에서 비 tapas 모델(topaz)이 제외된다는 원문의 적용 범위를 무시하고 '전 모델'로 과장 단정하였으며, 버그 수정 기사 필수 요건인 현장 확인 조건과 관찰 신호(public_verification) 설명이 본문에서 누락되었습니다. / https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428 - 'Matching Build.DEVICE == \"tapas\" under Xiaomi/Redmi/Poco disables ZSL across regional tapas variants while keeping non-tapas models (e.g., topaz) unaffected.': 리드에서 'Redmi Note 12 전 모델'로 단정했으나, 원문은 topaz 등 비 tapas 기종을 명시적으로 제외하고 tapas 변종에만 국한한다는 핵심 적용 범위 구분이 누락되었습니다. / https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428 - 'We need to disable zero-shutter lag and return false for [androidx.camera.core.CameraInfo.isZslSupported].': 버그 수정 후 기기 동작 검증을 위해 바인딩 조건(Preview + ImageAnalysis + ZSL ImageCapture) 하에서 관찰할 구체적 신호(CameraInfo.isZslSupported 반환값 false 또는 표준 캡처 경로 전환)에 대한 설명이 누락되었습니다. / public_verification: 공개 본문에 독자가 수행해 볼 수 있는 트리거 조건(Preview/ImageAnalysis/ZSL 바인딩)과 관찰 신호(CameraInfo.isZslSupported의 false 반환 또는 정상 색상 출력)를 결합한 확인 제안이 전혀 기술되어 있지 않습니다. / effect_boundaries: 원문은 non-tapas 모델인 topaz(Redmi Note 12 4G NFC 등)를 명시적으로 제외하고 tapas 변종에만 쿼크를 한정했음에도, 리드에서 'Redmi Note 12 전 모델에서 ZSL 비활성화'로 효과 범위를 과장했습니다."
+        }
+      },
+      {
+        "headline": "API 29 이상 비-LEGACY 기기 대상 미검증 비디오 해상도 필터링 로직 추가",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "API 29 이상 비-LEGACY 기기 대상 미검증 비디오 해상도 필터링 로직 추가"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "API 29 이상 비-LEGACY 기기 대상 미검증 비디오 해상도 필터링 로직 추가"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": {
+          "section_index": 3,
+          "headline": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+          "publishable": false,
+          "confidence": "high",
+          "source_review": {
+            "core_change": "API 29 이상의 비-LEGACY 기기에서 CTS 미검증 비디오 품질 5종(VGA, 4KDCI, QHD, 2K, 8KUHD)을 normal PRIVATE 출력 크기와 대조하여 미지원 프로필을 사전 필터링하도록 CamcorderProfileResolutionQuirk 및 EncoderProfilesProviderAdapter를 확장함.",
+            "article_explanation": "적용 조건(API 29+ 비-LEGACY 기기, 5개 CTS 미검증 품질)과 변경 전후(미지원 프로필로 인한 스트림 구성 실패 방지)는 기술되었으나, 동작 확인을 위한 구체적인 검증 조건 및 관찰 신호와 라이브러리 릴리스 및 제품 빌드 반영 여부의 미확인 한계 설명은 누락되었습니다.",
+            "material_omissions": [
+              "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761: Gerrit 소스 병합 상태만 서술되었을 뿐, 해당 수정이 포함된 실제 CameraX 라이브러리 공식 릴리스 및 제품 빌드 반영 여부는 확인되지 않았다는 한계 설명이 누락되었습니다.",
+              "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761: API 29+ 비-LEGACY 기기에서 미지원 비디오 프로필 조회 시 hasProfile()이 false를 반환하거나 getAll()이 null을 반환하는 등 변경된 동작을 확인할 수 있는 구체적인 입력 조건과 관찰 신호가 본문에 빠져 있습니다.",
+              "public_verification: 공개 본문에 미지원 프로필 조회 시 반환값 확인 등 독자나 개발자가 수행할 수 있는 구체적인 확인 입력 조건과 관찰 신호가 제시되지 않았습니다.",
+              "release_limitations: Gerrit에 병합되었다는 사실만 언급되었을 뿐, 실제 배포 라이브러리 릴리스 및 상용 제품 빌드 포함 여부를 확인하지 못했다는 한계가 명시되지 않았습니다."
+            ],
+            "unaddressed_source_conflicts": [],
+            "briefing_checks": {
+              "scope_and_behavior": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "3:body_markdown:0",
+                  "3:body_markdown:1",
+                  "3:body_markdown:2"
+                ],
+                "reason": "API 29 이상 비-LEGACY 기기와 CTS 미검증 품질 5종이라는 적용 대상 및 미지원 프로필로 인한 스트림 구성 실패가 필터링을 통해 방지되는 동작 변화가 명확히 서술되었습니다.",
+                "verified_passages": [
+                  {
+                    "id": "3:body_markdown:0",
+                    "text": "Android 플랫폼의 CamcorderProfile에는 다양한 해상도가 정의되어 있지만, CTS RecordingTest는 전통적인 9개 기본 품질만 카메라 하드웨어 출력 크기와 일치하는지 검증합니다. 이로 인해 QHD(2560x1440)나 2K 같은 최신 프로필 규격은 기기 미디어 프로필 파일에 적혀 있어도 실제 카메라 HAL이 해당 크기를 지원하지 못하는 경우가 있었습니다."
+                  },
+                  {
+                    "id": "3:body_markdown:1",
+                    "text": "실제로 Xiaomi Redmi Note 8(LEVEL_3, Android 10) 같은 기기에서 지원되지 않는 QHD 프로필을 기반으로 녹화 스트림을 열려고 시도하다가 스트림 구성 자체가 실패하는 결함이 발생했습니다."
+                  },
+                  {
+                    "id": "3:body_markdown:2",
+                    "text": "이번 수정은 CamcorderProfileResolutionQuirk의 적용 대상을 기존 LEGACY 기기에서 API 29 이상의 비-LEGACY 기기까지 확대했습니다. 다만 불필요한 메타데이터 조회를 막고 프리뷰 제외 쿼크와의 충돌을 피하기 위해, CTS가 검증하는 기본 9개 품질은 신뢰하고 CTS 미검증 품질 5종(VGA, 4KDCI, QHD, 2K, 8KUHD)에 대해서만 PRIVATE 출력 지원 크기와 대조하도록 최적화했습니다."
+                  }
+                ]
+              },
+              "public_verification": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "공개 본문에 미지원 프로필 조회 시 반환값 확인 등 독자나 개발자가 수행할 수 있는 구체적인 확인 입력 조건과 관찰 신호가 제시되지 않았습니다."
+              },
+              "release_limitations": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "Gerrit에 병합되었다는 사실만 언급되었을 뿐, 실제 배포 라이브러리 릴리스 및 상용 제품 빌드 포함 여부를 확인하지 못했다는 한계가 명시되지 않았습니다."
+              },
+              "effect_boundaries": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "3:lead:0",
+                  "3:body_markdown:2",
+                  "3:body_markdown:3"
+                ],
+                "reason": "프레임워크 레이어에서 하드웨어 미지원 프로필을 사전에 걸러내어 스트림 구성 실패를 예방한다는 실제 동작 범위에 한정해 설명했습니다.",
+                "source_behavior": "CamcorderProfileResolutionQuirk가 API 29+ 비-LEGACY 기기에서 5개 품질을 normal PRIVATE 출력 크기와 대조하여 미지원 시 EncoderProfilesProviderAdapter에서 null/false를 반환하도록 필터링함.",
+                "article_behavior": "CameraX가 CTS 미검증 비디오 품질을 사전에 대조해 제외함으로써 녹화 시작 시 스트림 구성 실패를 예방한다고 설명함.",
+                "verified_passages": [
+                  {
+                    "id": "3:lead:0",
+                    "text": "동영상 녹화 프로필에는 등록되어 있지만 카메라 하드웨어가 지원하지 않아 스트림 구성이 실패하던 문제가 있었습니다. CameraX는 CTS 미검증 비디오 품질을 사전에 대조해 제외하는 로직을 병합했습니다."
+                  },
+                  {
+                    "id": "3:body_markdown:2",
+                    "text": "이번 수정은 CamcorderProfileResolutionQuirk의 적용 대상을 기존 LEGACY 기기에서 API 29 이상의 비-LEGACY 기기까지 확대했습니다. 다만 불필요한 메타데이터 조회를 막고 프리뷰 제외 쿼크와의 충돌을 피하기 위해, CTS가 검증하는 기본 9개 품질은 신뢰하고 CTS 미검증 품질 5종(VGA, 4KDCI, QHD, 2K, 8KUHD)에 대해서만 PRIVATE 출력 지원 크기와 대조하도록 최적화했습니다."
+                  },
+                  {
+                    "id": "3:body_markdown:3",
+                    "text": "이 수정은 현재 AOSP Gerrit에 병합된 상태입니다. 프레임워크가 하드웨어 미지원 프로필을 사전에 걸러내므로, 녹화 시작 단계에서 예기치 않게 발생하던 스트림 구성 실패를 예방할 수 있습니다."
+                  }
+                ]
+              },
+              "diagnostic_attribution": {
+                "applicable": false,
+                "satisfied": true,
+                "evidence_passage_ids": [],
+                "reason": "공개 본문에 가설이나 단언을 바탕으로 한 현장 진단 절차가 제안되지 않아 해당 기준이 적용되지 않습니다."
+              }
+            }
+          },
+          "reason": "미디어 프로필과 카메라 HAL 지원 해상도 간 불일치로 인한 스트림 구성 실패 및 CTS 검증 사각지대 문제를 해결하는 실무적 가치가 큼. / 라이브러리 릴리스 및 제품 빌드 반영의 미확인 한계와 변경 동작을 검증할 수 있는 점검 조건 및 관찰 대상 설명이 누락되어 발행 기준을 충족하지 못합니다. / https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761: Gerrit 소스 병합 상태만 서술되었을 뿐, 해당 수정이 포함된 실제 CameraX 라이브러리 공식 릴리스 및 제품 빌드 반영 여부는 확인되지 않았다는 한계 설명이 누락되었습니다. / https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761: API 29+ 비-LEGACY 기기에서 미지원 비디오 프로필 조회 시 hasProfile()이 false를 반환하거나 getAll()이 null을 반환하는 등 변경된 동작을 확인할 수 있는 구체적인 입력 조건과 관찰 신호가 본문에 빠져 있습니다. / public_verification: 공개 본문에 미지원 프로필 조회 시 반환값 확인 등 독자나 개발자가 수행할 수 있는 구체적인 확인 입력 조건과 관찰 신호가 제시되지 않았습니다. / release_limitations: Gerrit에 병합되었다는 사실만 언급되었을 뿐, 실제 배포 라이브러리 릴리스 및 상용 제품 빌드 포함 여부를 확인하지 못했다는 한계가 명시되지 않았습니다."
+        }
+      },
+      {
+        "headline": "Android 9 DND 활성화 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "Android 9 DND 활성화 시 CameraX 초기화 충돌 및 스레드 누수 수정"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "Android 9 DND 활성화 시 CameraX 초기화 충돌 및 스레드 누수 수정"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": {
+          "section_index": 4,
+          "headline": "Android 9 방해 금지 모드 시 CameraX 초기화 오류 처리 및 누수 방지",
+          "publishable": false,
+          "confidence": "high",
+          "source_review": {
+            "core_change": "Android 9(API 28)에서 DND 활성화 시 메타데이터 쿼리에서 발생하는 DoNotDisturbException을 CameraUnavailableException(CAMERA_UNAVAILABLE_DO_NOT_DISTURB)으로 변환해 전파하고, CameraFactoryProvider 실패 시 비공유 CameraPipe 인스턴스를 shutdown()하여 스레드 풀 누수를 방지함.",
+            "article_explanation": "적용 조건(Android 9 DND 활성화)과 변경 전후 동작(NPE 및 스레드 풀 누수 차단, 표준 예외 전파)은 상세히 기술되었으나, 독자가 확인할 점검 조건과 관찰 신호 및 배포 라이브러리/제품 빌드 반영의 미확인 한계는 설명되지 않았음.",
+            "material_omissions": [
+              "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109, Passage: 'Test: DoNotDisturbExceptionsTest, CameraFactoryAdapterTest, CameraSurfaceAdapterTest' — 독자가 Android 9 DND 환경에서 초기화 예외 타입(CAMERA_UNAVAILABLE_DO_NOT_DISTURB)과 리소스 해제를 관찰할 수 있는 구체적인 점검 조건 및 확인 절차 설명 누락",
+              "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109, Passage: 'status: MERGED' — androidx-main 소스 병합 외에 실제 CameraX 라이브러리 릴리스 및 제품 빌드 포함 여부는 확인되지 않았다는 반영 범위의 한계 설명 누락",
+              "public_verification: Android 9 및 DND 활성화 조건에서 예외 발생 및 스레드 누수 방지 여부를 관찰할 수 있는 확인 제안이나 관찰 신호가 공개 본문에 전혀 제시되지 않음.",
+              "release_limitations: androidx-main 브랜치 병합 사실만 기술했을 뿐, 배포 라이브러리 버전 릴리스나 실제 기기 제품 빌드 반영은 확인되지 않았다는 점을 구분하여 밝히지 않음."
+            ],
+            "unaddressed_source_conflicts": [],
+            "briefing_checks": {
+              "scope_and_behavior": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "4:body_markdown:0",
+                  "4:body_markdown:1",
+                  "4:body_markdown:2",
+                  "4:body_markdown:3"
+                ],
+                "reason": "Android 9 환경에서 DND 활성화 시 예외 처리 실패 및 스레드 풀 누수 원인과 DoNotDisturbExceptions 헬퍼 도입 및 shutdown() 호출을 통한 수정 동작을 명확히 서술함.",
+                "verified_passages": [
+                  {
+                    "id": "4:body_markdown:0",
+                    "text": "Android 9(API 28) 환경에서 방해 금지(DND) 모드가 활성화되어 있으면, 셔터음 관련 프레임워크 메서드 실행 중 런타임 예외가 발생할 수 있습니다. CameraPipe는 이를 DoNotDisturbException으로 변환하지만, 기존 상위 어댑터 계층에서는 이를 null로 삼켜 NullPointerException을 유발하거나 적절한 표준 예외로 변환하지 못했습니다."
+                  },
+                  {
+                    "id": "4:body_markdown:1",
+                    "text": "더욱이 초기화 단계에서 예외가 발생해 팩토리 생성이 실패하더라도, 내부적으로 생성된 CameraPipe 인스턴스가 닫히지 않아 백그라운드 스레드 풀이 그대로 누수되는 부작용이 있었습니다."
+                  },
+                  {
+                    "id": "4:body_markdown:2",
+                    "text": "이번 패치는 camera-camera2 내부에 DoNotDisturbExceptions 헬퍼를 추가했습니다. 예외 체인을 순회하며 DoNotDisturbException을 감지하면 CAMERA_UNAVAILABLE_DO_NOT_DISTURB 사유를 담은 CameraUnavailableException으로 일관되게 변환해 앱으로 전달합니다."
+                  },
+                  {
+                    "id": "4:body_markdown:3",
+                    "text": "또한 CameraFactoryProvider에서 팩토리 생성이 실패했을 때 새로 생성된 비공유 CameraPipe 인스턴스의 shutdown()을 명시적으로 호출하도록 보완했습니다. 이로써 실패 시점의 스레드 풀 누수가 차단됩니다."
+                  }
+                ]
+              },
+              "public_verification": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "Android 9 및 DND 활성화 조건에서 예외 발생 및 스레드 누수 방지 여부를 관찰할 수 있는 확인 제안이나 관찰 신호가 공개 본문에 전혀 제시되지 않음."
+              },
+              "release_limitations": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "androidx-main 브랜치 병합 사실만 기술했을 뿐, 배포 라이브러리 버전 릴리스나 실제 기기 제품 빌드 반영은 확인되지 않았다는 점을 구분하여 밝히지 않음."
+              },
+              "effect_boundaries": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "4:body_markdown:2",
+                  "4:body_markdown:3",
+                  "4:camera_hal_takeaway:0"
+                ],
+                "reason": "HAL 자체 결함이 아닌 상위 CameraX 어댑터 계층의 예외 전파 및 인스턴스 해제 동작으로 정확히 한정하여 설명함.",
+                "source_behavior": "DoNotDisturbException을 체인에서 검사하여 CAMERA_UNAVAILABLE_DO_NOT_DISTURB 원인 코드를 가진 CameraUnavailableException/InitializationException으로 변환하고 생성 실패 시 미공유 CameraPipe 인스턴스를 shutdown함.",
+                "article_behavior": "HAL이 아닌 CameraX 계층의 표준 예외 변환 및 실패 시의 스레드 풀 누수 방지 shutdown 호출로 한정하여 설명함.",
+                "verified_passages": [
+                  {
+                    "id": "4:body_markdown:2",
+                    "text": "이번 패치는 camera-camera2 내부에 DoNotDisturbExceptions 헬퍼를 추가했습니다. 예외 체인을 순회하며 DoNotDisturbException을 감지하면 CAMERA_UNAVAILABLE_DO_NOT_DISTURB 사유를 담은 CameraUnavailableException으로 일관되게 변환해 앱으로 전달합니다."
+                  },
+                  {
+                    "id": "4:body_markdown:3",
+                    "text": "또한 CameraFactoryProvider에서 팩토리 생성이 실패했을 때 새로 생성된 비공유 CameraPipe 인스턴스의 shutdown()을 명시적으로 호출하도록 보완했습니다. 이로써 실패 시점의 스레드 풀 누수가 차단됩니다."
+                  },
+                  {
+                    "id": "4:camera_hal_takeaway:0",
+                    "text": "HAL 자체의 결함은 아니지만, 상위 프레임워크가 메타데이터 쿼리 실패 시 비정상 종료되거나 백그라운드 스레드를 누수시켜 시스템 메모리 압박을 주던 문제를 깔끔하게 정리했습니다."
+                  }
+                ]
+              },
+              "diagnostic_attribution": {
+                "applicable": false,
+                "satisfied": true,
+                "evidence_passage_ids": [],
+                "reason": "공개 본문에 독자를 위한 현장 진단 절차가 포함되어 있지 않아 진단 귀속 왜곡 여부가 적용되지 않음."
+              }
+            }
+          },
+          "reason": "구형 플랫폼 예외 상황에서 발생하던 초기화 크래시와 비공유 인스턴스의 스레드 풀 리소스 누수를 차단하는 실무적 안정성 패치임. / 버그 수정 기사의 필수 요소인 독자 점검 절차(입력 조건 및 관찰 신호)와 공식 라이브러리 릴리스/제품 빌드 반영 미확인 한계가 공개 본문에 누락되었습니다. / Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109, Passage: 'Test: DoNotDisturbExceptionsTest, CameraFactoryAdapterTest, CameraSurfaceAdapterTest' — 독자가 Android 9 DND 환경에서 초기화 예외 타입(CAMERA_UNAVAILABLE_DO_NOT_DISTURB)과 리소스 해제를 관찰할 수 있는 구체적인 점검 조건 및 확인 절차 설명 누락 / Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109, Passage: 'status: MERGED' — androidx-main 소스 병합 외에 실제 CameraX 라이브러리 릴리스 및 제품 빌드 포함 여부는 확인되지 않았다는 반영 범위의 한계 설명 누락 / public_verification: Android 9 및 DND 활성화 조건에서 예외 발생 및 스레드 누수 방지 여부를 관찰할 수 있는 확인 제안이나 관찰 신호가 공개 본문에 전혀 제시되지 않음. / release_limitations: androidx-main 브랜치 병합 사실만 기술했을 뿐, 배포 라이브러리 버전 릴리스나 실제 기기 제품 빌드 반영은 확인되지 않았다는 점을 구분하여 밝히지 않음."
+        }
+      }
+    ],
+    "article_locks": [],
+    "final_article_slot_distribution": {
+      "android_camera_platform_api": 3,
+      "camerax_aosp_camera_compatibility": 1,
+      "linux_camera_libcamera_v4l2": 0,
+      "ai_camera_path_hal_workflow": 0,
+      "cpp_toolchain_fallback": 0,
+      "other": 1
+    },
+    "reporter_eligibility_blocked_sections": [],
+    "rejected_main_ineligible_candidates": [],
+    "lock_blockers": [],
+    "rejected_duplicate_headlines": [],
+    "source_gap_count": 0,
+    "must_fix_count": 0
+  },
+  {
+    "attempt": 2,
+    "model": "reporter=gemini-2.5-flash, editor=gemini-3.8-flash, public-article-judge=gemini-2.5-flash-lite, fact-checker=gemini-3.8-flash",
+    "score": 53,
+    "threshold": 60,
+    "status": "NEEDS_FIX",
+    "rendered_main_article_count": 5,
+    "locked_article_count": 0,
+    "demoted_article_count": 0,
+    "reserve_pool_opened": false,
+    "reserve_open_reason": "",
+    "reserve_candidates_used": [],
+    "candidate_rejections": [],
+    "underfilled_reason": "",
+    "completion_fallback_to_prepass": false,
+    "deductions": [
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, action_hint.",
+        "location": "briefing 1",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, action_hint.",
+        "location": "briefing 2",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      }
+    ],
+    "selected_article_headlines": [
+      "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+      "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+      "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+      "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+      "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정"
+    ],
+    "locked_article_headlines": [],
+    "source_gap_sections": [],
+    "demoted_sections": [],
+    "replaced_sections": [],
+    "locked_sections": [],
+    "failed_sections": [
+      {
+        "index": 1,
+        "headline": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "category": "Camera Framework",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068"
+        ],
+        "source_titles": [
+          "Allow opting out of HAL pipeline memory reservation - platform/frameworks/support"
+        ]
+      }
+    ],
+    "regenerated_sections": [],
+    "rejected_retry_outputs": [],
+    "repair_actions": [
+      "repair-section(patch): CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가"
+    ],
+    "max_section_repairs": 1,
+    "repair_plan": [
+      {
+        "headline": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      }
+    ],
+    "skipped_repair_sections": [
+      {
+        "headline": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      }
+    ],
+    "article_locks": [],
+    "final_article_slot_distribution": {
+      "android_camera_platform_api": 1,
+      "camerax_aosp_camera_compatibility": 4,
+      "linux_camera_libcamera_v4l2": 0,
+      "ai_camera_path_hal_workflow": 0,
+      "cpp_toolchain_fallback": 0,
+      "other": 0
+    },
+    "reporter_eligibility_blocked_sections": [],
+    "rejected_main_ineligible_candidates": [],
+    "lock_blockers": [],
+    "rejected_duplicate_headlines": [],
+    "source_gap_count": 0,
+    "must_fix_count": 0
+  }
+]

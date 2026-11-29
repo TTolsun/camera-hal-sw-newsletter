@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "retention_weeks": 12,
-  "last_window_end_date": "2026-11-22",
+  "last_window_end_date": "2026-11-29",
   "entries": [
     {
       "change_number": 4440995,
@@ -112,6 +112,163 @@
         }
       ],
       "no_device": false,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4425761,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+      "submitted_date": "2026-11-23",
+      "subject": "Filter unsupported camera video profile sizes",
+      "quirk_classes": [
+        {
+          "name": "CamcorderProfileResolutionQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4430479,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4430479",
+      "submitted_date": "2026-11-24",
+      "subject": "Enable audio timestamp quirk on Pixel 10 series",
+      "quirk_classes": [
+        {
+          "name": "AudioTimestampFramePositionIncorrectQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4441297,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4441297",
+      "submitted_date": "2026-11-25",
+      "subject": "Disable concurrent camera on OPPO Find N3 Flip",
+      "quirk_classes": [
+        {
+          "name": "ConcurrentCameraUnsupportedQuirk",
+          "change": "added"
+        }
+      ],
+      "devices": [
+        {
+          "identifier": "PHT110",
+          "source": "diff_code"
+        },
+        {
+          "identifier": "SM-F946U1",
+          "source": "commit_message"
+        },
+        {
+          "identifier": "SM-F956U1",
+          "source": "commit_message"
+        }
+      ],
+      "no_device": false,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4464428,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+      "submitted_date": "2026-11-25",
+      "subject": "Disable ZSL on Xiaomi Redmi Note 12 tapas devices",
+      "quirk_classes": [
+        {
+          "name": "ZslDisablerQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4456588,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456588",
+      "submitted_date": "2026-11-26",
+      "subject": "Add Extensions close-quirk probe and allowlist",
+      "quirk_classes": [
+        {
+          "name": "CloseCameraDeviceOnCameraGraphCloseQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [
+        {
+          "identifier": "a54x",
+          "source": "diff_code"
+        },
+        {
+          "identifier": "b5q",
+          "source": "diff_code"
+        },
+        {
+          "identifier": "SM-A546E",
+          "source": "commit_message"
+        },
+        {
+          "identifier": "SM-F731U1",
+          "source": "commit_message"
+        },
+        {
+          "identifier": "SM-F966U",
+          "source": "commit_message"
+        },
+        {
+          "identifier": "SM-F968U1",
+          "source": "commit_message"
+        },
+        {
+          "identifier": "SM-S942U1",
+          "source": "commit_message"
+        }
+      ],
+      "no_device": false,
+      "exynos": true,
+      "exynos_evidence": [
+        "exynos",
+        "s5e8835"
+      ]
+    },
+    {
+      "change_number": 4467545,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4467545",
+      "submitted_date": "2026-11-26",
+      "subject": "Disable ZSL on Xiaomi Redmi Note 12 topaz devices",
+      "quirk_classes": [
+        {
+          "name": "ZslDisablerQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4469443,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+      "submitted_date": "2026-11-26",
+      "subject": "Disable abortCaptures on stop on Xiaomi 14T Pro",
+      "quirk_classes": [
+        {
+          "name": "DisableAbortCapturesOnStopQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
       "exynos": false,
       "exynos_evidence": []
     }
