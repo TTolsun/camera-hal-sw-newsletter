@@ -58,6 +58,7 @@ const { generationRunState } = require('./orchestrator-run-state');
 const { editorFacingEditorialPlan } = require('./orchestrator-editorial-plan-stage');
 const { EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT } = require('../reporter/primary-reading-provenance');
 const { withEditorGerritEvidence, GERRIT_EVIDENCE_WRITING_PROMPT } = require('../reporter/gerrit-patch-evidence');
+const { withEditorSourceAnchors } = require('../quality/article-source-review');
 
 async function runEditorStage({
   date,
@@ -72,6 +73,8 @@ async function runEditorStage({
   excludedSections,
   newsroomDir,
   articleCapsuleReport,
+  sourceReviewAnchorCache,
+  requestSourceAnchors,
   backgroundContextReport,
   editorialPlanReport,
   shortlistReport,
@@ -83,8 +86,9 @@ async function runEditorStage({
   retryHistory,
   root
 }) {
-  const articleInput = withEditorGerritEvidence(
-    selectedReporterCapsules(date, reporter, articleCapsuleReport, { seedEvidencePack }), reporter.candidates);
+  const selected = selectedReporterCapsules(date, reporter, articleCapsuleReport, { seedEvidencePack });
+  const articleInput = await withEditorSourceAnchors(
+    withEditorGerritEvidence(selected, reporter.candidates), requestSourceAnchors, sourceReviewAnchorCache);
   const editorDraft = await callLlmJson(
     editorStage,
     editorSystemPrompt({ editorRetryContract, publishMode, hasLockedSections: lockedSections.length > 0, hasCatchUpCoverage: ensureArray(shortlistReport?.selected_articles).some(item => item.coverage_type === 'catch_up') }),
@@ -97,6 +101,8 @@ async function runEditorStage({
       editorRetryContract ? `Editor retry output contract JSON:\n${JSON.stringify(editorRetryContract, null, 2)}` : '',
       `Primary selected article capsule JSON:\n${JSON.stringify(articleInput, null, 2)}`,
       EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT,
+      articleInput.candidates.some(candidate => candidate.source_only_writing_criteria) ?
+        'source_only_writing_criteria는 해당 후보의 원문에서 고른 편집 기준입니다. 인용과 원문 문맥을 먼저 확인하세요. 기사 판단에 핵심인 조건·관측·판별 기준이나 입증 범위를 관련 본문에 반영하세요. 설명은 편집 안내이며 인용 자체만으로 원인이나 효과가 입증되지 않습니다. 테스트의 기대값은 기기 실측과 구분하고, 원문이 다루지 않는 성공·인과·적용 범위는 단정하지 마세요.' : '',
       articleInput.candidates.some(candidate => candidate.gerrit_patch_evidence) ? GERRIT_EVIDENCE_WRITING_PROMPT : '',
       `Background context JSON:\n${JSON.stringify(backgroundContextReport, null, 2)}`,
       // #700: editorial plan은 필수 단계라 여기 도달하면 항상 존재한다. coverage 권한 신호

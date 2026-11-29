@@ -48,7 +48,9 @@ const STUBBED_MODULES = {
     writeCanonicalReviewArtifacts: (args) => { state.canonicalCalls.push(args); }
   }),
   '../../publish/orchestrator-reporter-normalize': () => ({
-    selectedReporterCapsules: (_date, reporter) => ({ candidates: reporter.candidates.map(({ url }) => ({ url })) })
+    selectedReporterCapsules: (_date, reporter) => ({
+      candidates: reporter.candidates.filter(candidate => candidate.final_selected !== false)
+    })
   }),
   '../../publish/orchestrator-stage-prompts': () => ({
     editorSystemPrompt: () => 'editor-system-prompt'
@@ -174,6 +176,44 @@ test('editor prompt attaches scoped primary metadata to the matching selected ca
     assert.deepEqual(primary.primary_source_boundary.evidence_ids, ['source-body:primary']);
     assert.equal(primary.primary_source_boundary.linked_evidence_unresolved, true);
     assert.equal(other.primary_source_boundary, undefined);
+  });
+});
+
+test('initial and retry writing receive only verified criteria for writable article sources', async () => {
+  await withStubbedStage(async () => baseEditor(), async (runEditorStage, state) => {
+    const newsroomDir = tempRoot('editor-stage-source-criteria-');
+    const quote = 'The first returned counter distinguishes a refreshed result.';
+    const candidate = url => ({ url, source_extraction: {
+      source_type: 'release_note', source: { url }, release: {
+        version: '2.0', sections: [{ heading: 'Update', items: [{ source_text: quote }] }]
+      }
+    } });
+    const current = candidate('https://example.com/current');
+    const previous = candidate('https://example.com/previous');
+    const bad = candidate('https://example.com/invalid-quote');
+    const sourceReviewAnchorCache = new Map();
+    const calls = [];
+    const requestSourceAnchors = async (_system, prompt) => {
+      const rows = JSON.parse(prompt);
+      calls.push(rows.map(row => row.source_documents[0].source_url));
+      return { articles: rows.map(({ source_documents: [doc], source_digest }) => ({
+        source_digest, criteria: [{ evidence_id: doc.evidence_id, source_url: doc.source_url, part: doc.part,
+          kind: 'observable', description: 'Check the first returned counter.',
+          quote: doc.source_url === bad.url ? 'This is an unfounded quote.' : quote }]
+      })) };
+    };
+    const args = { newsroomDir, root: newsroomDir, sourceReviewAnchorCache, requestSourceAnchors };
+    await runEditorStage(baseArgs({ ...args, reporter: { candidates: [current, previous, bad] } }));
+    assert.match(state.editorPrompt, /source_only_writing_criteria/);
+    const input = () => JSON.parse(state.editorPrompt.split('Primary selected article capsule JSON:\n')[1].split('\n\n')[0]).candidates;
+    assert.equal(input()[0].source_only_writing_criteria.criteria[0].quote, quote);
+    assert.equal(input()[2].source_only_writing_criteria, undefined);
+
+    await runEditorStage(baseArgs({ ...args, attempt: 2, reporter: { candidates: [current, { ...previous, final_selected: false },
+      { url: 'https://example.com/without-source' }] } }));
+    assert.deepEqual(input().map(capsule => capsule.url), [current.url, 'https://example.com/without-source']);
+    assert.equal(input()[1].source_only_writing_criteria, undefined);
+    assert.deepEqual(calls, [[current.url, previous.url, bad.url]]);
   });
 });
 

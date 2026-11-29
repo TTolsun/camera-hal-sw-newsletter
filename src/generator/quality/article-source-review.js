@@ -52,31 +52,35 @@ function publicProseForReview(article = {}) {
     .map(key => [key, article[key]]));
 }
 
+function sourceDocumentsForCapsules(capsules) {
+  const documents = capsules.flatMap(c => {
+    const documents = c.article_source_reading?.documents || [];
+    if (documents.length) return documents;
+    // A version-scoped release-note extraction can be the only available primary source.
+    const extraction = c.source_extraction;
+    if (extraction?.source_type !== 'release_note' || extraction.source?.url !== c.url) return [];
+    const release = extraction.release || {};
+    const lines = (release.sections || []).flatMap(section => {
+      const excerpts = (section.items || []).map(item => item.source_text).filter(Boolean);
+      return excerpts.length ? [section.heading, ...excerpts].filter(Boolean) : [];
+    });
+    if (!lines.length) return [];
+    const text = [release.version, release.date, ...lines].filter(Boolean).join('\n');
+    return [{ url: c.url, evidence_id: 'release-note:' + c.url, text, excerpt: true }];
+  });
+  return [...new Map(documents.map(doc => [
+    JSON.stringify([doc.evidence_id, doc.url, doc.revision, doc.part, doc.truncated, doc.diff_omitted, doc.text]), doc
+  ])).values()];
+}
+
 function sourceReviewInput(editor, capsuleReport = {}) {
   capsuleReport = capsuleReport || {};
   const capsules = [...(capsuleReport.shortlisted_capsules || []), ...(capsuleReport.selected_capsules || []), ...(capsuleReport.reserve_capsules || [])];
   return (editor.sections || []).flatMap((section, section_index) => {
     const urls = new Set([section.source_candidate_url, ...(section.sources || []).map(s => s.url)]);
-    const documents = capsules.filter(c => urls.has(c.url)).flatMap(c => {
-      const documents = c.article_source_reading?.documents || [];
-      if (documents.length) return documents;
-      // A version-scoped release-note extraction can be the only available primary source.
-      const extraction = c.source_extraction;
-      if (extraction?.source_type !== 'release_note' || extraction.source?.url !== c.url) return [];
-      const release = extraction.release || {};
-      const lines = (release.sections || []).flatMap(section => {
-        const excerpts = (section.items || []).map(item => item.source_text).filter(Boolean);
-        return excerpts.length ? [section.heading, ...excerpts].filter(Boolean) : [];
-      });
-      if (!lines.length) return [];
-      const text = [release.version, release.date, ...lines].filter(Boolean).join('\n');
-      return [{ url: c.url, evidence_id: 'release-note:' + c.url, text, excerpt: true }];
-    });
-    const unique = [...new Map(documents.map(doc => [
-      JSON.stringify([doc.evidence_id, doc.url, doc.revision, doc.part, doc.truncated, doc.diff_omitted, doc.text]), doc
-    ])).values()];
     const primary = capsules.find(capsule => capsule.url === section.source_candidate_url);
     const patch = primary && gerritPatchEvidence(primary);
+    const unique = sourceDocumentsForCapsules(capsules.filter(capsule => urls.has(capsule.url)));
     const sourceGapCheck = sourceGapReviewInput(section, unique, primary);
     const publicArticle = publicProseForReview(section.public_article);
     const publicPassages = ['headline', 'lead', 'body_markdown', 'body_paragraphs', 'camera_hal_takeaway'].flatMap(field => {
@@ -89,6 +93,24 @@ function sourceReviewInput(editor, capsuleReport = {}) {
       source_documents: unique, ...(patch ? { gerrit_patch_evidence: patch } : {}),
       ...(sourceGapCheck ? { source_gap_check: sourceGapCheck } : {}) }] : [];
   });
+}
+
+async function withEditorSourceAnchors(input, request, cache) {
+  if (!request || !cache || !input.candidates.length) return input;
+  const rows = input.candidates.map(candidate => ({
+    source_documents: sourceDocumentsForCapsules([candidate]),
+    primary_source_url: candidate.url,
+    gerrit_patch_evidence: candidate.gerrit_patch_evidence
+  }));
+  const anchors = await sourceReviewAnchors(rows, request, cache);
+  return { ...input, candidates: input.candidates.map((candidate, index) => {
+    const { status, criteria, source_digest } = anchors[index];
+    if (status !== 'verified') return candidate;
+    const revision = rows[index].gerrit_patch_evidence?.revision;
+    return { ...candidate, source_only_writing_criteria: {
+      source_digest, ...(revision ? { revision } : {}), criteria
+    } };
+  }) };
 }
 
 function reviewSchema(article) {
@@ -258,7 +280,7 @@ function factCheckGateIdentity(factCheck) {
 }
 
 async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
-  anchorCache, verdictCache, requestAnchors = request, readbackCache, requestReadback = request
+  anchorCache, verdictCache, requestAnchors = request, readbackCache, requestReadback = request, primaryCandidates = []
 } = {}) {
   const input = sourceReviewInput(editor, capsuleReport);
   if (!input.length) return factCheck;
@@ -286,7 +308,15 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
   });
   let anchorReviews;
   if (anchorCache) {
-    anchorReviews = await sourceReviewAnchors(toReview, requestAnchors, anchorCache);
+    const rows = toReview.map(article => {
+      const section = editor.sections[article.section_index];
+      const urls = new Set((section.sources || []).map(source => source.url).filter(Boolean));
+      const primarySourceUrl = section.source_candidate_url || (urls.size === 1 ? [...urls][0] : null);
+      const candidate = primaryCandidates.find(candidate => candidate.url === primarySourceUrl);
+      return { ...article, primary_source_url: primarySourceUrl,
+        gerrit_patch_evidence: candidate ? gerritPatchEvidence(candidate) : article.gerrit_patch_evidence };
+    });
+    anchorReviews = await sourceReviewAnchors(rows, requestAnchors, anchorCache);
     toReview.forEach((article, index) => {
       if (anchorReviews[index].criteria.length) article.source_only_anchors = anchorReviews[index].criteria;
     });
@@ -339,4 +369,4 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request, {
   return { ...factCheck, article_quality: merged };
 }
 
-module.exports = { sourceReviewInput, reviewArticleSources, BRIEFING_CHECKS };
+module.exports = { sourceReviewInput, withEditorSourceAnchors, reviewArticleSources, BRIEFING_CHECKS };

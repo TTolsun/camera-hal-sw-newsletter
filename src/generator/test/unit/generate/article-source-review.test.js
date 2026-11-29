@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sourceReviewInput, reviewArticleSources, BRIEFING_CHECKS } = require('../../../quality/article-source-review');
+const { sourceReviewInput, withEditorSourceAnchors, reviewArticleSources, BRIEFING_CHECKS } = require('../../../quality/article-source-review');
 
 const { buildArticleCapsule } = require('../../../select/article-capsules');
 
@@ -75,6 +75,22 @@ test('editor source projection tolerates an absent reporter and ignores unmatche
   const [output] = withEditorGerritEvidence(input, [candidate]).candidates;
   assert.ok(output.gerrit_patch_evidence);
   assert.deepEqual(output.article_source_reading, candidate.article_source_reading);
+});
+
+test('pre-editor source criteria cannot restore a patch rejected by the reporter revision binding', async () => {
+  const { withEditorGerritEvidence } = require('../../../reporter/gerrit-patch-evidence');
+  const { candidate, issue, report } = gerritReviewFixture();
+  const { gerrit_commit_sha: _sourceRevision, ...capsule } = candidate;
+  const conflicting = { ...candidate, gerrit_commit_sha: 'b'.repeat(40) };
+  const input = withEditorGerritEvidence({ candidates: [capsule] }, [conflicting]);
+  assert.equal(input.candidates[0].gerrit_patch_evidence, undefined);
+  const prepared = await withEditorSourceAnchors(input, () => assert.fail('Conflicting revision must not produce an anchor request'), new Map());
+  assert.equal(prepared.candidates[0].source_only_writing_criteria, undefined);
+  await reviewArticleSources(issue, report, {}, async (_system, _prompt, schema) => {
+    assert.ok(schema.properties.article_quality.items.required.includes('primary_fragments'));
+    return { article_quality: [{ ...verdict(false), primary_fragments: [] }] };
+  }, { anchorCache: new Map(), primaryCandidates: [conflicting],
+    requestAnchors: () => assert.fail('The article reviewer cannot select anchors on the conflicting revision') });
 });
 
 test('Gerrit fragment limit remains enforced at runtime without a wire array bound', async () => {
@@ -258,7 +274,16 @@ test('source-only criteria are batched, grounded, and reused after a public repa
       version: 'update', sections: [{ heading: 'Refresh', items: [{ source_text: sourceText }] }]
     }
   } }] });
-  const issue = { sections: [{ ...editor.sections[0], sources: [{ url }] }] };
+  const relatedUrl = 'https://example.com/synthetic#related';
+  const issue = { sections: [{ ...editor.sections[0], source_candidate_url: url, sources: [{ url }, { url: relatedUrl }] }] };
+  const withRelated = sourceText => {
+    const report = pack(sourceText);
+    const [primary] = report.selected_capsules;
+    const related = structuredClone(primary);
+    related.url = related.source_extraction.source.url = relatedUrl;
+    report.selected_capsules.push(related);
+    return report;
+  };
   const state = { article_quality: [verdict()] };
   const anchorCache = new Map();
   const readbackCache = new Map();
@@ -283,7 +308,9 @@ test('source-only criteria are batched, grounded, and reused after a public repa
       anchorCalls++;
       assert.doesNotMatch(prompt, /Generic advice|public_article|material_omissions/);
       assert.match(system, /결과를 가르는 관측값·비교 기준·임계값·테스트 단언/);
-      const [source] = JSON.parse(prompt);
+      const rows = JSON.parse(prompt);
+      assert.equal(rows.length, 1);
+      const [source] = rows;
       assert.deepEqual(Object.keys(source), ['source_digest', 'source_documents']);
       const criterion = { ...doc, source_url: url, kind: 'observable',
         description: 'Use the generation counter to distinguish an updated result.',
@@ -305,22 +332,30 @@ test('source-only criteria are batched, grounded, and reused after a public repa
       reason: 'The update cannot be distinguished without the generation counter.' }];
     return { article_quality: [response] };
   };
-  const first = await reviewArticleSources(issue, pack(quote), state, request, options);
+  const selected = { candidates: [...pack(quote).selected_capsules, { url: 'https://example.com/no-primary' }] };
+  const prepared = await withEditorSourceAnchors(selected, request, anchorCache);
+  assert.equal(prepared.candidates[0].source_only_writing_criteria.criteria[0].quote, quote);
+  assert.equal(prepared.candidates[1], selected.candidates[1]);
+  assert.equal(readbackCalls, 0);
+  assert.equal(reviewCalls, 0);
+  assert.equal(anchorCalls, 1);
+  const first = await reviewArticleSources(issue, withRelated(quote), state, request, options);
   assert.equal(first.article_quality[0].publishable, false);
   assert.equal(first.article_quality[0].source_review.source_only_review.status, 'verified');
   const [finding] = first.article_quality[0].source_review.source_only_anchor_findings;
   assert.equal(finding.quote, quote);
+  assert.equal(finding.anchor_id, prepared.candidates[0].source_only_writing_criteria.criteria[0].anchor_id);
   assert.equal(finding.source_url, url);
   assert.equal(finding.start_line, 3);
   assert.match(first.article_quality[0].source_review.material_omissions[0], /generation counter/);
   const repaired = structuredClone(issue);
   repaired.sections[0].public_article.body_markdown = quote;
-  const second = await reviewArticleSources(repaired, pack(quote), state, request, options);
+  const second = await reviewArticleSources(repaired, withRelated(quote), state, request, options);
   assert.equal(second.article_quality[0].publishable, true);
   assert.equal(anchorCalls, 1);
   assert.equal(readbackCalls, 2);
   assert.equal(reviewCalls, 2);
-  await reviewArticleSources(repaired, pack(quote + ' Revised source.'), state, request, options);
+  await reviewArticleSources(repaired, withRelated(quote + ' Revised source.'), state, request, options);
   assert.equal(anchorCalls, 2);
   assert.equal(readbackCalls, 2);
 });

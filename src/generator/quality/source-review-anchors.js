@@ -42,8 +42,10 @@ function sourceLineSample(doc, limit, stopAtDiff = false) {
 function sourceOnlyInput(row) {
   const patch = row.gerrit_patch_evidence;
   const documents = patch
-    ? row.source_documents.filter(doc => doc.url === patch.source_url && patch.evidence_ids.includes(doc.evidence_id))
-    : row.source_documents.filter(doc => doc.excerpt === true && doc.evidence_id === 'release-note:' + doc.url);
+    ? row.source_documents.filter(doc => doc.url === patch.source_url && doc.revision === patch.revision &&
+      doc.truncated !== true && doc.diff_omitted !== true && patch.evidence_ids.includes(doc.evidence_id))
+    : row.source_documents.filter(doc => (row.primary_source_url === undefined || doc.url === row.primary_source_url) &&
+      doc.excerpt === true && doc.evidence_id === 'release-note:' + doc.url);
   if (!documents.length || (patch ? documents.length !== patch.evidence_ids.length : documents.length !== 1)) return null;
   const sourceDocuments = documents.map((doc, index) => ({
     source_url: doc.url, part: doc.part ?? 1, evidence_id: doc.evidence_id,

@@ -701,6 +701,8 @@ async function main() {
       excludedSections,
       newsroomDir,
       articleCapsuleReport,
+      sourceReviewAnchorCache,
+      requestSourceAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
       // #908: background context는 재조정 前 selected 뷰로 만들어졌다(위 buildBackgroundContextReport).
       // 재조정이 main에서 뺀 기사의 배경 설명까지 editor에 넘기면 editor가 그 기사도 다뤄야 할 대상으로
       // 보고 explicitly_demoted_groups에 선언하고, 그 선언은 선택 집합 밖이라 커버리지 등식을 깨뜨린다
@@ -741,6 +743,7 @@ async function main() {
       editor, articleCapsuleReport, factCheck,
       (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
       { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache, verdictCache: sourceReviewVerdictCache,
+        primaryCandidates: reporter.candidates,
         requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
         requestReadback: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_READBACK, { qualityAttempt: attempt, totalAttempts }), ...args) }
     );
@@ -826,6 +829,7 @@ async function main() {
       editor, articleCapsuleReport, factCheck,
       (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
       { anchorCache: sourceReviewAnchorCache, readbackCache: sourceReviewReadbackCache, verdictCache: sourceReviewVerdictCache,
+        primaryCandidates: reporter.candidates,
         requestAnchors: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_ANCHORS, { qualityAttempt: attempt, totalAttempts }), ...args),
         requestReadback: (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_READBACK, { qualityAttempt: attempt, totalAttempts }), ...args) }
     );
