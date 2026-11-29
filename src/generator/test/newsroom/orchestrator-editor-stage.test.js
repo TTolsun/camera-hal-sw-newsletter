@@ -22,9 +22,12 @@ const {
 
 const STAGE_MODULE = '../../publish/orchestrator-editor-stage';
 const STUBBED_MODULES = {
-  '../../publish/orchestrator-llm-instrumentation': () => ({
+  '../../publish/orchestrator-llm-instrumentation': (state) => ({
     // editorDraft를 그대로 돌려주는 LLM 스텁. 인자(prompt 빌더)는 평가되지만 응답만 고정한다.
-    callLlmJson: async () => ({ kind: 'editor-draft' })
+    callLlmJson: async (_stage, _system, prompt) => {
+      state.editorPrompt = prompt;
+      return { kind: 'editor-draft' };
+    }
   }),
   '../../publish/orchestrator-editor-validation': (state) => ({
     validateOrRepairEditor: state.validateOrRepairEditor,
@@ -45,7 +48,7 @@ const STUBBED_MODULES = {
     writeCanonicalReviewArtifacts: (args) => { state.canonicalCalls.push(args); }
   }),
   '../../publish/orchestrator-reporter-normalize': () => ({
-    selectedReporterCapsules: () => []
+    selectedReporterCapsules: (_date, reporter) => ({ candidates: reporter.candidates.map(({ url }) => ({ url })) })
   }),
   '../../publish/orchestrator-stage-prompts': () => ({
     editorSystemPrompt: () => 'editor-system-prompt'
@@ -148,6 +151,31 @@ function baseArgs(overrides = {}) {
     ...overrides
   };
 }
+
+test('editor prompt attaches scoped primary metadata to the matching selected capsule', async () => {
+  await withStubbedStage(async () => baseEditor(), async (runEditorStage, state) => {
+    const newsroomDir = tempRoot('editor-stage-boundary-');
+    const url = 'https://android-review.googlesource.com/c/platform/test/+/123';
+    const revision = 'a'.repeat(40);
+    const metadata = { change_number: 123, project: 'platform/test', revision, status: 'MERGED' };
+    const candidate = {
+      url, linked_evidence_summary: { has_unresolved_evidence: true },
+      article_source_reading: { status: 'read', documents: [{
+        url, revision, part: 1, parts: 1, truncated: false, evidence_id: 'source-body:primary',
+        text: 'Official Gerrit metadata (UTC timestamps):\n' + JSON.stringify(metadata, null, 2) +
+          '\n\nComplete revision patch (commit message and diff):\nSynthetic patch'
+      }] }
+    };
+    await runEditorStage(baseArgs({
+      newsroomDir, root: newsroomDir, reporter: { candidates: [candidate, { url: 'https://example.com/other' }] }
+    }));
+    const capsuleJson = state.editorPrompt.split('Primary selected article capsule JSON:\n')[1].split('\n\n')[0];
+    const [primary, other] = JSON.parse(capsuleJson).candidates;
+    assert.deepEqual(primary.primary_source_boundary.evidence_ids, ['source-body:primary']);
+    assert.equal(primary.primary_source_boundary.linked_evidence_unresolved, true);
+    assert.equal(other.primary_source_boundary, undefined);
+  });
+});
 
 test('성공 경로: reviewableReturn=false로 editor/attemptedSections/rejectedGeneratedSections를 반환하고 editor-draft 산출물을 기록한다', async () => {
   await withStubbedStage(async () => baseEditor(), async (runEditorStage, state) => {

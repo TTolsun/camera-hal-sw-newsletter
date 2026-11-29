@@ -5,6 +5,16 @@ const GERRIT_HOSTS = new Set(['android-review.googlesource.com', 'chromium-revie
 const MAX_GERRIT_CHARS = 64000;
 const SHA = /^[a-f0-9]{40}$/;
 
+function parseGerritDocumentHeader(text) {
+  const header = text.match(/^Official Gerrit metadata \(UTC timestamps\):\s*\n(\{[\s\S]*?\n\})\s*\n\n(Complete revision patch|Revision commit message)/);
+  if (!header) return null;
+  try {
+    return { metadata: JSON.parse(header[1]), diffOmitted: header[2] === 'Revision commit message' };
+  } catch {
+    return null;
+  }
+}
+
 function gerritTarget(url) {
   const parsed = new URL(url);
   if (!GERRIT_HOSTS.has(parsed.hostname)) return null;
@@ -69,4 +79,4 @@ async function readGerritSource(target, candidate, client) {
   return { status: 'read', error: '', body, fetched_from: [detailUrl, patchUrl], revision, diffOmitted };
 }
 
-module.exports = { GERRIT_REVISION: SHA, gerritTarget, readGerritSource };
+module.exports = { GERRIT_REVISION: SHA, gerritTarget, parseGerritDocumentHeader, readGerritSource };

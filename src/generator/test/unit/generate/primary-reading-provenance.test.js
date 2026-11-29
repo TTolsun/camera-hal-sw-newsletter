@@ -1,10 +1,73 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { bindPrimaryReadingNotes } = require('../../../reporter/primary-reading-provenance');
+const { bindPrimaryReadingNotes, editorPrimarySourceBoundary } = require('../../../reporter/primary-reading-provenance');
 const section = { source_verification_notes: ['Verified against primary commit message.', 'Evidence ID source-body:sample used.'] };
 const candidate = { url: 'https://example.com/change', article_source_reading: { status: 'read', documents: [
   { evidence_id: 'source-body:sample', url: 'https://example.com/change', text: 'Patch content', truncated: false }
 ] } };
+
+function gerritSource({ status = 'MERGED', diffOmitted = false } = {}) {
+  const url = 'https://android-review.googlesource.com/c/platform/test/+/123';
+  const revision = 'a'.repeat(40);
+  const metadata = { change_number: 123, project: 'platform/test', revision, status, submitted: '2026-05-08 01:02:03.000000000' };
+  const document = { url, revision, truncated: false, parts: 2, diff_omitted: diffOmitted };
+  const header = 'Official Gerrit metadata (UTC timestamps):\n' + JSON.stringify(metadata, null, 2) + '\n\n';
+  return {
+    url, gerrit_commit_sha: revision, linked_evidence_summary: { has_unresolved_evidence: true },
+    article_source_reading: { status: 'read', documents: [
+      { ...document, part: 2, evidence_id: 'source-body:next', text: 'Continuation' },
+      { ...document, part: 1, evidence_id: 'source-body:first',
+        text: header + (diffOmitted ? 'Revision commit message (diff omitted):' : 'Complete revision patch (commit message and diff):') }
+    ] }
+  };
+}
+
+test('editor boundary orders all parts of one verified Gerrit revision and keeps linked evidence unresolved', () => {
+  const source = gerritSource();
+  assert.deepEqual(editorPrimarySourceBoundary(source), {
+    source_url: source.url,
+    evidence_ids: ['source-body:first', 'source-body:next'],
+    revision: source.gerrit_commit_sha,
+    status: 'MERGED',
+    submitted_utc: '2026-05-08 01:02:03.000000000',
+    reading_scope: 'commit_message_and_diff',
+    linked_evidence_unresolved: true
+  });
+  const proposal = editorPrimarySourceBoundary(gerritSource({ status: 'NEW', diffOmitted: true }));
+  assert.equal(proposal.status, 'NEW');
+  assert.equal(proposal.submitted_utc, undefined);
+  assert.equal(proposal.reading_scope, 'commit_message_and_file_list');
+});
+
+test('editor boundary refuses partial, mixed, foreign or unbound fetched revisions', () => {
+  const source = gerritSource();
+  const [second, first] = source.article_source_reading.documents;
+  for (const documents of [
+    [first],
+    [first, { ...second, url: source.url + '4' }],
+    [first, { ...second, truncated: true }],
+    [first, { ...second, revision: 'b'.repeat(40) }],
+    [first, { ...second, evidence_id: first.evidence_id }],
+    [{ ...first, text: first.text.replace('platform/test', 'platform/other') }, second]
+  ]) {
+    assert.equal(editorPrimarySourceBoundary({ ...source, article_source_reading: { status: 'read', documents } }), null);
+  }
+  assert.equal(editorPrimarySourceBoundary({ ...source, gerrit_commit_sha: 'b'.repeat(40) }), null);
+});
+
+test('note binding preserves both cited source-body parts without claiming an uncited part was used', () => {
+  const source = gerritSource();
+  const first = 'Read source-body:first.';
+  const second = 'Read source-body:next.';
+  assert.deepEqual(bindPrimaryReadingNotes({ source_verification_notes: [first, second] }, source), [
+    first, second, `Source URL: ${source.url}`, 'Evidence ID: source-body:first', 'Evidence ID: source-body:next'
+  ]);
+  assert.deepEqual(bindPrimaryReadingNotes({ source_verification_notes: [first] }, source), [
+    first, `Source URL: ${source.url}`, 'Evidence ID: source-body:first'
+  ]);
+  const foreign = 'Read source-body:foreign.';
+  assert.deepEqual(bindPrimaryReadingNotes({ source_verification_notes: [first, foreign] }, source), [first, foreign]);
+});
 
 test('existing primary evidence reference receives canonical fetched-document labels without rewriting claims', () => {
   const notes = bindPrimaryReadingNotes(section, candidate);

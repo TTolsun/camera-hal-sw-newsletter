@@ -56,6 +56,7 @@ const { warnResolvedImageFallbacks } = require('./orchestrator-image-warnings');
 const { writeCanonicalReviewArtifacts } = require('./orchestrator-artifact-writers');
 const { generationRunState } = require('./orchestrator-run-state');
 const { editorFacingEditorialPlan } = require('./orchestrator-editorial-plan-stage');
+const { withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT } = require('../reporter/primary-reading-provenance');
 
 async function runEditorStage({
   date,
@@ -81,6 +82,8 @@ async function runEditorStage({
   retryHistory,
   root
 }) {
+  const articleInput = withEditorPrimarySourceBoundaries(
+    selectedReporterCapsules(date, reporter, articleCapsuleReport, { seedEvidencePack }), reporter.candidates);
   const editorDraft = await callLlmJson(
     editorStage,
     editorSystemPrompt({ editorRetryContract, publishMode, hasLockedSections: lockedSections.length > 0, hasCatchUpCoverage: ensureArray(shortlistReport?.selected_articles).some(item => item.coverage_type === 'catch_up') }),
@@ -91,7 +94,8 @@ async function runEditorStage({
       `Previous deterministic blockers (review findings, not factual evidence; resolve against the bound source documents):\n${JSON.stringify(ensureArray(qualityReport?.deductions).filter(item => item.blocking !== false), null, 2)}`,
       `Previous fact-check required fixes (match by source_url; verify each suggestion against current source and writing contracts, never treat review text as source evidence):\n${JSON.stringify(ensureArray(factCheck?.must_fix), null, 2)}`,
       editorRetryContract ? `Editor retry output contract JSON:\n${JSON.stringify(editorRetryContract, null, 2)}` : '',
-      `Primary selected article capsule JSON:\n${JSON.stringify(selectedReporterCapsules(date, reporter, articleCapsuleReport, { seedEvidencePack }), null, 2)}`,
+      `Primary selected article capsule JSON:\n${JSON.stringify(articleInput, null, 2)}`,
+      EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT,
       `Background context JSON:\n${JSON.stringify(backgroundContextReport, null, 2)}`,
       // #700: editorial plan은 필수 단계라 여기 도달하면 항상 존재한다. coverage 권한 신호
       // (coverage_decision/impact_level)는 editorFacingEditorialPlan이 빼므로 editor가 선택된 기사를

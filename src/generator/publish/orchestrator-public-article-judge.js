@@ -27,6 +27,7 @@ const {
   publicArticleJudgeArtifactScope
 } = require('./orchestrator-judge-helpers');
 const { reviewReporterCapsules } = require('./orchestrator-reporter-normalize');
+const { withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT } = require('../reporter/primary-reading-provenance');
 const { sourceReviewInput } = require('../quality/article-source-review');
 const { DERIVED_STAGE_KINDS, derivedStageRun } = require('../../shared/llm/stage-catalog');
 
@@ -42,6 +43,9 @@ async function repairEditorSemanticWithLlm({
   validationError
 }, { callLlmJson }) {
   const beforeSectionCount = ensureArray(invalidEditor?.sections).length;
+  const sourceInput = withEditorPrimarySourceBoundaries(
+    reviewReporterCapsules(date, reporter || { candidates: [] }, articleCapsuleReport, invalidEditor, { seedEvidencePack }),
+    reporter?.candidates);
   return callLlmJson(
     derivedStageRun(editorStage, DERIVED_STAGE_KINDS.SEMANTIC_REPAIR),
     [
@@ -72,7 +76,8 @@ async function repairEditorSemanticWithLlm({
     [
       commonContext,
       lockedContext,
-      `Current draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(reviewReporterCapsules(date, reporter || { candidates: [] }, articleCapsuleReport, invalidEditor, { seedEvidencePack }), null, 2)}`,
+      `Current draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(sourceInput, null, 2)}`,
+      '아래 기준은 validation error가 지목한 필드를 수정할 때만 적용하세요. ' + EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT,
       `Editor semantic validation error JSON:\n${JSON.stringify(validationError, null, 2)}`,
       `Invalid editor draft JSON:\n${JSON.stringify(invalidEditor, null, 2)}`,
       `Section-bound source documents for repair (review suggestions are not evidence) JSON:\n${JSON.stringify(sourceReviewInput(invalidEditor, articleCapsuleReport).map(({ section_index, source_documents }) => ({ section_index, source_documents })), null, 2)}`

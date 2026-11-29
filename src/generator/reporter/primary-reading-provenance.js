@@ -1,3 +1,8 @@
+const { GERRIT_REVISION, gerritTarget, parseGerritDocumentHeader } = require('./gerrit-source-reader');
+const { ensureArray } = require('../../shared/common/value-coercion');
+
+const EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT = 'primary_source_boundary가 있으면 같은 URL의 근거 범위를 source_verification_notes에 기록하세요. Source URL과 모든 evidence_ids를 각각 별도 배열 항목으로 쓰고, Primary source 항목에서는 reading_scope와 실제 상태만 설명하세요. linked_evidence_unresolved=true이면 접근하지 못한 버그·리뷰를 Linked evidence: unresolved로 시작하는 별도 항목에 적으세요. confirmed_facts에는 병합 상태를 반복하지 말고 확인된 동작과 발동 조건을 기록하세요. 패치 작성자가 보고한 기기 증상은 작성자에게 귀속하고, 테스트 코드에 추가된 단언문에서 기기 실측을 추론하지 마세요. 두 실패가 같은 값을 반환한다면 원문이 제공하는 분기 조건이나 로그로 다음 점검을 나누세요.';
+
 // Bind existing primary-reading notes to fetched evidence; never resolve linked evidence here.
 function bindPrimaryReadingNotes(section, candidate = {}) {
   const originalNotes = Array.isArray(section.source_verification_notes) ? section.source_verification_notes : [];
@@ -23,10 +28,58 @@ function bindPrimaryReadingNotes(section, candidate = {}) {
     // Only this exact primary-reading statement is scoped. Other URLs, bugs,
     // blanket confirmations and factual assertions remain untouched for the gate.
     // A document whose diff was omitted never supports a statement that the patch diff was read.
-    if (document.diff_omitted && /patch diff/i.test(String(note))) return note;
+    if (documents.some(doc => doc.diff_omitted) && /patch diff/i.test(String(note))) return note;
     return match && match[1] === changeId ? `Primary source: ${note}` : note;
   });
-  return [...scopedNotes, `Source URL: ${document.url}`, `Evidence ID: ${document.evidence_id}`];
+  return [...scopedNotes, `Source URL: ${document.url}`, ...documents.map(doc => `Evidence ID: ${doc.evidence_id}`)];
 }
 
-module.exports = { bindPrimaryReadingNotes };
+function editorPrimarySourceBoundary(candidate) {
+  const reading = candidate.article_source_reading;
+  if (reading?.status !== 'read' || !Array.isArray(reading.documents) || !candidate.url) return null;
+  let target;
+  try { target = gerritTarget(candidate.url); } catch { return null; }
+  if (!target?.number) return null;
+
+  const documents = [...reading.documents].sort((a, b) => a?.part - b?.part);
+  const first = documents[0];
+  if (!first || !GERRIT_REVISION.test(first.revision || '') ||
+      (candidate.gerrit_commit_sha && candidate.gerrit_commit_sha !== first.revision)) return null;
+  if (documents.some((doc, index) => doc?.url !== candidate.url || doc.truncated !== false ||
+      doc.revision !== first.revision || doc.part !== index + 1 || doc.parts !== documents.length ||
+      typeof doc.text !== 'string' || !doc.text || !/^source-body:[a-zA-Z0-9_-]+$/.test(doc.evidence_id || '') ||
+      Boolean(doc.diff_omitted) !== Boolean(first.diff_omitted))) return null;
+  const evidenceIds = documents.map(doc => doc.evidence_id);
+  if (new Set(evidenceIds).size !== documents.length) return null;
+  const header = parseGerritDocumentHeader(first.text);
+  if (!header || header.diffOmitted !== Boolean(first.diff_omitted)) return null;
+  const { metadata } = header;
+  if (String(metadata?.change_number) !== target.number || metadata.project !== target.project ||
+      metadata.revision !== first.revision || !['NEW', 'MERGED', 'ABANDONED'].includes(metadata.status)) return null;
+  return {
+    source_url: candidate.url,
+    evidence_ids: evidenceIds,
+    revision: first.revision,
+    status: metadata.status,
+    ...(metadata.status === 'MERGED' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(metadata.submitted)
+      ? { submitted_utc: metadata.submitted } : {}),
+    reading_scope: first.diff_omitted ? 'commit_message_and_file_list' : 'commit_message_and_diff',
+    ...(candidate.linked_evidence_summary?.has_unresolved_evidence === true ? { linked_evidence_unresolved: true } : {})
+  };
+}
+
+function withEditorPrimarySourceBoundaries(input, candidates) {
+  const byUrl = new Map(ensureArray(candidates).map(candidate => [candidate.url, candidate]));
+  return {
+    ...input,
+    candidates: ensureArray(input.candidates).map(capsule => {
+      const candidate = byUrl.get(capsule.url);
+      const boundary = candidate && editorPrimarySourceBoundary(candidate);
+      return boundary ? { ...capsule, primary_source_boundary: boundary } : capsule;
+    })
+  };
+}
+
+module.exports = {
+  bindPrimaryReadingNotes, editorPrimarySourceBoundary, withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT
+};

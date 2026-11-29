@@ -37,7 +37,7 @@ const {
   LINKED_EVIDENCE_HIGH_IMPACT_CLAIM,
   LINKED_EVIDENCE_LIMITATION_NOTE
 } = require('../../shared/common/quality-gate-policy');
-const { gerritTarget } = require('../reporter/gerrit-source-reader');
+const { gerritTarget, parseGerritDocumentHeader } = require('../reporter/gerrit-source-reader');
 const { text } = require('./quality-text');
 // claim 이슈 카테고리 매핑은 레지스트리 모듈로 분리했다(OCP). 여기서는 그대로 재노출한다.
 const { claimIssueCategory } = require('./claim-issue-category');
@@ -419,10 +419,9 @@ function hasUnresolvedConfirmationClaim(section, candidate) {
   // assertions (including neighbouring confirmations) visible to the existing
   // blocker.
   for (const document of documents) {
-    const match = document.text.match(/^Official Gerrit metadata \(UTC timestamps\):\s*\n(\{[\s\S]*?\n\})\s*\n\n(?:Complete revision patch|Revision commit message)/);
-    if (!match) continue;
-    let metadata;
-    try { metadata = JSON.parse(match[1]); } catch { continue; }
+    const header = parseGerritDocumentHeader(document.text);
+    if (!header) continue;
+    const { metadata } = header;
     const changeId = primaryGerritChangeId(candidate.url);
     if (!changeId || String(metadata.change_number) !== changeId || metadata.status !== 'MERGED' ||
       !metadata.project || !metadata.branch || !gerritSubmittedParts(metadata)) continue;
