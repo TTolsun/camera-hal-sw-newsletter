@@ -171,8 +171,8 @@ function hasValidAiRelevance(section) {
 
 
 function sourceGapCount(factCheck) {
-  if (Number.isFinite(Number(factCheck?.source_gap_count))) return Number(factCheck.source_gap_count);
-  return ensureArray(factCheck?.source_gaps).length;
+  const reported = Number(factCheck?.source_gap_count);
+  return Math.max(Number.isFinite(reported) ? reported : 0, ensureArray(factCheck?.source_gaps).length);
 }
 
 function deductionMatchesSection(deduction, section) {
@@ -827,6 +827,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
     boundedDeduct(state, 'source-integrity', Math.min(15, mustFixCount * 5), `Fact checker returned ${mustFixCount} must_fix item(s).`);
   }
   const gaps = sourceGapCount(factCheck);
+  const unresolvedSectionGaps = sections.filter(section => sectionHasSourceGap(section, factCheck)).length;
   if (gaps > 0) {
     boundedDeduct(state, 'source-integrity', Math.min(10, gaps * 3), `Fact checker reported ${gaps} source gap(s).`);
   }
@@ -873,7 +874,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
   const halSignalQualitySummary = buildHalSignalQualitySummary(halSignalArticles);
   const mainArticleSignalChecks = buildMainArticleSignalChecks(halSignalArticles);
   const status = determineQualityStatus({
-    sourceGapCount: gaps,
+    sourceGapCount: Math.max(gaps, unresolvedSectionGaps),
     hasFactCheckMustFix,
     blockingDeductions: blockers,
     unpublishableArticles
@@ -924,6 +925,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
       fact_check_status: factCheck.status || 'UNKNOWN',
       must_fix_count: mustFixCount,
       source_gap_count: gaps,
+      unresolved_section_source_gap_count: unresolvedSectionGaps,
       stale_claim_status: staleClaimReport?.status || 'UNKNOWN',
       stale_claim_removed_count: ensureArray(staleClaimReport?.stale_claim_items_removed).length +
         ensureArray(staleClaimReport?.unsupported_release_claims_removed).length,

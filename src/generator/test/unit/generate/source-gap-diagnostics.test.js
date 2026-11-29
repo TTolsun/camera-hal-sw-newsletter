@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { BRIEFING_CHECKS, reviewArticleSources } = require('../../../quality/article-source-review');
-const { sectionHasSourceGap } = require('../../../quality/newsletter-quality');
+const { buildNewsletterQualityReport, sectionHasSourceGap } = require('../../../quality/newsletter-quality');
 const { selectLockedArticles } = require('../../../publish/orchestrator-section-locking');
 const { buildSectionRepairPlan, hasPendingSourceLocatorReview, sourceReviewNeededAfterRepair } = require('../../../publish/orchestrator-repair-plan');
 const { validateFactCheck } = require('../../../publish/fact-check-postprocess');
@@ -75,6 +75,12 @@ test('only the typed and currently bound scope note avoids structural demotion a
   assert.deepEqual(plan[0].sources, [sections[0].source_candidate_url]);
   assert.deepEqual(selectLockedArticles(input.editor, qualityReport, factCheck).articles, sections.slice(1));
   assert.equal(sectionHasSourceGap(sections[1], { ...factCheck, source_gaps: [`${sections[1].source_candidate_url} missing required evidence`] }), true);
+  const mismatchedGap = buildNewsletterQualityReport('2026-05-08', input.editor, {}, {
+    status: 'PASS', must_fix: [], source_gap_count: 0, source_gaps: ['Required product release record is missing.']
+  });
+  assert.equal(mismatchedGap.status, 'NEEDS_FIX');
+  assert.equal(mismatchedGap.metrics.source_gap_count, 1);
+  assert.ok(mismatchedGap.metrics.unresolved_section_source_gap_count > 0);
   assert.equal(sectionHasSourceGap({ ...sections[1], evidence_summary: 'Missing source for the claim.' }, factCheck), true);
 });
 

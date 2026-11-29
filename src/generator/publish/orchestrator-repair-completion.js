@@ -178,6 +178,7 @@ function salvageUnpublishableAfterReview({
   const metrics = qualityReport.metrics || {};
   const onlyUnpublishable = ensureArray(qualityReport.unpublishable_articles).length > 0 &&
     Number(metrics.source_gap_count) === 0 &&
+    Number(metrics.unresolved_section_source_gap_count || 0) === 0 &&
     Number(metrics.must_fix_count) === 0 &&
     Number(metrics.blocking_deduction_count) === 0 &&
     (factCheck && factCheck.status) !== 'NEEDS_FIX';
