@@ -1,5 +1,4 @@
 const { createHash } = require('node:crypto');
-const { factCheckSchema } = require('../render/newsletter-schema');
 const { validateFactCheck } = require('../publish/fact-check-postprocess');
 const { publicInterpretationReviewPrompt } = require('../reporter/newsletter-prompts');
 const { technicalBriefingContractPrompt } = require('../reporter/technical-briefing-contract');
@@ -10,37 +9,38 @@ const { sourceGapReviewInput, verifiedSourceGapReview, articleReviewIdentity } =
 
 const BRIEFING_CHECKS = ['scope_and_behavior', 'public_verification', 'release_limitations', 'effect_boundaries', 'diagnostic_attribution'];
 const GERRIT_SOURCE_CHECKS = new Set(['scope_and_behavior', 'public_verification', 'effect_boundaries', 'diagnostic_attribution']);
+const string = { type: 'STRING' };
+const integer = { type: 'INTEGER' };
+const boolean = { type: 'BOOLEAN' };
+const strings = { type: 'ARRAY', items: string };
 const primaryFragment = {
   type: 'OBJECT', properties: {
-    check: { type: 'STRING', enum: [...GERRIT_SOURCE_CHECKS] },
-    passage_id: { type: 'STRING' }, evidence_id: { type: 'STRING' }, source_url: { type: 'STRING' },
-    part: { type: 'INTEGER' }, start_line: { type: 'INTEGER' }, end_line: { type: 'INTEGER' }, quote: { type: 'STRING' }
+    check: string, passage_id: string, evidence_id: string, source_url: string,
+    part: integer, start_line: integer, end_line: integer, quote: string
   }, required: ['check', 'passage_id', 'evidence_id', 'source_url', 'part', 'quote']
 };
-const briefingCheckSchema = {
-  type: 'OBJECT',
-  properties: { applicable: { type: 'BOOLEAN' }, satisfied: { type: 'BOOLEAN' },
-    evidence_passage_ids: { type: 'ARRAY', items: { type: 'STRING' }, description: 'IDs of the supplied public_passages that support this criterion. Select separate passages for separate conditions; never invent IDs or copy/concatenate their text.' }, reason: { type: 'STRING' } },
-  required: ['applicable', 'satisfied', 'evidence_passage_ids', 'reason']
-};
 const sourceReviewVerdictSchema = {
-  ...factCheckSchema.properties.article_quality.items,
+  type: 'OBJECT',
   properties: {
-    ...factCheckSchema.properties.article_quality.items.properties,
-    briefing_checks: { type: 'OBJECT', properties: {
-      scope_and_behavior: { ...briefingCheckSchema, description: 'Does public prose explain affected scope and before/after behavior?' },
-      public_verification: { ...briefingCheckSchema, description: 'Does public prose describe a proposed check with BOTH trigger/input conditions AND an observable result? Internal checkpoints alone do not satisfy this.' },
-      diagnostic_attribution: { ...briefingCheckSchema, description: 'For articles proposing field diagnostics, cite the public passages and distinguish observations reported by the source, assertions a test checks, and conditional checks the reader could perform. Reject a hypothesis presented as a cause, an assertion presented as a measured result, or an instruction implying an unsupported outcome. Identify the exact passage and the smallest correction. A heading alone is not evidence. If there is no field proposal, explain why this criterion does not apply.' },
-      release_limitations: { ...briefingCheckSchema, description: 'Does public prose distinguish source/merge state from unverified library release and product inclusion? A merge date alone does NOT satisfy this requirement.' },
-      effect_boundaries: { ...briefingCheckSchema,
-        properties: { ...briefingCheckSchema.properties,
-          source_behavior: { type: 'STRING', description: 'For the claimed change, identify the trigger, outcome and diagnostic. Distinguish added or removed behavior from unchanged context in the diff, citing the relevant source document ID. Do not infer execution success from capability queries.' },
-          article_behavior: { type: 'STRING', description: 'Compare each distinct effect claimed in the headline, lead, body and takeaway against source_behavior, including expected results in proposed checks. Identify unsupported effects by field before deciding satisfied.' } },
-        required: [...briefingCheckSchema.required, 'source_behavior', 'article_behavior'],
-        description: 'Unsupported execution success or fallback guarantees fail this criterion even if the changed layer is correctly named.' }
-    }, required: BRIEFING_CHECKS }
+    section_index: integer, publishable: boolean, reason: string, confidence: string,
+    source_review: {
+      type: 'OBJECT',
+      properties: {
+        core_change: string, article_explanation: string,
+        material_omissions: strings, unaddressed_source_conflicts: strings
+      },
+      required: ['core_change', 'article_explanation', 'material_omissions', 'unaddressed_source_conflicts']
+    },
+    source_behavior: string, article_behavior: string,
+    briefing_checks: {
+      type: 'ARRAY', items: {
+        type: 'OBJECT',
+        properties: { check: string, applicable: boolean, satisfied: boolean, evidence_passage_ids: strings, reason: string },
+        required: ['check', 'applicable', 'satisfied', 'evidence_passage_ids', 'reason']
+      }
+    }
   },
-  required: [...factCheckSchema.properties.article_quality.items.required, 'briefing_checks']
+  required: ['section_index', 'publishable', 'reason', 'confidence', 'source_review', 'source_behavior', 'article_behavior', 'briefing_checks']
 };
 
 function publicProseForReview(article = {}) {
@@ -92,12 +92,18 @@ function sourceReviewInput(editor, capsuleReport = {}) {
 
 function reviewSchema(article) {
   const extra = {};
-  if (article.gerrit_patch_evidence) extra.primary_fragments = { type: 'ARRAY', items: primaryFragment, maxItems: 16 };
-  if (article.source_only_anchors?.length) extra.anchor_assessments = anchorAssessmentSchema;
-  if (article.source_gap_check) extra.source_gap_decisions = { type: 'ARRAY', maxItems: 8, items: {
+  if (article.gerrit_patch_evidence) extra.primary_fragments = { type: 'ARRAY', items: primaryFragment };
+  if (article.source_only_anchors?.length) {
+    const { items } = anchorAssessmentSchema;
+    extra.anchor_assessments = {
+      type: 'ARRAY',
+      items: { ...items, properties: { ...items.properties, outcome: string } }
+    };
+  }
+  if (article.source_gap_check) extra.source_gap_decisions = { type: 'ARRAY', items: {
     type: 'OBJECT', properties: {
-      note_field: { type: 'STRING', enum: ['specificity_checks', 'source_verification_notes'] },
-      note_index: { type: 'INTEGER' }, disposition: { type: 'STRING', enum: ['scope_limitation', 'primary_reading_only', 'required_evidence_missing', 'uncertain'] },
+      note_field: string,
+      note_index: integer, disposition: string,
       evidence_id: { type: 'STRING' }, quote: { type: 'STRING' }, reason: { type: 'STRING' }
     }, required: ['note_field', 'note_index', 'disposition', 'reason']
   } };
@@ -134,7 +140,7 @@ async function requestArticleReview(article, request, locatorIssues = []) {
       '기존 문맥 줄을 신규 동작으로 서술한 부분은 scope_and_behavior에서, 관찰된 증상을 원인으로 단정하거나 한 계층의 우회를 다른 계층의 효과로 확장한 부분은 effect_boundaries 및 관련 diagnostic_attribution에서 확인하세요. 제목·리드·요지에 독립적으로 쓰인 효과도 원문과 대조하세요. 기사 주제에 필수인 테스트 관측 신호나 그 기준을 모호한 성공 표현으로 대체했다면 public_verification 사유에 누락된 신호와 관측 조건을 적으세요. ' +
       'source가 뒷받침하지 않는 공개 상태·효과 단정이 있으면 publishable=false로 판정하고 reason에 문제 문장과 확인 가능한 source 범위를 명명하세요. 이를 원문들 사이의 모순으로 꾸며 unaddressed_source_conflicts에 넣지 마세요. ' +
       '검토 우선순위는 적용 조건·변경 전후·확인할 관찰 대상·반영 한계입니다. 버그 ID 이력이나 이미 설명한 동작의 모든 변수·플래그 이름이 없다는 이유로 탈락시키지 마세요. article_explanation에는 이 네 관점에서 공개 본문의 실제 설명을 각각 적고, 없는 관점은 없다고 밝히세요. 버그 수정 기사에서 확인 조건과 관찰 결과 또는 릴리스·제품 반영의 미확인 범위가 빠지면 material_omissions에 기록하세요. 내부 필드나 source가 이 공개 설명을 대신할 수 없습니다. 두 문제 배열이 비어 있고 이 적용 가능한 기준을 충족하며 근거 없는 단정이 없을 때만 publishable=true입니다. reason에는 핵심 근거를 한 문장으로 쓰세요. confidence는 high/medium/low입니다. 표·목차·체크리스트의 존재로 판정하지 마세요. 원문이 truncated이면 발췌에 없는 내용을 추측하지 마세요.',
-      JSON.stringify([article]) + '\n각 기사에 briefing_checks를 작성하세요. scope_and_behavior는 적용 조건과 변경 전후, public_verification은 공개 본문의 구체적인 확인 조건과 관찰 결과, release_limitations는 현재 반영 상태와 릴리스·제품 반영의 미확인 범위, effect_boundaries는 실제 변경 계층과 효과의 한계입니다. 각 항목의 applicable과 satisfied를 별도로 판정하세요. 적용 가능한 항목이 충족되면 evidence_passage_ids에 해당 기사의 public_passages ID를 선택하세요. 서로 떨어진 조건과 수정 설명은 별도 ID로 참조하세요. 본문을 다시 인용하거나 합쳐 쓰지 마세요. 선택한 문단의 실제 의미가 기준을 충족하는지 대조하세요. 누락이면 satisfied=false, evidence_passage_ids=[], reason에 자동 편집기가 보완할 내용을 적으세요. 버그 수정에는 네 항목 모두 적용됩니다. 설계 제안 등의 비적용 항목은 applicable=false로 두고 reason에 이유를 설명하세요. 종합 publishable 판정으로 개별 누락을 덮지 마세요.' +
+      JSON.stringify([article]) + '\nbriefing_checks는 check 이름이 각각 한 번만 나오는 5개 항목의 배열로 작성하세요. scope_and_behavior는 적용 조건과 변경 전후, public_verification은 공개 본문의 구체적인 확인 조건과 관찰 결과, release_limitations는 현재 반영 상태와 릴리스·제품 반영의 미확인 범위, effect_boundaries는 실제 변경 계층과 효과의 한계이며 diagnostic_attribution은 현장 진단과 테스트 및 실측의 구분입니다. source_behavior와 article_behavior는 article_quality 항목에 적으세요. source_behavior에는 원문 ID와 실제 변경의 조건·결과·진단을 적고 기존 diff 문맥과 구분하세요. 가능 여부 조회를 실행 성공으로 해석하지 마세요. article_behavior에는 제목, 리드, 본문, 요지 및 제안한 점검의 각 효과를 대조하여 뒷받침되지 않는 주장과 필드를 명명하세요. 각 항목의 applicable과 satisfied를 별도로 판정하세요. 적용 가능한 항목이 충족되면 evidence_passage_ids에 해당 기사의 public_passages ID를 선택하세요. 서로 떨어진 조건과 수정 설명은 별도 ID로 참조하세요. 본문을 다시 인용하거나 합쳐 쓰지 마세요. 선택한 문단의 실제 의미가 기준을 충족하는지 대조하세요. 누락이면 satisfied=false, evidence_passage_ids=[], reason에 자동 편집기가 보완할 내용을 적으세요. 버그 수정에는 네 항목 모두 적용됩니다. 설계 제안 등의 비적용 항목은 applicable=false로 두고 reason에 이유를 설명하세요. 종합 publishable 판정으로 개별 누락을 덮지 마세요.' +
       (article.gerrit_patch_evidence ? GERRIT_REVIEW_PROMPT : '') + (article.source_gap_check ? SOURCE_GAP_REVIEW_PROMPT : '') +
       (article.source_only_anchors?.length ? ANCHOR_REVIEW_PROMPT : '') +
       (locatorIssues.length ? '\n같은 기사와 원문을 한 번 더 검토합니다. 이전 위치 표기 오류는 기사 결함이 아닙니다. 이 문서에서만 인용을 다시 찾고 실제 기사 결함은 원문 근거와 함께 별도로 적으세요. 다시 확인할 항목: ' +
@@ -148,7 +154,19 @@ async function requestArticleReview(article, request, locatorIssues = []) {
       !Array.isArray(verdict.source_review?.material_omissions) || !Array.isArray(verdict.source_review?.unaddressed_source_conflicts)) {
     throw new ArticleSourceReviewContractError('Incomplete article source review');
   }
-  return verdict;
+  if (!Array.isArray(verdict.briefing_checks)) return verdict;
+  const { briefing_checks: checks, source_behavior, article_behavior, ...result } = verdict;
+  const uniqueChecks = checks.length === BRIEFING_CHECKS.length &&
+    checks.every(check => Array.isArray(check?.evidence_passage_ids)) &&
+    BRIEFING_CHECKS.every(key => checks.filter(check => check?.check === key).length === 1);
+  return {
+    ...result,
+    headline: article.public_article.headline,
+    // Malformed wire rows use the same bounded review path as missing legacy checks.
+    briefing_checks: uniqueChecks ? Object.fromEntries(checks.map(({ check, ...fields }) => [
+      check, check === 'effect_boundaries' ? { ...fields, source_behavior, article_behavior } : fields
+    ])) : {}
+  };
 }
 
 function assessArticleReview(raw, row) {
@@ -172,8 +190,9 @@ function assessArticleReview(raw, row) {
   }
   const fragments = Array.isArray(verdict.primary_fragments) && verdict.primary_fragments.length <= 16
     ? verdict.primary_fragments : [];
-  if (row.gerrit_patch_evidence && fragments.some(fragment => !GERRIT_SOURCE_CHECKS.has(fragment?.check) ||
-      !verdict.briefing_checks?.[fragment.check]?.applicable || !verdict.briefing_checks[fragment.check].satisfied)) {
+  if (row.gerrit_patch_evidence && (!Array.isArray(verdict.primary_fragments) || verdict.primary_fragments.length > 16 ||
+      fragments.some(fragment => !GERRIT_SOURCE_CHECKS.has(fragment?.check) ||
+        !verdict.briefing_checks?.[fragment.check]?.applicable || !verdict.briefing_checks[fragment.check].satisfied))) {
     locatorIssues.push({ check: 'primary_fragments', reason_code: 'unexpected_source_fragment' });
   }
   const publicText = Object.values(row.public_article).filter(value => typeof value === 'string').join('\n') +

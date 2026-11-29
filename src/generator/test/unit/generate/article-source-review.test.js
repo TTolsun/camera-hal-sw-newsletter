@@ -77,6 +77,23 @@ test('editor source projection tolerates an absent reporter and ignores unmatche
   assert.deepEqual(output.article_source_reading, candidate.article_source_reading);
 });
 
+test('Gerrit fragment limit remains enforced at runtime without a wire array bound', async () => {
+  const { issue, report } = gerritReviewFixture();
+  const response = verdict();
+  for (const check of Object.values(response.briefing_checks)) {
+    check.applicable = false;
+    check.satisfied = false;
+  }
+  response.primary_fragments = Array.from({ length: 17 }, () => ({ check: 'scope_and_behavior' }));
+  const reviewed = await reviewArticleSources(issue, report, { article_quality: [verdict()] }, async (system, prompt, schema) => {
+    assert.equal(schema.properties.article_quality.items.properties.primary_fragments.maxItems, undefined);
+    return { article_quality: [response] };
+  });
+  assert.equal(reviewed.article_quality[0].publishable, false);
+  assert.deepEqual(reviewed.article_quality[0].source_review.locator_issues,
+    [{ check: 'primary_fragments', reason_code: 'unexpected_source_fragment' }]);
+});
+
 test('Gerrit reviews verify the claimed source fragment and allow genuinely absent diagnostics', async () => {
   const { issue, candidate, report } = gerritReviewFixture();
   candidate.article_source_reading.documents[0].text += '\nA note repeats old diagnostic verbatim.';
@@ -398,7 +415,7 @@ test('each review request contains only its own article and rejects swapped verd
     { url: 'https://example.com/b', article_source_reading: { documents: [{ evidence_id: 'body:2', text: 'Other source' }] } }] };
   let count = 0;
   const result = await reviewArticleSources(issue, pack, { article_quality: [verdict(), { ...verdict(), section_index: 1 }] }, async (system, prompt) => {
-    const rows = JSON.parse(prompt.split('\n각 기사에')[0]);
+    const rows = JSON.parse(prompt.split('\nbriefing_checks는')[0]);
     assert.equal(rows.length, 1);
     assert.equal(rows[0].section_index, count);
     assert.equal(rows[0].source_documents.length, 1);
@@ -407,6 +424,37 @@ test('each review request contains only its own article and rejects swapped verd
   assert.equal(count, 2);
   assert.ok(result.article_quality.every(v => v.publishable));
   await assert.rejects(reviewArticleSources(issue, pack, {}, async () => ({ article_quality: [{ ...verdict(), section_index: 1 }] })), /Incomplete/);
+});
+
+test('compact wire checks retain the ordinary verdict and enforce public passage binding and cardinality', async () => {
+  const initial = verdict();
+  const wire = BRIEFING_CHECKS.map(check => ({
+    check, applicable: true, satisfied: true, evidence_passage_ids: ['0:body_markdown:0'], reason: 'Verified'
+  }));
+  for (const [checks, accepted] of [
+    [wire, true], [wire.slice(1), false], [[wire[1], ...wire.slice(1)], false],
+    [[{ ...wire[0], check: 'unknown' }, ...wire.slice(1)], false],
+    [[{ ...wire[0], evidence_passage_ids: undefined, evidence: 'Generic advice' }, ...wire.slice(1)], false],
+    [[{ ...wire[0], evidence_passage_ids: ['1:body_markdown:0'] }, ...wire.slice(1)], false]
+  ]) {
+    const response = { ...initial, briefing_checks: checks, source_behavior: 'Actual conditions', article_behavior: 'Generic advice' };
+    const result = await reviewArticleSources(editor, capsules, { article_quality: [initial] }, async (system, prompt, schema) => {
+      assert.match(prompt, /briefing_checks는 check/);
+      const { properties } = schema.properties.article_quality.items;
+      assert.equal(properties.briefing_checks.type, 'ARRAY');
+      assert.equal(properties.headline, undefined);
+      return { article_quality: [response] };
+    });
+    const reviewed = result.article_quality[0];
+    assert.equal(reviewed.publishable, accepted);
+    if (accepted) {
+      assert.equal(reviewed.headline, 'Change');
+      assert.deepEqual(Object.keys(reviewed.source_review.briefing_checks), BRIEFING_CHECKS);
+      assert.equal(reviewed.source_review.briefing_checks.effect_boundaries.source_behavior, 'Actual conditions');
+      assert.deepEqual(reviewed.source_review.briefing_checks.scope_and_behavior.verified_passages,
+        [{ id: '0:body_markdown:0', text: 'Generic advice' }]);
+    }
+  }
 });
 
 test('malformed passage references and missing behavioral comparisons fail closed', async () => {
