@@ -1,0 +1,895 @@
+{
+  "schema_version": 1,
+  "report_type": "source_clusters",
+  "newsletter_date": "2026-11-30",
+  "clusters": [
+    {
+      "cluster_id": "950862a28090538c",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+      "canonical_title": "Disable abortCaptures on stop on Xiaomi 14T Pro - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+          "title": "Disable abortCaptures on stop on Xiaomi 14T Pro - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "47ae7cddbf0e0917",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+      "canonical_title": "Disable ZSL on Xiaomi Redmi Note 12 tapas devices - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+          "title": "Disable ZSL on Xiaomi Redmi Note 12 tapas devices - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "4bef21b4462ab627",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+      "canonical_title": "Allow opting out of HAL pipeline memory reservation - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+          "title": "Allow opting out of HAL pipeline memory reservation - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "2849e0ac6d9a7961",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464430",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464430",
+      "canonical_title": "Quit HighPriorityExecutor thread when idle - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464430",
+          "title": "Quit HighPriorityExecutor thread when idle - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "52282fc3f64b4148",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4448047",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4448047",
+      "canonical_title": "Populate CaptureRequest template defaults in CameraGraphSimulator - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4448047",
+          "title": "Populate CaptureRequest template defaults in CameraGraphSimulator - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "bfcd39cb48f5a884",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4465089",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4465089",
+      "canonical_title": "Reject MRIR usageFlags below API 36 - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4465089",
+          "title": "Reject MRIR usageFlags below API 36 - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "e56c9386ad55420a",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+      "canonical_title": "Handle API 28 Do Not Disturb during CameraX init - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+          "title": "Handle API 28 Do Not Disturb during CameraX init - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "dc02fedb412ec6f6",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+      "canonical_title": "Filter unsupported camera video profile sizes - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+          "title": "Filter unsupported camera video profile sizes - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "49d58944bd3ca26f",
+      "cluster_key": "https://developer.android.com/jetpack/androidx/releases/camera",
+      "canonical_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0-rc02",
+      "canonical_title": "CameraX Release Notes - CameraX 1.7.0-rc02",
+      "candidate_count": 4,
+      "duplicate_count": 3,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0-rc02",
+          "title": "CameraX Release Notes - CameraX 1.7.0-rc02",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
+          "title": "1.7.0",
+          "canonical": false,
+          "reliability": "official",
+          "manual_seed": false
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.3.0-beta02",
+          "title": "1.3.0-beta02",
+          "canonical": false,
+          "reliability": "official",
+          "manual_seed": false
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.4.0-alpha07",
+          "title": "1.4.0-alpha07",
+          "canonical": false,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "c896e4de4e321da5",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261127134507.125513-1-hikmahgumelar@gmail.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261127134507.125513-1-hikmahgumelar@gmail.com/",
+      "canonical_title": "[PATCH v5 0/7] Enable front and rear cameras on Xiaomi Mi A1 (tissot)",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261127134507.125513-1-hikmahgumelar@gmail.com/",
+          "title": "[PATCH v5 0/7] Enable front and rear cameras on Xiaomi Mi A1 (tissot)",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "2d04126313a603d6",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261125123146.379057-1-hikmahgumelar@gmail.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261125123146.379057-1-hikmahgumelar@gmail.com/",
+      "canonical_title": "[PATCH v4 0/7] arm64: dts: qcom: msm8953-xiaomi-tissot: enable front and rear cameras",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261125123146.379057-1-hikmahgumelar@gmail.com/",
+          "title": "[PATCH v4 0/7] arm64: dts: qcom: msm8953-xiaomi-tissot: enable front and rear cameras",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "31aecc10d1e053e5",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261124-b4-initial-upstream-candidate-v1-3-0cb9bde1bd30@arm.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261124-b4-initial-upstream-candidate-v1-3-0cb9bde1bd30@arm.com/",
+      "canonical_title": "[PATCH 03/24] media: uapi: Add a control ID base for Mali-C720 ISP",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261124-b4-initial-upstream-candidate-v1-3-0cb9bde1bd30@arm.com/",
+          "title": "[PATCH 03/24] media: uapi: Add a control ID base for Mali-C720 ISP",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "18041b219f2066f7",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261127-camss-titan17x-fixes-v1-0-541ab39e5889@gmail.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261127-camss-titan17x-fixes-v1-0-541ab39e5889@gmail.com/",
+      "canonical_title": "[PATCH 0/5] media: qcom: camss: fix Titan 17x VFE-Lite, buffer flushing, and CSID RAW10",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261127-camss-titan17x-fixes-v1-0-541ab39e5889@gmail.com/",
+          "title": "[PATCH 0/5] media: qcom: camss: fix Titan 17x VFE-Lite, buffer flushing, and CSID RAW10",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "1dca179bfa821d0b",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261125-hawi-camss-v5-0-d48c4feb1c2e@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261125-hawi-camss-v5-0-d48c4feb1c2e@oss.qualcomm.com/",
+      "canonical_title": "[PATCH v5 0/3] Add CAMSS support for Qualcomm Hawi and Maili",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261125-hawi-camss-v5-0-d48c4feb1c2e@oss.qualcomm.com/",
+          "title": "[PATCH v5 0/3] Add CAMSS support for Qualcomm Hawi and Maili",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "0b220d7b65677b04",
+      "cluster_key": "https://lore.kernel.org/linux-media/06319350-6412-4e79-8145-d4cf9c38ec4d@asifazam.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/06319350-6412-4e79-8145-d4cf9c38ec4d@asifazam.com/",
+      "canonical_title": "[BUG] int3472-tps68470: no board-data for MSI Prestige 13 AI+ Evo A2VMG (MS-13Q3), OV5675 camera never powered",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/06319350-6412-4e79-8145-d4cf9c38ec4d@asifazam.com/",
+          "title": "[BUG] int3472-tps68470: no board-data for MSI Prestige 13 AI+ Evo A2VMG (MS-13Q3), OV5675 camera never powered",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "23beaaddf8b21828",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com/",
+      "canonical_title": "[PATCH v3 0/8] media: qcom: camss: Report the hardware SOF timestamp",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261127-camss-hw-ts-v3-0-e4b6ad98ce9c@oss.qualcomm.com/",
+          "title": "[PATCH v3 0/8] media: qcom: camss: Report the hardware SOF timestamp",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "66ab5f816ccd13bc",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29099",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29099/",
+      "canonical_title": "[v2,1/2] libcamera: sensor: camera_sensor_properties: Add Samsung S5K5E8",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29099/",
+          "title": "[v2,1/2] libcamera: sensor: camera_sensor_properties: Add Samsung S5K5E8",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "c4c4c7a29ef6b6c3",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29098",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29098/",
+      "canonical_title": "[RFC,v1] libcamera: pipeline: simple: Handle failed capture better",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29098/",
+          "title": "[RFC,v1] libcamera: pipeline: simple: Handle failed capture better",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "df62a0b55f02b9e1",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29092",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29092/",
+      "canonical_title": "[1/6] libcamera: egl: Add GL extension & version checks",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29092/",
+          "title": "[1/6] libcamera: egl: Add GL extension & version checks",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "5f1c46e8491a305c",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29086",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29086/",
+      "canonical_title": "[v1] libcamera: geometry: Mark `SizeRange` constructors constexpr",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29086/",
+          "title": "[v1] libcamera: geometry: Mark `SizeRange` constructors constexpr",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "b2bfcde557218548",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29085",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29085/",
+      "canonical_title": "[RFC,v1] libcamera: base: signal: Fix invalid casts",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29085/",
+          "title": "[RFC,v1] libcamera: base: signal: Fix invalid casts",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "32ea49c15d455e77",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29074",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29074/",
+      "canonical_title": "[1/3] libcamera: camera: Make `disconnected_` atomic",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29074/",
+          "title": "[1/3] libcamera: camera: Make `disconnected_` atomic",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "40a297f80983e7eb",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29077",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29077/",
+      "canonical_title": "[v1] ipa: rkisp1: Handle missing histogram",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29077/",
+          "title": "[v1] ipa: rkisp1: Handle missing histogram",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "5c7917e5b52fcd37",
+      "cluster_key": "https://github.com/raspberrypi/libcamera/releases/tag/v0.8.0",
+      "canonical_url": "https://github.com/raspberrypi/libcamera/releases/tag/v0.8.0",
+      "canonical_title": "Raspberry Pi libcamera Releases - libcamera v0.8.0",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://github.com/raspberrypi/libcamera/releases/tag/v0.8.0",
+          "title": "Raspberry Pi libcamera Releases - libcamera v0.8.0",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "1bff7254dcd7b771",
+      "cluster_key": "https://gitlab.com/libcamera/libcamera/-/tags/v0.8.0",
+      "canonical_url": "https://gitlab.com/libcamera/libcamera/-/tags/v0.8.0",
+      "canonical_title": "v0.8.0",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://gitlab.com/libcamera/libcamera/-/tags/v0.8.0",
+          "title": "v0.8.0",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "9cbb453ced6c0805",
+      "cluster_key": "https://github.com/raspberrypi/libcamera/releases/tag/v0.8.0%2brpt20261104",
+      "canonical_url": "https://github.com/raspberrypi/libcamera/releases/tag/v0.8.0%2Brpt20261104",
+      "canonical_title": "Raspberry Pi libcamera Releases - v0.8.0+rpt20261104",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://github.com/raspberrypi/libcamera/releases/tag/v0.8.0%2Brpt20261104",
+          "title": "Raspberry Pi libcamera Releases - v0.8.0+rpt20261104",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "abf0e040081e7718",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8609170",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8609170",
+      "canonical_title": "camera: usb: Release V4L2 buffers on StreamOn() failure - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8609170",
+          "title": "camera: usb: Release V4L2 buffers on StreamOn() failure - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "816032d6bba9b701",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8643810",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8643810",
+      "canonical_title": "camera: Lazily initialize root_gpu_resources_ when opening a camera device - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8643810",
+          "title": "camera: Lazily initialize root_gpu_resources_ when opening a camera device - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "dc273e956fabc96e",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8680245",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8680245",
+      "canonical_title": "camera: diagnostics: Fix integer overflow and session poisoning - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8680245",
+          "title": "camera: diagnostics: Fix integer overflow and session poisoning - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "1aca7ba8dd3fc8ca",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8814042",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8814042",
+      "canonical_title": "camera: Migrate SharedMemoryMapping::memory() to data() - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8814042",
+          "title": "camera: Migrate SharedMemoryMapping::memory() to data() - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "8612de799288e96e",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8778820",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8778820",
+      "canonical_title": "camera: tools: mctk: include for errno/ENOSPC - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8778820",
+          "title": "camera: tools: mctk: include for errno/ENOSPC - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "ca0244e3d958a933",
+      "cluster_key": "https://developer.android.com/blog/posts/smileid-camerax-android-identity-verification",
+      "canonical_url": "https://developer.android.com/blog/posts/smileid-camerax-android-identity-verification",
+      "canonical_title": "How SmileID Scaled Identity Verification to 18,000+ Android Device Types with CameraX",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/smileid-camerax-android-identity-verification",
+          "title": "How SmileID Scaled Identity Verification to 18,000+ Android Device Types with CameraX",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "b9ae0e67c209d9be",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408215",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408215",
+      "canonical_title": "Add testHeicFallbackAvailable to HeifWriterTest - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408215",
+          "title": "Add testHeicFallbackAvailable to HeifWriterTest - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "061a561f41da02e0",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408216",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408216",
+      "canonical_title": "Add testAvifEncoderAvailable to AvifWriterTest - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408216",
+          "title": "Add testAvifEncoderAvailable to AvifWriterTest - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "1bb46bb177671408",
+      "cluster_key": "https://developer.android.com/blog/posts/jetpack-compose-november-2026-release",
+      "canonical_url": "https://developer.android.com/blog/posts/jetpack-compose-november-2026-release",
+      "canonical_title": "What's new in the Jetpack Compose November '26 release",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/jetpack-compose-november-2026-release",
+          "title": "What's new in the Jetpack Compose November '26 release",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "3d4f13dcba77f063",
+      "cluster_key": "https://developer.android.com/blog/posts/google-play-adaptive-quality-standards",
+      "canonical_url": "https://developer.android.com/blog/posts/google-play-adaptive-quality-standards",
+      "canonical_title": "Elevating apps: New adaptive quality standards on Google Play",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/google-play-adaptive-quality-standards",
+          "title": "Elevating apps: New adaptive quality standards on Google Play",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "e5a72834e729e404",
+      "cluster_key": "https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play",
+      "canonical_url": "https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play",
+      "canonical_title": "Elevating games: New large screens and foldables quality standards on Google Play",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play",
+          "title": "Elevating games: New large screens and foldables quality standards on Google Play",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "3ef0a46f6ebaf64c",
+      "cluster_key": "https://developer.android.com/blog/posts/ship-smarter-keep-rules-unblock-dex-optimization",
+      "canonical_url": "https://developer.android.com/blog/posts/ship-smarter-keep-rules-unblock-dex-optimization",
+      "canonical_title": "Ship smarter keep rules: How library providers can unblock app-level DEX code optimization",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/ship-smarter-keep-rules-unblock-dex-optimization",
+          "title": "Ship smarter keep rules: How library providers can unblock app-level DEX code optimization",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "f967f9b0009e7ce5",
+      "cluster_key": "https://developer.android.com/blog/posts/open-source-google-sign-in-unity",
+      "canonical_url": "https://developer.android.com/blog/posts/open-source-google-sign-in-unity",
+      "canonical_title": "Powering Seamless Player Sign-In: Introducing the Open-Source Sign in with Google Plugin for Unity",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/open-source-google-sign-in-unity",
+          "title": "Powering Seamless Player Sign-In: Introducing the Open-Source Sign in with Google Plugin for Unity",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "74feaf4b0e4e6b56",
+      "cluster_key": "https://developer.android.com/blog/posts/android-developer-verification-2027",
+      "canonical_url": "https://developer.android.com/blog/posts/android-developer-verification-2027",
+      "canonical_title": "Expanding Android developer verification in 2027",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/android-developer-verification-2027",
+          "title": "Expanding Android developer verification in 2027",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "4e1a2ea1c3f7a561",
+      "cluster_key": "https://developer.android.com/blog/posts/beyond-the-app-google-play-buyer-reach",
+      "canonical_url": "https://developer.android.com/blog/posts/beyond-the-app-google-play-buyer-reach",
+      "canonical_title": "Beyond the app: Expanding buyer reach across new surfaces with Google Play",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/beyond-the-app-google-play-buyer-reach",
+          "title": "Beyond the app: Expanding buyer reach across new surfaces with Google Play",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "4a52900d9425bffb",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261127-hawi-maili-camss-v6-2-0f4844eb63b3@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261127-hawi-maili-camss-v6-2-0f4844eb63b3@oss.qualcomm.com/",
+      "canonical_title": "[PATCH v6 2/3] dt-bindings: phy: qcom,x1e80100-csi2-phy: Add Hawi and Maili compatibles",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261127-hawi-maili-camss-v6-2-0f4844eb63b3@oss.qualcomm.com/",
+          "title": "[PATCH v6 2/3] dt-bindings: phy: qcom,x1e80100-csi2-phy: Add Hawi and Maili compatibles",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "1c26a0be6306f7b1",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29080",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29080/",
+      "canonical_title": "[v3,1/5] ipa: rpi: cam_helper: Add Mira016 cam helper",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29080/",
+          "title": "[v3,1/5] ipa: rpi: cam_helper: Add Mira016 cam helper",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "5e9a33e9fbaae52e",
+      "cluster_key": "https://developer.android.com/jetpack/androidx/releases/media3",
+      "canonical_url": "https://developer.android.com/jetpack/androidx/releases/media3#1.12.0-rc01",
+      "canonical_title": "Media3 Release Notes - Media3 1.12.0-rc01",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/media3#1.12.0-rc01",
+          "title": "Media3 Release Notes - Media3 1.12.0-rc01",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "a9972b90c90a6092",
+      "cluster_key": "https://github.com/anthropics/claude-code/releases/tag/v2.1.331",
+      "canonical_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.331",
+      "canonical_title": "Claude Code v2.1.331",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.331",
+          "title": "Claude Code v2.1.331",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "d1a8a8c302ae6a4a",
+      "cluster_key": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332",
+      "canonical_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332",
+      "canonical_title": "Claude Code v2.1.332",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332",
+          "title": "Claude Code v2.1.332",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "8f7a055a1b360233",
+      "cluster_key": "https://github.com/anthropics/claude-code/releases/tag/v2.1.327",
+      "canonical_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.327",
+      "canonical_title": "Claude Code v2.1.327",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.327",
+          "title": "Claude Code v2.1.327",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "875d4ae7f3f47a51",
+      "cluster_key": "https://lore.kernel.org/r/20261106-hawi-maili-camss-v4-0-d528c7a797b4@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/r/20261106-hawi-maili-camss-v4-0-d528c7a797b4@oss.qualcomm.com",
+      "canonical_title": "https://lore.kernel.org/r/20261106-hawi-maili-camss-v4-0-d528c7a797b4@oss.qualcomm.com",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/r/20261106-hawi-maili-camss-v4-0-d528c7a797b4@oss.qualcomm.com",
+          "title": "https://lore.kernel.org/r/20261106-hawi-maili-camss-v4-0-d528c7a797b4@oss.qualcomm.com",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "7ade18496e67394d",
+      "cluster_key": "https://lore.kernel.org/all/20261125-hawi-maili-camss-v5-0-1483b7f68dce@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/all/20261125-hawi-maili-camss-v5-0-1483b7f68dce@oss.qualcomm.com",
+      "canonical_title": "https://lore.kernel.org/all/20261125-hawi-maili-camss-v5-0-1483b7f68dce@oss.qualcomm.com/",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/all/20261125-hawi-maili-camss-v5-0-1483b7f68dce@oss.qualcomm.com",
+          "title": "https://lore.kernel.org/all/20261125-hawi-maili-camss-v5-0-1483b7f68dce@oss.qualcomm.com/",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "68d6a277a247ee58",
+      "cluster_key": "https://lore.kernel.org/r/20261125-camss-hw-ts-v2-0-24c955e43d75@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/r/20261125-camss-hw-ts-v2-0-24c955e43d75@oss.qualcomm.com",
+      "canonical_title": "https://lore.kernel.org/r/20261125-camss-hw-ts-v2-0-24c955e43d75@oss.qualcomm.com",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/r/20261125-camss-hw-ts-v2-0-24c955e43d75@oss.qualcomm.com",
+          "title": "https://lore.kernel.org/r/20261125-camss-hw-ts-v2-0-24c955e43d75@oss.qualcomm.com",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "716baa3ab997316e",
+      "cluster_key": "https://lore.kernel.org/r/20261123-camss-hw-ts-v1-0-7b62dda6d7a9@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/r/20261123-camss-hw-ts-v1-0-7b62dda6d7a9@oss.qualcomm.com",
+      "canonical_title": "https://lore.kernel.org/r/20261123-camss-hw-ts-v1-0-7b62dda6d7a9@oss.qualcomm.com",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/r/20261123-camss-hw-ts-v1-0-7b62dda6d7a9@oss.qualcomm.com",
+          "title": "https://lore.kernel.org/r/20261123-camss-hw-ts-v1-0-7b62dda6d7a9@oss.qualcomm.com",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    }
+  ]
+}

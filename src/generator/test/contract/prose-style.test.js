@@ -95,4 +95,7 @@ test('한국어 말투 지침과 예시는 쓰기 단계에만 들어가고 판�
   assert.ok(!factCheckSystemPrompt().includes(koreanProseStyleExamplePrompt()));
   assert.match(koreanProseStyleExamplePrompt(), /다른 기사에 가져다 쓰면 안 됩니다/);
   assert.match(koreanProseStylePrompt(), /확정형으로 바꾸지 마세요/);
+  assert.match(koreanProseStylePrompt(), /humanizer:/);
+  assert.match(koreanProseStylePrompt(), /인과관계 방향/);
+  assert.doesNotMatch(koreanProseStylePrompt(), /AskUserQuestion|✓ 의미 보존 검증/);
 });

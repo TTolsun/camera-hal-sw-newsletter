@@ -25,6 +25,7 @@ const {
   strictWeeklyKeys
 } = require('../reporter/validation-targets');
 const {
+  HAL_PRIORITIES_HEADING,
   mainArticleBlocks,
   issueHighlightsCount,
   missingIssueClasses,
@@ -57,6 +58,7 @@ const newsletterDatePath = path.join(root, '.tmp', 'newsletter-date.txt');
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const requiredFields = ['date', 'title', 'summary', 'html', 'md', 'tags'];
 const briefingHeadings = [
+  `## 1. ${HAL_PRIORITIES_HEADING}`,
   '## 1. 이번 주 3줄 브리핑',
   '## 1. 이 호의 핵심'
 ];
