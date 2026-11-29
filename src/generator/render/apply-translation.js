@@ -41,7 +41,7 @@ function matchById(original, translated, label, key) {
 
 // Only display prose is replaced. All evidence, media, identity and ordering come from the source.
 function applyTranslation(issue, translation, { sourceText } = {}) {
-  allowedKeys(translation, ['schemaVersion', 'weekly_key', 'source_hash', 'title', 'summary', 'sections', 'watch_points', 'reference_articles'], 'issue');
+  allowedKeys(translation, ['schemaVersion', 'weekly_key', 'source_hash', 'title', 'summary', 'sections', 'watch_points', 'reference_articles', 'reference_titles'], 'issue');
   if (translation.schemaVersion !== 1 || !/^\d{4}-W\d{2}$/.test(issue.weekly_key || '') || translation.weekly_key !== issue.weekly_key) throw new Error('Translation identity mismatch');
   if (sourceText !== undefined && JSON.stringify(JSON.parse(sourceText)) !== JSON.stringify(issue)) throw new Error('Source text does not match issue');
   if (translation.source_hash !== translationSourceHash(sourceText === undefined ? issue : sourceText)) throw new Error('Stale translation source_hash');
@@ -88,6 +88,13 @@ function applyTranslation(issue, translation, { sourceText } = {}) {
     allowedKeys(overlay, ['id', 'title', 'note'], 'reference');
     return { ...structuredClone(article), title: text(overlay.title, 'reference.title'), note: article.note || overlay.note !== undefined ? text(overlay.note, 'reference.note') : '' };
   });
+  if (translation.reference_titles !== undefined) {
+    const titles = translation.reference_titles;
+    allowedKeys(titles, (issue.references || []).map(source => source.url), 'reference_titles');
+    result.references = (issue.references || []).map(source => Object.hasOwn(titles, source.url)
+      ? { ...source, title: text(titles[source.url], 'reference_titles') }
+      : structuredClone(source));
+  }
   return result;
 }
 

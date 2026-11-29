@@ -75,6 +75,7 @@ function mergeRetry(first, retry, input, problems, issueFailed) {
   return {
     schemaVersion: first.schemaVersion, weekly_key: first.weekly_key, source_hash: first.source_hash,
     title: header.title, summary: header.summary, watch_points: header.watch_points, reference_articles: header.reference_articles,
+    ...(header.reference_titles ? { reference_titles: header.reference_titles } : {}),
     sections: first.sections.map((section, index) => {
       const failures = problems.filter(problem => problem.unit === index);
       if (!failures.length) return section;
