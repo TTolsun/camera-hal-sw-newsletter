@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "generated_at": "2026-11-29T15:23:03.654Z",
+  "cache_root": "cache/news-summary",
+  "totals": {
+    "candidate_count": 12,
+    "hit_count": 0,
+    "miss_count": 12,
+    "by_url_hit_count": 0,
+    "by_content_hit_count": 0,
+    "legacy_hit_count": 0
+  },
+  "reasons": [
+    {
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "count": 12
+    }
+  ],
+  "entries": [
+    {
+      "title": "Allow opting out of HAL pipeline memory reservation - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-24",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+        "url_hash": "4bef21b4462ab627e5aff13b2eb1a33b73c42e462557e7b4be7733e2d26b26a8",
+        "published_date": "2026-11-24",
+        "content_hash": "9ff89972bb8526e8e519b87009ea3480a280f0e128c53c617ca33377b74bc7f8"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Disable abortCaptures on stop on Xiaomi 14T Pro - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-26",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+        "url_hash": "950862a28090538cf5edb72af141f3ebd259ffb3cf5f7b8c246a385bb05aab77",
+        "published_date": "2026-11-26",
+        "content_hash": "9a4958ae852fb86024f222eb2e3ea4d0c425f616d28741b3ed855eef15e081c8"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Disable ZSL on Xiaomi Redmi Note 12 tapas devices - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-25",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+        "url_hash": "47ae7cddbf0e09178cf8696d4a9955a30239cb05d39d0ff90af5bf742210a8c8",
+        "published_date": "2026-11-25",
+        "content_hash": "59791ac1e0f3e65b083de9976b871f714d04d6eaaf75b39605e9de1ed34171ef"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Filter unsupported camera video profile sizes - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-23",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+        "url_hash": "dc02fedb412ec6f6d6c15e735c314db1c716da771495e37f5f669958462ed188",
+        "published_date": "2026-11-23",
+        "content_hash": "deec2dc8acc5fbb2b732ff6b205962acf9a468033297e86b0495f12f35892f92"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Handle API 28 Do Not Disturb during CameraX init - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-24",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+        "url_hash": "e56c9386ad55420a00731e6ae6bc863be9877ab90c9927f28f4a43749e4a1895",
+        "published_date": "2026-11-24",
+        "content_hash": "cc9037f1456db84be2b51c298c1fffdfd4489e0a6aba95e6aac93c810f45bfea"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Populate CaptureRequest template defaults in CameraGraphSimulator - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4448047",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-25",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4448047",
+        "url_hash": "52282fc3f64b414823a26dbab1315f9f4afcf2abb188fa0597b8e18efce54ff0",
+        "published_date": "2026-11-25",
+        "content_hash": "ade42be6636678853844fb83f2367137dc65ef2256b3469c2ad67223950c5d13"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Quit HighPriorityExecutor thread when idle - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464430",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-25",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464430",
+        "url_hash": "2849e0ac6d9a7961e3d890134cf7d8d5b82748ca0ecc692dc91504b47092e007",
+        "published_date": "2026-11-25",
+        "content_hash": "7611b5e034890ded74e42c2e0bcca9b2c14b142a7f69fe02bb7552b3bc4bbf90"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Reject MRIR usageFlags below API 36 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4465089",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-11-24",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4465089",
+        "url_hash": "bfcd39cb48f5a884f56d8d6289be1f51f23054d6e225c636eb5e611e0e23a33e",
+        "published_date": "2026-11-24",
+        "content_hash": "cb584590482b2cc93a87038f4b5ba8c51adcf0ad5fe6adff23165784bf2004c4"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "[PATCH v5 0/7] Enable front and rear cameras on Xiaomi Mi A1 (tissot)",
+      "url": "https://lore.kernel.org/linux-media/20261127134507.125513-1-hikmahgumelar@gmail.com/",
+      "source": "lore.kernel.org linux-media list",
+      "published_date": "2026-11-27T13:45:24Z",
+      "cache_key": {
+        "normalized_url": "https://lore.kernel.org/linux-media/20261127134507.125513-1-hikmahgumelar@gmail.com",
+        "url_hash": "c896e4de4e321da54afda2a8dfc4902ab0e499f7a8474d64fd373af87e252b5e",
+        "published_date": "2026-11-27T13:45:24Z",
+        "content_hash": "ea529b3def38ebe8de4617e94bfc36675f324bd5ebe24e639ce3dda50a3d8f49"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "[PATCH v5 0/3] Add CAMSS support for Qualcomm Hawi and Maili",
+      "url": "https://lore.kernel.org/linux-media/20261125-hawi-camss-v5-0-d48c4feb1c2e@oss.qualcomm.com/",
+      "source": "lore.kernel.org linux-media list",
+      "published_date": "2026-11-25T08:43:13Z",
+      "cache_key": {
+        "normalized_url": "https://lore.kernel.org/linux-media/20261125-hawi-camss-v5-0-d48c4feb1c2e@oss.qualcomm.com",
+        "url_hash": "1dca179bfa821d0bd8ec50ba948d60aa768a1343b06edd07a1c2170e16d82906",
+        "published_date": "2026-11-25T08:43:13Z",
+        "content_hash": "39e48a8d9c2d4e23b3772a85ea7910d5c3db02a5d67215110e758f38d46bae18"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "[PATCH 0/5] media: qcom: camss: fix Titan 17x VFE-Lite, buffer flushing, and CSID RAW10",
+      "url": "https://lore.kernel.org/linux-media/20261127-camss-titan17x-fixes-v1-0-541ab39e5889@gmail.com/",
+      "source": "lore.kernel.org linux-media list",
+      "published_date": "2026-11-27T20:26:30Z",
+      "cache_key": {
+        "normalized_url": "https://lore.kernel.org/linux-media/20261127-camss-titan17x-fixes-v1-0-541ab39e5889@gmail.com",
+        "url_hash": "18041b219f2066f7d0875f37749c8b32b7181823642809c0f886e27a9dbf5aea",
+        "published_date": "2026-11-27T20:26:30Z",
+        "content_hash": "c09e6f591fbc13f00cf0303a5937a826a0ef6e66bd1534040bacf4f0677b29b9"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "[RFC,v1] libcamera: pipeline: simple: Handle failed capture better",
+      "url": "https://patchwork.libcamera.org/patch/29098/",
+      "source": "libcamera Patchwork (patch review)",
+      "published_date": "2026-11-26",
+      "cache_key": {
+        "normalized_url": "https://patchwork.libcamera.org/patch/29098",
+        "url_hash": "c4c4c7a29ef6b6c37d79998a87c417fa4f65da4662669759b32c9f5f5441cc58",
+        "published_date": "2026-11-26",
+        "content_hash": "477cfd6b7b8d611bf8300f4dca73e77aa25636132954008ce1fd330cd405728f"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "source_of_truth": "articles/content/newsroom/2026-11-30/editor-draft.json",
+  "public_artifacts": {
+    "markdown": "newsletters/2026-11-30/newsletter.md",
+    "html": "newsletters/2026-11-30/index.html"
+  },
+  "mode": "review-or-draft",
+  "render_consistency_scope": "not_applicable_no_public_output",
+  "summary": {
+    "article_count": 5,
+    "rendered_image_count": 0,
+    "markdown_image_count": 0,
+    "fallback_visual_count": 0,
+    "image_candidates_count": 0,
+    "valid_image_candidate_count": 0,
+    "selected_image_count": 0,
+    "empty_selected_with_candidates_count": 0,
+    "selected_image_without_valid_candidate_count": 0,
+    "selected_image_not_in_candidates_count": 0,
+    "repairable_article_count": 0,
+    "selected_by_image_selection_count": 0,
+    "repaired_in_this_run_count": 0,
+    "repaired_article_count": 0,
+    "unrepairable_no_candidate_count": 5,
+    "excluded_validator_failed_count": 0,
+    "excluded_attribution_missing_count": 0,
+    "selected_image_render_mismatch_count": 0,
+    "publish_blocking_issue_count": 0
+  },
+  "repairable": false,
+  "repairable_articles": [],
+  "articles": [
+    {
+      "index": 1,
+      "headline": "CameraPipe, HAL 파이프라인 깊이 메모리 예약 선택적 제외 옵션 추가",
+      "selectedImage": "",
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "image_candidate_count": 0,
+      "valid_image_candidate_count": 0,
+      "selected_image_is_fallback": false,
+      "selected_image_in_candidates": false,
+      "selected_image_has_valid_candidate": false,
+      "selected_image_not_in_candidates": false,
+      "selected_image_without_valid_candidate": false,
+      "selected_image_evidence": null,
+      "repairable": false,
+      "reasonCode": "no_candidate",
+      "reasonLabel": "이미지 후보 없음",
+      "reasonText": "기존 artifact에 복원 가능한 이미지 후보가 없습니다.",
+      "selected_candidate_url": "",
+      "candidate_evidence": []
+    },
+    {
+      "index": 2,
+      "headline": "Xiaomi 14T Pro, 미리보기 Surface 재사용 시 HAL 요청 오류 방지 쿼크 적용",
+      "selectedImage": "",
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4469443",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "image_candidate_count": 0,
+      "valid_image_candidate_count": 0,
+      "selected_image_is_fallback": false,
+      "selected_image_in_candidates": false,
+      "selected_image_has_valid_candidate": false,
+      "selected_image_not_in_candidates": false,
+      "selected_image_without_valid_candidate": false,
+      "selected_image_evidence": null,
+      "repairable": false,
+      "reasonCode": "no_candidate",
+      "reasonLabel": "이미지 후보 없음",
+      "reasonText": "기존 artifact에 복원 가능한 이미지 후보가 없습니다.",
+      "selected_candidate_url": "",
+      "candidate_evidence": []
+    },
+    {
+      "index": 3,
+      "headline": "Redmi Note 12 tapas, ZSL 세션에서 ImageAnalysis 색상 왜곡 방지 쿼크 확장",
+      "selectedImage": "",
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464428",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "image_candidate_count": 0,
+      "valid_image_candidate_count": 0,
+      "selected_image_is_fallback": false,
+      "selected_image_in_candidates": false,
+      "selected_image_has_valid_candidate": false,
+      "selected_image_not_in_candidates": false,
+      "selected_image_without_valid_candidate": false,
+      "selected_image_evidence": null,
+      "repairable": false,
+      "reasonCode": "no_candidate",
+      "reasonLabel": "이미지 후보 없음",
+      "reasonText": "기존 artifact에 복원 가능한 이미지 후보가 없습니다.",
+      "selected_candidate_url": "",
+      "candidate_evidence": []
+    },
+    {
+      "index": 4,
+      "headline": "CameraX, 비-LEGACY 기기에서 지원되지 않는 비디오 프로필 해상도 필터링",
+      "selectedImage": "",
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4425761",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "image_candidate_count": 0,
+      "valid_image_candidate_count": 0,
+      "selected_image_is_fallback": false,
+      "selected_image_in_candidates": false,
+      "selected_image_has_valid_candidate": false,
+      "selected_image_not_in_candidates": false,
+      "selected_image_without_valid_candidate": false,
+      "selected_image_evidence": null,
+      "repairable": false,
+      "reasonCode": "no_candidate",
+      "reasonLabel": "이미지 후보 없음",
+      "reasonText": "기존 artifact에 복원 가능한 이미지 후보가 없습니다.",
+      "selected_candidate_url": "",
+      "candidate_evidence": []
+    },
+    {
+      "index": 5,
+      "headline": "Android 9 방해 금지 모드 시 CameraX 초기화 충돌 및 스레드 누수 수정",
+      "selectedImage": "",
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4461109",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "image_candidate_count": 0,
+      "valid_image_candidate_count": 0,
+      "selected_image_is_fallback": false,
+      "selected_image_in_candidates": false,
+      "selected_image_has_valid_candidate": false,
+      "selected_image_not_in_candidates": false,
+      "selected_image_without_valid_candidate": false,
+      "selected_image_evidence": null,
+      "repairable": false,
+      "reasonCode": "no_candidate",
+      "reasonLabel": "이미지 후보 없음",
+      "reasonText": "기존 artifact에 복원 가능한 이미지 후보가 없습니다.",
+      "selected_candidate_url": "",
+      "candidate_evidence": []
+    }
+  ],
+  "consistency": {
+    "selected_image_render_mismatches": [],
+    "selected_image_without_valid_candidate_articles": []
+  },
+  "warnings": [],
+  "errors": []
+}
