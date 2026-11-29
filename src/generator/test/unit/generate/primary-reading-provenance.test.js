@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { bindPrimaryReadingNotes, editorPrimarySourceBoundary } = require('../../../reporter/primary-reading-provenance');
+const { normalizeEditorSection } = require('../../../publish/orchestrator-reporter-normalize');
 const section = { source_verification_notes: ['Verified against primary commit message.', 'Evidence ID source-body:sample used.'] };
 const candidate = { url: 'https://example.com/change', article_source_reading: { status: 'read', documents: [
   { evidence_id: 'source-body:sample', url: 'https://example.com/change', text: 'Patch content', truncated: false }
@@ -67,6 +68,53 @@ test('note binding preserves both cited source-body parts without claiming an un
   ]);
   const foreign = 'Read source-body:foreign.';
   assert.deepEqual(bindPrimaryReadingNotes({ source_verification_notes: [first, foreign] }, source), [first, foreign]);
+});
+
+test('editor normalization rewrites only exact primary merge metadata and retains article claims and prose', () => {
+  const source = gerritSource();
+  const revision = source.gerrit_commit_sha;
+  const atomic = `Gerrit Change 123(커밋 ${revision})이 2026년 5월 8일 MERGED 상태로 병합되었습니다.`;
+  const alternatives = [
+    atomic.replace('123', '124'),
+    atomic.replace(revision, revision.slice(0, 12)),
+    atomic.replace(revision, 'b'.repeat(40)),
+    atomic.replace('8일', '9일'),
+    atomic.replace('MERGED', 'NEW'),
+    atomic.replace('병합되었습니다.', '병합된 것으로 보입니다.'),
+    atomic.replace('상태로', '상태로 보이지만 linked bug도'),
+    `AndroidX ${atomic}`,
+    `${atomic} 링크된 문제도 해결됐습니다.`,
+    `원문에 따르면 ${atomic}`,
+    atomic + '\n',
+    'A supported fact about request handling.'
+  ];
+  const section = {
+    sources: [{ url: source.url, title: 'Synthetic primary source' }],
+    headline: 'Synthetic patch',
+    public_article: { headline: 'Synthetic patch', body_markdown: atomic },
+    claims: [{ text: atomic, claim_type: 'fact' }],
+    confirmed_facts: [atomic, ...alternatives]
+  };
+  const normalized = normalizeEditorSection(section, 0, { candidates: [source] });
+  assert.deepEqual(normalized.confirmed_facts, [
+    `Gerrit change 123 2026-05-08 MERGED (revision ${revision}).`, ...alternatives
+  ]);
+  const control = normalizeEditorSection(section, 0, {
+    candidates: [{ ...source, article_source_reading: { status: 'unavailable' } }]
+  });
+  assert.deepEqual(normalized.public_article, control.public_article);
+  assert.deepEqual(normalized.claims, section.claims);
+  assert.deepEqual(normalizeEditorSection(normalized, 0, { candidates: [source] }).confirmed_facts, normalized.confirmed_facts);
+
+  for (const candidate of [
+    gerritSource({ status: 'NEW' }),
+    { ...source, article_source_reading: { status: 'unavailable' } },
+    { ...source, article_source_reading: { status: 'read', documents: source.article_source_reading.documents.slice(1) } }
+  ]) {
+    assert.deepEqual(normalizeEditorSection(section, 0, { candidates: [candidate] }).confirmed_facts, section.confirmed_facts);
+  }
+  const unbound = { ...section, sources: [{ url: 'https://example.com/unbound' }], source_candidate_url: source.url };
+  assert.deepEqual(normalizeEditorSection(unbound, 0, { candidates: [source] }).confirmed_facts, section.confirmed_facts);
 });
 
 test('existing primary evidence reference receives canonical fetched-document labels without rewriting claims', () => {

@@ -68,6 +68,28 @@ function editorPrimarySourceBoundary(candidate) {
   };
 }
 
+const ATOMIC_GERRIT_MERGE_FACT = /^(AndroidX )?Gerrit Change ([1-9]\d*)\(커밋 ([a-f0-9]{40})\)[이가] (\d{4})년 (\d{1,2})월 (\d{1,2})일 MERGED 상태로 병합되었습니다\.$/;
+
+// Canonicalize only the standalone primary metadata record, never article prose or linked claims.
+function normalizePrimaryGerritMergeFacts(section, candidate) {
+  const facts = section.confirmed_facts;
+  if (!section.sources.some(source => source.url === candidate.url) ||
+      !facts.some(fact => typeof fact === 'string' && ATOMIC_GERRIT_MERGE_FACT.test(fact))) return facts;
+  const boundary = editorPrimarySourceBoundary(candidate);
+  if (!boundary?.submitted_utc) return facts;
+  const { number, project } = gerritTarget(boundary.source_url);
+  const submittedDate = boundary.submitted_utc.slice(0, 10);
+  return facts.map(fact => {
+    const match = typeof fact === 'string' && ATOMIC_GERRIT_MERGE_FACT.exec(fact);
+    if (!match || match[0] !== fact) return fact;
+    const [, owner = '', change, revision, year, month, day] = match;
+    const date = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
+    if (change !== number || revision !== boundary.revision || date !== submittedDate ||
+        (owner && project !== 'platform/frameworks/support')) return fact;
+    return `${owner}Gerrit change ${change} ${date} MERGED (revision ${revision}).`;
+  });
+}
+
 function withEditorPrimarySourceBoundaries(input, candidates) {
   const byUrl = new Map(ensureArray(candidates).map(candidate => [candidate.url, candidate]));
   return {
@@ -81,5 +103,6 @@ function withEditorPrimarySourceBoundaries(input, candidates) {
 }
 
 module.exports = {
-  bindPrimaryReadingNotes, editorPrimarySourceBoundary, withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT
+  bindPrimaryReadingNotes, editorPrimarySourceBoundary, normalizePrimaryGerritMergeFacts,
+  withEditorPrimarySourceBoundaries, EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT
 };
