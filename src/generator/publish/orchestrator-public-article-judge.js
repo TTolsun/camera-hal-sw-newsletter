@@ -12,7 +12,7 @@ const {
   EditorSemanticValidationError,
   serializeEditorValidationError
 } = require('../editor/editor-output-contract');
-const { claimRepairEvidencePrompt, publicArticleJudgePrompt } = require('../reporter/newsletter-prompts');
+const { claimRepairEvidencePrompt, publicArticleJudgePrompt, specificityChecksWritingPrompt } = require('../reporter/newsletter-prompts');
 const { BODY_MARKDOWN_ACTIVE_CHARACTER_RULE } = require('../reporter/public-body-markdown');
 const { snapshotIdentifierReferences } = require('../editor/identifier-notation-validation');
 const { writeJson } = require('../../shared/common/common');
@@ -83,6 +83,7 @@ async function repairEditorSemanticWithLlm({
       '아래 기준은 validation error가 지목한 필드를 수정할 때만 적용하세요. ' + EDITOR_PRIMARY_SOURCE_BOUNDARY_PROMPT,
       sourceInput.candidates.some(candidate => candidate.gerrit_patch_evidence) ? GERRIT_EVIDENCE_WRITING_PROMPT : '',
       technicalEvidencePrecisionPrompt(),
+      specificityChecksWritingPrompt(),
       `Editor semantic validation error JSON:\n${JSON.stringify(validationError, null, 2)}`,
       `Invalid editor draft JSON:\n${JSON.stringify(invalidEditor, null, 2)}`,
       `Section-bound source documents for repair (review suggestions are not evidence) JSON:\n${JSON.stringify(sourceReviewInput(invalidEditor, articleCapsuleReport).map(({ section_index, source_documents }) => ({ section_index, source_documents })), null, 2)}`

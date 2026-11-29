@@ -283,6 +283,10 @@ function publicationBoundaryPrompt() {
   ].join('\n');
 }
 
+function specificityChecksWritingPrompt() {
+  return 'specificity_checks의 `Source Gap:`은 기사에서 주장하는 사실을 뒷받침하는 데 필수 근거가 실제로 빠진 경우에만 쓰고, 빠진 근거가 무엇인지 구체적으로 적으세요. 영향 계층의 한계, 적용 기기·출하 범위, 확인되지 않은 릴리스나 제품 반영 시점은 그 경계를 설명하는 문장으로 쓰세요. 기사가 주장하지 않은 범위까지 확인되지 않았다는 이유로 `Source Gap:`을 붙이지 마세요.';
+}
+
 // #693/#670: 공개 기사가 schema-driven 범용 요약이 아니라 Camera HAL / lower camera stack 관점의
 // 자연스러운 한국어 뉴스레터가 되도록 하는 에디토리얼 보이스. 작성(editor/completion) 단계에서만
 // 조립하고 fact-check/judge에는 넣지 않는다 — 검증 LLM의 must_fix 요구는 그대로 두고, 톤·서사 가이드만
@@ -543,6 +547,7 @@ module.exports = {
   articleSectionContractPrompt,
   publicArticleContractPrompt,
   publicationBoundaryPrompt,
+  specificityChecksWritingPrompt,
   cameraHalEditorialVoicePrompt,
   cameraHalEditorialVoiceWithPlanPrompt,
   editorialPlanPrompt,
