@@ -53,8 +53,10 @@ function sample(t) {
   return { root, key, target, overlay };
 }
 
-test('translate has its own model group, environment override and flash-lite fallback', () => {
-  assert.deepEqual(configuredModelsForGroup(readRuntimeConfig({}), 'translate'), ['gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+test('translate defaults to Gemini 3.8 Flash with ordered Flash-Lite fallbacks and supports an environment override', () => {
+  assert.deepEqual(configuredModelsForGroup(readRuntimeConfig({}), 'translate'), [
+    'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'
+  ]);
   assert.equal(readRuntimeConfig({ NEWSROOM_TRANSLATE_MODEL: 'manual-model' }).llmStageModels.translate, 'manual-model');
 });
 
