@@ -168,13 +168,14 @@ source registry
 
 ## LLM provider 운영
 
-기본 provider는 `gemini`입니다. 예약 자동 실행(scheduled run)은 `runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`에 정의된 provider/model/fallback model을 그대로 씁니다. 즉 scheduled run은 `LLM_PROVIDER`, `LLM_MODEL`, `LLM_FALLBACK_MODELS` repo variable을 읽지 않습니다.
+기본 provider는 `gemini`입니다. 예약 자동 실행(scheduled run)은 `runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`에 정의된 provider/model/fallback model을 기본으로 씁니다. Stage 3은 Reporter, Editor, Fact-check, Repair, Judge에 해당하는 repo variable이 설정돼 있으면 그 단계의 기본값을 덮어씁니다. 예약 실행은 `LLM_PROVIDER`, `LLM_MODEL`, `LLM_FALLBACK_MODELS` repo variable을 읽지 않습니다.
 
 `llm_provider`, `llm_model`, `llm_fallback_models` input이 `LLM_PROVIDER`, `LLM_MODEL`, `LLM_FALLBACK_MODELS` runtime env로 전달되는 경우는 `workflow_dispatch` 수동 실행뿐입니다. stage별 selector는 다음과 같습니다.
 
 - Stage 1 source collection: 후보 1차 선별(`candidate_triage` stage, #1258) 한 번만 LLM을 호출하며 항상 code default provider/model을 씁니다. `llm_provider` selector는 없습니다.
-- Stage 2 source discovery: `llm_provider`와 `llm_model`을 제공합니다.
-- Stage 3 final generation: `llm_provider`, `llm_model`, `llm_fallback_models`를 모두 제공합니다.
+- Stage 2 source discovery: `llm_provider`와 `llm_model`을 제공합니다. 단계별 모델과 공용 fallback repo variable을 전달하지 않습니다.
+- Stage 3 final generation: `llm_provider`, `llm_model`, `llm_fallback_models`를 모두 제공합니다. `NEWSROOM_EDITORIALPLAN_MODEL`은 로컬 CLI 환경변수입니다.
+- Stage 4 translation: 수동 입력 `translate_model`만 모델 환경변수 `NEWSROOM_TRANSLATE_MODEL`로 전달합니다.
 
 이슈 초안에 나오는 `llm_api_provider`는 예시 이름이며, 현재 공개 workflow 계약은 `llm_provider`입니다.
 
@@ -340,6 +341,8 @@ thinking 설정은 호출하는 모델의 패밀리(family)에 맞춰 다르게 
 - `gemini-2.5-flash-lite`: budget을 유효 범위(512~24576)로 클램프(clamp)하고, budget이 0이면 thinkingConfig를 아예 생략합니다.
 - `gemini-2.5/2.0-flash`: `thinkingBudget`을 그대로 사용합니다(0이면 off).
 
+Gemini 3.x에서는 내부 `disabled` profile의 예산 0도 `thinkingLevel: LOW`로 전달합니다. `gemini-3.8-flash`는 LOW·MEDIUM·HIGH를 지원하며, `gemini-3.5-flash-lite`는 MINIMAL도 지원합니다. 현재 런타임은 두 모델에 공통으로 적용되는 LOW를 사용하며 추론 토큰이 발생할 수 있습니다. [Gemini thinking 규격](https://ai.google.dev/gemini-api/docs/thinking#thinking-levels)
+
 `NEWSROOM_WARN_COST_USD`와 `NEWSROOM_MAX_COST_USD`는 비용 관찰용 기준값입니다. 현재 운영 기준으로 두 값을 넘어도 workflow를 실패시키지 않고 warning만 출력합니다. 이 리포트는 비용 발생 위치를 파악하기 위한 artifact이며, 품질 점수나 publish readiness 판단을 변경하지 않습니다.
 
 `gemini-3.8-flash` 비용은 [공식 Standard 유료 요금](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash)을 적용합니다(2026-10-15 확인). 100만 토큰당 입력/출력·추론/캐시 입력 단가는 2026-12-31까지 각각 USD 0.75/3.75/0.075이며, 2027-01-01부터 1.50/7.50/0.15입니다. 요금 전환은 각 요청 시도의 시작 시각(`requested_at`)에 해당하는 UTC 날짜를 사용하며, 과거 사용량을 재계산할 때는 `estimateCallCost`의 `asOf` 인자에 당시 호출 시각을 지정합니다. 캐시 입력은 일반 입력 토큰에서 차감하고 별도 단가를 적용하며, 추론 토큰은 출력 요금으로 계산합니다. 이 추정치는 현재 동기 텍스트 호출의 토큰 요금이며 무료 할당량·세금·검색 도구 요금·명시적 캐시 저장료를 포함한 청구서 합계가 아닙니다. 미등록 모델은 기존처럼 비용 미상 경고를 남깁니다.
@@ -357,7 +360,7 @@ Stage별 기본 모델은 다음과 같습니다.
 
 source discovery(`newsletters-02-source-discovery-pr.yml`의 Gemini linked evidence 발견)는 후보를 새로 쓰지 않고 선별/판정만 하는 단계라서, 비용이 가장 낮은 `gemini-2.5-flash-lite`로 고정합니다. Gemini Pro 계열 모델명은 모든 public model override 경로에서 validation error로 차단합니다. 비용 리포트는 call 단위 `pro_model` audit marker를 유지하지만, 정상 run에서는 항상 `false`여야 하고 report 단위 정책은 `Pro policy: disabled`로 고정됩니다.
 
-Stage별 model routing은 아래 우선순위를 따릅니다.
+로컬 CLI와 Actions에서 시작한 프로세스의 런타임은 전달받은 환경변수에 아래 우선순위를 적용합니다.
 
 1. `LLM_MODEL` 또는 `GEMINI_MODEL`이 지정되면 모든 stage의 primary model을 한꺼번에 override합니다.
 2. 그렇지 않으면 `NEWSROOM_REPORTER_MODEL`, `NEWSROOM_EDITOR_MODEL`, `NEWSROOM_FACTCHECK_MODEL`, `NEWSROOM_REPAIR_MODEL`, `NEWSROOM_JUDGE_MODEL`, `NEWSROOM_EDITORIALPLAN_MODEL`, `NEWSROOM_SOURCEDISCOVERY_MODEL`, `NEWSROOM_TRANSLATE_MODEL`이 각자 해당 stage만 override합니다.
@@ -401,7 +404,7 @@ fact-checker는 새 글을 쓰는 stage가 아닙니다. source gap, unsupported
 
 ## Safe Scheduled Defaults
 
-현재 scheduled run의 provider/model 기본값은 GitHub Variables가 아니라 `DEFAULT_RUNTIME_CONFIG`에서 정해집니다. 기본 provider는 `LLM_PROVIDER=gemini`이며 모델과 공용 fallback은 위의 stage별 code default를 사용합니다. Workflow YAML은 Pro 계열 fallback 모델을 자동으로 추가하지 않으며, runtime config는 Gemini Pro 계열 모델명을 모든 public model override 경로에서 차단합니다.
+예약 실행의 코드 기본값은 `DEFAULT_RUNTIME_CONFIG`에서 정해집니다. 기본 provider는 `LLM_PROVIDER=gemini`이며, Stage 3이 전달하는 단계별 repo variable은 해당 모델 기본값보다 우선합니다. Workflow YAML은 Pro 계열 fallback 모델을 자동으로 추가하지 않으며, runtime config는 Gemini Pro 계열 모델명을 모든 public model override 경로에서 차단합니다.
 
 scheduled run(예약 자동 실행)의 안전 기본값은 아래와 같습니다. provider/model은 code default를 쓰고, 나머지는 workflow와 runtime config의 기본값을 그대로 씁니다.
 
@@ -441,7 +444,7 @@ NEWSROOM_WARN_COST_USD=0.5
 NEWSROOM_MAX_COST_USD=0.7
 ```
 
-manual high-quality run(수동 고품질 실행)의 기본 입력은 `llm_model=""`입니다. 이때 workflow는 `LLM_MODEL`을 전달하지 않으므로 code default stage model을 씁니다. 수동 실행에서도 `llm_model`, `llm_fallback_models`, stage별 model variable에 Gemini Pro 계열 모델명을 넣으면 `doctor:config` 단계에서 실패합니다.
+manual high-quality run(수동 고품질 실행)의 기본 입력은 `llm_model=""`입니다. 이때 workflow는 `LLM_MODEL`을 전달하지 않으며 Stage 3이 전달한 단계별 repo variable 또는 코드 기본값을 씁니다. 수동 실행에서도 `llm_model`, `llm_fallback_models`, Stage 3이 전달하는 단계별 repo variable에 Gemini Pro 계열 모델명을 넣으면 `doctor:config` 단계에서 실패합니다.
 
 ## Seed Evidence Workflow Priority
 

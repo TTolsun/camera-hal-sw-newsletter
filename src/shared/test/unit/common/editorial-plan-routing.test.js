@@ -6,7 +6,7 @@ const { LLM_STAGE_GROUPS, primaryModelForGroup } = require('../../../llm/model-p
 const { temperatureForSampling, thinkingBudgetForSampling } = require('../../../llm/providers/gemini-provider');
 
 // #700: editorial-plan은 prose 생성이 아니라 assessment/classification stage다. 자체 모델 노브
-// (NEWSROOM_EDITORIALPLAN_MODEL, 기본 gemini-2.5-flash)를 갖는 전용 그룹으로 두어 비용 관측을
+// (NEWSROOM_EDITORIALPLAN_MODEL, 기본 gemini-3.5-flash-lite)를 갖는 전용 그룹으로 두어 비용 관측을
 // 분리하되, temperature/thinking은 judge 수준을 재사용한다.
 //
 // #981 전에는 이 구분이 정규식 분기 순서에 걸려 있었다. 단계명 "editorial"이 /editor/에

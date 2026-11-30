@@ -19,11 +19,11 @@ LLM provider/model 설정은 LLM을 실제로 호출하는 수동 workflow에서
 - `1-02 Auto - Find more sources` (`.github/workflows/newsletters-02-source-discovery-pr.yml`): optional source discovery가 켜졌을 때 provider를 씁니다.
 - `1-03 Auto - Open Korean PR for review` (`.github/workflows/newsletters-03-editor-pr.yml`): final generation에서 provider를 씁니다.
 
-Stage 2/3 manual 입력의 `LLM_PROVIDER`, `LLM_MODEL`, `LLM_FALLBACK_MODELS`가 비어 있으면 `src/shared/common/runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`를 따릅니다. 기본 provider/model을 바꾸려면 GitHub variable이 아니라 code default를 고쳐야 합니다.
+Stage 2 수동 실행은 `llm_provider`와 `llm_model`을, Stage 3 수동 실행은 여기에 `llm_fallback_models`를 추가로 받습니다. 입력을 비워 두면 런타임 기본값을 사용합니다. Stage 3에서 전달되는 단계별 repo variable의 범위는 아래와 같습니다.
 
 기존 `GEMINI_MODEL`과 `GEMINI_FALLBACK_MODELS`는 runtime 호환용 alias(compatibility alias)로 남아 있습니다. 다만 Stage 3 manual final generation의 provider/model 기본값을 정하는 곳은 이제 GitHub repo variable이 아니라 code default입니다.
 
-stage별 primary model은 각각 따로 override할 수 있습니다 — `NEWSROOM_REPORTER_MODEL`, `NEWSROOM_EDITOR_MODEL`, `NEWSROOM_FACTCHECK_MODEL`, `NEWSROOM_REPAIR_MODEL`, `NEWSROOM_JUDGE_MODEL`, `NEWSROOM_EDITORIALPLAN_MODEL`, `NEWSROOM_SOURCEDISCOVERY_MODEL`, `NEWSROOM_TRANSLATE_MODEL`. 단, `LLM_MODEL` 또는 `GEMINI_MODEL`을 지정하면 그 값이 stage별 설정보다 우선해서 모든 stage의 primary model을 덮어씁니다. fallback chain은 `LLM_FALLBACK_MODELS`(또는 호환 alias `GEMINI_FALLBACK_MODELS`)가 모든 stage primary 뒤에 붙습니다.
+로컬 CLI는 단계별 모델 환경변수를 읽습니다. Actions Stage 3은 Reporter, Editor, Fact-check, Repair, Judge의 `NEWSROOM_*_MODEL` repo variable만 예약·수동 실행에 전달합니다. `NEWSROOM_EDITORIALPLAN_MODEL`과 `NEWSROOM_SOURCEDISCOVERY_MODEL`은 로컬 환경변수이며, Actions 번역의 `NEWSROOM_TRANSLATE_MODEL`은 수동 입력 `translate_model`에서 설정됩니다. 런타임에서 `LLM_MODEL` 또는 `GEMINI_MODEL`은 단계별 primary보다 우선하고, `LLM_FALLBACK_MODELS` 또는 `GEMINI_FALLBACK_MODELS`는 공용 fallback 순서를 지정합니다.
 
 token은 workflow input, log, artifact, PR body에 출력하지 않습니다.
 
