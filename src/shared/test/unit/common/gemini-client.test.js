@@ -50,12 +50,16 @@ function loadClient(env = {}) {
     'NEWSROOM_FACTCHECK_MODEL',
     'NEWSROOM_REPAIR_MODEL',
     'NEWSROOM_JUDGE_MODEL',
+    'NEWSROOM_EDITORIALPLAN_MODEL',
+    'NEWSROOM_SOURCEDISCOVERY_MODEL',
+    'NEWSROOM_TRANSLATE_MODEL',
     'GITHUB_EVENT_NAME'
   ]) {
     delete process.env[key];
   }
   const {
     __omitDefaultGeminiModel = false,
+    __omitDefaultGeminiFallback = false,
     ...envOverrides
   } = env;
   const defaults = {
@@ -68,6 +72,7 @@ function loadClient(env = {}) {
     GEMINI_RAW_OUTPUT_DIR: rawDir
   };
   if (__omitDefaultGeminiModel) delete defaults.GEMINI_MODEL;
+  if (__omitDefaultGeminiFallback) delete defaults.GEMINI_FALLBACK_MODELS;
   Object.assign(process.env, defaults, envOverrides);
   return require(clientPath);
 }
@@ -96,6 +101,37 @@ test.beforeEach(() => {
 
 test.afterEach(() => {
   fs.rmSync(rawDir, { recursive: true, force: true });
+});
+
+test('unconfigured generation routes each stage and falls back from an Editor 503 in order', async () => {
+  const client = loadClient({ __omitDefaultGeminiModel: true, __omitDefaultGeminiFallback: true });
+  const routing = { REPORTER: 'gemini-3.8-flash', BACKGROUND_CONTEXT: 'gemini-3.8-flash',
+    WEEKLY_MERGE: 'gemini-3.8-flash', INTRO_LETTER: 'gemini-3.8-flash',
+    EDITORIAL_PLAN: 'gemini-3.5-flash-lite', CANDIDATE_TRIAGE: 'gemini-3.5-flash-lite',
+    TRANSLATE: 'gemini-3.8-flash', EDITOR_COMPLETION: 'gemini-3.8-flash', FACT_CHECKER: 'gemini-3.8-flash',
+    ARTICLE_SOURCE_REVIEW: 'gemini-3.8-flash', EDITOR_REPAIR: 'gemini-3.8-flash',
+    FACT_CHECKER_REPAIR: 'gemini-3.8-flash', FACT_CHECKER_COMPLETION: 'gemini-3.8-flash',
+    SOURCE_DISCOVERY: 'gemini-2.5-flash-lite' };
+  const unavailable = () => Object.assign(new Error('503 Service Unavailable'), { status: 503 });
+  const FakeGoogleGenAI = fakeGemini([
+    ...Object.keys(routing).map(() => '{"ok":true}'), '{"ok":true}',
+    unavailable(), '{"ok":true}', unavailable(), '{"ok":true}'
+  ]);
+  const invoke = (stage) => client.callGeminiJson(stage, 'system', 'prompt', {}, { GoogleGenAI: FakeGoogleGenAI });
+  for (const stage of Object.keys(routing)) await invoke(run(stage));
+  await invoke(judgeRun());
+  await invoke(run('EDITOR'));
+  await invoke(run('EDITORIAL_PLAN'));
+  const requests = FakeGoogleGenAI.requests;
+  assert.deepEqual(requests.map(request => request.model), [
+    ...Object.values(routing), 'gemini-2.5-flash-lite',
+    'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'
+  ]);
+  for (const request of requests.filter(({ model }) => ['gemini-3.5-flash-lite', 'gemini-3.8-flash'].includes(model))) {
+    assert.ok(request.config.thinkingConfig.thinkingLevel);
+    assert.equal(request.config.thinkingConfig.thinkingBudget, undefined);
+  }
+  assert.equal(client.getGeminiModelUsage(run('EDITOR')), 'gemini-3.5-flash-lite');
 });
 
 test('invalid JSON throws a normal parse error without calling process.exit', () => {
@@ -537,6 +573,14 @@ test('3.8 response crossing the pricing boundary retains the request-time rate',
   // A subsequent request actually starts after the boundary and pays the new rate.
   await client.callGeminiJson(run('EDITOR'), 'system', 'prompt', {}, { GoogleGenAI: BoundaryGemini });
   assert.equal(client.getGeminiCostCalls()[1].estimated_cost_usd, 0.0023025);
+});
+
+test('Gemini 3.5 Flash-Lite estimates stable Standard rates with reasoning and cached tokens', () => {
+  const client = loadClient();
+  const usage = { prompt_tokens: 1_000_000, cached_tokens: 250_000, output_tokens: 400_000, thinking_tokens: 100_000 };
+  const cost = client.estimateCallCost('gemini-3.5-flash-lite', usage, '2026-11-30');
+  assert.equal(cost.estimated_cost_usd, 1.4825);
+  assert.equal(client.findPricing('gemini-3.5-flash-lite-preview'), null);
 });
 
 test('Gemini 3.5 Flash pricing uses official standard rates for stable model only', () => {

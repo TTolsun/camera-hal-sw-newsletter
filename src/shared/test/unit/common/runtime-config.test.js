@@ -99,11 +99,11 @@ test('defaults match workflow runtime defaults', () => {
     referenceContextDays: 35
   });
   assert.equal(config.llmProvider, 'gemini');
-  assert.equal(config.llmModel, 'gemini-2.5-flash');
+  assert.equal(config.llmModel, 'gemini-3.5-flash-lite');
   assert.equal(config.llmModelExplicitlyConfigured, false);
   assert.equal(config.llmGlobalModelExplicitlyConfigured, false);
   assert.equal(config.llmModelSource, 'code_default');
-  assert.deepEqual(config.llmFallbackModels, ['gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(config.llmFallbackModels, ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
   assert.deepEqual(config.llmStageModels, DEFAULT_LLM_STAGE_MODELS);
   assert.deepEqual(config.llmStageModelSources, {
     reporter: 'code_default',
@@ -115,8 +115,8 @@ test('defaults match workflow runtime defaults', () => {
     sourceDiscovery: 'code_default',
     translate: 'code_default'
   });
-  assert.equal(config.geminiModel, 'gemini-2.5-flash');
-  assert.deepEqual(config.geminiFallbackModels, ['gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+  assert.equal(config.geminiModel, 'gemini-3.5-flash-lite');
+  assert.deepEqual(config.geminiFallbackModels, ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
   assert.equal(config.geminiMaxRetries, 2);
   assert.deepEqual(config.geminiRetryDelaysMs, [20000, 10000]);
   assert.equal(config.geminiRetryMaxDelayMs, 300000);
@@ -481,7 +481,7 @@ test('LLM_MODEL and LLM_FALLBACK_MODELS override Gemini compatibility aliases', 
 test('fact-check defaults to Gemini 3.8 Flash while retaining explicit overrides and fallbacks', () => {
   const config = readRuntimeConfig({});
   assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.FACTCHECK),
-    ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+    ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
   const overridden = readRuntimeConfig({ NEWSROOM_FACTCHECK_MODEL: 'custom-factcheck' });
   assert.equal(configuredModelsForGroup(overridden, LLM_STAGE_GROUPS.FACTCHECK)[0], 'custom-factcheck');
 });
@@ -501,9 +501,9 @@ test('stage model env vars independently override code defaults', () => {
     factcheck: 'factcheck-model',
     repair: 'repair-model',
     judge: 'judge-model',
-    editorialPlan: 'gemini-2.5-flash',
+    editorialPlan: 'gemini-3.5-flash-lite',
     sourceDiscovery: 'gemini-2.5-flash-lite',
-    translate: 'gemini-2.5-flash'
+    translate: 'gemini-3.8-flash'
   });
   assert.deepEqual(config.llmStageModelSources, {
     reporter: 'NEWSROOM_REPORTER_MODEL',
@@ -515,11 +515,11 @@ test('stage model env vars independently override code defaults', () => {
     sourceDiscovery: 'code_default',
     translate: 'code_default'
   });
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.REPORTER), ['reporter-model', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.EDITOR), ['editor-model', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.FACTCHECK), ['factcheck-model', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.REPAIR), ['repair-model', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.JUDGE), ['judge-model', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.REPORTER), ['reporter-model', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.EDITOR), ['editor-model', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.FACTCHECK), ['factcheck-model', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.REPAIR), ['repair-model', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.JUDGE), ['judge-model', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
 });
 
 test('global LLM model overrides stage-specific model env vars', () => {
@@ -548,7 +548,7 @@ test('global LLM model overrides stage-specific model env vars', () => {
     sourceDiscovery: 'LLM_MODEL',
     translate: 'LLM_MODEL'
   });
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.EDITOR), ['global-model', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.EDITOR), ['global-model', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
 });
 
 // stage label -> group 정규화 테스트는 여기서 사라졌다(#981). 그 매핑은 이제 stage catalog의
@@ -559,7 +559,7 @@ test('source discovery stage routes to its own group on gemini-2.5-flash-lite', 
   const config = readRuntimeConfig({});
   assert.equal(config.llmStageModels.sourceDiscovery, 'gemini-2.5-flash-lite');
   assert.equal(config.llmStageModelSources.sourceDiscovery, 'code_default');
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.SOURCE_DISCOVERY), ['gemini-2.5-flash-lite', 'gemini-2.5-flash']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.SOURCE_DISCOVERY), ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite']);
 });
 
 test('linked evidence discovery is enabled by default and can be disabled via env', () => {
@@ -574,7 +574,7 @@ test('source discovery stage honors NEWSROOM_SOURCEDISCOVERY_MODEL override', ()
   const config = readRuntimeConfig({ NEWSROOM_SOURCEDISCOVERY_MODEL: 'gemini-2.5-flash' });
   assert.equal(config.llmStageModels.sourceDiscovery, 'gemini-2.5-flash');
   assert.equal(config.llmStageModelSources.sourceDiscovery, 'NEWSROOM_SOURCEDISCOVERY_MODEL');
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.SOURCE_DISCOVERY), ['gemini-2.5-flash', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.SOURCE_DISCOVERY), ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
 });
 
 test('gemini provider works with GEMINI_API_KEY when credentials required', () => {
@@ -772,9 +772,9 @@ test('non-Pro model routing remains stage-specific without Pro fallback append',
     NEWSROOM_JUDGE_MODEL: 'gemini-2.5-flash-lite'
   });
 
-  assert.deepEqual(configuredModels(config), ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite']);
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.REPAIR), ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
-  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.JUDGE), ['gemini-2.5-flash-lite', 'gemini-2.5-flash']);
+  assert.deepEqual(configuredModels(config), ['gemini-3.8-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.REPAIR), ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']);
+  assert.deepEqual(configuredModelsForGroup(config, LLM_STAGE_GROUPS.JUDGE), ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite']);
   assert.equal(sanitizeRuntimeConfig(config).proModelConfigured, false);
 });
 

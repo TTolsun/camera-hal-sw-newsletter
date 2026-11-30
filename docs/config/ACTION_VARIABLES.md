@@ -23,7 +23,7 @@ Stage 2/3 manual 입력의 `LLM_PROVIDER`, `LLM_MODEL`, `LLM_FALLBACK_MODELS`가
 
 기존 `GEMINI_MODEL`과 `GEMINI_FALLBACK_MODELS`는 runtime 호환용 alias(compatibility alias)로 남아 있습니다. 다만 Stage 3 manual final generation의 provider/model 기본값을 정하는 곳은 이제 GitHub repo variable이 아니라 code default입니다.
 
-stage별 primary model은 각각 따로 override할 수 있습니다 — `NEWSROOM_REPORTER_MODEL`, `NEWSROOM_EDITOR_MODEL`, `NEWSROOM_FACTCHECK_MODEL`, `NEWSROOM_REPAIR_MODEL`, `NEWSROOM_JUDGE_MODEL`, `NEWSROOM_EDITORIALPLAN_MODEL`. 단, `LLM_MODEL` 또는 `GEMINI_MODEL`을 지정하면 그 값이 stage별 설정보다 우선해서 모든 stage의 primary model을 덮어씁니다. fallback chain은 `LLM_FALLBACK_MODELS`(또는 호환 alias `GEMINI_FALLBACK_MODELS`)가 모든 stage primary 뒤에 붙습니다.
+stage별 primary model은 각각 따로 override할 수 있습니다 — `NEWSROOM_REPORTER_MODEL`, `NEWSROOM_EDITOR_MODEL`, `NEWSROOM_FACTCHECK_MODEL`, `NEWSROOM_REPAIR_MODEL`, `NEWSROOM_JUDGE_MODEL`, `NEWSROOM_EDITORIALPLAN_MODEL`, `NEWSROOM_SOURCEDISCOVERY_MODEL`, `NEWSROOM_TRANSLATE_MODEL`. 단, `LLM_MODEL` 또는 `GEMINI_MODEL`을 지정하면 그 값이 stage별 설정보다 우선해서 모든 stage의 primary model을 덮어씁니다. fallback chain은 `LLM_FALLBACK_MODELS`(또는 호환 alias `GEMINI_FALLBACK_MODELS`)가 모든 stage primary 뒤에 붙습니다.
 
 token은 workflow input, log, artifact, PR body에 출력하지 않습니다.
 
@@ -35,7 +35,7 @@ token은 workflow input, log, artifact, PR body에 출력하지 않습니다.
 
 기본값은 `LLM_PROVIDER=gemini`입니다. `LLM_PROVIDER=openapi`는 전용 구현 PR이 나오기 전까지 `provider_not_implemented`로 즉시 실패(fail-fast)합니다.
 
-Gemini Pro 계열 모델명은 쓰지 않습니다. 다음 변수 중 어디에든 Gemini Pro 계열 모델명이 들어오면 provider와 상관없이 `doctor:config` / runtime validation이 실패합니다 — `LLM_MODEL`, `GEMINI_MODEL`, `LLM_FALLBACK_MODELS`, `GEMINI_FALLBACK_MODELS`, `NEWSROOM_REPORTER_MODEL`, `NEWSROOM_EDITOR_MODEL`, `NEWSROOM_FACTCHECK_MODEL`, `NEWSROOM_REPAIR_MODEL`, `NEWSROOM_JUDGE_MODEL`, `NEWSROOM_EDITORIALPLAN_MODEL`.
+Gemini Pro 계열 모델명은 쓰지 않습니다. 다음 변수 중 어디에든 Gemini Pro 계열 모델명이 들어오면 provider와 상관없이 `doctor:config` / runtime validation이 실패합니다 — `LLM_MODEL`, `GEMINI_MODEL`, `LLM_FALLBACK_MODELS`, `GEMINI_FALLBACK_MODELS`, `NEWSROOM_REPORTER_MODEL`, `NEWSROOM_EDITOR_MODEL`, `NEWSROOM_FACTCHECK_MODEL`, `NEWSROOM_REPAIR_MODEL`, `NEWSROOM_JUDGE_MODEL`, `NEWSROOM_EDITORIALPLAN_MODEL`, `NEWSROOM_SOURCEDISCOVERY_MODEL`, `NEWSROOM_TRANSLATE_MODEL`.
 
 ## Variable
 
@@ -46,14 +46,15 @@ Stage 1 workflow는 후보 수집 전에 `npm run doctor:config -- --no-llm-cred
 
 | 이름 | 필수 | 현재 기본값 | 의미 | 변경해도 되는 상황 | 위험/주의 |
 | --- | --- | --- | --- | --- | --- |
-| `GEMINI_MODEL` | 선택 | `gemini-2.5-flash` | `LLM_MODEL`이 없을 때 유지되는 Gemini model compatibility alias입니다. | 로컬 실행이나 legacy env에서 Gemini 모델을 명시해야 할 때만 사용합니다. 기본값 변경은 code default에서 합니다. | current scheduled Stage 1은 LLM을 실행하지 않으므로 기본 provider/model 변경 경로가 아닙니다. alias나 preview/latest 계열로 무심코 바꾸면 Stage 3 manual final generation의 결과 재현성과 운영 안정성이 떨어질 수 있습니다. |
-| `GEMINI_FALLBACK_MODELS` | 선택 | `gemini-2.5-flash-lite` | `LLM_FALLBACK_MODELS`가 없을 때 유지되는 Gemini fallback compatibility alias입니다. | 로컬 실행이나 legacy env에서 Gemini fallback 순서를 명시해야 할 때만 사용합니다. 기본값 변경은 code default에서 합니다. | current scheduled Stage 1은 LLM을 실행하지 않으므로 기본 fallback 변경 경로가 아닙니다. Gemini Pro 계열 모델명은 validation error입니다. 너무 약한 모델은 JSON 품질이나 editorial 품질을 떨어뜨릴 수 있습니다. |
-| `NEWSROOM_REPORTER_MODEL` | 선택 | `gemini-2.5-flash` | reporter 및 background-context stage의 primary model override입니다. | reporter JSON tagging이나 배경 설명 품질을 특정 모델로 검증해야 할 때만 변경합니다. | `LLM_MODEL` 또는 `GEMINI_MODEL`이 있으면 이 값은 무시됩니다. Gemini Pro 계열 모델명은 validation error입니다. |
+| `GEMINI_MODEL` | 선택 | `gemini-3.5-flash-lite` | `LLM_MODEL`이 없을 때 유지되는 Gemini model compatibility alias입니다. | 로컬 실행이나 legacy env에서 Gemini 모델을 명시해야 할 때만 사용합니다. 기본값 변경은 code default에서 합니다. | current scheduled Stage 1은 LLM을 실행하지 않으므로 기본 provider/model 변경 경로가 아닙니다. alias나 preview/latest 계열로 무심코 바꾸면 Stage 3 manual final generation의 결과 재현성과 운영 안정성이 떨어질 수 있습니다. |
+| `GEMINI_FALLBACK_MODELS` | 선택 | `gemini-3.5-flash-lite,gemini-2.5-flash-lite` | `LLM_FALLBACK_MODELS`가 없을 때 유지되는 Gemini fallback compatibility alias입니다. | 로컬 실행이나 legacy env에서 Gemini fallback 순서를 명시해야 할 때만 사용합니다. 기본값 변경은 code default에서 합니다. | current scheduled Stage 1은 LLM을 실행하지 않으므로 기본 fallback 변경 경로가 아닙니다. Gemini Pro 계열 모델명은 validation error입니다. 너무 약한 모델은 JSON 품질이나 editorial 품질을 떨어뜨릴 수 있습니다. |
+| `NEWSROOM_REPORTER_MODEL` | 선택 | `gemini-3.8-flash` | reporter, background-context, weekly-merge, intro-letter stage의 primary model override입니다. | reporter JSON tagging이나 배경 설명 품질을 특정 모델로 검증해야 할 때만 변경합니다. | `LLM_MODEL` 또는 `GEMINI_MODEL`이 있으면 이 값은 무시됩니다. Gemini Pro 계열 모델명은 validation error입니다. |
 | `NEWSROOM_EDITOR_MODEL` | 선택 | `gemini-3.8-flash` | editor, editor completion stage의 primary model override입니다. | 최종 기사 표현 품질을 검증하기 위해 editor model만 조정해야 할 때 변경합니다. | editor가 더 좋은 문장을 써도 source binding, source gap, dated evidence, forbidden bucket gate를 우회할 수 없습니다. |
 | `NEWSROOM_FACTCHECK_MODEL` | 선택 | `gemini-3.8-flash` | fact-check 및 fact-checker repair/completion stage의 primary model override입니다. | fact-check artifact가 명백한 source/evidence 문제를 놓친 경우에만 조정합니다. | fact-checker는 새 글 작성 stage가 아니라 structured violation detection stage입니다. deterministic validator가 최종 방어선입니다. |
 | `NEWSROOM_REPAIR_MODEL` | 선택 | `gemini-3.8-flash` | semantic repair, editor repair stage의 primary model override입니다. | repair가 좋은 draft를 보존하면서 실패 section만 보완해야 하는 경우 model을 비교 검증할 때 변경합니다. | repair는 source gap을 사실로 만들거나 품질 gate를 우회하는 단계가 아닙니다. 실패 artifact를 보존해야 합니다. |
 | `NEWSROOM_JUDGE_MODEL` | 선택 | `gemini-2.5-flash-lite` | public article judge stage의 primary model override입니다. | `reader_checkpoints`와 public article prose가 source-bound이고 실행 가능한지 semantic judge model을 비교해야 할 때만 변경합니다. | judge는 글을 다시 쓰지 않고 판정만 합니다. deterministic source binding, source gap, dated evidence, forbidden bucket gate를 우회할 수 없습니다. |
-| `NEWSROOM_EDITORIALPLAN_MODEL` | 선택 | `gemini-2.5-flash` | editorial assessment & planning stage(#700)의 primary model override입니다. | 내부 editorial plan의 분류·framing 품질을 특정 모델로 비교 검증할 때만 변경합니다. | editorial-plan stage는 #700에서 항상 실행되는 필수 단계입니다(toggle 없음). LLM 호출 실패 또는 빈 결과면 editor 등 뒤 단계 비용을 들이기 전에 발행을 멈춥니다. plan은 작성 framing 참고용일 뿐 deterministic source binding, source gap, forbidden bucket gate를 우회할 수 없습니다. Gemini Pro 계열 모델명은 validation error입니다. |
+| `NEWSROOM_EDITORIALPLAN_MODEL` | 선택 | `gemini-3.5-flash-lite` | editorial assessment & planning stage(#700)의 primary model override입니다. | 내부 editorial plan의 분류·framing 품질을 특정 모델로 비교 검증할 때만 변경합니다. | editorial-plan stage는 #700에서 항상 실행되는 필수 단계입니다(toggle 없음). LLM 호출 실패 또는 빈 결과면 editor 등 뒤 단계 비용을 들이기 전에 발행을 멈춥니다. plan은 작성 framing 참고용일 뿐 deterministic source binding, source gap, forbidden bucket gate를 우회할 수 없습니다. Gemini Pro 계열 모델명은 validation error입니다. |
+| `NEWSROOM_TRANSLATE_MODEL` | 선택 | `gemini-3.8-flash` | 영문 번역 stage의 primary model override입니다. | 수동 번역 실행에서 모델을 지정할 때 사용합니다. | `LLM_MODEL` 또는 `GEMINI_MODEL`이 우선합니다. |
 | `GEMINI_MAX_RETRIES` | 선택 | `2` | retryable API failure 또는 invalid JSON model output에 대해 모델별로 재시도할 횟수입니다. | 일시적인 API 오류가 잦아졌고 artifact를 보며 재시도가 실질적으로 복구에 도움이 된다고 판단할 때 변경합니다. | 값을 높이면 workflow 시간이 길어지고 quota/cost 사용량이 늘어납니다. 품질 실패를 숨기는 용도로 쓰면 안 됩니다. |
 | `GEMINI_RETRY_DELAYS_MS` | 선택 | `20000,10000` | Gemini가 retry hint를 주지 않을 때 사용할 fallback retry delay 목록입니다. | 일시 장애가 짧거나 길게 반복되는 패턴을 보고 간격을 조정할 때 변경합니다. | 너무 짧으면 같은 장애를 빠르게 반복하고, 너무 길면 PR 생성이 늦어집니다. |
 | `GEMINI_RETRY_MAX_DELAY_MS` | 선택 | `300000` | 서버가 긴 retry hint를 줄 때 허용하는 최대 대기 시간입니다. 300000ms는 5분입니다. | quota pressure가 강하지만 기다리면 복구되는 상황이 반복될 때 변경합니다. | 값을 높이면 workflow가 오래 붙잡힙니다. 값을 낮추면 회복 가능한 API 제한도 실패로 끝날 수 있습니다. |

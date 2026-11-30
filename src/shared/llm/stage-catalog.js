@@ -288,7 +288,7 @@ const BASE_STAGES = {
   }),
   CANDIDATE_TRIAGE: defineStage({
     // 수집 후보 1차 선별(#1258). 키워드 점수 전역 상한 대신 후보 목록 전체를 한 번에 판단한다.
-    // 분류·판단 stage라 editorial-plan과 같은 model group(gemini-2.5-flash)을 쓰고, 목록이 길어
+    // 분류·판단 stage라 editorial-plan과 같은 model group을 쓰고, 목록이 길어
     // thinking은 끈다.
     id: 'candidate_triage',
     modelGroup: LLM_STAGE_GROUPS.EDITORIAL_PLAN,

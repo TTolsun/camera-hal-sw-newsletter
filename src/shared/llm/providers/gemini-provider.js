@@ -29,6 +29,13 @@ const PRICE_TABLE = [
     outputUsdPerMillion: 9,
     cachedInputUsdPerMillion: 0.15
   },
+  // Official Standard paid-tier rates, checked 2026-11-30 at PRICING_SOURCE_URL.
+  {
+    match: /^gemini-3\.5-flash-lite$/i,
+    inputUsdPerMillion: 0.3,
+    outputUsdPerMillion: 2.5,
+    cachedInputUsdPerMillion: 0.03
+  },
   {
     match: /^gemini-2\.5-flash-lite\b/i,
     inputUsdPerMillion: 0.1,
