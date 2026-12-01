@@ -345,6 +345,22 @@ test('Build 필드 뒤의 다른 목록 대입이나 목록 앞쪽 문자열은 
   assert.deepEqual(devices.map(device => device.identifier), ['rothko', 'pixel 9 pro']);
 });
 
+test('식별자 문자 밖의 값, 주석·문자열 안의 비교 예시, 목록 생성자가 닫힌 뒤의 문자열은 뽑지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        "[review](https://attacker.example)".equals(Build.DEVICE)',
+      '        private val AFFECTED_MODELS = listOf("<b>pixel</b>", "pixel 9")',
+      '        val enabled = true // "tapas".equals(Build.DEVICE) 예시',
+      '        Log.d(TAG, "use \\"topaz\\".equals(Build.DEVICE) here")',
+      '        private val AFFECTED_DEVICES = listOf("rothko"); Log.d(TAG, "camera feature flag")',
+      '        private val OTHER_DEVICES = listOf("comet") + extra(',
+      '            "zsl flag",',
+      '        )'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['pixel 9', 'rothko', 'comet']);
+});
+
 test('diff 블록 경계를 넘어 목록 문맥이 이어지지 않는다', async () => {
   // 목록 여는 줄만 바뀌고, 뒤쪽 다른 hunk에 항목 모양의 줄이 추가된 경우.
   const response = `)]}'\n${JSON.stringify({
