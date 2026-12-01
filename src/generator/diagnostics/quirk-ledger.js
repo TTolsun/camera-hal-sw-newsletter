@@ -50,6 +50,15 @@ const QUOTED_TOKEN_PATTERN = /"([A-Za-z0-9_-]{3,})"/g;
 // 카메라 ID("0", "2")와 구별하려고 글자와 숫자가 모두 있어야 기기 값으로 본다.
 // SM8550 같은 Qualcomm SoC 이름은 기기가 아니라서 뺀다.
 const QUALCOMM_SOC_PATTERN = /^SM\d{4}$/i;
+// 기기 필드 문맥: Build.DEVICE·Build.MODEL이나 이름이 DEVICE·MODEL(복수 포함)로 끝나는 대문자 상수(AFFECTED_XIAOMI_DEVICE 등).
+// 이 문맥의 문자열은 기기 값이라서 숫자 없는 코드명("rothko")과 공백 있는 모델명("pixel 10 pro")도 받는다.
+// Build.SOC_MODEL처럼 이름에 SOC가 든 필드는 칩 이름("kalama")이라 문맥에서 뺀다.
+const DEVICE_FIELD_PATTERN = /\b(?![A-Z0-9_]*SOC_)(?:[A-Z0-9_]*_)?(?:DEVICE|MODEL)S?\b/;
+// 같은 줄에서 브랜드·제조사를 비교하면 그 문자열("google", "xiaomi")이 섞이므로 넓힌 규칙을 쓰지 않는다.
+const BRAND_FIELD_PATTERN = /\bBuild\.(?:BRAND|MANUFACTURER)\b/;
+const DEVICE_FIELD_TOKEN_PATTERN = /"([A-Za-z0-9][A-Za-z0-9 _-]*[A-Za-z0-9])"/g;
+// 여러 줄 목록의 항목 줄: 문자열과 쉼표만 있다(`"pixel 10",`).
+const LIST_ITEM_LINE_PATTERN = /^\s*"[^"]*"\s*(?:,\s*"[^"]*"\s*)*,?\s*$/;
 const EXYNOS_PATTERN = /exynos|s5e\d+/gi;
 const SOURCE_STRENGTH = Object.freeze(['diff_code', 'diff_comment', 'commit_message']);
 
@@ -80,9 +89,17 @@ function isDeviceToken(token) {
   return /[A-Za-z]/.test(token) && /\d/.test(token) && !QUALCOMM_SOC_PATTERN.test(token);
 }
 
+function isDeviceFieldToken(token) {
+  return token.length >= 3 && /[A-Za-z]/.test(token) && !QUALCOMM_SOC_PATTERN.test(token);
+}
+
 /** 쿼크 파일 diff 줄들에서 기기 식별자를 뽑아 Map(식별자 -> 근거)으로 돌려준다. */
 function diffIdentifiers(lines) {
   const found = new Map();
+  // 기기 필드 줄이 `(`로 끝나면 바로 뒤의 목록 항목 줄들(Arrays.asList(\n "pixel 10", ...))을 같은 문맥으로 잇는다.
+  // 줄들은 추가 줄만 hunk·파일을 넘어 이어 붙인 것이라 닫는 괄호가 없을 수 있다. 그래서 괄호를 세지 않고
+  // 항목 모양이 아닌 줄이 나오면 바로 닫는다.
+  let openDeviceList = false;
   for (const line of lines) {
     const comment = isCommentLine(line);
     const source = comment ? 'diff_comment' : 'diff_code';
@@ -93,6 +110,15 @@ function diffIdentifiers(lines) {
     };
     for (const match of line.matchAll(SAMSUNG_MODEL_PATTERN)) add(match[0]);
     if (comment || /^\s*@/.test(line)) continue;
+    const deviceFieldLine = DEVICE_FIELD_PATTERN.test(line);
+    const listItem = openDeviceList && LIST_ITEM_LINE_PATTERN.test(line);
+    openDeviceList = deviceFieldLine ? /\(\s*$/.test(line) : listItem;
+    if ((deviceFieldLine || listItem) && !BRAND_FIELD_PATTERN.test(line)) {
+      for (const match of line.matchAll(DEVICE_FIELD_TOKEN_PATTERN)) {
+        if (isDeviceFieldToken(match[1])) add(match[1]);
+      }
+      continue;
+    }
     for (const match of line.matchAll(QUOTED_TOKEN_PATTERN)) {
       if (isDeviceToken(match[1])) add(match[1]);
     }

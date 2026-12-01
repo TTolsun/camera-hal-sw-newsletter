@@ -213,6 +213,99 @@ test('식별자가 하나도 없는 항목은 제외하지 않고 no_device를 �
   assert.match(renderQuirkLedgerMarkdown(report), /Add fast session switch | (식별자 없음, no_device)/);
 });
 
+// 앞 세 테스트의 기기 줄은 Gerrit 변경 4464428·4467545·4469443·4430479의 쿼크 파일 diff 코드 줄 그대로다(#1412).
+// TAG 줄과 뒤의 오탐 방지 테스트 입력은 합성한 것이다.
+test('Build.DEVICE와 비교하는 숫자 없는 코드명은 같은 줄이면 기기 식별자로 뽑는다', () => {
+  const devices = extractDeviceIdentifiers({
+    commitMessage: 'Disable abortCaptures on stop on Xiaomi 14T Pro',
+    removedLines: ['                isPocoX3ProDevice'],
+    addedLines: [
+      '                isPocoX3ProDevice ||',
+      '                isXiaomi14TProDevice',
+      '        private val isXiaomi14TProDevice: Boolean',
+      '            get() = Device.isXiaomiDevice() && "rothko".equals(Build.DEVICE, ignoreCase = true)'
+    ]
+  });
+  assert.deepEqual(devices, [{ identifier: 'rothko', source: 'diff_code' }]);
+});
+
+test('이름이 _DEVICE로 끝나는 상수의 목록 값은 기기 식별자이고 삭제 줄에 있던 값은 빠진다', () => {
+  const added = extractDeviceIdentifiers({
+    addedLines: [
+      '        private val AFFECTED_XIAOMI_DEVICE = listOf("tapas")',
+      '            return (isXiaomiDevice() || Device.isRedmiDevice() || Device.isPocoDevice()) &&',
+      '                (isAffectedModel(AFFECTED_XIAOMI_MODEL) || isAffectedDevice(AFFECTED_XIAOMI_DEVICE))',
+      '        private fun isAffectedDevice(deviceList: List<String>): Boolean {',
+      '            return deviceList.any { it.equals(Build.DEVICE, ignoreCase = true) }',
+      '        }'
+    ]
+  });
+  assert.deepEqual(added, [{ identifier: 'tapas', source: 'diff_code' }]);
+
+  const extended = extractDeviceIdentifiers({
+    removedLines: ['        private val AFFECTED_XIAOMI_DEVICE = listOf("tapas")'],
+    addedLines: ['        private val AFFECTED_XIAOMI_DEVICE = listOf("tapas", "topaz")']
+  });
+  assert.deepEqual(extended, [{ identifier: 'topaz', source: 'diff_code' }]);
+});
+
+test('_MODELS 상수의 여러 줄 목록은 공백 있는 모델명도 뽑고 브랜드 비교 문자열은 뽑지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '    private static final List<String> AFFECTED_PIXEL_MODELS = Arrays.asList(',
+      '            "pixel 10",',
+      '            "pixel 10 pro",',
+      '            "pixel 10 pro xl",',
+      '            "pixel 10 pro fold"',
+      '    );',
+      '                || isVivo1820() || isVivoY17() || isAffectedPixelDevices();',
+      '    private static boolean isAffectedPixelDevices() {',
+      '        return "google".equalsIgnoreCase(Build.BRAND)',
+      '                && AFFECTED_PIXEL_MODELS.contains(Build.MODEL.toLowerCase(Locale.ROOT));',
+      '    }',
+      '    private static final String TAG = "AudioQuirk";'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['pixel 10', 'pixel 10 pro', 'pixel 10 pro xl', 'pixel 10 pro fold']);
+  assert.ok(devices.every(device => device.source === 'diff_code'));
+});
+
+test('기기 필드 문맥이어도 브랜드·제조사 비교가 같은 줄에 있거나 SoC·숫자뿐인 값이면 뽑지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        "xiaomi".equals(Build.MANUFACTURER, ignoreCase = true) && "rothko".equals(Build.DEVICE, ignoreCase = true)',
+      '    private val AFFECTED_DEVICE_MODELS = setOf("SM8550", "2")',
+      '    private val AFFECTED_SOC_MODELS = setOf("kalama", "pineapple")',
+      '        "kalama".equals(Build.SOC_MODEL, ignoreCase = true)',
+      '    private val SOC_MODEL_SNAPDRAGON = "snapdragon"'
+    ]
+  });
+  assert.deepEqual(devices, []);
+});
+
+test('닫는 괄호가 추가 줄에 없어도 여러 줄 목록 문맥은 항목 모양이 아닌 줄에서 끝난다', () => {
+  // 상수 이름만 바꾼 변경: 목록 항목과 닫는 괄호는 바뀌지 않은 줄이라 추가 줄에 없다.
+  const renamed = extractDeviceIdentifiers({
+    removedLines: ['    private static final List<String> AFFECTED_MODELS = Arrays.asList('],
+    addedLines: [
+      '    private static final List<String> AFFECTED_PIXEL_MODELS = Arrays.asList(',
+      '    private static final String TAG = "AudioQuirk";',
+      '    static final String KEY = "enable_quirk";'
+    ]
+  });
+  assert.deepEqual(renamed, []);
+
+  // 기기 필드 줄에서 시작한 여러 줄 조건의 다음 줄 문자열은 기기가 아니다.
+  const condition = extractDeviceIdentifiers({
+    addedLines: [
+      '        return ("rothko".equals(Build.DEVICE, ignoreCase = true) &&',
+      '            isFeatureEnabled("camera_quirk")',
+      '        ) || cameraId == "0"'
+    ]
+  });
+  assert.deepEqual(condition, [{ identifier: 'rothko', source: 'diff_code' }]);
+});
+
 test('근거가 없으면 기기 식별자는 빈 배열이고 추측하지 않는다', () => {
   assert.deepEqual(extractDeviceIdentifiers({ commitMessage: 'Extend quirk to API 35+\n\nBug: 582678736', addedLines: ['    get() = isSamsungDevice()'] }), []);
   assert.deepEqual(extractDeviceIdentifiers(), []);
