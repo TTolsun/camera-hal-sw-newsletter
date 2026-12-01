@@ -333,6 +333,18 @@ test('목록의 마지막 항목이 닫는 괄호와 같은 줄에 있어도 뽑
   assert.deepEqual(devices.map(device => device.identifier), ['rothko', 'tapas']);
 });
 
+test('Build 필드 뒤의 다른 목록 대입이나 목록 앞쪽 문자열은 기기 목록 원소로 보지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        Log.d(TAG, Build.MODEL); val flags = listOf("enable quirk", "feature x")',
+      '        if ("x".equals(Build.MODEL)) { val names = listOf("camera feature", "zsl flag") }',
+      `        foo("${'a'.repeat(54)}", "camera feature flag"); val AFFECTED_DEVICES = listOf("rothko")`,
+      '        private val AFFECTED_MODELS: List<String> = listOf("pixel 9 pro")'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['rothko', 'pixel 9 pro']);
+});
+
 test('diff 블록 경계를 넘어 목록 문맥이 이어지지 않는다', async () => {
   // 목록 여는 줄만 바뀌고, 뒤쪽 다른 hunk에 항목 모양의 줄이 추가된 경우.
   const response = `)]}'\n${JSON.stringify({

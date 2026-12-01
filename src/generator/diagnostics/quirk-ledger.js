@@ -58,8 +58,9 @@ const DEVICE_COMPARED_VALUE_PATTERNS = Object.freeze([
 ]);
 // 2) 이름이 DEVICE·MODEL(복수 포함)로 끝나는 대문자 상수를 목록 생성자로 만드는 줄의 원소(AFFECTED_XIAOMI_DEVICE = listOf(...)).
 //    Build.SOC_MODEL처럼 이름에 SOC가 든 것은 칩 이름("kalama")이라 뺀다. 문자열을 비운 줄에서 찾아 문자열 안 글자에는 걸리지 않는다.
+//    이름 앞에 '.'이 붙은 필드(Build.MODEL)는 상수가 아니고, 이름과 '=' 사이에는 Kotlin 타입 표기(`: List<String>`)만 허용한다.
 const DEVICE_LIST_OPENER_PATTERN =
-  /\b(?![A-Z0-9_]*SOC_)(?:[A-Z0-9_]*_)?(?:DEVICE|MODEL)S?\b[^=]*=\s*(?:listOf|setOf|arrayOf|mutableListOf|mutableSetOf|Arrays\.asList|List\.of|Set\.of)\s*\(/;
+  /(?<![.\w])(?![A-Z0-9_]*SOC_)(?:[A-Z0-9_]*_)?(?:DEVICE|MODEL)S?\s*(?::[^=]*)?=\s*(?:listOf|setOf|arrayOf|mutableListOf|mutableSetOf|Arrays\.asList|List\.of|Set\.of)\s*\(/;
 // 여러 줄 목록의 항목 줄: 문자열과 쉼표만 있고, 마지막 항목이면 닫는 괄호가 붙을 수 있다(`"pixel 10",`, `"tapas")`).
 const LIST_ITEM_LINE_PATTERN = /^\s*"[^"]*"\s*(?:,\s*"[^"]*"\s*)*,?\s*(\)\s*[;,]?)?\s*$/;
 const STRING_LITERAL_PATTERN = /"([^"]*)"/g;
@@ -114,7 +115,8 @@ function structuredDeviceValues(line, continuingList) {
       return { values, continuesList: !item[1] };
     }
   }
-  const code = line.replace(STRING_LITERAL_PATTERN, '""');
+  // 문자열을 같은 길이의 공백으로 비워 원본 줄과 위치(index)를 맞춘다.
+  const code = line.replace(STRING_LITERAL_PATTERN, literal => `"${' '.repeat(literal.length - 2)}"`);
   const opener = DEVICE_LIST_OPENER_PATTERN.exec(code);
   if (!opener) return { values, continuesList: false };
   const openerEnd = opener.index + opener[0].length;
