@@ -377,6 +377,16 @@ test('목록 안 중첩 호출의 인자는 원소가 아니고, 줄 중간 블�
   assert.deepEqual(devices.map(device => device.identifier), ['comet', 'tapas', 'rothko', 'topaz', 'moto g(7) play']);
 });
 
+test('같은 줄 목록 생성자 안의 중첩 호출 인자는 원소가 아니다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        private val AFFECTED_DEVICES = listOf(DeviceInfo("google", "pixel 4"), "rothko")',
+      '        private val AFFECTED_MODELS = setOf(Pair("motorola", "moto c"))'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['rothko']);
+});
+
 test('diff 블록 경계를 넘어 목록 문맥이 이어지지 않는다', async () => {
   // 목록 여는 줄만 바뀌고, 뒤쪽 다른 hunk에 항목 모양의 줄이 추가된 경우.
   const response = `)]}'\n${JSON.stringify({

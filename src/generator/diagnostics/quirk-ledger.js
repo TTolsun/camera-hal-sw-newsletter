@@ -122,16 +122,26 @@ function withoutComments(line) {
 }
 
 /**
- * start 바로 앞에서 열린 괄호가 이 줄에서 닫히는 위치(closeIndex, 닫히지 않으면 -1)와,
- * 닫히지 않았을 때 줄 끝에서 그 괄호 안에 더 열려 있는 괄호가 없는지(onlyOpenerOpen)를 돌려준다.
+ * start 바로 앞에서 열린 생성자 괄호를 따라간다. 돌려주는 값:
+ * - topLevelEnd: 생성자 괄호가 이 줄에서 닫히는 위치(닫히지 않으면 줄 끝)
+ * - isTopLevel(index): 그 위치가 생성자 바로 안(중첩 호출 밖)인지
+ * - onlyOpenerOpen: 닫히지 않은 채 줄이 끝날 때 생성자 괄호만 열려 있는지
  */
-function closingParen(code, start) {
+function scanConstructor(code, start) {
+  const depthAt = [];
   let depth = 1;
-  for (let index = start; index < code.length; index += 1) {
+  let index = start;
+  for (; index < code.length; index += 1) {
+    depthAt[index] = depth;
     if (code[index] === '(') depth += 1;
-    else if (code[index] === ')' && (depth -= 1) === 0) return { closeIndex: index, onlyOpenerOpen: false };
+    else if (code[index] === ')' && (depth -= 1) === 0) break;
   }
-  return { closeIndex: -1, onlyOpenerOpen: depth === 1 };
+  const closed = index < code.length;
+  return {
+    topLevelEnd: index,
+    isTopLevel: position => depthAt[position] === 1,
+    onlyOpenerOpen: !closed && depth === 1
+  };
 }
 
 /** 기기 값이라는 구조적 근거가 있는 문자열(직접 비교, 기기 목록 상수의 원소)과, 다음 줄로 목록이 이어지는지를 돌려준다. */
@@ -156,14 +166,13 @@ function structuredDeviceValues(rawLine, continuingList) {
   const opener = DEVICE_LIST_OPENER_PATTERN.exec(code);
   if (!opener) return { values, continuesList: false };
   const openerEnd = opener.index + opener[0].length;
-  // 생성자 자신의 닫는 괄호까지만 원소다. 생성자 괄호만 열린 채 줄이 끝나면 다음 줄들이 목록 항목이다
-  // (생성자 안에서 다른 호출이 열린 채 끝나면 다음 줄은 그 호출의 인자라서 잇지 않는다).
-  const { closeIndex, onlyOpenerOpen } = closingParen(code, openerEnd);
-  const listEnd = closeIndex < 0 ? line.length : closeIndex;
+  // 생성자 바로 안의 문자열만 원소다(중첩 호출의 인자 DeviceInfo("google", ...)는 아니다). 생성자 괄호만
+  // 열린 채 줄이 끝나면 다음 줄들이 목록 항목이다(다른 호출이 열린 채 끝나면 다음 줄은 그 호출의 인자다).
+  const scan = scanConstructor(code, openerEnd);
   for (const match of line.matchAll(STRING_LITERAL_PATTERN)) {
-    if (match.index >= openerEnd && match.index < listEnd) values.push(match[1]);
+    if (match.index >= openerEnd && match.index < scan.topLevelEnd && scan.isTopLevel(match.index)) values.push(match[1]);
   }
-  return { values, continuesList: onlyOpenerOpen };
+  return { values, continuesList: scan.onlyOpenerOpen };
 }
 
 /** 쿼크 파일 diff 줄들에서 기기 식별자를 뽑아 Map(식별자 -> 근거)으로 돌려준다. */
