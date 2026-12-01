@@ -361,6 +361,22 @@ test('식별자 문자 밖의 값, 주석·문자열 안의 비교 예시, 목�
   assert.deepEqual(devices.map(device => device.identifier), ['pixel 9', 'rothko', 'comet']);
 });
 
+test('목록 안 중첩 호출의 인자는 원소가 아니고, 줄 중간 블록 주석 뒤의 값과 괄호 든 모델명은 뽑는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        private val AFFECTED_DEVICES = listOf(DeviceInfo(',
+      '            "google",',
+      '            "pixel 4"),',
+      '',
+      '        private val OTHER_DEVICES = listOf(/* Pixel */ "comet", "tapas")',
+      '            "enable quirk",',
+      '        "rothko".equals(Build.DEVICE, /* ignoreCase= */ true) || "topaz".equals(Build.DEVICE, true)',
+      '        "moto g(7) play".equals(Build.MODEL, ignoreCase = true)'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['comet', 'tapas', 'rothko', 'topaz', 'moto g(7) play']);
+});
+
 test('diff 블록 경계를 넘어 목록 문맥이 이어지지 않는다', async () => {
   // 목록 여는 줄만 바뀌고, 뒤쪽 다른 hunk에 항목 모양의 줄이 추가된 경우.
   const response = `)]}'\n${JSON.stringify({

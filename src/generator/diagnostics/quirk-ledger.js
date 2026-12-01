@@ -94,9 +94,9 @@ function isDeviceToken(token) {
   return /[A-Za-z]/.test(token) && /\d/.test(token) && !QUALCOMM_SOC_PATTERN.test(token);
 }
 
-// 기기 값은 모델 번호·코드명·모델명에 쓰는 글자로만 이뤄진다. 링크 문법([]())처럼 다른 문자가 든 값은 받지 않는다
-// (보고서 Markdown에 그대로 실리므로).
-const DEVICE_VALUE_CHARACTERS_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._+-]*$/;
+// 기기 값은 모델 번호·코드명·모델명에 쓰는 글자로만 이뤄진다("moto g(7) play"처럼 괄호·아포스트로피도 쓴다).
+// 링크·HTML 문법에 쓰는 []<>|*` 같은 문자가 든 값은 받지 않는다(보고서 Markdown에 그대로 실리므로).
+const DEVICE_VALUE_CHARACTERS_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._+'()-]*$/;
 
 function isDeviceFieldToken(token) {
   return token.length >= 3 && DEVICE_VALUE_CHARACTERS_PATTERN.test(token) && /[A-Za-z]/.test(token) &&
@@ -108,25 +108,35 @@ function blankStrings(line) {
   return line.replace(STRING_LITERAL_PATTERN, literal => `"${' '.repeat(literal.length - 2)}"`);
 }
 
-/** 줄 끝 주석(`//`, `/*`)을 뗀 줄. 문자열 안의 `//`는 주석이 아니다. */
-function withoutTrailingComment(line) {
-  const cut = blankStrings(line).search(/\/\/|\/\*/);
-  return cut < 0 ? line : line.slice(0, cut);
+/**
+ * 주석을 뺀 줄. 같은 줄에서 닫히는 블록 주석은 같은 길이의 공백으로 비우고(뒤의 코드는 남긴다),
+ * 줄 끝 주석(`//`, 닫히지 않는 `/*`)은 거기서 자른다. 문자열 안의 `//`·`/*`는 주석이 아니다.
+ */
+function withoutComments(line) {
+  let result = line;
+  for (const match of blankStrings(line).matchAll(/\/\*.*?\*\//g)) {
+    result = result.slice(0, match.index) + ' '.repeat(match[0].length) + result.slice(match.index + match[0].length);
+  }
+  const cut = blankStrings(result).search(/\/\/|\/\*/);
+  return cut < 0 ? result : result.slice(0, cut);
 }
 
-/** start 바로 앞에서 열린 괄호가 이 줄에서 닫히는 위치. 닫히지 않으면 -1이다. */
-function closingParenIndex(code, start) {
+/**
+ * start 바로 앞에서 열린 괄호가 이 줄에서 닫히는 위치(closeIndex, 닫히지 않으면 -1)와,
+ * 닫히지 않았을 때 줄 끝에서 그 괄호 안에 더 열려 있는 괄호가 없는지(onlyOpenerOpen)를 돌려준다.
+ */
+function closingParen(code, start) {
   let depth = 1;
   for (let index = start; index < code.length; index += 1) {
     if (code[index] === '(') depth += 1;
-    else if (code[index] === ')' && (depth -= 1) === 0) return index;
+    else if (code[index] === ')' && (depth -= 1) === 0) return { closeIndex: index, onlyOpenerOpen: false };
   }
-  return -1;
+  return { closeIndex: -1, onlyOpenerOpen: depth === 1 };
 }
 
 /** 기기 값이라는 구조적 근거가 있는 문자열(직접 비교, 기기 목록 상수의 원소)과, 다음 줄로 목록이 이어지는지를 돌려준다. */
 function structuredDeviceValues(rawLine, continuingList) {
-  const line = withoutTrailingComment(rawLine);
+  const line = withoutComments(rawLine);
   const code = blankStrings(line);
   const values = [];
   for (const pattern of DEVICE_COMPARED_VALUE_PATTERNS) {
@@ -146,13 +156,14 @@ function structuredDeviceValues(rawLine, continuingList) {
   const opener = DEVICE_LIST_OPENER_PATTERN.exec(code);
   if (!opener) return { values, continuesList: false };
   const openerEnd = opener.index + opener[0].length;
-  // 생성자 자신의 닫는 괄호까지만 원소다. 이 줄에서 닫히지 않으면 다음 줄들이 목록 항목이다.
-  const closeIndex = closingParenIndex(code, openerEnd);
+  // 생성자 자신의 닫는 괄호까지만 원소다. 생성자 괄호만 열린 채 줄이 끝나면 다음 줄들이 목록 항목이다
+  // (생성자 안에서 다른 호출이 열린 채 끝나면 다음 줄은 그 호출의 인자라서 잇지 않는다).
+  const { closeIndex, onlyOpenerOpen } = closingParen(code, openerEnd);
   const listEnd = closeIndex < 0 ? line.length : closeIndex;
   for (const match of line.matchAll(STRING_LITERAL_PATTERN)) {
     if (match.index >= openerEnd && match.index < listEnd) values.push(match[1]);
   }
-  return { values, continuesList: closeIndex < 0 };
+  return { values, continuesList: onlyOpenerOpen };
 }
 
 /** 쿼크 파일 diff 줄들에서 기기 식별자를 뽑아 Map(식별자 -> 근거)으로 돌려준다. */
