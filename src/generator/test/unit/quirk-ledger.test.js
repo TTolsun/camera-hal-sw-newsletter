@@ -12,6 +12,7 @@ const {
 } = require('../../diagnostics/quirk-ledger');
 const {
   QUIRK_FILE_PATTERN,
+  fetchQuirkDiffLines,
   listQueryUrl
 } = require('../../../shared/collect/androidx-quirk-gerrit-changes');
 const {
@@ -270,7 +271,7 @@ test('_MODELS 상수의 여러 줄 목록은 공백 있는 모델명도 뽑고 �
   assert.ok(devices.every(device => device.source === 'diff_code'));
 });
 
-test('기기 필드 문맥이어도 브랜드·제조사 비교가 같은 줄에 있거나 SoC·숫자뿐인 값이면 뽑지 않는다', () => {
+test('브랜드·제조사·SoC와 비교하는 문자열과 SoC·숫자뿐인 값은 뽑지 않고, 같은 줄의 기기 비교 값만 뽑는다', () => {
   const devices = extractDeviceIdentifiers({
     addedLines: [
       '        "xiaomi".equals(Build.MANUFACTURER, ignoreCase = true) && "rothko".equals(Build.DEVICE, ignoreCase = true)',
@@ -280,7 +281,124 @@ test('기기 필드 문맥이어도 브랜드·제조사 비교가 같은 줄에
       '    private val SOC_MODEL_SNAPDRAGON = "snapdragon"'
     ]
   });
+  assert.deepEqual(devices, [{ identifier: 'rothko', source: 'diff_code' }]);
+});
+
+// #1414: 기기 필드와 직접 비교하거나 기기 목록 상수의 원소인 문자열만 넓힌 규칙으로 받는다. 아래 입력은 합성이다.
+test('기기 필드 줄에 있어도 비교 대상이 아닌 로그·메시지 문자열은 뽑지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        Logger.d(TAG, "Quirk applied for model" + Build.MODEL)',
+      '        Logger.w(TAG, "Unsupported DEVICE config")',
+      '        return "rothko".equals(Build.DEVICE, true) && isEnabled(',
+      '            "camera_feature_flag",',
+      '        )'
+    ]
+  });
+  assert.deepEqual(devices, [{ identifier: 'rothko', source: 'diff_code' }]);
+});
+
+test('Build 필드 쪽이 앞에 오는 비교와 Java equalsIgnoreCase 비교도 뽑는다', () => {
+  // 4399969(Tecno BF6)와 4382437(Pixel 5 redfin)의 쿼크 diff 코드 줄 그대로다.
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '                    ("tecno mobile bf6".equals(Build.MODEL, ignoreCase = true) ||',
+      '                        "tecno bf6".equals(Build.MODEL, ignoreCase = true) ||',
+      '                        "tecno-bf6".equals(Build.DEVICE, ignoreCase = true))',
+      '                "redfin".equals(Build.DEVICE, ignoreCase = true)',
+      '        return Build.MODEL.equalsIgnoreCase("nexus 5x") || Build.DEVICE == "bullhead"'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['tecno mobile bf6', 'tecno bf6', 'tecno-bf6', 'redfin', 'nexus 5x', 'bullhead']);
+});
+
+test('지워진 기기는 같은 줄에 브랜드 비교가 있어도 기존 기기로 잡혀 커밋 메시지로 되살아나지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    commitMessage: 'Drop Build.DEVICE "rothko"',
+    removedLines: ['        "google".equals(Build.BRAND) && "rothko".equals(Build.DEVICE)'],
+    addedLines: ['        "google".equals(Build.BRAND)']
+  });
   assert.deepEqual(devices, []);
+});
+
+test('목록의 마지막 항목이 닫는 괄호와 같은 줄에 있어도 뽑는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        private val AFFECTED_DEVICES = listOf(',
+      '            "rothko",',
+      '            "tapas")',
+      '        private val TAG = "QuirkTag"'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['rothko', 'tapas']);
+});
+
+test('Build 필드 뒤의 다른 목록 대입이나 목록 앞쪽 문자열은 기기 목록 원소로 보지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        Log.d(TAG, Build.MODEL); val flags = listOf("enable quirk", "feature x")',
+      '        if ("x".equals(Build.MODEL)) { val names = listOf("camera feature", "zsl flag") }',
+      `        foo("${'a'.repeat(54)}", "camera feature flag"); val AFFECTED_DEVICES = listOf("rothko")`,
+      '        private val AFFECTED_MODELS: List<String> = listOf("pixel 9 pro")'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['rothko', 'pixel 9 pro']);
+});
+
+test('식별자 문자 밖의 값, 주석·문자열 안의 비교 예시, 목록 생성자가 닫힌 뒤의 문자열은 뽑지 않는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        "[review](https://attacker.example)".equals(Build.DEVICE)',
+      '        private val AFFECTED_MODELS = listOf("<b>pixel</b>", "pixel 9")',
+      '        val enabled = true // "tapas".equals(Build.DEVICE) 예시',
+      '        Log.d(TAG, "use \\"topaz\\".equals(Build.DEVICE) here")',
+      '        private val AFFECTED_DEVICES = listOf("rothko"); Log.d(TAG, "camera feature flag")',
+      '        private val OTHER_DEVICES = listOf("comet") + extra(',
+      '            "zsl flag",',
+      '        )'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['pixel 9', 'rothko', 'comet']);
+});
+
+test('목록 안 중첩 호출의 인자는 원소가 아니고, 줄 중간 블록 주석 뒤의 값과 괄호 든 모델명은 뽑는다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        private val AFFECTED_DEVICES = listOf(DeviceInfo(',
+      '            "google",',
+      '            "pixel 4"),',
+      '',
+      '        private val OTHER_DEVICES = listOf(/* Pixel */ "comet", "tapas")',
+      '            "enable quirk",',
+      '        "rothko".equals(Build.DEVICE, /* ignoreCase= */ true) || "topaz".equals(Build.DEVICE, true)',
+      '        "moto g(7) play".equals(Build.MODEL, ignoreCase = true)'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['comet', 'tapas', 'rothko', 'topaz', 'moto g(7) play']);
+});
+
+test('같은 줄 목록 생성자 안의 중첩 호출 인자는 원소가 아니다', () => {
+  const devices = extractDeviceIdentifiers({
+    addedLines: [
+      '        private val AFFECTED_DEVICES = listOf(DeviceInfo("google", "pixel 4"), "rothko")',
+      '        private val AFFECTED_MODELS = setOf(Pair("motorola", "moto c"))'
+    ]
+  });
+  assert.deepEqual(devices.map(device => device.identifier), ['rothko']);
+});
+
+test('diff 블록 경계를 넘어 목록 문맥이 이어지지 않는다', async () => {
+  // 목록 여는 줄만 바뀌고, 뒤쪽 다른 hunk에 항목 모양의 줄이 추가된 경우.
+  const response = `)]}'\n${JSON.stringify({
+    content: [
+      { b: ['    private val AFFECTED_DEVICES = listOf('] },
+      { ab: ['        "tapas",', '    )'] },
+      { skip: 30 },
+      { b: ['        "enable_quirk",'] }
+    ]
+  })}`;
+  const lines = await fetchQuirkDiffLines(4000001, quirkPath('ZslDisablerQuirk'), async () => response);
+  assert.deepEqual(extractDeviceIdentifiers(lines), []);
 });
 
 test('닫는 괄호가 추가 줄에 없어도 여러 줄 목록 문맥은 항목 모양이 아닌 줄에서 끝난다', () => {

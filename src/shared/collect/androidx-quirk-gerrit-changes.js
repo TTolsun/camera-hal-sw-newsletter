@@ -89,7 +89,11 @@ async function fetchMergedCameraChanges(windowStartDate, fetchTextImpl) {
   return { url, changes: parsed, truncated };
 }
 
-/** 쿼크 파일 하나의 diff에서 추가된 줄(새 쪽 b)과 삭제된 줄(옛 쪽 a)을 돌려준다. 못 읽으면 던진다. */
+/**
+ * 쿼크 파일 하나의 diff에서 추가된 줄(새 쪽 b)과 삭제된 줄(옛 쪽 a)을 돌려준다. 못 읽으면 던진다.
+ * 블록마다 끝에 빈 줄('')을 하나 붙인다. 호출부가 여러 hunk·파일의 줄을 이어 붙여도, 서로 떨어진 줄이
+ * 한 문장(예: 여러 줄 목록)으로 이어져 보이지 않게 하는 경계다.
+ */
 async function fetchQuirkDiffLines(changeNumber, filePath, fetchTextImpl) {
   const url = `${ANDROIDX_GERRIT_ORIGIN}/changes/${changeNumber}/revisions/current/files/${encodeURIComponent(filePath)}/diff`;
   const parsed = parseGoogleJson(await fetchTextImpl(url, DIFF_FETCH_TIMEOUT_MS));
@@ -99,8 +103,8 @@ async function fetchQuirkDiffLines(changeNumber, filePath, fetchTextImpl) {
   const addedLines = [];
   const removedLines = [];
   for (const block of parsed.content) {
-    if (Array.isArray(block.b)) addedLines.push(...block.b);
-    if (Array.isArray(block.a)) removedLines.push(...block.a);
+    if (Array.isArray(block.b)) addedLines.push(...block.b, '');
+    if (Array.isArray(block.a)) removedLines.push(...block.a, '');
   }
   return { addedLines, removedLines };
 }

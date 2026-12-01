@@ -50,15 +50,20 @@ const QUOTED_TOKEN_PATTERN = /"([A-Za-z0-9_-]{3,})"/g;
 // 카메라 ID("0", "2")와 구별하려고 글자와 숫자가 모두 있어야 기기 값으로 본다.
 // SM8550 같은 Qualcomm SoC 이름은 기기가 아니라서 뺀다.
 const QUALCOMM_SOC_PATTERN = /^SM\d{4}$/i;
-// 기기 필드 문맥: Build.DEVICE·Build.MODEL이나 이름이 DEVICE·MODEL(복수 포함)로 끝나는 대문자 상수(AFFECTED_XIAOMI_DEVICE 등).
-// 이 문맥의 문자열은 기기 값이라서 숫자 없는 코드명("rothko")과 공백 있는 모델명("pixel 10 pro")도 받는다.
-// Build.SOC_MODEL처럼 이름에 SOC가 든 필드는 칩 이름("kalama")이라 문맥에서 뺀다.
-const DEVICE_FIELD_PATTERN = /\b(?![A-Z0-9_]*SOC_)(?:[A-Z0-9_]*_)?(?:DEVICE|MODEL)S?\b/;
-// 같은 줄에서 브랜드·제조사를 비교하면 그 문자열("google", "xiaomi")이 섞이므로 넓힌 규칙을 쓰지 않는다.
-const BRAND_FIELD_PATTERN = /\bBuild\.(?:BRAND|MANUFACTURER)\b/;
-const DEVICE_FIELD_TOKEN_PATTERN = /"([A-Za-z0-9][A-Za-z0-9 _-]*[A-Za-z0-9])"/g;
-// 여러 줄 목록의 항목 줄: 문자열과 쉼표만 있다(`"pixel 10",`).
-const LIST_ITEM_LINE_PATTERN = /^\s*"[^"]*"\s*(?:,\s*"[^"]*"\s*)*,?\s*$/;
+// 숫자 없는 코드명("rothko")과 공백 있는 모델명("pixel 10 pro")은 기기 값이라는 구조적 근거가 있을 때만 받는다.
+// 1) Build.DEVICE·Build.MODEL과 직접 비교하는 문자열: "x".equals(Build.DEVICE ...), Build.MODEL == "x" 등.
+const DEVICE_COMPARED_VALUE_PATTERNS = Object.freeze([
+  /"([^"]+)"\s*\.equals(?:IgnoreCase)?\(\s*Build\.(?:DEVICE|MODEL)\b/g,
+  /\bBuild\.(?:DEVICE|MODEL)\b(?:\s*==\s*|\s*\.equals(?:IgnoreCase)?\(\s*)"([^"]+)"/g
+]);
+// 2) 이름이 DEVICE·MODEL(복수 포함)로 끝나는 대문자 상수를 목록 생성자로 만드는 줄의 원소(AFFECTED_XIAOMI_DEVICE = listOf(...)).
+//    Build.SOC_MODEL처럼 이름에 SOC가 든 것은 칩 이름("kalama")이라 뺀다. 문자열을 비운 줄에서 찾아 문자열 안 글자에는 걸리지 않는다.
+//    이름 앞에 '.'이 붙은 필드(Build.MODEL)는 상수가 아니고, 이름과 '=' 사이에는 Kotlin 타입 표기(`: List<String>`)만 허용한다.
+const DEVICE_LIST_OPENER_PATTERN =
+  /(?<![.\w])(?![A-Z0-9_]*SOC_)(?:[A-Z0-9_]*_)?(?:DEVICE|MODEL)S?\s*(?::[^=]*)?=\s*(?:listOf|setOf|arrayOf|mutableListOf|mutableSetOf|Arrays\.asList|List\.of|Set\.of)\s*\(/;
+// 여러 줄 목록의 항목 줄: 문자열과 쉼표만 있고, 마지막 항목이면 닫는 괄호가 붙을 수 있다(`"pixel 10",`, `"tapas")`).
+const LIST_ITEM_LINE_PATTERN = /^\s*"[^"]*"\s*(?:,\s*"[^"]*"\s*)*,?\s*(\)\s*[;,]?)?\s*$/;
+const STRING_LITERAL_PATTERN = /"([^"]*)"/g;
 const EXYNOS_PATTERN = /exynos|s5e\d+/gi;
 const SOURCE_STRENGTH = Object.freeze(['diff_code', 'diff_comment', 'commit_message']);
 
@@ -89,16 +94,93 @@ function isDeviceToken(token) {
   return /[A-Za-z]/.test(token) && /\d/.test(token) && !QUALCOMM_SOC_PATTERN.test(token);
 }
 
+// 기기 값은 모델 번호·코드명·모델명에 쓰는 글자로만 이뤄진다("moto g(7) play"처럼 괄호·아포스트로피도 쓴다).
+// 링크·HTML 문법에 쓰는 []<>|*` 같은 문자가 든 값은 받지 않는다(보고서 Markdown에 그대로 실리므로).
+const DEVICE_VALUE_CHARACTERS_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._+'()-]*$/;
+
 function isDeviceFieldToken(token) {
-  return token.length >= 3 && /[A-Za-z]/.test(token) && !QUALCOMM_SOC_PATTERN.test(token);
+  return token.length >= 3 && DEVICE_VALUE_CHARACTERS_PATTERN.test(token) && /[A-Za-z]/.test(token) &&
+    !QUALCOMM_SOC_PATTERN.test(token);
+}
+
+/** 문자열을 같은 길이의 공백으로 비운 줄. 원본 줄과 위치(index)가 같아서 구문이 문자열 밖에 있는지 가릴 수 있다. */
+function blankStrings(line) {
+  return line.replace(STRING_LITERAL_PATTERN, literal => `"${' '.repeat(literal.length - 2)}"`);
+}
+
+/**
+ * 주석을 뺀 줄. 같은 줄에서 닫히는 블록 주석은 같은 길이의 공백으로 비우고(뒤의 코드는 남긴다),
+ * 줄 끝 주석(`//`, 닫히지 않는 `/*`)은 거기서 자른다. 문자열 안의 `//`·`/*`는 주석이 아니다.
+ */
+function withoutComments(line) {
+  let result = line;
+  for (const match of blankStrings(line).matchAll(/\/\*.*?\*\//g)) {
+    result = result.slice(0, match.index) + ' '.repeat(match[0].length) + result.slice(match.index + match[0].length);
+  }
+  const cut = blankStrings(result).search(/\/\/|\/\*/);
+  return cut < 0 ? result : result.slice(0, cut);
+}
+
+/**
+ * start 바로 앞에서 열린 생성자 괄호를 따라간다. 돌려주는 값:
+ * - topLevelEnd: 생성자 괄호가 이 줄에서 닫히는 위치(닫히지 않으면 줄 끝)
+ * - isTopLevel(index): 그 위치가 생성자 바로 안(중첩 호출 밖)인지
+ * - onlyOpenerOpen: 닫히지 않은 채 줄이 끝날 때 생성자 괄호만 열려 있는지
+ */
+function scanConstructor(code, start) {
+  const depthAt = [];
+  let depth = 1;
+  let index = start;
+  for (; index < code.length; index += 1) {
+    depthAt[index] = depth;
+    if (code[index] === '(') depth += 1;
+    else if (code[index] === ')' && (depth -= 1) === 0) break;
+  }
+  const closed = index < code.length;
+  return {
+    topLevelEnd: index,
+    isTopLevel: position => depthAt[position] === 1,
+    onlyOpenerOpen: !closed && depth === 1
+  };
+}
+
+/** 기기 값이라는 구조적 근거가 있는 문자열(직접 비교, 기기 목록 상수의 원소)과, 다음 줄로 목록이 이어지는지를 돌려준다. */
+function structuredDeviceValues(rawLine, continuingList) {
+  const line = withoutComments(rawLine);
+  const code = blankStrings(line);
+  const values = [];
+  for (const pattern of DEVICE_COMPARED_VALUE_PATTERNS) {
+    for (const match of line.matchAll(pattern)) {
+      // 비교 구문(Build.DEVICE·Build.MODEL)이 다른 문자열 안의 예시 글이 아니라 실제 코드여야 한다.
+      const fieldIndex = match.index + match[0].lastIndexOf('Build.');
+      if (code.startsWith('Build.', fieldIndex)) values.push(match[1]);
+    }
+  }
+  if (continuingList) {
+    const item = LIST_ITEM_LINE_PATTERN.exec(line);
+    if (item) {
+      for (const match of line.matchAll(STRING_LITERAL_PATTERN)) values.push(match[1]);
+      return { values, continuesList: !item[1] };
+    }
+  }
+  const opener = DEVICE_LIST_OPENER_PATTERN.exec(code);
+  if (!opener) return { values, continuesList: false };
+  const openerEnd = opener.index + opener[0].length;
+  // 생성자 바로 안의 문자열만 원소다(중첩 호출의 인자 DeviceInfo("google", ...)는 아니다). 생성자 괄호만
+  // 열린 채 줄이 끝나면 다음 줄들이 목록 항목이다(다른 호출이 열린 채 끝나면 다음 줄은 그 호출의 인자다).
+  const scan = scanConstructor(code, openerEnd);
+  for (const match of line.matchAll(STRING_LITERAL_PATTERN)) {
+    if (match.index >= openerEnd && match.index < scan.topLevelEnd && scan.isTopLevel(match.index)) values.push(match[1]);
+  }
+  return { values, continuesList: scan.onlyOpenerOpen };
 }
 
 /** 쿼크 파일 diff 줄들에서 기기 식별자를 뽑아 Map(식별자 -> 근거)으로 돌려준다. */
 function diffIdentifiers(lines) {
   const found = new Map();
-  // 기기 필드 줄이 `(`로 끝나면 바로 뒤의 목록 항목 줄들(Arrays.asList(\n "pixel 10", ...))을 같은 문맥으로 잇는다.
-  // 줄들은 추가 줄만 hunk·파일을 넘어 이어 붙인 것이라 닫는 괄호가 없을 수 있다. 그래서 괄호를 세지 않고
-  // 항목 모양이 아닌 줄이 나오면 바로 닫는다.
+  // 기기 목록 상수의 생성자 괄호가 열린 채 줄이 끝나면 바로 뒤의 항목 줄들을 같은 목록으로 잇는다.
+  // 줄들은 hunk·파일을 넘어 이어 붙인 것이고 경계마다 빈 줄('')이 있다(fetchQuirkDiffLines). 닫는 괄호가
+  // 바뀌지 않은 줄이라 없을 수 있으므로 괄호를 세지 않고, 항목 모양이 아닌 줄(빈 줄 포함)이 나오면 바로 닫는다.
   let openDeviceList = false;
   for (const line of lines) {
     const comment = isCommentLine(line);
@@ -110,14 +192,10 @@ function diffIdentifiers(lines) {
     };
     for (const match of line.matchAll(SAMSUNG_MODEL_PATTERN)) add(match[0]);
     if (comment || /^\s*@/.test(line)) continue;
-    const deviceFieldLine = DEVICE_FIELD_PATTERN.test(line);
-    const listItem = openDeviceList && LIST_ITEM_LINE_PATTERN.test(line);
-    openDeviceList = deviceFieldLine ? /\(\s*$/.test(line) : listItem;
-    if ((deviceFieldLine || listItem) && !BRAND_FIELD_PATTERN.test(line)) {
-      for (const match of line.matchAll(DEVICE_FIELD_TOKEN_PATTERN)) {
-        if (isDeviceFieldToken(match[1])) add(match[1]);
-      }
-      continue;
+    const structured = structuredDeviceValues(line, openDeviceList);
+    openDeviceList = structured.continuesList;
+    for (const value of structured.values) {
+      if (isDeviceFieldToken(value)) add(value);
     }
     for (const match of line.matchAll(QUOTED_TOKEN_PATTERN)) {
       if (isDeviceToken(match[1])) add(match[1]);
