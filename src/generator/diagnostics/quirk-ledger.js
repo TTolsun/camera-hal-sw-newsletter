@@ -50,6 +50,13 @@ const QUOTED_TOKEN_PATTERN = /"([A-Za-z0-9_-]{3,})"/g;
 // 카메라 ID("0", "2")와 구별하려고 글자와 숫자가 모두 있어야 기기 값으로 본다.
 // SM8550 같은 Qualcomm SoC 이름은 기기가 아니라서 뺀다.
 const QUALCOMM_SOC_PATTERN = /^SM\d{4}$/i;
+// 기기 필드 문맥: Build.DEVICE·Build.MODEL이나 이름이 _DEVICE·_MODELS로 끝나는 상수(AFFECTED_XIAOMI_DEVICE 등).
+// 이 문맥의 문자열은 기기 값이라서 숫자 없는 코드명("rothko")과 공백 있는 모델명("pixel 10 pro")도 받는다.
+// Build.SOC_MODEL처럼 이름에 SOC가 든 필드는 칩 이름("kalama")이라 문맥에서 뺀다.
+const DEVICE_FIELD_PATTERN = /\b(?![A-Z0-9_]*SOC_)(?:[A-Z0-9_]*_)?(?:DEVICE|MODEL)S?\b/;
+// 같은 줄에서 브랜드·제조사를 비교하면 그 문자열("google", "xiaomi")이 섞이므로 넓힌 규칙을 쓰지 않는다.
+const BRAND_FIELD_PATTERN = /\bBuild\.(?:BRAND|MANUFACTURER)\b/;
+const DEVICE_FIELD_TOKEN_PATTERN = /"([A-Za-z0-9][A-Za-z0-9 _-]*[A-Za-z0-9])"/g;
 const EXYNOS_PATTERN = /exynos|s5e\d+/gi;
 const SOURCE_STRENGTH = Object.freeze(['diff_code', 'diff_comment', 'commit_message']);
 
@@ -80,9 +87,19 @@ function isDeviceToken(token) {
   return /[A-Za-z]/.test(token) && /\d/.test(token) && !QUALCOMM_SOC_PATTERN.test(token);
 }
 
+function isDeviceFieldToken(token) {
+  return token.length >= 3 && /[A-Za-z]/.test(token) && !QUALCOMM_SOC_PATTERN.test(token);
+}
+
+function parenBalance(line) {
+  return (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length;
+}
+
 /** 쿼크 파일 diff 줄들에서 기기 식별자를 뽑아 Map(식별자 -> 근거)으로 돌려준다. */
 function diffIdentifiers(lines) {
   const found = new Map();
+  // 기기 필드 문맥에서 열린 괄호가 아직 닫히지 않은 깊이. 여러 줄 목록(Arrays.asList(\n "pixel 10", ...))을 잇는다.
+  let openDeviceList = 0;
   for (const line of lines) {
     const comment = isCommentLine(line);
     const source = comment ? 'diff_comment' : 'diff_code';
@@ -93,6 +110,14 @@ function diffIdentifiers(lines) {
     };
     for (const match of line.matchAll(SAMSUNG_MODEL_PATTERN)) add(match[0]);
     if (comment || /^\s*@/.test(line)) continue;
+    const deviceField = (openDeviceList > 0 || DEVICE_FIELD_PATTERN.test(line)) && !BRAND_FIELD_PATTERN.test(line);
+    openDeviceList = openDeviceList > 0 || DEVICE_FIELD_PATTERN.test(line) ? Math.max(0, openDeviceList + parenBalance(line)) : 0;
+    if (deviceField) {
+      for (const match of line.matchAll(DEVICE_FIELD_TOKEN_PATTERN)) {
+        if (isDeviceFieldToken(match[1])) add(match[1]);
+      }
+      continue;
+    }
     for (const match of line.matchAll(QUOTED_TOKEN_PATTERN)) {
       if (isDeviceToken(match[1])) add(match[1]);
     }
