@@ -213,7 +213,8 @@ test('식별자가 하나도 없는 항목은 제외하지 않고 no_device를 �
   assert.match(renderQuirkLedgerMarkdown(report), /Add fast session switch | (식별자 없음, no_device)/);
 });
 
-// 아래 네 테스트의 줄은 Gerrit 변경 4464428·4467545·4469443·4430479의 쿼크 파일 diff 코드 줄 그대로다(#1412).
+// 앞 세 테스트의 기기 줄은 Gerrit 변경 4464428·4467545·4469443·4430479의 쿼크 파일 diff 코드 줄 그대로다(#1412).
+// TAG 줄과 뒤의 오탐 방지 테스트 입력은 합성한 것이다.
 test('Build.DEVICE와 비교하는 숫자 없는 코드명은 같은 줄이면 기기 식별자로 뽑는다', () => {
   const devices = extractDeviceIdentifiers({
     commitMessage: 'Disable abortCaptures on stop on Xiaomi 14T Pro',
@@ -280,6 +281,29 @@ test('기기 필드 문맥이어도 브랜드·제조사 비교가 같은 줄에
     ]
   });
   assert.deepEqual(devices, []);
+});
+
+test('닫는 괄호가 추가 줄에 없어도 여러 줄 목록 문맥은 항목 모양이 아닌 줄에서 끝난다', () => {
+  // 상수 이름만 바꾼 변경: 목록 항목과 닫는 괄호는 바뀌지 않은 줄이라 추가 줄에 없다.
+  const renamed = extractDeviceIdentifiers({
+    removedLines: ['    private static final List<String> AFFECTED_MODELS = Arrays.asList('],
+    addedLines: [
+      '    private static final List<String> AFFECTED_PIXEL_MODELS = Arrays.asList(',
+      '    private static final String TAG = "AudioQuirk";',
+      '    static final String KEY = "enable_quirk";'
+    ]
+  });
+  assert.deepEqual(renamed, []);
+
+  // 기기 필드 줄에서 시작한 여러 줄 조건의 다음 줄 문자열은 기기가 아니다.
+  const condition = extractDeviceIdentifiers({
+    addedLines: [
+      '        return ("rothko".equals(Build.DEVICE, ignoreCase = true) &&',
+      '            isFeatureEnabled("camera_quirk")',
+      '        ) || cameraId == "0"'
+    ]
+  });
+  assert.deepEqual(condition, [{ identifier: 'rothko', source: 'diff_code' }]);
 });
 
 test('근거가 없으면 기기 식별자는 빈 배열이고 추측하지 않는다', () => {
