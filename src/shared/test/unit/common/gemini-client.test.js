@@ -250,6 +250,7 @@ test('successful Gemini calls record usage metadata and estimated cost', async (
   const client = loadClient({ GEMINI_MODEL: 'gemini-2.5-flash' });
   const FakeGoogleGenAI = fakeGemini([{
     text: () => '{"ok":true}',
+    modelVersion: 'gemini-2.5-flash-001',
     usageMetadata: {
       promptTokenCount: 1000,
       candidatesTokenCount: 200,
@@ -276,6 +277,7 @@ test('successful Gemini calls record usage metadata and estimated cost', async (
   assert.equal(call.model, 'gemini-2.5-flash');
   assert.equal(call.primary_model, 'gemini-2.5-flash');
   assert.equal(call.attempt_model, 'gemini-2.5-flash');
+  assert.equal(call.reported_model_version, 'gemini-2.5-flash-001');
   assert.deepEqual(call.fallback_models, []);
   assert.equal(call.primary_resolved_by, 'GEMINI_MODEL');
   assert.equal(call.attempt_resolved_by, 'GEMINI_MODEL');
@@ -296,6 +298,52 @@ test('successful Gemini calls record usage metadata and estimated cost', async (
   assert.equal(call.estimated_cost_usd, 0.000898);
 });
 
+test('the recorded call measures provider execution and preserves a missing model version', async () => {
+  const client = loadClient({ GEMINI_MODEL: 'gemini-2.5-flash' });
+  const provider = require('../../../llm/providers/gemini-provider');
+  const { setTimeout } = require('node:timers/promises');
+  await client.callGeminiJson(run('REPORTER'), 'system', 'prompt', {}, {
+    GoogleGenAI: fakeGemini([]),
+    provider: {
+      ...provider,
+      async execute() {
+        await setTimeout(20);
+        return { text: '{}', usageMetadata: {} };
+      }
+    }
+  });
+
+  const [call] = client.getGeminiCostCalls();
+  assert.equal(call.reported_model_version, null);
+  assert.equal(call.usage_metadata_present, false);
+  assert.ok(Number.isFinite(call.latency_ms) && call.latency_ms >= 10);
+});
+
+test('total-only usage does not become zero cost and a confirmed omitted zero output is priced', async () => {
+  const client = loadClient({ GEMINI_MODEL: 'gemini-2.5-flash' });
+  const GoogleGenAI = fakeGemini([
+    { text: '{}', usageMetadata: { totalTokenCount: 125 } },
+    { text: '{}', usageMetadata: { promptTokenCount: 125, totalTokenCount: 125 } },
+    { text: '{}', usageMetadata: { promptTokenCount: 0, candidatesTokenCount: 0 } }
+  ]);
+  for (let index = 0; index < 3; index += 1) {
+    await client.callGeminiJson(run('REPORTER'), 'system', 'prompt', {}, { GoogleGenAI });
+  }
+
+  const [totalOnly, omittedZero, explicitZero] = client.getGeminiCostCalls();
+  assert.equal(totalOnly.total_tokens, 125);
+  assert.equal(totalOnly.usage_metadata_present, true);
+  assert.equal(totalOnly.billing_usage_present, false);
+  assert.equal(totalOnly.billable_input_tokens, null);
+  assert.equal(totalOnly.billable_output_tokens, null);
+  assert.equal(totalOnly.estimated_cost_usd, null);
+  assert.equal(omittedZero.billing_usage_present, true);
+  assert.equal(omittedZero.billable_output_tokens, 0);
+  assert.equal(omittedZero.estimated_cost_usd, 0.0000375);
+  assert.equal(explicitZero.billing_usage_present, true);
+  assert.equal(explicitZero.estimated_cost_usd, 0);
+});
+
 // 비용 리포트 Calls 표에서 한 행을 골라 헤더 이름으로 칸을 읽는다.
 function costReportRow(markdown, stageLabel) {
   const lines = markdown.split('\n');
@@ -305,6 +353,25 @@ function costReportRow(markdown, stageLabel) {
   assert.ok(row, `cost report row for ${stageLabel} must exist`);
   return Object.fromEntries(splitCells(row).map((cell, index) => [header[index], cell]));
 }
+
+test('the Markdown cost report distinguishes unavailable estimates from measured zero', () => {
+  const client = loadClient();
+  const report = client.buildCostReport({
+    calls: [
+      { label: 'incomplete usage', estimated_cost_usd: null },
+      { label: 'missing estimate' },
+      { label: 'measured zero', estimated_cost_usd: 0 },
+      { label: 'measured cost', estimated_cost_usd: 0.001 }
+    ]
+  });
+  const markdown = client.buildCostReportMarkdown(report);
+
+  assert.equal(report.totals.estimated_cost_usd, 0.001);
+  assert.match(markdown, /Subtotal excludes 2 of 4 call\(s\)/);
+  assert.equal(costReportRow(markdown, 'incomplete usage')['Estimated USD'], 'n/a');
+  assert.equal(costReportRow(markdown, 'missing estimate')['Estimated USD'], 'n/a');
+  assert.equal(costReportRow(markdown, 'measured zero')['Estimated USD'], '0.000000');
+});
 
 async function recordedCall(env, stage) {
   const client = loadClient(env);
@@ -527,12 +594,24 @@ test('usage metadata extraction supports Gemini SDK camelCase fields', () => {
 
   assert.deepEqual(usage, {
     usage_metadata_present: true,
+    billing_usage_present: true,
     prompt_tokens: 1200,
     output_tokens: 300,
     thinking_tokens: 20,
     cached_tokens: 100,
     total_tokens: 1520
   });
+});
+
+test('usage metadata distinguishes supplied zero counters from missing or unusable counters', () => {
+  const { usageMetadataFromResponse } = loadClient();
+  for (const usageMetadata of [{}, { promptTokenCount: null }, { promptTokenCount: '' }]) {
+    assert.equal(usageMetadataFromResponse({ usageMetadata }).usage_metadata_present, false);
+  }
+  const usage = usageMetadataFromResponse({ usageMetadata: { promptTokenCount: 0, totalTokenCount: 0 } });
+  assert.equal(usage.usage_metadata_present, true);
+  assert.equal(usage.prompt_tokens, 0);
+  assert.equal(usage.total_tokens, 0);
 });
 
 test('cost estimation separates cached input and output including thinking tokens', () => {

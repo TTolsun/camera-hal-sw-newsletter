@@ -916,7 +916,8 @@ function validateClaimBindingContract(value, reporter = {}, strictClaims = false
       status: result.status,
       issues: blockingIssues.map(item => ({
         reason_code: item.reason_code,
-        message: item.message
+        message: item.message,
+        ...(item.claim_id && item.field ? { claim_id: item.claim_id, field: item.field } : {})
       })),
       uncovered_facts: result.uncovered_facts
     });

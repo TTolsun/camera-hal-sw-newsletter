@@ -30,11 +30,32 @@ test('technical briefing guidance reaches writing stages while preserving source
 });
 
 test('writing and review share the same public technical briefing requirements', () => {
-  const { technicalBriefingContractPrompt } = require('../../reporter/technical-briefing-contract');
+  const { technicalBriefingContractPrompt, technicalEvidencePrecisionPrompt } = require('../../reporter/technical-briefing-contract');
   for (const build of [editorSystemPrompt, editorCompletionSystemPrompt, editorRepairPatchSystemPrompt,
     factCheckSystemPrompt, factCheckRepairSystemPrompt, factCheckCompletionSystemPrompt]) {
     assert.ok(build().includes(technicalBriefingContractPrompt()));
+    assert.ok(build().includes(technicalEvidencePrecisionPrompt()));
   }
+});
+
+test('writers that own specificity checks reserve the source-gap label for missing evidence', () => {
+  const retry = () => editorSystemPrompt({ hasLockedSections: true, editorRetryContract: {
+    target_section_count: 3, locked_section_count: 1, replacement_required_count: 2
+  } });
+  for (const build of [editorSystemPrompt, retry, editorCompletionSystemPrompt]) {
+    const prompt = build();
+    assert.match(prompt, /specificity_checks의 `Source Gap:`은 기사에서 주장하는 사실을 뒷받침하는 데 필수 근거가 실제로 빠진 경우에만/);
+    assert.match(prompt, /영향 계층의 한계, 적용 기기·출하 범위, 확인되지 않은 릴리스나 제품 반영 시점은 그 경계를 설명하는 문장/);
+    assert.match(prompt, /관련 테스트가 확인하는 구체적 신호와 판정 기준을 공개 본문에 보존/);
+  }
+  const { publicInterpretationReviewPrompt } = require('../../reporter/newsletter-prompts');
+  const { technicalBriefingContractPrompt } = require('../../reporter/technical-briefing-contract');
+  for (const build of [reporterSystemPrompt, editorialPlanSystemPrompt, factCheckSystemPrompt, factCheckRepairSystemPrompt,
+    factCheckCompletionSystemPrompt, editorRepairPatchSystemPrompt, publicArticleJudgePrompt,
+    publicInterpretationReviewPrompt, technicalBriefingContractPrompt]) {
+    assert.doesNotMatch(build(), /specificity_checks의 `Source Gap:`/);
+  }
+  assert.match(retry(), /sections가 정확히 3개/);
 });
 
 test('editorial planning evaluates tooling on concrete developer workflow evidence without requiring HAL changes', () => {

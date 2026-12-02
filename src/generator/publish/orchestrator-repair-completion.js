@@ -68,6 +68,7 @@ const {
 const {
   isReserveCandidate,
   reviewReporterCapsules,
+  repairReporterCapsules,
   reserveReporterCapsules,
   reporterCandidateCapsules
 } = require('./orchestrator-reporter-normalize');
@@ -95,6 +96,7 @@ const {
   buildCompletionExclusionContext
 } = require('./orchestrator-completion');
 const { callLlmJson } = require('./orchestrator-llm-instrumentation');
+const { withEditorGerritEvidence, GERRIT_EVIDENCE_WRITING_PROMPT } = require('../reporter/gerrit-patch-evidence');
 const { runQualityGateAndPersist } = require('./orchestrator-quality-gate-runner');
 const {
   validatePublicArticleJudgeOrRepair
@@ -176,6 +178,7 @@ function salvageUnpublishableAfterReview({
   const metrics = qualityReport.metrics || {};
   const onlyUnpublishable = ensureArray(qualityReport.unpublishable_articles).length > 0 &&
     Number(metrics.source_gap_count) === 0 &&
+    Number(metrics.unresolved_section_source_gap_count || 0) === 0 &&
     Number(metrics.must_fix_count) === 0 &&
     Number(metrics.blocking_deduction_count) === 0 &&
     (factCheck && factCheck.status) !== 'NEEDS_FIX';
@@ -351,15 +354,29 @@ async function runRepairAndCompletionPasses({
               }
               : {})
           }));
+        const patchInput = withEditorGerritEvidence(
+          repairReporterCapsules(date, reporter, articleCapsuleReport, failedSections, { seedEvidencePack }), reporter.candidates);
+        const targetIndices = new Set(patchTargets.map(target => target.section_index));
+        const targetSourceUrls = new Set(repairPlan.flatMap(item => item.sources));
+        const targetMustFix = ensureArray(factCheck.must_fix).filter(item => {
+          const section = /^sections\[(\d+)\]/.exec(item?.location || '');
+          return section ? targetIndices.has(Number(section[1])) : targetSourceUrls.has(item?.source_url);
+        });
+        const patchPrompt = [editorRepairPatchSystemPrompt(),
+          patchInput.candidates.some(candidate => candidate.gerrit_patch_evidence) ? GERRIT_EVIDENCE_WRITING_PROMPT : ''
+        ].filter(Boolean).join('\n');
         const patchResponse = await callLlmJson(
           repairStage,
-          editorRepairPatchSystemPrompt(),
-          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nCurrent draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(reviewReporterCapsules(date, reporter, articleCapsuleReport, editor, { seedEvidencePack }), null, 2)}\n\nCurrent fact-check JSON:\n${JSON.stringify(factCheck, null, 2)}\n\nCurrent quality deductions JSON:\n${JSON.stringify(ensureArray(qualityReport?.deductions), null, 2)}`,
+          patchPrompt,
+          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nSources bound to the repair targets (writing-selection flags are not source-access verdicts) JSON:\n${JSON.stringify(patchInput, null, 2)}\n\nRepair target fact-check must-fix items JSON:\n${JSON.stringify(targetMustFix, null, 2)}`,
           editorRepairPatchSchema
         );
-        const patches = ensureArray(patchResponse && patchResponse.patches);
+        const patches = patchResponse?.patches ?? null;
         writeJson(path.join(newsroomDir, `editor-repair-patches-attempt-${attempt}.json`), { patches });
-        const patchResult = applyRepairPatchesAndValidate({ editor, patches, reporter, date, seedEvidencePack });
+        const patchResult = applyRepairPatchesAndValidate({
+          editor, patches, reporter, date, seedEvidencePack,
+          allowedSectionIndices: patchTargets.map(target => target.section_index)
+        });
         if (!patchResult.ok) {
           throw targetedRepairError('Editor repair violated the article-preserving patch contract.', {
             field: 'sections.repair_patch',

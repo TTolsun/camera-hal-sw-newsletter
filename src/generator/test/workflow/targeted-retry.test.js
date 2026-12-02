@@ -1078,6 +1078,24 @@ test('invalid repair output writes reviewable fallback without replacing last va
   assert.equal(status.publish_gate_passed, false);
   assert.equal(status.editor_review_required, true);
   assert.equal(status.composition_mode, 'NEEDS_FIX');
+
+  const sourceReview = { ...factCheck, article_quality: [{ section_index: 0, publishable: false,
+    source_review: { locator_only: true, locator_issues: [{ check: 'scope_and_behavior' }] } }] };
+  const completed = readJson(path.join(newsroomDir, 'retry-history.json'))[0];
+  writeReviewableRepairFailureArtifacts({
+    date: DATE, newsroomDir, rootDir: root,
+    error: Object.assign(new Error('Source-review locators remain unverified.'), { field: 'source_review.primary_fragments' }),
+    reporter, factCheck: sourceReview, qualityReport,
+    retryHistory: [{ ...completed, status: 'NEEDS_FIX', repair_actions: ['Repaired an independent genuine defect.'] }],
+    attempt: 1, stage: 'article-source-review'
+  });
+  const locatorStatus = readJson(path.join(newsroomDir, 'generation-status.json'));
+  const history = readJson(path.join(newsroomDir, 'retry-history.json'));
+  assert.equal(locatorStatus.status, STATUS_FAILED_REPAIR_REVIEWABLE);
+  assert.equal(locatorStatus.final_publish_ready, false);
+  assert.equal(locatorStatus.quality_attempt_count, 1);
+  assert.deepEqual(history[0].repair_actions, ['Repaired an independent genuine defect.']);
+  assert.deepEqual(readJson(path.join(newsroomDir, 'fact-check-report.json')).article_quality, sourceReview.article_quality);
 });
 
 test('3-section final draft with a Primary Camera Stack article passes targeted validation', () => {

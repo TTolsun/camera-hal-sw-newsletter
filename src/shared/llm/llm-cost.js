@@ -11,6 +11,10 @@ function roundUsd(value) {
   return Number(value.toFixed(8));
 }
 
+function hasEstimatedCost(call) {
+  return Number.isFinite(call.estimated_cost_usd) && call.estimated_cost_usd >= 0;
+}
+
 function emptyCostTotals() {
   return {
     request_count: 0,
@@ -38,8 +42,8 @@ function addCostTotals(target, call) {
   ]) {
     target[field] += number(call[field]);
   }
-  if (Number.isFinite(Number(call.estimated_cost_usd))) {
-    target.estimated_cost_usd += Number(call.estimated_cost_usd);
+  if (hasEstimatedCost(call)) {
+    target.estimated_cost_usd += call.estimated_cost_usd;
   }
 }
 
@@ -131,6 +135,10 @@ function buildCostReport({
 function buildCostReportMarkdown(report) {
   const totals = report.totals || emptyCostTotals();
   const calls = ensureArray(report.calls);
+  const unpricedCallCount = calls.filter(call => !hasEstimatedCost(call)).length;
+  const costScope = unpricedCallCount > 0
+    ? `\n- Cost coverage: Subtotal excludes ${unpricedCallCount} of ${calls.length} call(s) with unavailable cost estimates.`
+    : '';
   const callRows = calls.map(call => [
     `| ${call.provider || 'unknown'} `,
     ` ${callDisplayName(call)} `,
@@ -149,7 +157,7 @@ function buildCostReportMarkdown(report) {
     ` ${call.thinking_level ?? call.thinking_budget_applied ?? 'n/a'} `,
     ` ${call.cached_tokens || 0} `,
     ` ${call.pro_model === true ? 'yes' : 'no'} `,
-    ` ${Number.isFinite(Number(call.estimated_cost_usd)) ? Number(call.estimated_cost_usd).toFixed(6) : 'n/a'} |`
+    ` ${hasEstimatedCost(call) ? call.estimated_cost_usd.toFixed(6) : 'n/a'} |`
   ].join('|')).join('\n') || '| none | none | none | none | none | none | none | none | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no | 0.000000 |';
   const warnings = ensureArray(report.warnings).map(item => `- ${item}`).join('\n') || '- none';
   const proPolicy = report.pro_policy || {};
@@ -169,7 +177,7 @@ function buildCostReportMarkdown(report) {
 - Thinking tokens: ${totals.thinking_tokens || 0}
 - Cached tokens: ${totals.cached_tokens || 0}
 - Total tokens: ${totals.total_tokens || 0}
-- Estimated cost USD: ${Number(totals.estimated_cost_usd || 0).toFixed(6)}
+- Estimated cost USD: ${Number(totals.estimated_cost_usd || 0).toFixed(6)}${costScope}
 
 ## Calls
 

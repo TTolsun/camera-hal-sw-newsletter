@@ -8,6 +8,13 @@ const usage = {
   output_tokens: 100, thinking_tokens: 25, total_tokens: 1125
 };
 
+test('3.5 Flash-Lite Standard rates price thinking output and cached input', () => {
+  const cost = estimateCallCost('gemini-3.5-flash-lite', usage, '2026-11-30');
+  assert.equal(cost.estimated_cost_usd, 0.0005855);
+  assert.equal(cost.pricing_warning, '');
+  assert.equal(findPricing('gemini-3.5-flash-lite-preview'), null);
+});
+
 test('Gemini 3.8 Standard pricing switches at the published UTC boundary', () => {
   for (const [date, input, output, cached] of [
     ['2026-10-15T00:00:00Z', 0.75, 3.75, 0.075],

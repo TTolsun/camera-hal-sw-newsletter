@@ -181,9 +181,10 @@ function selectLockedArticles(editor, qualityReport, factCheck) {
   }
   return {
     articles: ensureArray(editor.sections)
-      .filter((section, index) => !ensureArray(factCheck?.article_quality)
-        .some(verdict => Number(verdict.section_index) === index && verdict.publishable === false) &&
-        sectionPassesArticleGate(section, qualityReport, factCheck))
+      .filter((section, index) => {
+        const verdicts = ensureArray(factCheck?.article_quality).filter(verdict => verdict?.section_index === index);
+        return verdicts.length === 1 && verdicts[0].publishable === true && sectionPassesArticleGate(section, qualityReport, factCheck);
+      })
       .slice(0, articlePolicy.mainArticleCount.max),
     blockers
   };

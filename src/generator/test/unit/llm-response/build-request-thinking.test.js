@@ -1,5 +1,8 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const { readRuntimeConfig } = require('../../../../shared/common/runtime-config');
+const { configuredModelsForGroup } = require('../../../../shared/llm/model-policy');
+const { LLM_STAGES } = require('../../../../shared/llm/stage-catalog');
 
 const {
   thinkingConfigForSampling,
@@ -121,6 +124,37 @@ test('buildRequest — 3.x editor는 thinkingLevel만 전송(thinkingBudget 없�
 
 test('buildRequest — 3.x repair는 thinkingLevel만 전송(thinkingBudget 없음)', () => {
   assert.deepEqual(thinkingConfigFromRequest('repair', 'gemini-3.5-flash'), { thinkingLevel: 'MEDIUM' });
+});
+
+test('Gemini 3.5 Flash-Lite sends only thinkingLevel for its primary and fallback requests', () => {
+  const model = 'gemini-3.5-flash-lite';
+  const config = readRuntimeConfig({
+    NEWSROOM_REPORTER_MODEL: model,
+    NEWSROOM_EDITORIALPLAN_MODEL: model,
+    NEWSROOM_TRANSLATE_MODEL: model,
+    NEWSROOM_EDITOR_MODEL: 'gemini-3.5-flash',
+    LLM_FALLBACK_MODELS: model
+  });
+
+  for (const [stage, routeIndex, thinkingLevel] of [
+    [LLM_STAGES.REPORTER, 0, 'LOW'],
+    [LLM_STAGES.EDITORIAL_PLAN, 0, 'MEDIUM'],
+    [LLM_STAGES.TRANSLATE, 0, 'LOW'],
+    [LLM_STAGES.EDITOR, 1, 'MEDIUM']
+  ]) {
+    const routedModel = configuredModelsForGroup(config, stage.modelGroup)[routeIndex];
+    const { request } = buildRequest({
+      model: routedModel,
+      stage: stage.id,
+      sampling: stage.sampling,
+      systemInstruction: 'sys',
+      prompt: 'p',
+      responseSchema: {},
+      config
+    });
+    assert.equal(request.model, model, stage.id);
+    assert.deepEqual(request.config.thinkingConfig, { thinkingLevel }, stage.id);
+  }
 });
 
 test('buildRequest — flash-lite judge budget 0이면 thinkingConfig 자체 없음', () => {

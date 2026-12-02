@@ -260,19 +260,21 @@ function buildSectionRepairPlan(editor, qualityReport, factCheck, eligibilityFin
     const articleResult = articleResultForSection(section, qualityReport);
     const qualityVerdict = ensureArray(factCheck?.article_quality)
       .find(item => item.section_index === sectionIndex && item.publishable === false);
+    const semanticRejection = qualityVerdict && qualityVerdict.source_review?.locator_only !== true ? qualityVerdict : null;
     const policies = [
       ...deductions.map(deductionRepairPolicy),
-      ...recommendedFixes.map(item => deductionRepairPolicy({ category: 'recommended-fix', reason: item }))
+      ...(qualityVerdict?.source_review?.locator_only === true ? [] : recommendedFixes)
+        .map(item => deductionRepairPolicy({ category: 'recommended-fix', reason: item }))
     ];
     // Semantic failures block publication independently of numeric deductions.
     // Give them the same bounded repair opportunity; source blockers below
     // still take precedence and cannot be repaired by rewriting prose.
-    if (qualityVerdict) {
+    if (semanticRejection) {
       policies.push({
         failure_type: 'article-quality',
         action: 'repair-section',
         allow_rewrite: true,
-        reason: qualityVerdict.reason || 'repair the rejected public explanation using the existing source evidence'
+        reason: semanticRejection.reason || 'repair the rejected public explanation using the existing source evidence'
       });
     }
     if (articleResult?.status === 'DEMOTE') {
@@ -317,7 +319,7 @@ function buildSectionRepairPlan(editor, qualityReport, factCheck, eligibilityFin
       headline: sectionLabel(section),
       sources: sectionUrls(section),
       action,
-      publication_blocked: Boolean(qualityVerdict || hasSourceGap || hasReporterEligibilityBlock ||
+      publication_blocked: Boolean(semanticRejection || hasSourceGap || hasReporterEligibilityBlock ||
         ['FAIL', 'DEMOTE'].includes(articleResult?.status) || deductions.some(item => item.blocking !== false)),
       failure_type: policy?.failure_type || '',
       allow_rewrite: policy?.allow_rewrite !== false,
@@ -340,7 +342,7 @@ function buildSectionRepairPlan(editor, qualityReport, factCheck, eligibilityFin
         location: deduction.location || ''
       })),
       recommended_fixes: recommendedFixes,
-      article_quality_feedback: qualityVerdict || null
+      article_quality_feedback: semanticRejection
     };
   }).filter(item => item.action !== 'preserve');
   const priority = { 'replace-or-demote': 0, 'replace-section': 1, 'repair-section': 2 };
@@ -355,6 +357,12 @@ function buildFullSectionRepairPlan(editor, qualityReport, factCheck, eligibilit
     maxSectionRepairs: Infinity
   });
 }
+
+function hasPendingSourceLocatorReview(factCheck) {
+  return ensureArray(factCheck?.article_quality).some(verdict =>
+    verdict?.publishable === false && verdict.source_review?.locator_only === true);
+}
+
 
 function sectionMatchesRepairItem(section, item) {
   if (!section || !item) return false;
@@ -400,6 +408,7 @@ module.exports = {
   articleResultForSection,
   buildSectionRepairPlan,
   buildFullSectionRepairPlan,
+  hasPendingSourceLocatorReview,
   sectionMatchesRepairItem,
   sectionsMatchingRepairPlan,
   sectionsOutsideRepairPlan,

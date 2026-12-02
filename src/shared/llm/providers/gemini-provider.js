@@ -81,38 +81,35 @@ function findPricing(model, promptTokens = 0, asOf = new Date()) {
 }
 
 function firstNumber(source, names) {
-  if (!source || typeof source !== 'object') return 0;
   for (const name of names) {
-    if (Number.isFinite(Number(source[name]))) return number(source[name]);
+    const raw = source?.[name];
+    if (typeof raw !== 'number' && !(typeof raw === 'string' && raw.trim())) continue;
+    const value = Number(raw);
+    if (Number.isFinite(value) && value >= 0) return value;
   }
-  return 0;
+  return null;
 }
 
 function usageMetadataFromResponse(response) {
   const metadata = response?.usageMetadata || response?.usage_metadata || null;
-  if (!metadata || typeof metadata !== 'object') {
-    return {
-      usage_metadata_present: false,
-      prompt_tokens: 0,
-      output_tokens: 0,
-      thinking_tokens: 0,
-      cached_tokens: 0,
-      total_tokens: 0
-    };
-  }
   const promptTokens = firstNumber(metadata, ['promptTokenCount', 'prompt_token_count']);
   const outputTokens = firstNumber(metadata, ['candidatesTokenCount', 'candidateTokenCount', 'candidates_token_count', 'candidate_token_count']);
   const thinkingTokens = firstNumber(metadata, ['thoughtsTokenCount', 'thinkingTokenCount', 'thoughts_token_count', 'thinking_token_count']);
   const cachedTokens = firstNumber(metadata, ['cachedContentTokenCount', 'cached_content_token_count']);
-  const totalTokens = firstNumber(metadata, ['totalTokenCount', 'total_token_count']) ||
-    promptTokens + outputTokens + thinkingTokens;
+  const totalTokens = firstNumber(metadata, ['totalTokenCount', 'total_token_count']);
+  const countedTokens = (promptTokens ?? 0) + (outputTokens ?? 0) + (thinkingTokens ?? 0);
+  const hasBillableCounters = promptTokens !== null && outputTokens !== null;
+  // Gemini may omit a zero counter. Infer zero only when the reported total confirms it.
+  const confirmsOmittedZero = (promptTokens !== null || outputTokens !== null) && totalTokens === countedTokens;
   return {
-    usage_metadata_present: true,
-    prompt_tokens: promptTokens,
-    output_tokens: outputTokens,
-    thinking_tokens: thinkingTokens,
-    cached_tokens: cachedTokens,
-    total_tokens: totalTokens
+    usage_metadata_present: [promptTokens, outputTokens, thinkingTokens, cachedTokens, totalTokens].some(value => value !== null),
+    billing_usage_present: (hasBillableCounters || confirmsOmittedZero) &&
+      (totalTokens === null || totalTokens === countedTokens) && (cachedTokens ?? 0) <= (promptTokens ?? 0),
+    prompt_tokens: promptTokens ?? 0,
+    output_tokens: outputTokens ?? 0,
+    thinking_tokens: thinkingTokens ?? 0,
+    cached_tokens: cachedTokens ?? 0,
+    total_tokens: totalTokens ?? countedTokens
   };
 }
 
@@ -127,6 +124,17 @@ function estimateCallCost(model, usage, asOf = new Date()) {
   const pricing = findPricing(model, tokens.prompt_tokens, asOf);
   const billableInputTokens = Math.max(0, tokens.prompt_tokens - tokens.cached_tokens);
   const billableOutputTokens = tokens.output_tokens + tokens.thinking_tokens;
+  if (usage?.billing_usage_present === false) {
+    return {
+      ...tokens,
+      billable_input_tokens: null,
+      billable_output_tokens: null,
+      estimated_cost_usd: null,
+      pricing_usd_per_million: null,
+      pricing_source: PRICING_SOURCE_URL,
+      pricing_warning: usage.usage_metadata_present ? `Incomplete Gemini billing token counts for model ${model || 'unknown'}.` : ''
+    };
+  }
   if (!pricing) {
     return {
       ...tokens,
@@ -361,6 +369,11 @@ module.exports = {
 
   textFromResponse(response) {
     return typeof response?.text === 'function' ? response.text() : response?.text;
+  },
+
+  modelVersionFromResponse(response) {
+    const version = response?.modelVersion ?? response?.model_version;
+    return typeof version === 'string' ? version.trim() || null : null;
   },
 
   temperatureForSampling,

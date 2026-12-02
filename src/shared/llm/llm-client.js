@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { performance } = require('node:perf_hooks');
 const { readRuntimeConfig } = require('../common/runtime-config');
 const { createDiagnosticsState } = require('./llm-diagnostics');
 const {
@@ -89,19 +90,21 @@ function retryDelay(attempt, error) {
   return effectiveRetryDelaysMs[attempt - 1] ?? effectiveRetryDelaysMs[effectiveRetryDelaysMs.length - 1];
 }
 
-function recordUsageMetadata(run, provider, modelName, attempt, response, requestState = {}, routing = {}, requestedAt) {
+function recordUsageMetadata(run, provider, modelName, attempt, response, requestState, routing, timing) {
   const usage = provider.usageMetadataFromResponse(response);
-  const cost = provider.estimateCallCost(modelName, usage, requestedAt);
+  const cost = provider.estimateCallCost(modelName, usage, timing.requestedAt);
   const thinkingBudget = requestState.thinkingBudget || {};
   const fallbackIndex = Number.isInteger(routing.fallback_index) ? routing.fallback_index : null;
   diagnostics.recordCostCall({
     provider: provider.id,
-    requested_at: requestedAt,
+    requested_at: timing.requestedAt,
+    latency_ms: timing.latencyMs,
     ...stageRunIdentity(run),
     stage_group: routing.stage_group,
     stage_group_known: routing.stage_group_known !== false,
     routing_warning: routing.routing_warning || '',
     model: modelName,
+    reported_model_version: provider.modelVersionFromResponse?.(response) ?? null,
     primary_model: routing.primary_model || modelName,
     attempt_model: routing.attempt_model || modelName,
     fallback_models: Array.isArray(routing.fallback_models) ? [...routing.fallback_models] : [],
@@ -113,6 +116,7 @@ function recordUsageMetadata(run, provider, modelName, attempt, response, reques
     attempt,
     pro_model: provider.isProModel(modelName),
     usage_metadata_present: usage.usage_metadata_present,
+    billing_usage_present: usage.billing_usage_present ?? null,
     prompt_tokens: cost.prompt_tokens,
     output_tokens: cost.output_tokens,
     thinking_tokens: cost.thinking_tokens,
@@ -151,13 +155,15 @@ async function generateContentJsonWithRetry(run, provider, context, requestState
       diagnostics.recordRequest(run, modelName);
       console.log(`[${stage}] ${provider.displayName} request attempt ${attempt}/${maxRetries + 1} using model ${modelName}.`);
       const requestedAt = new Date().toISOString();
+      const startedAt = performance.now();
       const response = await callWithTimeout(
         provider.execute({ context, request: requestState.request, modelName, stage }),
         runtimeConfig.geminiCallTimeoutMs,
         stage,
         modelName
       );
-      recordUsageMetadata(run, provider, modelName, attempt, response, requestState, routing, requestedAt);
+      const latencyMs = performance.now() - startedAt;
+      recordUsageMetadata(run, provider, modelName, attempt, response, requestState, routing, { requestedAt, latencyMs });
       const text = provider.textFromResponse(response);
       const json = extractJson(text, stage, provider.displayName);
       diagnostics.recordSuccess(run, modelName);

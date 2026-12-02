@@ -1,4 +1,5 @@
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { SOURCE_GAP_TEXT, unverifiedSpecificityChecks } = require('./source-gap-diagnostics');
 const {
   isFinalSelected
 } = require('../select/selection-diagnostics');
@@ -170,8 +171,8 @@ function hasValidAiRelevance(section) {
 
 
 function sourceGapCount(factCheck) {
-  if (Number.isFinite(Number(factCheck?.source_gap_count))) return Number(factCheck.source_gap_count);
-  return ensureArray(factCheck?.source_gaps).length;
+  const reported = Number(factCheck?.source_gap_count);
+  return Math.max(Number.isFinite(reported) ? reported : 0, ensureArray(factCheck?.source_gaps).length);
 }
 
 function deductionMatchesSection(deduction, section) {
@@ -213,8 +214,7 @@ function sectionHasFactCheckMustFix(section, factCheck) {
 }
 
 function sectionHasSourceGap(section, factCheck) {
-  const localGap = /source gap|rolling page|no dated release|missing source|needs cross-check|needs-cross-check|출처\s*공백|소스\s*갭/i
-    .test(sectionText(section));
+  const localGap = SOURCE_GAP_TEXT.test(sectionText({ ...section, specificity_checks: unverifiedSpecificityChecks(section, factCheck) }));
   if (localGap) return true;
   return ensureArray(factCheck?.source_gaps).some(item => factCheckItemMentionsSection(item, section));
 }
@@ -787,7 +787,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
     applyDeductionDescriptors(state, storyBodyDeductions(section, index, editor, location));
     sourceIntegrityViolationCount += applyDeductionDescriptors(state, sourceBindingDeductions(section, binding, scope, location));
     if (binding.status === 'bound') {
-      addLinkedEvidenceQualityDeductions(state, section, binding.candidate, location);
+      addLinkedEvidenceQualityDeductions(state, section, binding.candidate, location, factCheck);
     }
     const claimValidation = validateArticleClaims({
       section,
@@ -827,6 +827,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
     boundedDeduct(state, 'source-integrity', Math.min(15, mustFixCount * 5), `Fact checker returned ${mustFixCount} must_fix item(s).`);
   }
   const gaps = sourceGapCount(factCheck);
+  const unresolvedSectionGaps = sections.filter(section => sectionHasSourceGap(section, factCheck)).length;
   if (gaps > 0) {
     boundedDeduct(state, 'source-integrity', Math.min(10, gaps * 3), `Fact checker reported ${gaps} source gap(s).`);
   }
@@ -873,7 +874,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
   const halSignalQualitySummary = buildHalSignalQualitySummary(halSignalArticles);
   const mainArticleSignalChecks = buildMainArticleSignalChecks(halSignalArticles);
   const status = determineQualityStatus({
-    sourceGapCount: gaps,
+    sourceGapCount: Math.max(gaps, unresolvedSectionGaps),
     hasFactCheckMustFix,
     blockingDeductions: blockers,
     unpublishableArticles
@@ -924,6 +925,7 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
       fact_check_status: factCheck.status || 'UNKNOWN',
       must_fix_count: mustFixCount,
       source_gap_count: gaps,
+      unresolved_section_source_gap_count: unresolvedSectionGaps,
       stale_claim_status: staleClaimReport?.status || 'UNKNOWN',
       stale_claim_removed_count: ensureArray(staleClaimReport?.stale_claim_items_removed).length +
         ensureArray(staleClaimReport?.unsupported_release_claims_removed).length,

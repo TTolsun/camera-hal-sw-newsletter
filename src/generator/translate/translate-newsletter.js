@@ -15,6 +15,7 @@ const SYSTEM = 'Translate the supplied newsletter display text into precise Engl
   'Copy numeric date tokens in titles exactly (for example, 10.05 stays 10.05, not Oct 05); translate surrounding prose only. ' +
   'Preserve whether the source reports an observation, a test asserts a condition, or the editor suggests a field check. Keep those passages separate. Translate conditional diagnostic advice as conditional advice. ' +
   'Do not add claims or infer completion: a proposed or unmerged patch must remain proposed/unmerged, never shipped or released. ' +
+  'Compare each English headline, lead, body paragraph, and why_it_matters separately with its matching Korean field before returning. Preserve who observed what, the degree of certainty, and the software layer and conditions of the effect in each field. An observed symptom does not establish a mechanism, and a workaround does not establish that the underlying cause is fixed. Do not introduce an extra effect in why_it_matters or summarize away a concrete diagnostic signal or comparison condition. ' +
   'Use plain English in headline, lead, and camera_hal_takeaway so each works on the homepage without reading the article first. Preserve explanations of unfamiliar terms, support conditions, exceptions, uncertainty, and the distinction between verified results and suggested checks. Do not replace these with jargon or invent business benefits. ' +
   readableProsePrompt() + '\n' +
   'Apply these clarity rules to the full English body as well as homepage text. Preserve the Korean article\'s explanation order, short paragraphs, concrete subheadings, and term explanations. Use natural English sentence structure rather than literal Korean syntax or compressed jargon. You may split a sentence for clarity, but must not summarize away details, add explanations unsupported by the input, or change the article structure. ' +
@@ -141,10 +142,23 @@ function tableCell(value) {
 }
 
 async function translateNewsletter(root, target, options = {}) {
-  const result = await translateIssue(target, options);
-  if (fs.readFileSync(target.sourcePath, 'utf8') !== target.sourceText) throw new Error('Translation source changed during generation');
   const llm = require('../../shared/llm/llm-client');
-  const report = llm.buildCostReport({ date: target.issue.date, calls: llm.getLlmCostCalls() });
+  const callOffset = llm.getLlmCostCalls().length;
+  let result;
+  let report;
+  try {
+    result = await translateIssue(target, options);
+    if (fs.readFileSync(target.sourcePath, 'utf8') !== target.sourceText) throw new Error('Translation source changed during generation');
+  } finally {
+    const calls = llm.getLlmCostCalls().slice(callOffset).filter(call => call.stage_id === 'translate');
+    report = llm.buildCostReport({ date: target.issue.date, calls });
+    if (options.debugDir) {
+      fs.mkdirSync(options.debugDir, { recursive: true });
+      fs.writeFileSync(path.join(options.debugDir, 'translation-cost-report.json'), JSON.stringify({
+        ...report, weekly_key: target.key, source_hash: target.sourceHash
+      }, null, 2) + '\n', 'utf8');
+    }
+  }
   const cost = llm.buildCostReportMarkdown(report);
   fs.writeFileSync(path.join(target.dir, 'translation.en.json'), `${JSON.stringify(result.overlay, null, 2)}\n`, 'utf8');
   writeEnglishEditions(root, [target.key]);

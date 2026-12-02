@@ -22,9 +22,12 @@ const {
 
 const STAGE_MODULE = '../../publish/orchestrator-editor-stage';
 const STUBBED_MODULES = {
-  '../../publish/orchestrator-llm-instrumentation': () => ({
+  '../../publish/orchestrator-llm-instrumentation': (state) => ({
     // editorDraft를 그대로 돌려주는 LLM 스텁. 인자(prompt 빌더)는 평가되지만 응답만 고정한다.
-    callLlmJson: async () => ({ kind: 'editor-draft' })
+    callLlmJson: async (_stage, _system, prompt) => {
+      state.editorPrompt = prompt;
+      return { kind: 'editor-draft' };
+    }
   }),
   '../../publish/orchestrator-editor-validation': (state) => ({
     validateOrRepairEditor: state.validateOrRepairEditor,
@@ -45,7 +48,9 @@ const STUBBED_MODULES = {
     writeCanonicalReviewArtifacts: (args) => { state.canonicalCalls.push(args); }
   }),
   '../../publish/orchestrator-reporter-normalize': () => ({
-    selectedReporterCapsules: () => []
+    selectedReporterCapsules: (_date, reporter) => ({
+      candidates: reporter.candidates.filter(candidate => candidate.final_selected !== false)
+    })
   }),
   '../../publish/orchestrator-stage-prompts': () => ({
     editorSystemPrompt: () => 'editor-system-prompt'
@@ -148,6 +153,69 @@ function baseArgs(overrides = {}) {
     ...overrides
   };
 }
+
+test('editor prompt attaches scoped primary metadata to the matching selected capsule', async () => {
+  await withStubbedStage(async () => baseEditor(), async (runEditorStage, state) => {
+    const newsroomDir = tempRoot('editor-stage-boundary-');
+    const url = 'https://android-review.googlesource.com/c/platform/test/+/123';
+    const revision = 'a'.repeat(40);
+    const metadata = { change_number: 123, project: 'platform/test', revision, status: 'MERGED' };
+    const candidate = {
+      url, linked_evidence_summary: { has_unresolved_evidence: true },
+      article_source_reading: { status: 'read', documents: [{
+        url, revision, part: 1, parts: 1, truncated: false, evidence_id: 'source-body:primary',
+        text: 'Official Gerrit metadata (UTC timestamps):\n' + JSON.stringify(metadata, null, 2) +
+          '\n\nComplete revision patch (commit message and diff):\nSynthetic patch'
+      }] }
+    };
+    await runEditorStage(baseArgs({
+      newsroomDir, root: newsroomDir, reporter: { candidates: [candidate, { url: 'https://example.com/other' }] }
+    }));
+    const capsuleJson = state.editorPrompt.split('Primary selected article capsule JSON:\n')[1].split('\n\n')[0];
+    const [primary, other] = JSON.parse(capsuleJson).candidates;
+    assert.deepEqual(primary.primary_source_boundary.evidence_ids, ['source-body:primary']);
+    assert.equal(primary.primary_source_boundary.linked_evidence_unresolved, true);
+    assert.equal(other.primary_source_boundary, undefined);
+  });
+});
+
+test('initial and retry writing receive only verified criteria for writable article sources', async () => {
+  await withStubbedStage(async () => baseEditor(), async (runEditorStage, state) => {
+    const newsroomDir = tempRoot('editor-stage-source-criteria-');
+    const quote = 'The first returned counter distinguishes a refreshed result.';
+    const candidate = url => ({ url, source_extraction: {
+      source_type: 'release_note', source: { url }, release: {
+        version: '2.0', sections: [{ heading: 'Update', items: [{ source_text: quote }] }]
+      }
+    } });
+    const current = candidate('https://example.com/current');
+    const previous = candidate('https://example.com/previous');
+    const bad = candidate('https://example.com/invalid-quote');
+    const sourceReviewAnchorCache = new Map();
+    const calls = [];
+    const requestSourceAnchors = async (_system, prompt) => {
+      const rows = JSON.parse(prompt);
+      calls.push(rows.map(row => row.source_documents[0].source_url));
+      return { articles: rows.map(({ source_documents: [doc], source_digest }) => ({
+        source_digest, criteria: [{ evidence_id: doc.evidence_id, source_url: doc.source_url, part: doc.part,
+          kind: 'observable', description: 'Check the first returned counter.',
+          quote: doc.source_url === bad.url ? 'This is an unfounded quote.' : quote }]
+      })) };
+    };
+    const args = { newsroomDir, root: newsroomDir, sourceReviewAnchorCache, requestSourceAnchors };
+    await runEditorStage(baseArgs({ ...args, reporter: { candidates: [current, previous, bad] } }));
+    assert.match(state.editorPrompt, /source_only_writing_criteria/);
+    const input = () => JSON.parse(state.editorPrompt.split('Primary selected article capsule JSON:\n')[1].split('\n\n')[0]).candidates;
+    assert.equal(input()[0].source_only_writing_criteria.criteria[0].quote, quote);
+    assert.equal(input()[2].source_only_writing_criteria, undefined);
+
+    await runEditorStage(baseArgs({ ...args, attempt: 2, reporter: { candidates: [current, { ...previous, final_selected: false },
+      { url: 'https://example.com/without-source' }] } }));
+    assert.deepEqual(input().map(capsule => capsule.url), [current.url, 'https://example.com/without-source']);
+    assert.equal(input()[1].source_only_writing_criteria, undefined);
+    assert.deepEqual(calls, [[current.url, previous.url, bad.url]]);
+  });
+});
 
 test('성공 경로: reviewableReturn=false로 editor/attemptedSections/rejectedGeneratedSections를 반환하고 editor-draft 산출물을 기록한다', async () => {
   await withStubbedStage(async () => baseEditor(), async (runEditorStage, state) => {

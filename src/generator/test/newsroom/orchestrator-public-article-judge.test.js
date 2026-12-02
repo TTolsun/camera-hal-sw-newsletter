@@ -348,6 +348,9 @@ test('judge-triggered repair receives only documents bound to its existing secti
   });
   const sourceInput = repairInput.split('Section-bound source documents for repair (review suggestions are not evidence) JSON:\n')[1].split('\n\n')[0];
   assert.deepEqual(JSON.parse(sourceInput), [{ section_index: 0, source_documents: [document] }]);
+  const { technicalEvidencePrecisionPrompt } = require('../../reporter/technical-briefing-contract');
+  assert.ok(repairInput.includes(technicalEvidencePrecisionPrompt()));
+  assert.match(repairInput, /specificity_checks의 `Source Gap:`은 기사에서 주장하는 사실을 뒷받침하는 데 필수 근거가 실제로 빠진 경우에만/);
   assert.doesNotMatch(repairInput, /UNRELATED_SOURCE/);
   assert.deepEqual(articleCapsuleReport, before);
   assert.deepEqual(result.sections.map(section => section.sources), editor.sections.map(section => section.sources));

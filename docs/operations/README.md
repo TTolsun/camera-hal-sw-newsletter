@@ -30,6 +30,31 @@
 
 - 실행이 끝나면 `cost-report.md`, `summary-cache-report.md`, `retry-history.md`에서 비용과 retry(재시도) 범위를 확인합니다.
 
+## 모델 경로 비교 평가
+
+변경 전 경로와 후보 경로에 같은 기사 ID와 순서, 출처 스냅샷 및 근거 ID를 사용합니다. 평가표에 기준 커밋, 입력·프롬프트 해시, 샘플링 설정, 실행 ID 및 시각을 기록합니다. 모델 외 설정이 다르면 비교 결과에 표시합니다. 새로 생성한 결과, 애플리케이션 캐시에서 재사용한 결과, 강제로 fallback을 유도한 결과는 각각 독립된 실행으로 기록합니다. 공급자가 보고한 캐시 토큰은 해당 실행의 토큰 사용량에 포함합니다.
+
+실행마다 별도 폴더에 최종 `.tmp/newsroom-cost-report.json`, 해당 실행의 한글판 `issue.json`, `.tmp/translation/translation-cost-report.json`을 파일명 그대로 복사해 보존합니다. 아래 명령은 폴더 안에서 번역 JSON의 `source_hash`를 한글판 바이트와 대조한 뒤, 실행 ID와 방식(`fresh`, `cached_replay`, `forced_fallback`)을 붙여 단계별·구간별 알려진 추정 비용, 응답 수, 토큰과 개별 호출을 표준 출력에 씁니다. 번역 JSON이 없을 때 `translation_report_present=false`이면 합계에서 번역 비용은 미확인입니다.
+
+```powershell
+node src/generator/publish/summarize-evaluation-cost.js fresh run-a .tmp/run-a
+```
+
+- JSON과 같은 실행의 `cost-report.md`는 동일한 호출을 기록합니다. 최종 JSON에 이미 합쳐진 post-generation judge 비용과 generate 직후의 중간 비용을 최종 합계에 다시 더하면 중복됩니다. judge를 다시 실행하면 이전 judge 호출은 최종 JSON에서 교체되므로, 실제로 실행한 각 호출의 비용을 계산하려면 덮어쓰기 전 파일을 따로 보존합니다. 과거 번역에 Markdown 비용 리포트만 있으면 같은 한글판 해시에 연결된 리포트인지 확인한 뒤 수동으로 한 번만 더합니다.
+- `recorded_responses`는 응답을 받은 호출 수입니다. 전체 호출 수와 실패 사유는 실행 로그 및 `generation-status.json`, `retry-history.json`에서 대조합니다. 비용이나 사용량이 없으면 `null` 또는 미확인으로 기록합니다. 알려진 응답 비용의 합계가 0이어도 누락된 호출이 있으면 실제 비용은 미확인 상태입니다.
+- `requested_model`은 요청에 사용한 모델입니다. 공급자가 응답에서 알려준 실제 모델 버전과 측정한 지연 시간은 각각 `reported_model_version`, `latency_ms`에 기록합니다. 과거 리포트나 공급자 응답에 해당 정보가 없으면 두 필드는 `null`입니다. `requested_at`은 호출 시작 시각으로만 사용합니다.
+- 1차 초안에서 기사별 근거 일치, 주장의 적용 범위, Camera HAL 진단 가치, 품질 검사 결과를 검토합니다. 최종 결과에서는 보완·수리·재판정 뒤의 품질과 추가 비용을 기록하고, 첫 초안과 최종 결과의 판정 차이를 적습니다. API 재시도(`api_attempt`), 편집·품질 재시도(`quality_attempt`), fallback은 서로 다른 항목입니다. 한 응답이 API 재시도와 fallback에 모두 해당하면 두 건수에는 표시하되 총비용에는 한 번만 포함합니다.
+
+| 실행 ID / 경로 | 단계 / 시도 | 요청 모델 | 공급자 응답 버전 | 결과 / 근거 | 입력·출력·thinking·캐시 토큰 | 알려진 비용 / 미확인 호출 | 지연 시간 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | |
+
+### 기사별 원문 검토와 보정 기록
+
+- `fact-check-report-attempt-N.json`의 `article_quality[].source_review`에서 기사별 원문 검토를 확인합니다. `material_omissions`는 본문에서 빠진 설명을, `unaddressed_source_conflicts`는 해결되지 않은 상충 근거를 기록합니다. `verified_source_gap_review`가 있으면 원문으로 검증한 출처 메모 판정입니다. `locator_only=true`와 `locator_issues`는 인용 위치를 검증하지 못한 상태를 표시합니다. 인용 위치만 틀리면 해당 조건에서 같은 기사와 원문을 한 차례 더 검토할 수 있으며, 검증이 끝내 실패한 기사는 통과로 집계하지 않습니다.
+- `retry-history.json`의 `repair_plan`과 `repair_actions`에서 대상 기사와 선택한 보정 경로를 확인합니다. 상세 산출물을 보존한 실행에서는 `editor-repair-patches-attempt-N.json`에서 요청한 기사 인덱스와 필드를, `editor-repair-attempt-N.json`에서 보정 뒤 원고를 확인합니다. 일부 기사를 고치는 요청은 해당 기사의 직접 근거, 교차 인용 출처와 같은 기사 그룹의 자료를 사용합니다. 지정 범위를 벗어난 패치가 섞이면 해당 응답 전체를 거부합니다.
+- 비용 JSON의 호출 `stage_id`로 `article_source_review`, `editor.repair`, `fact_checker.repair`, `post_generation_quality_judge`를 구분합니다. 인용 위치 재검토와 최초 원문 검토는 모두 `article_source_review`에 기록됩니다. 평가에서 두 비용을 나눌 때는 개별 요청과 일치하는 응답 기록을 사용합니다. 같은 요청의 이전 응답을 재사용했으면 원래 취득 비용과 새 호출 비용을 각각 기록합니다.
+
 ## 🔎 PR Review Flow
 
 PR을 검토할 때는 상단 요약부터 본 뒤 필요하면 artifact로 내려갑니다.

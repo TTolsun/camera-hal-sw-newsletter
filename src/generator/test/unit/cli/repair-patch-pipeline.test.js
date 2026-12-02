@@ -36,6 +36,64 @@ test('applyRepairPatchesAndValidate applies a repair-section wording patch and p
   assert.equal(draft.sections[0].article_sections.verified_facts[0], 'Fact 1');
 });
 
+test('scoped repair applies public prose only to the planned section', () => {
+  const draft = editor({ sections: [section(1), section(2)] });
+  const original = structuredClone(draft);
+  const patches = [{
+    section_key: stableSectionKey(draft.sections[1]),
+    op: 'replace',
+    path: '/public_article/lead',
+    value: '이 조건에서 기록한 콜백 값을 대조하세요.'
+  }];
+
+  const result = applyRepairPatchesAndValidate({ editor: draft, patches, allowedSectionIndices: [1], date: DATE });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.editor.sections[1].public_article.lead, patches[0].value);
+  assert.deepEqual(result.editor.sections[0], original.sections[0]);
+  assert.deepEqual(result.editor.sections[1].sources, original.sections[1].sources);
+  assert.deepEqual(result.editor.sections[1].claims, original.sections[1].claims);
+  assert.deepEqual(draft, original);
+});
+
+test('scoped repair rejects the entire batch if a patch targets an unplanned section', () => {
+  const draft = editor({ sections: [section(1), section(2)] });
+  const original = structuredClone(draft);
+  const patch = { op: 'replace', path: '/public_article/lead', value: '다음 호출의 반환값과 로그를 대조하세요.' };
+  const patches = [
+    { ...patch, section_index: 0 },
+    { ...patch, section_key: stableSectionKey(draft.sections[1]) }
+  ];
+
+  const result = applyRepairPatchesAndValidate({ editor: draft, patches, allowedSectionIndices: [0], date: DATE });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.violations[0].detail, 'section_outside_repair_scope');
+  assert.equal(result.violations[0].section_index, 1);
+  assert.deepEqual(result.editor, original);
+  assert.deepEqual(draft, original);
+});
+
+test('scoped repair rejects conflicting section coordinates and malformed payloads atomically', () => {
+  const draft = editor({ sections: [section(1), section(2)] });
+  const original = structuredClone(draft);
+  const patch = { section_index: 0, op: 'replace', path: '/public_article/lead', value: '콜백에서 대상 값을 확인합니다.' };
+  const cases = [
+    { patches: { ...patch }, allowedSectionIndices: [0], detail: 'malformed_patch_list' },
+    { patches: [patch], allowedSectionIndices: [2], detail: 'invalid_repair_scope' },
+    { patches: [patch, { ...patch, value: null }], allowedSectionIndices: [0], detail: 'malformed_scoped_patch' },
+    { patches: [patch, { ...patch, section_key: stableSectionKey(draft.sections[1]) }], allowedSectionIndices: [0, 1], detail: 'section_target_mismatch' }
+  ];
+
+  for (const { patches, allowedSectionIndices, detail } of cases) {
+    const result = applyRepairPatchesAndValidate({ editor: draft, patches, allowedSectionIndices, date: DATE });
+    assert.equal(result.ok, false);
+    assert.equal(result.violations[0].detail, detail);
+    assert.deepEqual(result.editor, original);
+    assert.deepEqual(draft, original);
+  }
+});
+
 test('applyRepairPatchesAndValidate rejects a patch that targets a source URL without mutating', () => {
   const draft = editor({ sections: [section(1), section(2)] });
   const patches = [{ section_index: 0, op: 'replace', path: '/sources/0/url', value: 'https://evil.example.com' }];

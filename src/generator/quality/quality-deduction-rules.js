@@ -1,6 +1,7 @@
 'use strict';
 
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { verifiedPrimaryReadingNotes } = require('./source-gap-diagnostics');
 const {
   candidateUrls,
   candidateCanonicalUrl
@@ -37,7 +38,8 @@ const {
   LINKED_EVIDENCE_HIGH_IMPACT_CLAIM,
   LINKED_EVIDENCE_LIMITATION_NOTE
 } = require('../../shared/common/quality-gate-policy');
-const { gerritTarget } = require('../reporter/gerrit-source-reader');
+const { gerritTarget, parseGerritDocumentHeader } = require('../reporter/gerrit-source-reader');
+const { neutralizeBoundGerritStatusFacts } = require('../reporter/primary-reading-provenance');
 const { text } = require('./quality-text');
 // claim 이슈 카테고리 매핑은 레지스트리 모듈로 분리했다(OCP). 여기서는 그대로 재노출한다.
 const { claimIssueCategory } = require('./claim-issue-category');
@@ -381,7 +383,7 @@ function labeledPrimaryDocuments(documents, sourceLabels, evidenceLabels) {
   return found;
 }
 
-function hasUnresolvedConfirmationClaim(section, candidate) {
+function hasUnresolvedConfirmationClaim(section, candidate, factCheck) {
   const documents = candidate?.article_source_reading?.status === 'read'
     ? ensureArray(candidate.article_source_reading.documents).filter(doc =>
       doc.url === candidate.url && doc.evidence_id && doc.text && doc.truncated === false)
@@ -396,7 +398,9 @@ function hasUnresolvedConfirmationClaim(section, candidate) {
     const sourceLabels = verificationNotes.filter(note => /^Source URL:\s*https?:\/\/\S+\s*$/i.test(note));
     const evidenceLabels = verificationNotes.filter(note => /^Evidence ID:\s*source-body:[a-zA-Z0-9_-]+\s*$/i.test(note));
     const labeledDocuments = labeledPrimaryDocuments(documents, sourceLabels, evidenceLabels);
-    const notes = verificationNotes.filter(note => {
+    const reviewedNotes = verifiedPrimaryReadingNotes(section, candidate, factCheck);
+    const notes = verificationNotes.filter((note, index) => {
+    if (reviewedNotes.has(index)) return false;
     const value = text(note);
     const urls = value.match(/https?:\/\/[^\s<>"')]+/g) || [];
     const evidenceIds = value.match(/source-body:[a-zA-Z0-9_-]+/g) || [];
@@ -412,17 +416,18 @@ function hasUnresolvedConfirmationClaim(section, candidate) {
   });
   // 조각마다 지운다. 마침표 없이 끝난 상태 구절 바로 다음 필드에 linked evidence 한계 노트가 오면,
   // 이어 붙인 글에서는 그 노트의 주어가 같은 문장으로 보여 정상 구절까지 차단된다.
-  const leaves = linkedEvidenceArticleFields({ ...section, source_verification_notes: notes }).flatMap(textLeaves).filter(Boolean);
+  const leaves = linkedEvidenceArticleFields({
+    ...section, source_verification_notes: notes, confirmed_facts: neutralizeBoundGerritStatusFacts(section, candidate)
+  }).flatMap(textLeaves).filter(Boolean);
   let pieces = leaves;
   // A primary change's fetched status is not the status of its linked bugs.
   // Recognize only metadata-backed renderings of that state; leave other
   // assertions (including neighbouring confirmations) visible to the existing
   // blocker.
   for (const document of documents) {
-    const match = document.text.match(/^Official Gerrit metadata \(UTC timestamps\):\s*\n(\{[\s\S]*?\n\})\s*\n\n(?:Complete revision patch|Revision commit message)/);
-    if (!match) continue;
-    let metadata;
-    try { metadata = JSON.parse(match[1]); } catch { continue; }
+    const header = parseGerritDocumentHeader(document.text);
+    if (!header) continue;
+    const { metadata } = header;
     const changeId = primaryGerritChangeId(candidate.url);
     if (!changeId || String(metadata.change_number) !== changeId || metadata.status !== 'MERGED' ||
       !metadata.project || !metadata.branch || !gerritSubmittedParts(metadata)) continue;
@@ -474,7 +479,7 @@ function linkedEvidenceDiagnostics(candidate = {}) {
   };
 }
 
-function addLinkedEvidenceQualityDeductions(state, section, candidate, location) {
+function addLinkedEvidenceQualityDeductions(state, section, candidate, location, factCheck) {
   const diagnostics = linkedEvidenceDiagnostics(candidate);
   if (!diagnostics.present) return;
 
@@ -499,7 +504,7 @@ function addLinkedEvidenceQualityDeductions(state, section, candidate, location)
   const explicitRuntimeEvidence = LINKED_EVIDENCE_RUNTIME_TERMS.test(evidenceText);
   const overclaimReasons = [];
 
-  if (diagnostics.hasUnresolvedEvidence && hasUnresolvedConfirmationClaim(section, candidate)) {
+  if (diagnostics.hasUnresolvedEvidence && hasUnresolvedConfirmationClaim(section, candidate, factCheck)) {
     overclaimReasons.push('Article describes unresolved linked evidence as confirmed detail.');
   }
   if (impactType === IMPACT_TYPES.BUILD_DEPENDENCY_FIX && runtimeClaim) {

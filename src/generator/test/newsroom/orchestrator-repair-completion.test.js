@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const { tempRoot } = require('../../../shared/test/helpers/fs');
+const { repairReporterCapsules } = require('../../publish/orchestrator-reporter-normalize');
 
 // 추출 전 main()의 attempt-loop 안 repair 패스 + completion 패스 블록을 입력→동작으로 고정한다.
 // 이 모듈의 책임은 orchestration(품질이 PASS가 아니면 repair를 돌리고, 부족하면 completion을
@@ -19,12 +20,13 @@ function passReport() {
 function makeStubs(state) {
   return {
     '../../publish/orchestrator-llm-instrumentation': (s) => ({
-      callLlmJson: async (stage) => {
+      callLlmJson: async (stage, _system, prompt) => {
         if (s.llmThrows) { throw new Error('repair LLM failed'); }
         // 특정 단계(repair/completion)에서만 throw시켜 한 패스의 실패 경로만 고립한다.
         if (s.throwOnStageIncludes && String(stage.label).includes(s.throwOnStageIncludes)) {
           throw new Error(`LLM failed at ${stage.label}`);
         }
+        s.prompts.set(stage.label, prompt);
         return { patches: [] };
       }
     }),
@@ -39,7 +41,10 @@ function makeStubs(state) {
     '../../publish/orchestrator-editor-validation': (s) => ({
       validateEditor: (editor) => editor,
       validateTargetedRepairResult: () => {},
-      applyRepairPatchesAndValidate: ({ editor }) => ({ ok: true, editor, violations: [] }),
+      applyRepairPatchesAndValidate: ({ editor, allowedSectionIndices }) => {
+        s.patchScopes.push(allowedSectionIndices);
+        return { ok: true, editor, violations: [] };
+      },
       publicArticleJudgeDeps: {}
     }),
     '../../publish/orchestrator-public-article-judge': () => ({
@@ -48,7 +53,8 @@ function makeStubs(state) {
     '../../publish/orchestrator-repair-plan': (s) => ({
       buildFullSectionRepairPlan: () => s.repairPlan,
       buildSectionRepairPlan: () => s.repairPlan,
-      sectionsMatchingRepairPlan: () => [],
+      sectionsMatchingRepairPlan: (sections, plan) => s.matchRepairTargets
+        ? sections.filter(section => plan.some(item => item.headline === section.headline)) : [],
       sectionsOutsideRepairPlan: (sections) => sections,
       // 기본은 completion 패스를 타지 않도록 false 고정(repair 경로만 보는 테스트).
       // completion 경로를 보는 테스트는 belowDemoteTarget(demote seed + target)로 진입한다.
@@ -58,6 +64,7 @@ function makeStubs(state) {
     '../../publish/orchestrator-reporter-normalize': () => ({
       isReserveCandidate: () => false,
       reviewReporterCapsules: () => [],
+      repairReporterCapsules,
       reserveReporterCapsules: () => [],
       reporterCandidateCapsules: () => []
     }),
@@ -125,6 +132,9 @@ function withStubbed(setup, run) {
     completionCandidates: setup.completionCandidates || [],
     tooFew: setup.tooFew || false,
     repairFailureCalls: [],
+    patchScopes: [],
+    prompts: new Map(),
+    matchRepairTargets: setup.matchRepairTargets || false,
     salvageCalls: 0,
     regateCalls: [],
     regateNotPass: setup.regateNotPass || false,
@@ -238,6 +248,63 @@ test('clean repair 경로: reviewableReturn=false로 editor/factCheck/qualityRep
     assert.ok(result.repairActions.some(a => a.includes('repair-section')));
     // 정상 경로에서는 reviewable repair-failure writer가 호출되지 않는다.
     assert.equal(state.repairFailureCalls.length, 0);
+  });
+});
+
+test('patch repair passes only the requested editor indices to the application boundary', async () => {
+  const draft = baseEditor();
+  draft.sections.push({
+    ...draft.sections[0],
+    headline: 'CameraX release B',
+    sources: [{ title: 'Source B', url: 'https://example.com/b' }]
+  });
+  const repairPlan = [{ action: 'repair-section', headline: 'CameraX release B' }];
+  await withStubbed({ repairPlan, salvage: null, matchRepairTargets: true }, async (runRepairAndCompletionPasses, state) => {
+    const newsroomDir = tempRoot('repair-completion-scope-');
+    const result = await runRepairAndCompletionPasses(baseArgs({ newsroomDir, root: newsroomDir, editor: draft }));
+    assert.equal(result.reviewableReturn, false);
+    assert.deepEqual(state.patchScopes, [[1]]);
+  });
+});
+
+test('patch prompt carries referenced hunk documents and scoped findings without unrelated article evidence', async () => {
+  const draft = baseEditor();
+  draft.sections[0].article_group_key = 'article:target-group';
+  draft.sections[0].claims = [{ source_urls: ['https://example.com/claim#linked'] }];
+  draft.sections[0].public_article.source_links = [{ url: 'https://example.com/cross#caption' }];
+  draft.sections.push({
+    headline: 'Preserved article', category: 'Android Camera',
+    sources: [{ title: 'Preserved source', url: 'https://example.com/unrelated' }]
+  });
+  const candidates = [
+    { url: 'https://example.com/a', article_group_key: 'article:target-group' },
+    { url: 'https://example.com/cross', articleUrl: 'https://example.com/cross#caption' },
+    { url: 'https://example.com/claim', article_url: 'https://example.com/claim#linked' },
+    { url: 'https://example.com/same-group', article_group_key: 'article:target-group' },
+    { url: 'https://example.com/unrelated', final_selected: true }
+  ];
+  const capsules = candidates.map((candidate, i) => ({ url: candidate.url,
+    article_source_reading: { documents: [{ text: `captured_hunk_${i}` }] } }));
+  const repairPlan = [{ action: 'repair-section', headline: draft.sections[0].headline,
+    sources: ['https://example.com/a'], article_quality_feedback: { reason: 'target_lacks_observable_signal' } }];
+  await withStubbed({ repairPlan, salvage: null, matchRepairTargets: true }, async (runRepairAndCompletionPasses, state) => {
+    const newsroomDir = tempRoot('repair-completion-context-');
+    await runRepairAndCompletionPasses(baseArgs({ newsroomDir, root: newsroomDir, editor: draft,
+      reporter: { candidates }, articleCapsuleReport: { shortlisted_capsules: capsules },
+      factCheck: { must_fix: [
+        { location: 'sections[0].public_article', problem: 'target_required_fix' },
+        { location: 'sections[1].public_article', problem: 'unrelated_fact_check' }
+      ] },
+      qualityReport: { status: 'NEEDS_FIX', deductions: [{ reason: 'unrelated_issue_deduction' }] }
+    }));
+    const prompt = state.prompts.get('editor repair attempt 1/1');
+    assert.match(prompt, /captured_hunk_0/);
+    assert.match(prompt, /captured_hunk_1/);
+    assert.match(prompt, /captured_hunk_2/);
+    assert.match(prompt, /captured_hunk_3/);
+    assert.match(prompt, /target_lacks_observable_signal/);
+    assert.match(prompt, /target_required_fix/);
+    assert.doesNotMatch(prompt, /captured_hunk_4|unrelated_fact_check|unrelated_issue_deduction|Preserved article/);
   });
 });
 
