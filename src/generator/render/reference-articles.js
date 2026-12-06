@@ -208,19 +208,22 @@ function buildReferenceArticlesForIssue(shortlistReport = {}, options = {}) {
   let pool = referenceArticleCandidatePool(shortlistReport);
   if (shortlistReport.issue_planning) {
     const { eventKey } = require('../select/issue-events');
-    const covered = new Set([...ensureArray(shortlistReport.selected_articles),
-      ...ensureArray(shortlistReport.demoted_candidates)].map(eventKey));
+    const demoted = new Set(ensureArray(shortlistReport.demoted_candidates).map(c => normalizeUrl(c.url || c.article_url)));
+    const keys = candidate => [eventKey(candidate), candidate.event_research?.event_id].filter(Boolean);
+    const covered = new Set(ensureArray(shortlistReport.selected_articles)
+      .filter(c => !demoted.has(normalizeUrl(c.url || c.article_url))).flatMap(keys));
     const seen = new Set();
     pool = byCoverageWeekThenBucketPriority(pool).filter(candidate => {
-      const identity = eventKey(candidate);
-      if (!identity || covered.has(identity) || seen.has(identity) ||
+      const identities = keys(candidate);
+      if (!identities.length || demoted.has(normalizeUrl(candidate.url || candidate.article_url)) ||
+          identities.some(key => covered.has(key) || seen.has(key)) ||
           (candidate.hasDatedEvidence ?? candidate.has_dated_evidence) !== true ||
-          candidate.sourceGapRisk === true || candidate.finalSelectionEligibility === 'exclude' ||
-          candidate.final_selection_eligibility === 'exclude' || candidate.freshness_window === 'not_yet_eligible' ||
+          candidate.sourceGapRisk === true || [candidate.finalSelectionEligibility, candidate.final_selection_eligibility]
+            .some(value => value != null && !['main', 'short'].includes(value)) || candidate.freshness_window === 'not_yet_eligible' ||
           isEvidenceUnchecked(candidate) || candidate.evidence_validation_status === 'blocked' ||
           (candidate.article_source_reading != null && candidate.article_source_reading.status !== 'read') ||
           !buildReferenceArticles([candidate]).length) return false;
-      seen.add(identity);
+      for (const key of identities) seen.add(key);
       return true;
     });
   }

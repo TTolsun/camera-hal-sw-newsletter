@@ -2,7 +2,7 @@
 
 const { normalizeUrl } = require('../../shared/common/selection-normalizers');
 
-const urlOf = item => normalizeUrl(item?.url || item?.article_url || '');
+const urlOf = item => normalizeUrl(item?.url || item?.article_url || item?.articleUrl || '');
 
 function eventKey(item) {
   const info = item.source_extraction?.compatibility;
@@ -47,26 +47,32 @@ function eventBrief(capsules) {
 function decisions(candidates, report, references = [], plans = []) {
   const ranked = new Map([...(report.excluded_candidates || []), ...(report.reference_context_candidates || []),
     ...(report.shortlisted_candidates || []), ...report.selected_articles].map(item => [urlOf(item), item]));
-  const mains = new Set(report.selected_articles.map(urlOf));
+  const dropped = new Set((report.demoted_candidates || []).map(urlOf));
+  const mains = new Set(report.selected_articles.map(urlOf).filter(url => !dropped.has(url)));
   const briefs = new Set(references.map(urlOf));
   const excluded = new Map((report.excluded_candidates || []).map(item => [urlOf(item), item.exclusion_reasons]));
-  const dropped = new Set((report.demoted_candidates || []).map(urlOf));
   const proposed = new Map(plans.map(plan => [urlOf(plan), plan]));
-  const seen = new Set();
+  const representatives = new Map();
+  candidates.forEach((item, index) => {
+    const url = urlOf(item);
+    const chosen = ranked.get(url);
+    const score = !chosen ? 0 : Number(item.title === chosen.title) + 2 * Number(item.source_id === chosen.source_id) +
+      4 * Number(!!item.source_candidate_hash && item.source_candidate_hash === chosen.source_candidate_hash);
+    if (!representatives.has(url) || score > representatives.get(url).score) representatives.set(url, { index, score });
+  });
   const rows = candidates.map((item, index) => {
     const url = urlOf(item);
     const plan = proposed.get(url);
-    const scored = ranked.get(url) || item;
+    const scored = representatives.get(url).index === index ? ranked.get(url) || item : item;
     const row = { input_index: index, url, event: eventKey(item), priority: scored.score_breakdown ? priority(scored) : null,
       score: scored.deterministic_score ?? null, source_id: item.source_id || '', event_id: scored.event_research?.event_id || null };
     const record = (state, reason, extra) => ({ ...row, state, reason, ...extra });
-    if (!url || seen.has(url)) return record('exclude', url ? 'duplicate_url' : 'invalid_url');
-    seen.add(url);
+    if (!url || representatives.get(url).index !== index) return record('exclude', url ? 'duplicate_url' : 'invalid_url');
+    if (dropped.has(url)) return record('hold', 'editor_demoted');
     if (mains.has(url)) return record('main', plan?.why_it_matters || 'selected_within_policy', {
       action: plan?.reader_takeaway || '', limitations: plan?.source_limitations || []
     });
     if (briefs.has(url)) return record('brief', 'dated_reference');
-    if (dropped.has(url)) return record('hold', 'editor_demoted');
     // A paired tag may be deduplicated, but cannot override a source or date exclusion.
     const reasons = excluded.get(url);
     if (excluded.has(url) && !(reasons?.length === 1 && reasons[0] === 'duplicate URL or near-duplicate title')) {
@@ -81,7 +87,7 @@ function decisions(candidates, report, references = [], plans = []) {
     if (excluded.has(url)) return record('exclude', excluded.get(url)?.join(', ') || 'selection_policy');
     return record('hold', plan ? 'capacity_or_policy' : 'not_planned');
   });
-  return { schema_version: 1, lead: urlOf(report.selected_articles[0]), rows };
+  return { schema_version: 1, lead: mains.values().next().value || '', rows };
 }
 
 module.exports = { eventKey, orderEvents, eventBrief, decisions };

@@ -29,12 +29,17 @@ test('planned references cannot recycle an unavailable, undated or already cover
     item('skipped', { article_source_reading: { status: 'skipped' } }),
     item('unchecked', { evidence_validation_status: 'not_checked' }),
     item('blocked-source', { evidence_validation_status: 'blocked' }),
+    item('watch', { finalSelectionEligibility: 'watchlist' }),
+    item('alias', { event_research: { event_id: 'same-release' } }),
     item('no-date', { hasDatedEvidence: false }), item('blocked', { finalSelectionEligibility: 'exclude' }),
     item('ok', { note: 'Unsupported editorial claim' })
   ] };
+  report.selected_articles[0].event_research = { event_id: 'same-release' };
   const refs = buildReferenceArticlesForIssue(report);
   assert.deepEqual(refs.map(ref => ref.url), ['https://example.org/ok']);
   assert.notEqual(refs[0].note, 'Unsupported editorial claim');
+  report.demoted_candidates = report.selected_articles;
+  assert.ok(buildReferenceArticlesForIssue(report).some(ref => ref.url.endsWith('/vts-20_r1')));
 });
 
 test('keeps only qualified buckets and shapes each item', () => {

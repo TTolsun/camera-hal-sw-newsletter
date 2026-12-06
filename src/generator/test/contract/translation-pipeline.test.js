@@ -258,6 +258,11 @@ test('CLI writes both matching English entries and parity passes without touchin
   assert.equal(selectTarget(root), null);
   assert.equal(selectTarget(root, { force: true }).key, key);
   const htmlPath = path.join(root, 'articles', weekly.en.html);
+  const originalHtml = fs.readFileSync(htmlPath, 'utf8');
+  const duplicateGroup = originalHtml.replace(/(<div class="source-list">[\s\S]*?<\/ul><\/div>)/, '$1$1');
+  fs.writeFileSync(htmlPath, duplicateGroup);
+  assert.match(validateTranslationParity(root).errors.join('\n'), /article or reference link mismatch/);
+  fs.writeFileSync(htmlPath, originalHtml);
   fs.appendFileSync(htmlPath, '<a href="https://example.com/injected">Extra source</a>');
   assert.match(validateTranslationParity(root).errors.join('\n'), /link mismatch/);
 });

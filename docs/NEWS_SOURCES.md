@@ -37,6 +37,7 @@ collector는 schema v5 후보 metadata를 기록해 reporter/editor 단계가 �
 - MediaStore Reference (`documentation-watch`, `reference_only`): https://developer.android.com/reference/android/provider/MediaStore
 - MediaCodec Reference (`documentation-watch`, `reference_only`): https://developer.android.com/reference/android/media/MediaCodec
 - AOSP Camera Documentation (`documentation-watch`, `reference_only`): https://source.android.com/docs/core/camera
+- Android CTS and VTS camera test tags (`release-note-watch`) — https://source.android.com/docs/compatibility/cts/downloads?hl=en
 - AOSP Release Source Drop - camera changes (`release-note-watch`): https://source.android.com/docs/setup/reference/build-numbers
 - AOSP Gerrit - camera changes under review (`rss-source`): https://android-review.googlesource.com/q/(project:platform/frameworks/base+AND+directory:camera2)+OR+((project:platform/frameworks/av+OR+project:platform/hardware/interfaces)+AND+directory:camera)+OR+project:platform/hardware/google/camera
 - AOSP What's New / Release Notes (`release-note-watch`, `reference_only`): https://source.android.com/docs/whatsnew

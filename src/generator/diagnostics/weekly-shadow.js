@@ -11,6 +11,17 @@ const { buildReferenceArticlesForIssue } = require('../render/reference-articles
 const { assessEvents } = require('./weekly-replay');
 const { geminiUsageBudget } = require('../../../config/newsroom-budget.json');
 
+function selectionFingerprint(options) {
+  const hash = createHash('sha256').update(JSON.stringify({
+    policy: require('../../shared/config/newsletter-policy.json'), window: options.selectionWindowPolicy, cap: options.cap
+  }));
+  for (const file of ['../select/newsroom-selection', '../select/issue-events', '../select/selection-candidate-scoring',
+    '../render/reference-articles', './weekly-replay', './weekly-shadow']) {
+    hash.update(fs.readFileSync(require.resolve(file), 'utf8').replace(/\r\n/g, '\n'));
+  }
+  return hash.digest('hex');
+}
+
 function compareSelection(date, bytes, options = {}, events) {
   const input = JSON.parse(bytes);
   if (!Array.isArray(input.candidates) || (input.date || input.newsletter_date) !== date) throw new Error('Invalid shadow date or candidates');
@@ -27,7 +38,7 @@ function compareSelection(date, bytes, options = {}, events) {
   const planned = select(true);
   return {
     version: 1, date, scope: 'selection_only', input_sha256: createHash('sha256').update(bytes).digest('hex'),
-    input_count: input.candidates.length, baseline, planned,
+    input_count: input.candidates.length, selection_sha256: selectionFingerprint(options), baseline, planned,
     added: planned.selected.filter(url => !baseline.selected.includes(url)),
     displaced: baseline.selected.filter(url => !planned.selected.includes(url)),
     usage: { model_calls: 0, external_requests: 0 }, reader_review: null
@@ -57,21 +68,32 @@ function readiness(reports) {
     return { ready_for_review: false, reasons: ['two_consecutive_weeks_required'] };
   }
   for (const run of reports) {
+    if (!/^[a-f0-9]{64}$/.test(run.selection_sha256 || '') || run.selection_sha256 !== reports[0].selection_sha256) {
+      reasons.add('inconsistent_selection_policy');
+    }
     if (!/^[a-f0-9]{64}$/.test(run.input_sha256 || '') || reports[0].input_sha256 === reports[1].input_sha256 ||
         !validSelection(run.baseline, run.input_count) || !validSelection(run.planned, run.input_count)) reasons.add('incomplete_selection');
     const a = run.baseline?.review, b = run.planned?.review;
     if (a?.reviewed !== true || b?.reviewed !== true || !Number.isInteger(a?.required) || a.required <= 0 || a.required !== b?.required ||
         !Array.isArray(a.missing) || !Array.isArray(b?.missing) ||
-        b.missing.length > a.missing?.length || b.forbidden?.length !== 0) reasons.add('editorial_review_required');
+        b.missing.some(id => !a.missing.includes(id)) || b.forbidden?.length !== 0 ||
+        !Array.isArray(a.events) || !Array.isArray(b.events) ||
+        a.events.filter(event => event.priority === 'required').length !== a.required ||
+        a.events.some(event => event.priority === 'required' && !b.events.some(other =>
+          other.id === event.id && other.priority === 'required' &&
+          (event.stage !== 'selected' || other.stage === 'selected')))) reasons.add('editorial_review_required');
     const audit = run.generation_review;
     if (!validUsage(audit?.baseline_usage) || !validUsage(audit?.planned_usage)) reasons.add('usage_review_required');
     if (!audit || audit.input_sha256 !== run.input_sha256 || audit.source_errors !== 0 ||
         audit.overclaims !== 0 || audit.gates_passed !== true || audit.budget_passed !== true ||
         !audit.artifact?.trim()) reasons.add('generation_review_required');
+    const readers = new Set();
     for (const role of ['engineer', 'lead']) {
       const reader = run.reader_review?.[role];
+      if (typeof reader?.reader_id === 'string' && reader.reader_id.trim()) readers.add(reader.reader_id.trim().toLowerCase());
       if (!reader?.answer?.trim() || !reader.passage?.trim() || reader.misunderstandings !== 0) reasons.add('reader_review_required');
     }
+    if (readers.size !== 2) reasons.add('reader_review_required');
   }
   if (!reports.some(run => run.reader_review?.changed_decision?.trim())) reasons.add('no_verified_improvement');
   return { ready_for_review: reasons.size === 0, reasons: [...reasons] };

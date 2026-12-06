@@ -489,12 +489,16 @@ function buildEligibleShortlist(rawCandidates, newsletterDate, cap = SHORTLIST_C
     }
     const duplicateIndex = eligible.findIndex(existing => candidatesAreDuplicate(existing, candidate) ||
       (options.issuePlanning && eventKey(candidate) && eventKey(existing) === eventKey(candidate) &&
-        existing.freshness_window === candidate.freshness_window));
+        (existing.freshness_window === candidate.freshness_window ||
+          (isMainSelectionWindow(existing) && isMainSelectionWindow(candidate)))));
     if (duplicateIndex >= 0) {
-      if (shouldPreferDuplicateCandidate(candidate, eligible[duplicateIndex])) {
+      const previous = eligible[duplicateIndex];
+      const pairedWindows = options.issuePlanning && eventKey(candidate).startsWith('compatibility:') &&
+        eventKey(previous) === eventKey(candidate) && previous.freshness_window !== candidate.freshness_window;
+      if (pairedWindows ? candidate.freshness_window === 'primary' : shouldPreferDuplicateCandidate(candidate, previous)) {
         excluded.push(appendSelectionWindowExclusion({
           ...eligible[duplicateIndex],
-          exclusion_reasons: [duplicatePreferenceReason(candidate, eligible[duplicateIndex])]
+          exclusion_reasons: [pairedWindows ? 'duplicate URL or near-duplicate title' : duplicatePreferenceReason(candidate, previous)]
         }));
         eligible[duplicateIndex] = candidate;
         continue;

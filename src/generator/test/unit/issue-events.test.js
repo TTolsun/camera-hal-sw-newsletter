@@ -25,7 +25,14 @@ test('paired tags have a terminal parent only if one is actually covered', () =>
   assert.equal(paired([duplicate, 'selection_window=not_yet_eligible']).state, 'exclude');
   assert.equal(paired(['source gap']).reason, 'source gap');
   assert.equal(decisions([a, b], report, [], [{ url: b.url, coverage_decision: 'exclude' }]).rows[1].state, 'exclude');
-  assert.ok(result.rows.every(row => row.reason));
+  assert.deepEqual(result.rows.map(row => row.reason), ['selected_within_policy', 'paired_test_release',
+    'dated_reference', 'not_planned', 'source gap']);
+  assert.equal(decisions([b], report).rows[0].state, 'hold');
+  const demoted = decisions([a, b], { ...report, demoted_candidates: [a] });
+  assert.equal(demoted.lead, '');
+  assert.deepEqual(demoted.rows.map(row => row.reason), ['editor_demoted', 'not_planned']);
+  const earlier = { ...a, source_id: 'other' };
+  assert.deepEqual(decisions([earlier, a], report).rows.map(row => row.state), ['exclude', 'main']);
   assert.ok(decisions(all, { selected_articles: [] }).rows.every(row => row.state === 'hold'));
 });
 

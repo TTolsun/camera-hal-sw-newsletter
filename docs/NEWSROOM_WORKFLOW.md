@@ -16,7 +16,8 @@
 
 - `generation_review`에 동일한 `input_sha256`, 검토 자료 경로 `artifact`, 출처 오류와 과장 건수 `source_errors`, `overclaims`, 품질과 예산 판정 `gates_passed`, `budget_passed`를 기록한다. 읽기 요청 수와 바이트, 모델 호출·토큰·비용·재시도·시간의 증감을 비교한 자료를 첨부한다.
 - `generation_review.baseline_usage`와 `generation_review.planned_usage`에는 각각 `requests`, `bytes`, `model_calls`, `tokens`, `cost_usd`, `retries`, `duration_ms`를 숫자로 기록한다.
-- `reader_review.engineer`와 `reader_review.lead`에 각각 첫 화면을 30초 읽고 독립적으로 답한 `answer`, 근거 위치 `passage`, 오해 건수 `misunderstandings`를 남긴다. 달라진 판단은 `reader_review.changed_decision`에 적는다.
+- `reader_review.engineer`와 `reader_review.lead`에 서로 다른 익명 식별자 `reader_id`, 첫 화면을 30초 읽고 독립적으로 답한 `answer`, 근거 위치 `passage`, 오해 건수 `misunderstandings`를 남긴다. 달라진 판단은 `reader_review.changed_decision`에 적는다.
+- 두 주의 입력 해시는 달라야 하고 선별 정책과 주요 모듈의 해시 `selection_sha256`는 같아야 한다. 기존 방식이 포착한 필수 사건을 새로 놓치거나 기존 주요 기사였던 필수 사건이 선정에서 빠지면 재검토한다.
 
 `npm.cmd run newsroom:shadow -- --evaluate 첫주.json 다음주.json`은 검토 기록이 부족하거나 안전·예산 기준을 넘으면 실패한다. 검토를 통과해도 자동 전환하지 않는다. 편집자가 근거를 확인하고 별도 PR에서 기본값을 변경한다. 오류가 생기면 발행을 중단하고 `NEWSROOM_ISSUE_PLANNING=false`로 기존 선별을 복구한 뒤 같은 후보로 검증을 다시 실행한다. 수집기나 원문 검사 자체의 결함은 해당 변경을 되돌리는 별도 PR로 복구한다.
 

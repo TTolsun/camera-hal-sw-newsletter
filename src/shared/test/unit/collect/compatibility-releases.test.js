@@ -13,6 +13,7 @@ test('the announcement keeps a late preview paragraph and distinguishes the prec
   const article = parseAndroidDeveloperArticle(page, url);
   assert.match(article.summary, /registerOnJank/);
   assert.doesNotMatch(article.summary, /QPR1/);
+  assert.match(parseAndroidDeveloperArticle(page.replace('(QPR1)', 'overview'), url).behavior_change, /registerOnJank/);
   const later = parseAndroidDeveloperArticle(page.replace('QPR1', 'QPR20')
     .replace('</p><div', '</p><p>qpr2 adds Camera2 changes.</p><div'), url);
   assert.equal(later.behavior_change, 'qpr2 adds Camera2 changes.');
@@ -35,7 +36,9 @@ test('only timestamped matching tags with a verified module can accompany a rele
   assert.equal(items.length, 2);
   assert.equal(items[0].source_extraction.compatibility.companion.tag, 'android-vts-20.3_r2');
   assert.equal(calls.length, 4);
-  assert.deepEqual(await compatibilityReleases({ ...args, text: 'CTS' }), []);
+  const diagnostics = [];
+  assert.deepEqual(await compatibilityReleases({ ...args, text: 'CTS', onDiagnostic: row => diagnostics.push(row) }), []);
+  assert.equal(diagnostics[0].reason, 'compatibility_versions_missing');
   assert.deepEqual(await compatibilityReleases({ ...args, now: new Date('2027-01-20') }), []);
   const single = await compatibilityReleases({ ...args, fetchClient: { fetchBounded: url =>
     url.includes('/cts/') ? fetchClient.fetchBounded(url) : { ok: false } } });
