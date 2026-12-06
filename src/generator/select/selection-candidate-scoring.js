@@ -192,7 +192,8 @@ function isForbiddenMainScope(candidate) {
 
 function hasAiValue(candidate) {
   const body = candidateBody(candidate);
-  return /AI|agent|LLM|Gemini|NPU|GPU|on-device|inference|model|Firebase AI|Copilot|Codex/i.test(body);
+  return /\b(?:AI|LLMs?|Gemini|NPU|GPU|inference|Copilot|Codex|AI agents?|machine learning|neural networks?)\b/i.test(
+    body.replace(/https?:\/\/\S+/gi, ' '));
 }
 
 function hasCameraPlatformValue(candidate) {
@@ -210,7 +211,7 @@ function hasCameraPlatformValue(candidate) {
 }
 
 function hasCppFallbackValue(candidate) {
-  return /C\+\+|cpp|LLVM|Clang|GCC|NDK|toolchain|sanitizer|AI coding|LLM agent|on-device AI|Android Studio|Android CLI|Google AI Studio|Gemini in Android Studio|native Android app/i.test(candidateBody(candidate));
+  return /\bC\+\+(?:\d+)?(?![A-Za-z_])|\b(?:cpp|LLVM|Clang|GCC|NDK|toolchain|sanitizer|AI coding|LLM agent|on-device AI|Android Studio|Android CLI|Google AI Studio|Gemini in Android Studio|native Android app)\b/i.test(candidateBody(candidate).replace(/https?:\/\/\S+/gi, ' '));
 }
 
 function hasPlatformSignalTerm(candidate) {
@@ -385,7 +386,10 @@ function linkedEvidenceAdjustment(candidate) {
   }
 
   const recommendedArticleType = text(impact.recommended_article_type);
-  const runtimeBonus = recommendedArticleType === 'main' &&
+  const summary = candidate.linked_evidence_summary;
+  const resolved = summary.by_fetch_status?.resolved;
+  const runtimeBonus = summary.has_resolved_evidence === true && Number.isInteger(resolved) &&
+    resolved > 0 && resolved <= summary.total_count && recommendedArticleType === 'main' &&
     (impact.hal_runtime_impact === true || impact.camera_pipeline_impact === true)
     ? LINKED_EVIDENCE_RUNTIME_BONUS
     : 0;

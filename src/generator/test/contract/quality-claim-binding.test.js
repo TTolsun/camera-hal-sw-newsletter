@@ -840,6 +840,17 @@ test('fetched primary Gerrit merge metadata never confirms unresolved linked evi
   const article = section({ url, what_changed: claim, evidence_summary: summary });
   const blocked = (a, c = candidate) => linkedDeductions(reportWithTargetSection(a, c), 'linked-evidence-overclaim').some(d => d.blocking);
   assert.equal(blocked(article), false);
+  const revision = 'a'.repeat(40);
+  const exact = { ...document, revision, text: document.text.replace(JSON.stringify(metadata, null, 2),
+    JSON.stringify({ ...metadata, revision }, null, 2)) };
+  const note = 'Primary source: Gerrit change 123 메타데이터 및 diff 확인 (status=MERGED, submitted 2026-01-02). 배포 라이브러리 및 제품 반영은 미확인.';
+  const checkNote = (value, doc = exact) => blocked({ ...article, source_verification_notes: [value] },
+    { ...candidate, article_source_reading: { status: 'read', documents: [doc] } });
+  assert.equal(checkNote(note), false);
+  assert.equal(checkNote(note, { ...exact, revision: 'b'.repeat(40) }), true);
+  assert.equal(checkNote(note, { ...exact, diff_omitted: true }), true);
+  for (const bad of [note.replace('123', '321'), note.replace('01-02', '01-03'), note + ' Bug 42 confirmed.',
+    note.replace('미확인', '확인')]) assert.equal(checkNote(bad), true);
   // diff를 생략한 큰 패치 문서도 같은 공식 메타데이터를 담으므로 1차 변경 상태로 인정한다.
   const diffOmitted = { ...document, diff_omitted: true,
     text: document.text.replace('Complete revision patch (commit message and diff):', 'Revision commit message (diff omitted):') };

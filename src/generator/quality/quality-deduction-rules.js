@@ -426,8 +426,19 @@ function hasUnresolvedConfirmationClaim(section, candidate) {
     const changeId = primaryGerritChangeId(candidate.url);
     if (!changeId || String(metadata.change_number) !== changeId || metadata.status !== 'MERGED' ||
       !metadata.project || !metadata.branch || !gerritSubmittedParts(metadata)) continue;
-    pieces = pieces.map((piece, index) =>
-      neutralizeGerritMergedState(piece, changeId, metadata, unterminatedLastSentence(leaves[index - 1])));
+    if (metadata.revision && metadata.revision !== document.revision) continue;
+    const complete = /^[0-9a-f]{40}$/.test(metadata.revision || '') &&
+      metadata.project === gerritTarget(candidate.url).project &&
+      documents.every(doc => !doc.diff_omitted && doc.revision === metadata.revision) &&
+      labeledPrimaryDocuments(documents, ['Source URL: ' + candidate.url],
+        documents.map(doc => 'Evidence ID: ' + doc.evidence_id)).length === documents.length;
+    pieces = pieces.map((piece, index) => {
+      const lead = unterminatedLastSentence(leaves[index - 1]);
+      const note = piece.match(/^Primary source: Gerrit change (\d+) 메타데이터 및 diff 확인 \(status=MERGED, submitted (\d{4}-\d{2}-\d{2})\)\.(?: 배포 라이브러리 및 제품 반영은 미확인\.)?$/);
+      if (complete && note && note[1] === changeId && note[2] === gerritSubmittedParts(metadata).date &&
+          !LINKED_EVIDENCE_SUBJECT.test(lead)) return piece.replace('status=MERGED', 'primary status');
+      return neutralizeGerritMergedState(piece, changeId, metadata, lead);
+    });
   }
   return LINKED_EVIDENCE_CONFIRMED_DETAIL_CLAIM.test(pieces.join(' '));
 }
