@@ -35,6 +35,18 @@ test('a proposed check needs source-scoped public conditions, signal and interpr
   assert.deepEqual(result.article_quality[0].source_review.reviewed_evidence_ids, ['body:1']);
 });
 
+test('only the rendered body can supply verification passages when both formats exist', () => {
+  for (const version of [1, 2]) {
+    const issue = structuredClone(editor);
+    Object.assign(issue.sections[0].public_article, { story_contract_version: version, body_paragraphs: ['Legacy check'] });
+    const [row] = sourceReviewInput(issue, capsules);
+    const hidden = version === 2 ? 'body_paragraphs' : 'body_markdown';
+    assert.ok(!Object.hasOwn(row.public_article, hidden));
+    assert.equal(row.public_passages.some(p => p.id.includes(hidden)), false);
+    assert.ok(row.public_passages.some(p => p.text === (version === 2 ? 'Generic advice' : 'Legacy check')));
+  }
+});
+
 test('source review isolates public prose from candidate summaries and internal claims', () => {
   const input = sourceReviewInput(editor, capsules);
   assert.equal(input.length, 1);

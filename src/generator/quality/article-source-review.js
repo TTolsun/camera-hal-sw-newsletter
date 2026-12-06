@@ -2,6 +2,8 @@ const { factCheckSchema } = require('../render/newsletter-schema');
 const { validateFactCheck } = require('../publish/fact-check-postprocess');
 const { publicInterpretationReviewPrompt } = require('../reporter/newsletter-prompts');
 const { technicalBriefingContractPrompt } = require('../reporter/technical-briefing-contract');
+const { storyContractMarkers } = require('../reporter/public-article-contract');
+const { usesBodyMarkdown } = require('../../shared/common/story-contract-version');
 
 const BRIEFING_CHECKS = ['scope_and_behavior', 'public_verification', 'release_limitations', 'effect_boundaries', 'diagnostic_attribution'];
 const briefingCheckSchema = {
@@ -64,6 +66,11 @@ function sourceReviewInput(editor, capsuleReport = {}) {
     });
     const unique = [...new Map(documents.map(d => [d.evidence_id, d])).values()];
     const publicArticle = publicProseForReview(section.public_article);
+    // A stale alternate body must not substantiate checks absent from the rendered article.
+    if (Object.hasOwn(publicArticle, 'body_markdown') && Object.hasOwn(publicArticle, 'body_paragraphs')) {
+      const markdown = usesBodyMarkdown(storyContractMarkers(editor, section).version);
+      delete publicArticle[markdown ? 'body_paragraphs' : 'body_markdown'];
+    }
     const publicPassages = ['headline', 'lead', 'body_markdown', 'body_paragraphs', 'camera_hal_takeaway'].flatMap(field => {
       const value = publicArticle[field];
       const paragraphs = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/\n\s*\n/) : [];
