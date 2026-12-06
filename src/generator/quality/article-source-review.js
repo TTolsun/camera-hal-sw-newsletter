@@ -10,13 +10,17 @@ const briefingCheckSchema = {
     evidence_passage_ids: { type: 'ARRAY', items: { type: 'STRING' }, description: 'IDs of the supplied public_passages that support this criterion. Select separate passages for separate conditions; never invent IDs or copy/concatenate their text.' }, reason: { type: 'STRING' } },
   required: ['applicable', 'satisfied', 'evidence_passage_ids', 'reason']
 };
+const verificationFields = ['condition_passage', 'signal_passage', 'interpretation_passage'];
 const sourceReviewVerdictSchema = {
   ...factCheckSchema.properties.article_quality.items,
   properties: {
     ...factCheckSchema.properties.article_quality.items.properties,
     briefing_checks: { type: 'OBJECT', properties: {
       scope_and_behavior: { ...briefingCheckSchema, description: 'Does public prose explain affected scope and before/after behavior?' },
-      public_verification: { ...briefingCheckSchema, description: 'Does public prose describe a proposed check with BOTH trigger/input conditions AND an observable result? Internal checkpoints alone do not satisfy this.' },
+      public_verification: { ...briefingCheckSchema,
+        properties: { ...briefingCheckSchema.properties, ...Object.fromEntries(verificationFields.map(field => [field, { type: 'STRING' }])) },
+        required: [...briefingCheckSchema.required, ...verificationFields],
+        description: 'Identify the trigger, observable signal and what a result means for the next decision. Give one supplied public passage ID per field. A short paragraph may support multiple fields. Use empty strings when absent or inapplicable. Internal notes and headings are insufficient.' },
       diagnostic_attribution: { ...briefingCheckSchema, description: 'For articles proposing field diagnostics, cite the public passages and distinguish observations reported by the source, assertions a test checks, and conditional checks the reader could perform. Reject a hypothesis presented as a cause, an assertion presented as a measured result, or an instruction implying an unsupported outcome. Identify the exact passage and the smallest correction. A heading alone is not evidence. If there is no field proposal, explain why this criterion does not apply.' },
       release_limitations: { ...briefingCheckSchema, description: 'Does public prose distinguish source/merge state from unverified library release and product inclusion? A merge date alone does NOT satisfy this requirement.' },
       effect_boundaries: { ...briefingCheckSchema,
@@ -124,6 +128,14 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request) {
         verdict.publishable = false;
         continue;
       }
+      if (key === 'public_verification' && check.applicable && check.satisfied) {
+        const missing = verificationFields.filter(field => !usesPassages || !passageIds.includes(check[field]) ||
+          !row.public_passages.some(p => p.id === check[field] && !p.id.includes(':headline:') && !/^\s*#/.test(p.text)));
+        if (missing.length) {
+          verdict.source_review.material_omissions.push('public_verification: supply the missing public evidence for ' + missing.join(', '));
+          verdict.publishable = false;
+        }
+      }
       if ((!check.applicable && !check.reason.trim()) ||
         (check.applicable && (!check.satisfied || !validEvidence))) {
         const reason = check.applicable && check.satisfied &&
@@ -139,6 +151,7 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request) {
     }
     // Retain the dimension-level evidence with the review artifact.
     verdict.source_review.briefing_checks = verdict.briefing_checks;
+    verdict.source_review.reviewed_evidence_ids = row.source_documents.map(doc => doc.evidence_id);
   }
   const reviewed = validateFactCheck({ article_quality: verdicts }).article_quality;
   const merged = (factCheck.article_quality || []).map(previous => {

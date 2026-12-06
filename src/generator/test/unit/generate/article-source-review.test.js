@@ -8,11 +8,32 @@ const editor = { sections: [{ sources: [{ url: 'https://example.com/a' }],
   public_article: { headline: 'Change', body_markdown: 'Generic advice' }, claims: ['internal claims'] }] };
 const capsules = { selected_capsules: [{ url: 'https://example.com/a', what_changed: 'Repeated summary',
   article_source_reading: { documents: [{ evidence_id: 'body:1', url: 'https://example.com/a', text: 'Actual conditions' }] } }] };
-const verdict = (publishable = true, omissions = []) => ({ section_index: 0, publishable, reason: 'Reviewed',
+const verdict = (publishable = true, omissions = [], index = 0) => ({ section_index: index, publishable, reason: 'Reviewed',
   briefing_checks: Object.fromEntries(BRIEFING_CHECKS.map(key => [key,
-    { applicable: true, satisfied: true, evidence: 'Generic advice', reason: 'Synthetic review decision' }])),
+    { applicable: true, satisfied: true, evidence: 'Generic advice', reason: 'Synthetic review decision',
+      ...(key === 'public_verification' ? { evidence_passage_ids: [index + ':body_markdown:0'],
+        condition_passage: index + ':body_markdown:0', signal_passage: index + ':body_markdown:0', interpretation_passage: index + ':body_markdown:0' } : {}) }])),
   source_review: { core_change: 'Actual conditions', article_explanation: 'Generic advice',
     material_omissions: omissions, unaddressed_source_conflicts: [] } });
+
+test('a proposed check needs source-scoped public conditions, signal and interpretation even after repair', async () => {
+  const issue = structuredClone(editor);
+  issue.sections[0].public_article.lead = 'Generic advice';
+  issue.sections[0].public_article.body_markdown = 'With the torch on, compare AE in both requests. A mismatch warrants checking request order.\n\n### Diagnosis';
+  for (const field of ['condition_passage', 'signal_passage', 'interpretation_passage']) {
+    for (const id of ['', '1:body_markdown:0', '0:body_markdown:1']) {
+      const review = verdict();
+      review.briefing_checks.public_verification[field] = id;
+      review.briefing_checks.public_verification.evidence_passage_ids.push(id);
+      const result = await reviewArticleSources(issue, capsules, { article_quality: [verdict()] }, async () => ({ article_quality: [review] }));
+      assert.equal(result.article_quality[0].publishable, false);
+      assert.match(result.article_quality[0].reason, new RegExp(field));
+    }
+  }
+  const result = await reviewArticleSources(issue, capsules, { article_quality: [verdict()] }, async () => ({ article_quality: [verdict()] }));
+  assert.equal(result.article_quality[0].publishable, true);
+  assert.deepEqual(result.article_quality[0].source_review.reviewed_evidence_ids, ['body:1']);
+});
 
 test('source review isolates public prose from candidate summaries and internal claims', () => {
   const input = sourceReviewInput(editor, capsules);
@@ -164,7 +185,7 @@ test('each review request contains only its own article and rejects swapped verd
     assert.equal(rows.length, 1);
     assert.equal(rows[0].section_index, count);
     assert.equal(rows[0].source_documents.length, 1);
-    return { article_quality: [{ ...verdict(), section_index: count++ }] };
+    return { article_quality: [verdict(true, [], count++)] };
   });
   assert.equal(count, 2);
   assert.ok(result.article_quality.every(v => v.publishable));
