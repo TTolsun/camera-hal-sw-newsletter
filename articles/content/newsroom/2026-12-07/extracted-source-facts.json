@@ -1,0 +1,556 @@
+{
+  "sources": [
+    {
+      "id": "1d9ac5b64dabb040",
+      "url": "https://android.googlesource.com/platform/hardware/google/camera/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/google/camera",
+      "published_at": "2026-12-05",
+      "source_type": "release_note_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "AOSP source release android-17.0.0_r2 (security patch level 2026-12-05) carries 9, counted across the full android-17.0.0_r1..android-17.0.0_r2 range commit(s) touching camera paths in platform/hardware/google/camera. Commit subjects: Revert^2 \"Decouple frame number from request_stream_buffers\"; Revert \"Decouple frame number from request_stream_buffers\"; Use a smart pointer in external_capture_session_entries; GCH: use dependency injection; Remove capture session dlopen code; Decouple frame numb",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log - android-17.0.0_r1..android-17.0.0_r2 - platform/hardware/google/camera - Git at Google</title>\n\n  <link rel=\"icon\" href=\"/+static/favicon.ico\" sizes=\"any\">\n  <link rel=\"icon\" type=\"image/svg+xml\" href=\"/+static/favicon.svg\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/+static/favicon-32x32.png\">\n  <link rel=\"icon\" type=\"image/png\" siz",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 1,
+      "android_hal_relevance": 1,
+      "ai_relevance": 0,
+      "technical_depth": 0.968,
+      "warnings": []
+    },
+    {
+      "id": "abfde0f002b1cb19",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4468985",
+      "title": "Wire ColorSpaceResolver into surface resolution - platform/frameworks/support",
+      "published_at": "2026-12-02",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4468985 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I66252e5dd2d3d565f5a8da1b80d6a84e1ea18f97; current revision 68079f9e0ca3. Reviewed: Code-Review carries an approving or recommending vote. It changes 8 file(s) +405/-3, of which 8 are camera paths: platform/frameworks/support/camera/camera-camera2/src/main/java/androidx/camera/camera2/adapter/CameraSurfaceAdapter.kt, platform/frameworks/support/camera/camera-camera2/src/test/ja",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"V_Nzc2rqqIoPRNSi2288rw\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 1,
+      "android_hal_relevance": 1,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.968,
+      "warnings": []
+    },
+    {
+      "id": "6b443e354d1886d4",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478358",
+      "title": "Match metering stream aspect ratio to HDR video - platform/frameworks/support",
+      "published_at": "2026-12-02",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4478358 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I56bf1c2ff6cd0889046bc2949b5abde009602b6e; current revision 4d2a3928e889. Reviewed: Code-Review carries an approving or recommending vote. It changes 6 file(s) +280/-41, of which 6 are camera paths: platform/frameworks/support/camera/camera-camera2/src/test/java/androidx/camera/camera2/impl/MeteringRepeatingTest.kt, platform/frameworks/support/camera/camera-core/src/main/java/a",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"xW3Xw04x3j_OEfwbyYdCHQ\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 1,
+      "android_hal_relevance": 1,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.968,
+      "warnings": []
+    },
+    {
+      "id": "e535a22f2fbb9a22",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+      "title": "Evict buffered frames when ImageReaderImageSource is over capacity - platform/frameworks/support",
+      "published_at": "2026-12-02",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4481959 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I3a5acc4b5e15b5da11ad98d733b1a7815ea20f24; current revision 10264049d13a. Reviewed: Code-Review carries an approving or recommending vote. It changes 8 file(s) +304/-14, of which 8 are camera paths: platform/frameworks/support/camera/camera-camera2-pipe/src/main/java/androidx/camera/camera2/pipe/media/ImageReaderImageSource.kt, platform/frameworks/support/camera/camera-camera2-",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"o8gcmTOAVNQeEyaiX5XyIg\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 1,
+      "android_hal_relevance": 1,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.968,
+      "warnings": []
+    },
+    {
+      "id": "f1ee63dd40cfa2ce",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609",
+      "title": "Fix ImageCapture using outdated flash settings - platform/frameworks/support",
+      "published_at": "2026-12-04",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4456609 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-04). Change-Id I52480fb1af6110120e64b8c6d69a744f1d0ff3cb; current revision d7092ed4c9eb. Reviewed: Code-Review carries an approving or recommending vote. It changes 10 file(s) +756/-68, of which 10 are camera paths: platform/frameworks/support/camera/camera-camera2/src/main/java/androidx/camera/camera2/impl/UseCaseCameraRequestControl.kt, platform/frameworks/support/camera/camera-camera2/src/",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"EAfZMI2kMDBleq01psLedw\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.96,
+      "android_hal_relevance": 0.96,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.952,
+      "warnings": []
+    },
+    {
+      "id": "fb960c89c8121e3c",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "title": "Apply HDR repeating request workaround to Samsung - platform/frameworks/support",
+      "published_at": "2026-12-02",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4478356 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I5f0142d579f2c2992fbd8f71a6a89e3ad724a1c2; current revision c938f9d71669. Reviewed: Code-Review carries an approving or recommending vote. It changes 11 file(s) +872/-131, of which 11 are camera paths: platform/frameworks/support/camera/camera-core/src/main/java/androidx/camera/core/internal/compat/quirk/DeviceQuirksLoader.java, platform/frameworks/support/camera/camera-core/sr",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"NQyQ2vN2HM3hcggnEDrAgw\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.96,
+      "android_hal_relevance": 0.96,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.952,
+      "warnings": []
+    },
+    {
+      "id": "18b07405d3abf358",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4483135",
+      "title": "Scope StreamSharing effect targets to its children - platform/frameworks/support",
+      "published_at": "2026-12-03",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4483135 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-03). Change-Id I890aa6d44baedb41f66a2b9ddc062997f7dbae65; current revision 312834cc52e9. Reviewed: Code-Review carries an approving or recommending vote. It changes 3 file(s) +300/-10, of which 3 are camera paths: platform/frameworks/support/camera/camera-core/src/test/java/androidx/camera/core/internal/CameraUseCaseAdapterTest.kt, platform/frameworks/support/camera/camera-core/src/test/java/",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"f67xEPUixjC-sBhu5M54xQ\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.9,
+      "android_hal_relevance": 0.9,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.927,
+      "warnings": []
+    },
+    {
+      "id": "9ccbefd2efc17dbb",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730",
+      "title": "Add CameraInfo.getSupportedColorSpaces in camera2 - platform/frameworks/support",
+      "published_at": "2026-12-02",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4456730 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I91e6a9929866c5ea834d34f41af3b43316d88cee; current revision a3626733b9b5. Reviewed: Code-Review carries an approving or recommending vote. It changes 7 file(s) +457/-0, of which 7 are camera paths: platform/frameworks/support/camera/camera-camera2/src/test/java/androidx/camera/camera2/adapter/PhysicalCameraInfoAdapterTest.kt, platform/frameworks/support/camera/camera-camera2/sr",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"rOPVBWllJ6fIPDC7swFmIA\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.9,
+      "android_hal_relevance": 0.9,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.927,
+      "warnings": []
+    },
+    {
+      "id": "485d4ebe7567b49a",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/frameworks/av",
+      "published_at": "2026-12-05",
+      "source_type": "release_note_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "AOSP source release android-17.0.0_r2 (security patch level 2026-12-05) carries at least 60, counted within the 600 newest commits of the android-17.0.0_r1..android-17.0.0_r2 range commit(s) touching camera paths in platform/frameworks/av. Commit subjects: Fix resource cost arbitration for shared camera; Add team info to cameraservice_test; Flag: Add flag for populating CCT results for AUTO AWB mode; CameraProviderManager: Do not remove all devices on USB detach; [virtualcamera] Flush render thr",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log - android-17.0.0_r1..android-17.0.0_r2 - platform/frameworks/av - Git at Google</title>\n\n  <link rel=\"icon\" href=\"/+static/favicon.ico\" sizes=\"any\">\n  <link rel=\"icon\" type=\"image/svg+xml\" href=\"/+static/favicon.svg\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/+static/favicon-32x32.png\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"16x16",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 1,
+      "android_hal_relevance": 1,
+      "ai_relevance": 0,
+      "technical_depth": 0.922,
+      "warnings": []
+    },
+    {
+      "id": "672f53b506c60139",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556",
+      "title": "Fix FrameGraphSessionImpl close and GraphLoop abort state - platform/frameworks/support",
+      "published_at": "2026-12-03",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4473556 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-03). Change-Id I3fa20f3b7a018e4509b5eca8017d685b66161b30; current revision 6fb1270b9d4b. Reviewed: Code-Review carries an approving or recommending vote. It changes 10 file(s) +699/-27, of which 10 are camera paths: platform/frameworks/support/camera/camera-camera2-pipe/src/main/java/androidx/camera/camera2/pipe/framegraph/FrameGraphSessionImpl.kt, platform/frameworks/support/camera/camera-ca",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"kkMOM0m8GXjAAKn32f04Sg\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.84,
+      "android_hal_relevance": 0.84,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.903,
+      "warnings": []
+    },
+    {
+      "id": "389cc0a749583b0f",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
+      "title": "CameraX Release Notes - CameraX 1.7.0",
+      "published_at": "November 18, 2026",
+      "source_type": "release_note_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Camera2Interop V2 (Stable, No Opt-In Required) : Redesigned in and , providing common wrappers ( ImageWrapper , ImagePlane with non-nullable ByteBuffer buffer , CameraCharacteristicsWrapper , CaptureRequestWrapper , CaptureResultWrapper ) and test fakes ( FakeImage , FakeCameraCharacteristics , etc.). ImageProxy and ImageProxy.PlaneProxy now implement ImageWrapper and ImagePlane .",
+          "evidence_text": "<!doctype html>\n<html \n      lang=\"th-x-mtfrom-en\"\n      dir=\"ltr\">\n  <head>\n    <meta name=\"google-signin-client-id\" content=\"721724668570-nbkv1cfusk7kk4eni4pjvepaus73b13t.apps.googleusercontent.com\"><meta name=\"google-signin-scope\"\n          content=\"profile email https://www.googleapis.com/auth/developerprofiles https://www.googleapis.com/auth/developerprofiles.award https://www.googleapis.com/auth/devprofiles.full_control.firstparty\"><meta property=\"og:site_name\" content=\"Android Developers\"",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 1,
+      "android_hal_relevance": 1,
+      "ai_relevance": 0,
+      "technical_depth": 0.893,
+      "warnings": []
+    },
+    {
+      "id": "31d2a6b331286488",
+      "url": "https://lore.kernel.org/linux-media/20261204-xiaomi-tissot-lkml-v6-v6-0-385bf76f42d5@gmail.com/",
+      "title": "[PATCH v6 0/3] arm64: dts: qcom: msm8953: enable CAMSS and front camera on Xiaomi Mi A1",
+      "published_at": "2026-12-04T13:50:16Z",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "This series enables the Camera Subsystem (CAMSS) on the Qualcomm MSM8953 SoC and wires up the Samsung S5K5E8 front-facing camera sensor on the Xiaomi Mi A1 (tissot). Patch 1 fixes the 100 MHz clock source configuration for csi_phytimer_clk_src in gcc-msm8953 so that gcc_camss_csi0phytimer_clk can be properly enabled. Patch 2 adds the CAMSS node and MCLK0/1/2 pinctrl states to the base MSM8953 SoC Devicetree. Patch 3 enables CAMSS, CCI, CSIPHY2, and the Samsung S5K5E8 front sensor on the Xiaomi M",
+          "evidence_text": "<html><head><title>[PATCH v6 0/3] arm64: dts: qcom: msm8953: enable CAMSS and front camera on Xiaomi Mi A1 - Hikmah Gumelar</title><link\nrel=alternate\ntitle=\"Atom feed\"\nhref=\"../new.atom\"\ntype=\"application/atom+xml\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>*{overflow-wrap:anywhere;font-size:100%;font-family:monospace}</style><link\ntype=text/css\nrel=stylesheet\nmedia=screen,print\nhref=../216light.css?6acd7480 /><link\ntype=text/css\nrel=stylesheet\nmedia=\"screen and",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.99,
+      "android_hal_relevance": 0.99,
+      "ai_relevance": 0,
+      "technical_depth": 0.881,
+      "warnings": []
+    },
+    {
+      "id": "6284b285cb7be80c",
+      "url": "https://lore.kernel.org/linux-media/20261201090934.2921462-3-vunny.sodhi@intel.com/",
+      "title": "[PATCH v3 2/2] media: i2c: add isx031 sensor driver",
+      "published_at": "2026-12-01T11:04:26Z",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "From: \"Yew, Chang Ching\" <chang.ching.yew@intel.com> Add a V4L2 sub-device driver for the Sony ISX031 YUV422 image sensor. The sensor is controlled over I2C with the CCI helpers and outputs MIPI CSI-2. Supported modes: - 1920x1536 at 30 fps - 1920x1080 at 30 fps - 1280x720 at 30 fps The frame rate is selected according to the configured CSI-2 lane count. The driver supports runtime PM, auto/manual exposure controls and an optional external frame-sync input (fsin GPIO). The driver is ACPI-only: i",
+          "evidence_text": "<html><head><title>[PATCH v3 2/2] media: i2c: add isx031 sensor driver - vunny.sodhi</title><link\nrel=alternate\ntitle=\"Atom feed\"\nhref=\"../new.atom\"\ntype=\"application/atom+xml\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>*{overflow-wrap:anywhere;font-size:100%;font-family:monospace}</style><link\ntype=text/css\nrel=stylesheet\nmedia=screen,print\nhref=../216light.css?6acd7480 /><link\ntype=text/css\nrel=stylesheet\nmedia=\"screen and (prefers-color-scheme:dark)\"\nhref=../2",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.81,
+      "android_hal_relevance": 0.81,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.854,
+      "warnings": []
+    },
+    {
+      "id": "156723db9cd0841f",
+      "url": "https://lore.kernel.org/linux-media/20261203-hawi-camss-v6-0-6a30cc09a064@oss.qualcomm.com/",
+      "title": "[PATCH v6 0/3] Add CAMSS support for Qualcomm Hawi and Maili",
+      "published_at": "2026-12-03T08:17:50Z",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Hawi and Maili are recently announced Qualcomm Snapdragon SoCs [1]. This series adds Camera Subsystem (CAMSS) support for the Qualcomm Hawi and Maili SoC's. [1] https://www.qualcomm.com/smartphones/products/8-series/snapdragon-8-elite-gen-6-mobile-platform This is the CAMSS/media part split from the previous combined v4 series. The I2C CCI and CSI-2 PHY patches were posted separately as v5 because they do not depend on the Kaanapali/KNP CAMSS media patches. This series carries the CAMSS/media pa",
+          "evidence_text": "<html><head><title>[PATCH v6 0/3] Add CAMSS support for Qualcomm Hawi and Maili - Nihal Kumar Gupta</title><link\nrel=alternate\ntitle=\"Atom feed\"\nhref=\"../new.atom\"\ntype=\"application/atom+xml\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>*{overflow-wrap:anywhere;font-size:100%;font-family:monospace}</style><link\ntype=text/css\nrel=stylesheet\nmedia=screen,print\nhref=../216light.css?6acd7480 /><link\ntype=text/css\nrel=stylesheet\nmedia=\"screen and (prefers-color-scheme:d",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.81,
+      "android_hal_relevance": 0.81,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.809,
+      "warnings": []
+    },
+    {
+      "id": "b1330586fecb63f3",
+      "url": "https://android.googlesource.com/platform/hardware/interfaces/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/interfaces",
+      "published_at": "2026-12-05",
+      "source_type": "release_note_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "AOSP source release android-17.0.0_r2 (security patch level 2026-12-05) carries at least 1, counted within the 600 newest commits of the android-17.0.0_r1..android-17.0.0_r2 range commit(s) touching camera paths in platform/hardware/interfaces. Commit subjects: Fix missing include in SimpleThread.h. Security patch level per the AOSP build-numbers table (https://source.android.com/docs/setup/reference/build-numbers?hl=en).",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Log - android-17.0.0_r1..android-17.0.0_r2 - platform/hardware/interfaces - Git at Google</title>\n\n  <link rel=\"icon\" href=\"/+static/favicon.ico\" sizes=\"any\">\n  <link rel=\"icon\" type=\"image/svg+xml\" href=\"/+static/favicon.svg\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/+static/favicon-32x32.png\">\n  <link rel=\"icon\" type=\"image/png\" sizes=",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.71,
+      "android_hal_relevance": 0.71,
+      "ai_relevance": 0,
+      "technical_depth": 0.806,
+      "warnings": []
+    },
+    {
+      "id": "8d1da7cede82889e",
+      "url": "https://patchwork.libcamera.org/patch/29132/",
+      "title": "[v2,1/4] libcamera: v4l2_videodevice: streamOff(): Handle device disconnection",
+      "published_at": "2026-12-02",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Patch under review on the project patch tracker (submitted by Barnabás Pőcze); state new, a proposed change not yet landed.",
+          "evidence_text": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n <head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/>\n  <title>[v2,1/4] libcamera: v4l2_videodevice: streamOff(): Handle device disconnection - Patchwork</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/bootstrap.min.1999ae14de69.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/selectize.bootstrap3.5d3fb8271165.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/s",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.69,
+      "android_hal_relevance": 0.69,
+      "ai_relevance": 0,
+      "technical_depth": 0.806,
+      "warnings": []
+    },
+    {
+      "id": "e4f79cf648893c5d",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408215",
+      "title": "Add testHeicFallbackAvailable to HeifWriterTest - platform/frameworks/support",
+      "published_at": "2026-11-09",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4408215 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-11-09). Change-Id Idc1ce23df285644ced9c3e1e79f84e7f96b266e5; current revision 0fddf920dab7. Reviewed: Code-Review carries an approving or recommending vote. It changes 1 file(s) +46/-0, of which 1 are camera paths: platform/frameworks/support/heifwriter/heifwriter/src/androidTest/java/androidx/heifwriter/HeifWriterTest.java.",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"wuoJvvFeJ2BM9xxbkuKUJQ\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.83,
+      "android_hal_relevance": 0.83,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.804,
+      "warnings": []
+    },
+    {
+      "id": "6b5566e5d1d17cb0",
+      "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8643810",
+      "title": "camera: Lazily initialize root_gpu_resources_ when opening a camera device - chromiumos/platform2",
+      "published_at": "2026-11-04",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 8643810 on chromiumos/platform2 (branch main) is merged (submitted 2026-11-04). Change-Id I920a73b5895f71dfc794589916575b1c3b1ed39e; current revision 46ea709e043d. Reviewed: Code-Review carries an approving or recommending vote. It changes 3 file(s) +27/-19, of which 3 are camera paths: chromiumos/platform2/camera/hal_adapter/camera_hal_adapter.cc, chromiumos/platform2/camera/gpu/gpu_resources.h, chromiumos/platform2/camera/hal_adapter/camera_hal_adapter.h.",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"2zNShqh5AHhUoaBMFRrH_Q\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.68,
+      "android_hal_relevance": 0.68,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.789,
+      "warnings": []
+    },
+    {
+      "id": "c4b014b5d03ffd3c",
+      "url": "https://source.android.com/docs/compatibility/cts/camera-its",
+      "title": "Camera ITS overview | Android Open Source Project",
+      "published_at": "",
+      "source_type": "source_change_event",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "last_updated_changed: Date signal changed with normalized content hash changed.",
+          "evidence_text": "<!doctype html>\n<html \n      lang=\"he-x-mtfrom-en\"\n      dir=\"rtl\">\n  <head>\n    <meta name=\"google-signin-client-id\" content=\"721724668570-nbkv1cfusk7kk4eni4pjvepaus73b13t.apps.googleusercontent.com\"><meta name=\"google-signin-scope\"\n          content=\"profile email https://www.googleapis.com/auth/developerprofiles https://www.googleapis.com/auth/developerprofiles.award https://www.googleapis.com/auth/devprofiles.full_control.firstparty\"><meta property=\"og:site_name\" content=\"Android Open Source",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.85,
+      "android_hal_relevance": 0.85,
+      "ai_relevance": 0,
+      "technical_depth": 0.788,
+      "warnings": []
+    },
+    {
+      "id": "3e21008a515a2094",
+      "url": "https://lore.kernel.org/linux-media/20261204132832.130979-1-bhavin.sharma@siliconsignals.io/",
+      "title": "[PATCH v2 0/2] media: i2c: Add os05e10 camera sensor driver",
+      "published_at": "2026-12-04T13:28:57Z",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "The following features are supported: - Manual exposure an gain control support. - vblank control support. - mode support 2592 x 1944 @ 60 fps, SBGGR10 The driver is tested on mainline branch v7.3.0-rc6 on IMX8MP Verdin Toradex. root@verdin-imx8mp-15445880:~# v4l2-compliance -d /dev/v4l-subdev3 v4l2-compliance 1.26.1-5142, 64 bits, 64-bit time_t v4l2-compliance SHA: 4aee01a02792 2023-12-12 21:40:38 Compliance test for device /dev/v4l-subdev3: Driver Info: Driver version : 7.3.0 Capabilities : 0x",
+          "evidence_text": "<html><head><title>[PATCH v2 0/2] media: i2c: Add os05e10 camera sensor driver - Bhavin Sharma</title><link\nrel=alternate\ntitle=\"Atom feed\"\nhref=\"../new.atom\"\ntype=\"application/atom+xml\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>*{overflow-wrap:anywhere;font-size:100%;font-family:monospace}</style><link\ntype=text/css\nrel=stylesheet\nmedia=screen,print\nhref=../216light.css?6acd7480 /><link\ntype=text/css\nrel=stylesheet\nmedia=\"screen and (prefers-color-scheme:dark)\"",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.63,
+      "android_hal_relevance": 0.63,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.782,
+      "warnings": []
+    },
+    {
+      "id": "71bf0948e9b9bb26",
+      "url": "https://patchwork.libcamera.org/patch/29165/",
+      "title": "[v4,1/2] libcamera: sensor: camera_sensor_properties: Add Samsung S5K5E8",
+      "published_at": "2026-12-04",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Patch under review on the project patch tracker (submitted by Tuan-Kiet Huynh); state new, a proposed change not yet landed.",
+          "evidence_text": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n <head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/>\n  <title>[v4,1/2] libcamera: sensor: camera_sensor_properties: Add Samsung S5K5E8 - Patchwork</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/bootstrap.min.1999ae14de69.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/selectize.bootstrap3.5d3fb8271165.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/style.e",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.69,
+      "android_hal_relevance": 0.69,
+      "ai_relevance": 0,
+      "technical_depth": 0.761,
+      "warnings": []
+    },
+    {
+      "id": "09fd1e2c0a184cf3",
+      "url": "https://patchwork.libcamera.org/patch/29168/",
+      "title": "[v9,1/6] libcamera: software_isp: Add support for monochrome formats - Shader",
+      "published_at": "2026-12-06",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Patch under review on the project patch tracker (submitted by Alain Cousinié); state new, a proposed change not yet landed.",
+          "evidence_text": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n <head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/>\n  <title>[v9,1/6] libcamera: software_isp: Add support for monochrome formats - Shader - Patchwork</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/bootstrap.min.1999ae14de69.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/selectize.bootstrap3.5d3fb8271165.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/st",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.57,
+      "android_hal_relevance": 0.57,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.758,
+      "warnings": []
+    },
+    {
+      "id": "eab81468ecb3211c",
+      "url": "https://patchwork.libcamera.org/patch/29130/",
+      "title": "[v3] libcamera: pipeline: virtual: Make copy of request's buffer map",
+      "published_at": "2026-12-01",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Patch under review on the project patch tracker (submitted by Barnabás Pőcze); state accepted, a proposed change not yet landed.",
+          "evidence_text": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n <head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/>\n  <title>[v3] libcamera: pipeline: virtual: Make copy of request&#39;s buffer map - Patchwork</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/bootstrap.min.1999ae14de69.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/selectize.bootstrap3.5d3fb8271165.css\"/>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/static/css/style.e",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.57,
+      "android_hal_relevance": 0.57,
+      "ai_relevance": 0,
+      "technical_depth": 0.758,
+      "warnings": []
+    },
+    {
+      "id": "f7220fd0316ed6e7",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408216",
+      "title": "Add testAvifEncoderAvailable to AvifWriterTest - platform/frameworks/support",
+      "published_at": "2026-11-09",
+      "source_type": "rss_item",
+      "source_fetch_used": true,
+      "source_fetch_status": "success",
+      "source_fetch_error": "",
+      "validation_mode": "source_fetch",
+      "claims": [
+        {
+          "claim": "Gerrit change 4408216 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-11-09). Change-Id I1489b390276cc0d90616e207186e82463b243133; current revision 2472e4911c22. Reviewed: Code-Review carries an approving or recommending vote. It changes 1 file(s) +39/-0, of which 1 are camera paths: platform/frameworks/support/heifwriter/heifwriter/src/androidTest/java/androidx/heifwriter/AvifWriterTest.java.",
+          "evidence_text": "<!DOCTYPE html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"Gerrit Code Review\">\n<meta name=\"referrer\" content=\"never\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0\">\n<noscript>To use PolyGerrit, please enable JavaScript in your browser settings, and then refresh this page.</noscript><script nonce=\"hGUqW6aZJibFbnVY8IIaiA\">window.polymerSkipLoadingFontRoboto = true; window.CLOSURE_NO_DEPS = true; window.DEFAULT_",
+          "confidence": "medium"
+        }
+      ],
+      "camera_relevance": 0.71,
+      "android_hal_relevance": 0.71,
+      "ai_relevance": 0.5,
+      "technical_depth": 0.757,
+      "warnings": []
+    }
+  ]
+}
