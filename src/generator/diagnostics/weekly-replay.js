@@ -60,7 +60,9 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const file = args.find(arg => !arg.startsWith('--'));
   const reviews = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  console.log(JSON.stringify(replay(process.cwd(), reviews, { includeHoldout: args.includes('--holdout') }), null, 2));
+  console.log(JSON.stringify(replay(process.cwd(), reviews, {
+    includeHoldout: args.includes('--holdout'), issuePlanning: args.includes('--planned')
+  }), null, 2));
 }
 
 module.exports = { assessEvents, replayWeek, replay };

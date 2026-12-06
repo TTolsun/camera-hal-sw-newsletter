@@ -45,6 +45,8 @@ function eventBrief(capsules) {
 }
 
 function decisions(candidates, report, references = [], plans = []) {
+  const ranked = new Map([...(report.excluded_candidates || []), ...(report.reference_context_candidates || []),
+    ...(report.shortlisted_candidates || []), ...report.selected_articles].map(item => [urlOf(item), item]));
   const mains = new Set(report.selected_articles.map(urlOf));
   const briefs = new Set(references.map(urlOf));
   const excluded = new Map((report.excluded_candidates || []).map(item => [urlOf(item), item.exclusion_reasons]));
@@ -54,7 +56,9 @@ function decisions(candidates, report, references = [], plans = []) {
   const rows = candidates.map((item, index) => {
     const url = urlOf(item);
     const plan = proposed.get(url);
-    const row = { input_index: index, url, event: eventKey(item), priority: priority(item) };
+    const scored = ranked.get(url) || item;
+    const row = { input_index: index, url, event: eventKey(item), priority: scored.score_breakdown ? priority(scored) : null,
+      score: scored.deterministic_score ?? null, source_id: item.source_id || '', event_id: scored.event_research?.event_id || null };
     const record = (state, reason, extra) => ({ ...row, state, reason, ...extra });
     if (!url || seen.has(url)) return record('exclude', url ? 'duplicate_url' : 'invalid_url');
     seen.add(url);

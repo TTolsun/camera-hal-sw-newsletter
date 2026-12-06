@@ -113,7 +113,8 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       documents.set(key, result);
       return result;
     }
-    const fetchUrl = /^https:\/\/developer\.android\.com\/blog\/posts\/[^?#]+$/.test(url) ? url + '?hl=en' : url;
+    const englishPage = /^https:\/\/(?:developer\.android\.com\/blog\/posts\/[^?#]+|source\.android\.com\/docs\/whatsnew\/android-\d+-release)$/.test(url);
+    const fetchUrl = englishPage ? url + '?hl=en' : url;
     const response = await client.fetchBounded(fetchUrl);
     const extracted = response.ok ? sourceBody(response.body) : '';
     const shell = /To use PolyGerrit, please enable JavaScript/i.test(extracted);
@@ -159,7 +160,9 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       for (const block of related.blocks) {
         if (entry.blocks.some(existing => existing.evidence_id === block.evidence_id)) continue;
         // Never give a partial excerpt the full document's identifier.
-        const marker = /CTS Verifier|CtsCameraTestCases|VtsAidlHalCameraProvider_TargetTest|getPhysicalCameraId|registerOnJankDataListener/i;
+        const marker = target.role === 'background' && candidate.source_extraction?.compatibility
+          ? /\bPython (?:version|[0-9])|CTS Verifier host[- ]side/i
+          : /CTS Verifier|CtsCameraTestCases|VtsAidlHalCameraProvider_TargetTest|getPhysicalCameraId|registerOnJankDataListener/i;
         const start = Math.max(0, block.text.search(marker) - 480);
         const excerpt = block.text.slice(start, start + 2200);
         if (excerpt === block.text) entry.blocks.push({ ...block, role: target.role });
