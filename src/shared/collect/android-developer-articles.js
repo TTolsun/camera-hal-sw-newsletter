@@ -36,11 +36,31 @@ function parseAndroidDeveloperArticle(html, expectedUrl) {
   const bodyText = cardText(bodyHtml.replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, ''));
   const evidence = workflowEvidence(bodyText);
-  const component = /\b(?:Android Studio|Android CLI|CameraX|Camera2|Jetpack Compose|Android NDK)\b/i.exec(bodyText)?.[0] || '';
+  const paragraphs = [...bodyHtml.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '').matchAll(/<(p|li|h[2-4])\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+    .map(match => cardText(match[2])).filter(Boolean);
+  const relevant = paragraphs.filter(value => /\b(?:Camera2|CameraX|OutputConfiguration|getPhysicalCameraId|registerOnJankDataListener|camera viewfinders?)\b/i.test(value));
+  const camera = relevant.find(value => /\b(?:Camera2|OutputConfiguration|getPhysicalCameraId)\b/i.test(value));
+  const jank = relevant.find(value => /registerOnJankDataListener/.test(value));
+  const component = camera?.match(/\b(?:Camera2|OutputConfiguration|getPhysicalCameraId)\b/i)?.[0] ||
+    /\b(?:Android Studio|Android CLI|CameraX|Camera2|Jetpack Compose|Android NDK)\b/i.exec(bodyText)?.[0] || '';
+  const quarter = cardText(heading[1]).match(/\bQPR\d+\b/i)?.[0];
+  const current = value => value && (!quarter || !/\bQPR\d+\b/i.test(value) || value.includes(quarter));
+  const focus = [camera, jank && /camera viewfinder/i.test(jank) ? jank : ''].find(current);
+  const official = new Set();
+  for (const link of bodyHtml.matchAll(/href=["']([^"']+)["']/gi)) {
+    try {
+      const url = new URL(link[1], expectedUrl);
+      if (url.origin === 'https://developer.android.com' && /^\/(?:sdk\/api_diff|reference)\/.*(?:camera2|SurfaceView|SurfaceControl)/i.test(url.pathname)) official.add(url.href);
+    } catch { /* Invalid links cannot supply evidence. */ }
+  }
   return { title: cardText(heading[1]), publishedAt: new Date(timestamp).toISOString().slice(0, 10),
-    summary: evidence.summary, summary_truncated: evidence.summaryTruncated,
-    api_or_component: component, behavior_change: evidence.behaviorChange,
-    source_extraction: { workflow: { sections: evidence.sections } } };
+    summary: focus && camera && focus !== camera ? [focus, camera].join(' ') : focus || evidence.summary,
+    summary_truncated: focus ? true : evidence.summaryTruncated,
+    api_or_component: focus === jank && focus ? 'SurfaceView / SurfaceControl camera preview' : component,
+    behavior_change: focus || evidence.behaviorChange,
+    source_extraction: { workflow: { sections: evidence.sections },
+      ...(focus ? { platform: { paragraphs: [...new Set([camera, jank, ...relevant].filter(Boolean))].slice(0, 5).map(p => p.slice(0, 900)),
+        links: [...official].slice(0, 6) } } : {}) } };
 }
 
 async function resolveAndroidDeveloperArticles(items, {

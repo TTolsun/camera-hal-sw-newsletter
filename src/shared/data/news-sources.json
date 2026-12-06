@@ -522,6 +522,34 @@
       ]
     },
     {
+      "id": "aosp-camera-compatibility",
+      "name": "Android CTS and VTS camera test tags",
+      "sourceUrl": "https://source.android.com/docs/compatibility/cts/downloads?hl=en",
+      "rssUrl": null,
+      "collectionModeHint": "release-note-watch",
+      "category": "camera-hal",
+      "priority": "high",
+      "reliability": "official",
+      "enabled": true,
+      "candidateOnly": false,
+      "requiresCrossCheck": false,
+      "usageHint": "CTS 배포 목록에서 차수를 찾고 AOSP의 태그 생성 시각과 카메라 시험 모듈을 확인한다.",
+      "keywords": [
+        "CTS",
+        "VTS",
+        "camera",
+        "Camera HAL"
+      ],
+      "sourceRole": "official_release_source",
+      "sourceUrlQualityHint": "official_dated_release",
+      "mainArticlePolicy": "allowed",
+      "requiresCrossCheckDefault": false,
+      "evidenceGranularityHint": "versioned_release_row",
+      "sourceQualityNotes": [
+        "태그 생성일만 사용한다. 시험 판정 변경이나 제품 반영을 추정하지 않는다."
+      ]
+    },
+    {
       "id": "aosp-release-camera-changes",
       "name": "AOSP Release Source Drop (camera changes)",
       "sourceUrl": "https://source.android.com/docs/setup/reference/build-numbers?hl=en",
