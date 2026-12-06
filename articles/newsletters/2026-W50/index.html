@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko" data-alternate-href="/camera-hal-sw-newsletter/en/newsletters/2026-W50/index.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 W49 Camera SW Newsletter (발행 W50)</title>
+  <link rel="alternate" hreflang="ko" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W50/index.html" />
+  <link rel="alternate" hreflang="en" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W50/index.html" />
+  <link rel="alternate" hreflang="x-default" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W50/index.html" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="description" content="Android 17 QPR2에서 물리 카메라 설정과 프리뷰 표시 시각을 확인할 수 있게 됐다. CTS·VTS 17.2 R1 시험 전에는 CTS Verifier가 쓰는 Python 버전을 먼저 확인하자. 일부 Exynos 850 기기의 플래시 촬영 실패는 최종 요청의 노출 설정을, 삼성 기기의 10비트 HDR 녹화 실패는 프리뷰 화면비를 살펴본다. ImageReader에서 새 프레임이 끊길 때는 앱이 보유한 이미지 수도 단서가 된다." />
+  <link rel="canonical" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W50/index.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Camera SW Newsletter" />
+  <meta property="og:title" content="2026 W49 Camera SW Newsletter (발행 W50)" />
+  <meta property="og:description" content="Android 17 QPR2에서 물리 카메라 설정과 프리뷰 표시 시각을 확인할 수 있게 됐다. CTS·VTS 17.2 R1 시험 전에는 CTS Verifier가 쓰는 Python 버전을 먼저 확인하자. 일부 Exynos 850 기기의 플래시 촬영 실패는 최종 요청의 노출 설정을, 삼성 기기의 10비트 HDR 녹화 실패는 프리뷰 화면비를 살펴본다. ImageReader에서 새 프레임이 끊길 때는 앱이 보유한 이미지 수도 단서가 된다." />
+  <meta property="og:url" content="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W50/index.html" />
+  <meta property="og:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026 W49 Camera SW Newsletter (발행 W50)" />
+  <meta name="twitter:description" content="Android 17 QPR2에서 물리 카메라 설정과 프리뷰 표시 시각을 확인할 수 있게 됐다. CTS·VTS 17.2 R1 시험 전에는 CTS Verifier가 쓰는 Python 버전을 먼저 확인하자. 일부 Exynos 850 기기의 플래시 촬영 실패는 최종 요청의 노출 설정을, 삼성 기기의 10비트 HDR 녹화 실패는 프리뷰 화면비를 살펴본다. ImageReader에서 새 프레임이 끊길 때는 앱이 보유한 이미지 수도 단서가 된다." />
+  <meta name="twitter:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="stylesheet" href="../../css/styles.css" />
+  <script src="../../assets/js/site-header.js" defer></script>
+</head>
+<body class="homepage newsletter-issue-page">
+  <a class="skip-link" href="#main-content">본문 바로가기</a>
+  <header class="site-header homepage-site-header">
+    <div class="homepage-nav content-wrap">
+      <a class="site-brand homepage-brand" href="../../index.html" aria-label="Camera SW Newsroom">
+        <img class="brand-logo" src="../../assets/images/brand/HALley-logo.png" alt="" width="30" height="30">
+        <span class="brand-name">Camera SW <span class="brand-subtitle">Newsroom</span></span>
+      </a>
+      <div class="nav-links homepage-nav-links" aria-label="Primary navigation">
+        <a href="../../index.html">홈</a>
+        <a href="../../archive.html">아카이브</a>
+        <a href="https://github.com/TTolsun/camera-hal-sw-newsletter">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="site-main article-page newsletter-main">
+    <article class="wrap issue-wrap">
+      <header class="article-header issue-hero">
+        <a class="issue-back" href="../../index.html">← 뉴스룸</a>
+        <div class="article-meta issue-hero-meta">
+          <span class="issue-kicker">2026.11.30 – 12.06</span>
+        </div>
+        <h1 class="issue-title"><span>2026 W49</span></h1>
+        <p class="issue-publish-badge">발행 W50</p>
+        
+        <div class="tag-row issue-tags"><span class="tag">Camera HAL</span><span class="tag">Android</span></div>
+      </header>
+
+      <section class="section issue-briefing" id="issue-briefing" tabindex="-1" aria-labelledby="issue-briefing-title">
+        <div class="issue-briefing-card">
+          <h2 id="issue-briefing-title">HAL 팀이 이번 주 먼저 점검할 일</h2>
+          <ol class="reader-brief-items"><li>
+            <a href="#article-android-17-qpr2">Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법</a>
+            <p class="reader-brief-takeaway">물리 카메라 ID는 출력 설정을 알려 준다. 실제 촬영에 쓰인 센서나 프리뷰가 늦어진 원인은 별도 기록과 대조해야 한다. 이번 공개만으로 새 HAL 의무 사항이나 제품별 반영 여부를 확인할 수는 없다.</p>
+          </li><li>
+            <a href="#article-cts-vts-17-2-r1">CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건</a>
+            <p class="reader-brief-takeaway">CTS Verifier 호스트에서 Python 3.12 이상을 사용하는지 확인한다. 새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수는 없다.</p>
+          </li><li>
+            <a href="#article-exynos-850">일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">HAL에 도착한 최종 요청에 촬영 준비 전의 노출 설정이 남았는지 살핀다. AndroidX 소스에 반영된 수정으로, Exynos ISP나 벤더 HAL의 변경 여부와 라이브러리 배포·제품 적용 여부는 확인되지 않았다.</p>
+          </li><li>
+            <a href="#article-10-hdr">삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">모델명보다 실제 스트림 조합이 중요하다. CameraX의 적용 범위가 넓어졌어도 모든 삼성 기기에서 실패가 재현됐다는 뜻은 아니다. 배포 버전과 제품 반영 여부는 아직 확인되지 않았다.</p>
+          </li><li>
+            <a href="#article-imagereader-camerapipe">ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">프레임이 끊기면 HAL 출력과 함께 앱이 반환하지 않은 이미지 수도 확인한다. CameraPipe의 버퍼 관리 변경이며 라이브러리 배포와 제품별 적용 여부는 확인되지 않았다.</p>
+          </li></ol><details class="reader-brief-context"><summary>이번 호 소개</summary><p class="reader-brief-intro">Android 17 QPR2에서 물리 카메라 설정과 프리뷰 표시 시각을 확인할 수 있게 됐다. CTS·VTS 17.2 R1 시험 전에는 CTS Verifier가 쓰는 Python 버전을 먼저 확인하자. 일부 Exynos 850 기기의 플래시 촬영 실패는 최종 요청의 노출 설정을, 삼성 기기의 10비트 HDR 녹화 실패는 프리뷰 화면비를 살펴본다. ImageReader에서 새 프레임이 끊길 때는 앱이 보유한 이미지 수도 단서가 된다.</p></details>
+        </div>
+        
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-android-17-qpr2" tabindex="-1" aria-labelledby="article-android-17-qpr2-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 1">01</span>
+          <span class="issue-story-category">AOSP Camera</span>
+        </div>
+        <h2 id="article-android-17-qpr2-title" class="article-title">Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법</h2>
+        <p class="article-source-subtitle">Camera2 · SurfaceView · SurfaceControl</p>
+        <p class="article-lead">Android 17 QPR2에서는 앱이 출력별로 지정한 물리 카메라 ID를 읽고 프리뷰가 화면에 나타난 시각을 확인할 수 있다.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver 관점</strong><p>물리 카메라 ID는 출력 설정을 알려 준다. 실제 촬영에 쓰인 센서나 프리뷰가 늦어진 원인은 별도 기록과 대조해야 한다. 이번 공개만으로 새 HAL 의무 사항이나 제품별 반영 여부를 확인할 수는 없다.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../assets/images/fallback/android.svg" alt="Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법 image" loading="lazy" decoding="async">
+        </figure>
+        <p>Google이 12월 3일 Android 17 QPR2(SDK 37.2) 소스를 AOSP에 공개했다. Camera2의 OutputConfiguration에 추가된 getPhysicalCameraId()는 해당 출력에 지정한 물리 카메라 ID를 반환한다. 이 API가 처음 문서에 등장한 시점과 소스 공개 시점은 다르다. SDK 37.1과 37.2의 차이를 정리한 문서는 8월 28일에 작성됐다.</p>
+        <p>특정 물리 카메라를 지정하지 않고 논리 카메라에 렌즈 선택을 맡기면 조회값은 null이다. 이 값만으로 렌즈 선택이 실패했다고 판단할 수 없다. 같은 세션에 물리 카메라를 지정한 출력과 지정하지 않은 출력을 넣어 보자. 출력별 조회값과 HAL의 configureStreams()에 전달된 physicalCameraId를 비교하되, 미지정 상태는 계층별로 어떻게 표현되는지 따로 기록한다.</p>
+        <h3 class="article-subheading">프리뷰가 끊길 때 HAL 전달과 화면 표시를 나눠 보는 법</h3>
+        <p>QPR2의 SurfaceView와 SurfaceControl에 추가된 registerOnJankDataListener()는 목표 표시 시각이나 특정 VsyncId를 설정한 프레임의 표시 정보를 전달한다. 콜백이 없으면 먼저 이 조건을 확인한다. 목표 시각과 실제 시각 중 하나라도 PRESENTATION_TIME_UNSET이면 지연 계산에서 제외한다.</p>
+        <p>Perfetto에서 HAL이 버퍼를 넘긴 시점과 화면 표시 이벤트를 함께 기록한다. 두 시계의 기준과 카메라 프레임 번호에 대응하는 VsyncId를 확인한 뒤, 실제 표시 시각(presentTimeNanos)에서 목표 시각(desiredPresentTimeNanos)을 빼고 끊김 유형(jankType)을 함께 본다. HAL 전달 간격이 일정한데 표시만 늦으면 앱 렌더링과 SurfaceFlinger 구간을 더 살펴본다.</p>
+        <div class="source-list"><strong>출처</strong><ul><li><a href="https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp">Android 17 QPR2 공개 발표</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.hardware.camera2.params.OutputConfiguration">Camera2 API 변경 목록</a></li><li><a href="https://developer.android.com/reference/android/hardware/camera2/params/OutputConfiguration">물리 카메라 ID 반환 조건</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView">SurfaceView API 변경</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl">SurfaceControl API 변경</a></li></ul></div>
+        <nav class="article-navigation" aria-label="기사 간 이동">
+          
+          <a href="#issue-briefing">HAL 팀이 이번 주 먼저 점검할 일로 돌아가기</a>
+          <a href="#article-cts-vts-17-2-r1" aria-label="다음 기사: CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건">다음 기사 →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-cts-vts-17-2-r1" tabindex="-1" aria-labelledby="article-cts-vts-17-2-r1-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 2">02</span>
+          <span class="issue-story-category">AOSP Camera</span>
+        </div>
+        <h2 id="article-cts-vts-17-2-r1-title" class="article-title">CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건</h2>
+        <p class="article-source-subtitle">Android 호환성 · CTS / VTS</p>
+        <p class="article-lead">QPR2 호환성 시험을 시작하기 전에 테스트 패키지 버전과 CTS Verifier가 실제로 쓰는 Python 경로를 고정하자.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver 관점</strong><p>CTS Verifier 호스트에서 Python 3.12 이상을 사용하는지 확인한다. 새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수는 없다.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../assets/images/fallback/android.svg" alt="CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건 image" loading="lazy" decoding="async">
+        </figure>
+        <p>12월 3일 오전 7시 43분과 44분(한국 시간)에 AOSP에 각각 android-cts-17.2_r1과 android-vts-17.2_r1 태그가 붙었다. Google은 CTS와 CTS Verifier 17.2 R1을 ARM과 x86용으로 제공한다. VTS는 소스 태그를 확인했다.</p>
+        <p>Android 17 QPR2 기기를 대상으로 CTS Verifier 호스트 측 테스트를 실행하려면 PC에 Python 3.12 이상이 필요하다. 개발자 터미널과 CI 작업이 서로 다른 가상 환경을 쓰면 같은 PC에서도 버전이 달라질 수 있다. 두 태그의 빌드 파일에서 비교할 모듈로 CTS의 CtsCameraTestCases와 VTS의 VtsAidlHalCameraProvider_TargetTest를 찾을 수 있다.</p>
+        <h3 class="article-subheading">호환성 시험 전 점검</h3>
+        <p>CI 작업 안에서 Python 실행 파일 경로와 버전을 남긴다. 같은 기기와 빌드에서 기존 패키지와 17.2 R1의 카메라 모듈 목록, 실행 조건, 건너뛴 사유를 비교한다. 새 실패가 나오면 호스트에서 실행이 막혔는지 기기에서 판정에 실패했는지 먼저 구분한다.</p>
+        <div class="source-list"><strong>출처</strong><ul><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1">CTS 17.2 R1 태그</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1">VTS 17.2 R1 태그</a></li><li><a href="https://source.android.com/docs/compatibility/cts/downloads">CTS 및 CTS Verifier 다운로드</a></li><li><a href="https://source.android.com/docs/whatsnew/android-17-release">CTS Verifier 호스트 요건</a></li><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1/tests/camera/Android.bp">CTS 카메라 모듈</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1/camera/provider/aidl/vts/Android.bp">VTS 카메라 제공자 모듈</a></li></ul></div>
+        <nav class="article-navigation" aria-label="기사 간 이동">
+          <a href="#article-android-17-qpr2" aria-label="이전 기사: Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법">← 이전 기사</a>
+          <a href="#issue-briefing">HAL 팀이 이번 주 먼저 점검할 일로 돌아가기</a>
+          <a href="#article-exynos-850" aria-label="다음 기사: 일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유">다음 기사 →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-exynos-850" tabindex="-1" aria-labelledby="article-exynos-850-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 3">03</span>
+          <span class="issue-story-category">CameraX · AndroidX</span>
+        </div>
+        <h2 id="article-exynos-850-title" class="article-title">일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유</h2>
+        <p class="article-source-subtitle">Camera2 Pipe · ImageCapture</p>
+        <p class="article-lead">삼성 Exynos 850을 쓰는 일부 기기에서 토치를 플래시처럼 켜고 사진을 찍으면 촬영이 실패하거나 시간이 초과됐다.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver 관점</strong><p>HAL에 도착한 최종 요청에 촬영 준비 전의 노출 설정이 남았는지 살핀다. AndroidX 소스에 반영된 수정으로, Exynos ISP나 벤더 HAL의 변경 여부와 라이브러리 배포·제품 적용 여부는 확인되지 않았다.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../assets/images/fallback/android.svg" alt="일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유 image" loading="lazy" decoding="async">
+        </figure>
+        <p>12월 4일 AndroidX에 반영된 수정은 CameraX가 촬영 요청을 만드는 순서를 바꿨다. 기존에는 UseCaseCameraRequestControlImpl.issueSingleCaptureAsync()가 촬영 준비 전에 설정을 합쳤다. 요청에 CONTROL_AE_MODE가 이미 있으면 CameraPipe는 이후 갱신된 자동 노출(AE) 값을 건너뛰었다. Low Light Boost와 토치를 함께 쓸 때는 플래시 모드도 잘못 전달될 수 있었다.</p>
+        <p>수정 후에는 CapturePipelineImpl.submitRequestInternal()이 토치 켜기, 저조도 부스트 일시 중지, 화면 플래시 준비 등 해당 작업을 마친 다음 설정을 한 번 읽는다. 이렇게 해야 최종 사진 요청에 준비 단계의 변경이 반영된다.</p>
+        <h3 class="article-subheading">촬영 요청 추적</h3>
+        <p>같은 장면에서 Torch-as-Flash를 쓰고 Low Light Boost를 켰을 때와 껐을 때를 비교한다. 준비 요청부터 정지 사진 요청까지 프레임별 CONTROL_AE_MODE, FLASH_MODE, CONTROL_AE_PRECAPTURE_TRIGGER와 촬영 완료 시각을 기록한다. 화면 플래시는 지원 기기에서 별도로 시험한다.</p>
+        <div class="source-list"><strong>출처</strong><ul><li><a href="https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456">CameraX 플래시 요청 수정</a></li></ul></div>
+        <nav class="article-navigation" aria-label="기사 간 이동">
+          <a href="#article-cts-vts-17-2-r1" aria-label="이전 기사: CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건">← 이전 기사</a>
+          <a href="#issue-briefing">HAL 팀이 이번 주 먼저 점검할 일로 돌아가기</a>
+          <a href="#article-10-hdr" aria-label="다음 기사: 삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리">다음 기사 →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-10-hdr" tabindex="-1" aria-labelledby="article-10-hdr-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 4">04</span>
+          <span class="issue-story-category">CameraX · AndroidX</span>
+        </div>
+        <h2 id="article-10-hdr-title" class="article-title">삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리</h2>
+        <p class="article-source-subtitle">VideoCapture / Preview</p>
+        <p class="article-lead">삼성 기기에서 10비트 HDR 녹화가 실패하면 녹화 해상도와 프리뷰 해상도의 비율을 함께 확인하자. 프리뷰를 연결하지 않아도 문제가 생길 수 있다.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver 관점</strong><p>모델명보다 실제 스트림 조합이 중요하다. CameraX의 적용 범위가 넓어졌어도 모든 삼성 기기에서 실패가 재현됐다는 뜻은 아니다. 배포 버전과 제품 반영 여부는 아직 확인되지 않았다.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../assets/images/fallback/android.svg" alt="삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리 image" loading="lazy" decoding="async">
+        </figure>
+        <p>12월 2일 AndroidX에 병합된 변경은 영상 인코더로 HDR 영상을 보내면서 화면비가 다른 스트림에 반복 요청을 보낼 때 발생하는 실패를 다룬다. 예를 들어 16:9 녹화에 4:3 프리뷰를 조합한 경우다. VideoCapture만 연결해도 내부적으로 4:3 측광 스트림이 생길 수 있다.</p>
+        <p>기존 CameraX는 지정한 삼성 모델에서 HDR 녹화 때마다 별도의 Surface 처리 단계를 켰다. 이제 삼성 기기 전반에서 해상도를 결정한 뒤, 일반 세션의 10비트 HDR 녹화에 같은 화면비의 프리뷰가 하나도 없을 때만 이 처리를 강제한다. 고속 세션과 8비트 Dolby Vision은 제외된다. StreamSharing이 이미 SurfaceTexture로 출력을 받는 경로도 구분해야 한다.</p>
+        <h3 class="article-subheading">같은 영상에 프리뷰만 바꿔 보기</h3>
+        <p>같은 기기에서 16:9 녹화 조건을 고정하고 프리뷰를 16:9, 4:3, 미연결 순으로 바꾼다. 각 경우에 실제로 선택된 스트림 크기와 Surface 처리 강제 여부, 반복 요청 오류와 첫 녹화 프레임 도착 여부를 기록한다. 같은 화면비에서도 실패하면 이 우회 조건만으로 증상을 설명하기 어렵다.</p>
+        <div class="source-list"><strong>출처</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356">삼성 HDR 반복 요청 우회 조건</a></li></ul></div>
+        <nav class="article-navigation" aria-label="기사 간 이동">
+          <a href="#article-exynos-850" aria-label="이전 기사: 일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유">← 이전 기사</a>
+          <a href="#issue-briefing">HAL 팀이 이번 주 먼저 점검할 일로 돌아가기</a>
+          <a href="#article-imagereader-camerapipe" aria-label="다음 기사: ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임">다음 기사 →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-imagereader-camerapipe" tabindex="-1" aria-labelledby="article-imagereader-camerapipe-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 5">05</span>
+          <span class="issue-story-category">CameraX · AndroidX</span>
+        </div>
+        <h2 id="article-imagereader-camerapipe-title" class="article-title">ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임</h2>
+        <p class="article-source-subtitle">Camera2 Pipe · ImageReader / FrameBuffer</p>
+        <p class="article-lead">각 버퍼에 여유가 있어도 앱과 여러 버퍼가 이미지를 나눠 쥐고 있으면 ImageReader의 한도에 도달해 새 프레임이 계속 버려질 수 있다.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver 관점</strong><p>프레임이 끊기면 HAL 출력과 함께 앱이 반환하지 않은 이미지 수도 확인한다. CameraPipe의 버퍼 관리 변경이며 라이브러리 배포와 제품별 적용 여부는 확인되지 않았다.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../assets/images/fallback/android.svg" alt="ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임 image" loading="lazy" decoding="async">
+        </figure>
+        <p>12월 3일(한국 시간) AndroidX에 병합된 변경은 반복 스트림에서 새 이미지가 들어올 때의 처리 순서를 바꿨다. 기존에는 명시적인 캡처 요청을 기준으로 버퍼를 정리했다. 반복 요청만 이어지는 동안에는 여러 곳에서 보유한 이미지 수가 합쳐져 maxImages에 도달해도 기존 프레임은 남고 새 이미지만 버려질 수 있었다.</p>
+        <p>이제 ImageReaderImageSource가 활성 상태이고 메모리 예산이 충분하면, 새 이미지가 한도를 넘길 때 onOverCapacity로 빈자리를 만들 수 있는지 확인한다. 해당 스트림에서 사용 가능한 상태(AVAILABLE)인 오래된 프레임부터 찾는다. 처리 중인 PENDING 프레임과 앱도 함께 보유한 이미지는 건너뛴다. 앱에 참조가 남아 있으면 버퍼 쪽 참조만 풀어도 자리가 나지 않기 때문이다.</p>
+        <h3 class="article-subheading">누가 이미지를 보유하고 있는지 확인하기</h3>
+        <p>반복 스트림에서 앱이 이미지를 바로 닫는 경우와 일부를 계속 보유하는 경우를 비교한다. 한도에 도달한 시점부터 앱의 이미지 반환 시각, 버퍼에서 빠진 프레임 번호, 다음 이미지의 도착 시각을 기록한다. 반환 가능한 프레임이 없거나 정리에 실패하면 새 이미지가 여전히 버려질 수 있다.</p>
+        <div class="source-list"><strong>출처</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959">CameraPipe의 프레임 반환 조건</a></li></ul></div>
+        <nav class="article-navigation" aria-label="기사 간 이동">
+          <a href="#article-10-hdr" aria-label="이전 기사: 삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리">← 이전 기사</a>
+          <a href="#issue-briefing">HAL 팀이 이번 주 먼저 점검할 일로 돌아가기</a>
+          
+        </nav>
+      </section>
+
+      <section class="section issue-watch-points" aria-labelledby="issue-watch-points-title">
+        <div class="card issue-watch-points-card">
+          <div class="issue-section-heading">
+            <h2 id="issue-watch-points-title">다음 관전 포인트</h2>
+          </div>
+          <ul><li>P1 · 기존 패키지와 CTS·VTS 17.2 R1의 카메라 시험 목록과 판정 조건을 비교한다.</li><li>P1 · 토치와 Low Light Boost를 함께 쓸 때 최종 촬영 요청의 AE·플래시 값을 대조한다.</li><li>P1 · 삼성 기기에서 10비트 HDR 녹화 중 프리뷰 화면비와 연결 여부를 바꿔 반복 요청 오류를 비교한다.</li><li>P1 · ImageReader가 가득 찼을 때 앱의 이미지 반환 기록과 다음 프레임 도착 시각을 대조한다.</li><li>P2 · Perfetto에서 HAL 버퍼 전달 시각과 화면 표시 시각을 연결해 본다.</li></ul>
+        </div>
+      </section>
+
+      <section class="section issue-reference-articles" aria-labelledby="issue-reference-articles-title">
+        <h2 id="issue-reference-articles-title">참고 · 더 읽을거리</h2>
+        <ul class="reference-articles-list"><li><a href="https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4">Extensions 지원 여부를 조회한 뒤에도 프리뷰 설정이 유지되는가</a><span class="reference-meta">AndroidX (2026-12-02) · CameraX의 모의 세션 구성에서 확장 설정과 물리 카메라 ID를 보존하고, 조회 중 활성 카메라에 설정을 다시 적용하던 동작을 제거했다. 프리뷰를 켠 채 isSessionConfigSupported()를 반복 호출해 전후 설정과 프레임 간격을 비교해 보자. 지원 응답만으로 실제 세션 생성 성공까지 보장되지는 않는다.</span></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556">FrameGraphSession 종료와 3A 대기 해제 순서</a><span class="reference-meta">AndroidX (2026-12-03) · CameraPipe는 세션을 닫을 때 프레임 버퍼를 먼저 비운 뒤 3A를 초기화한다. 반복 요청이 없으면 자동 초점 트리거 제출을 건너뛴다. abort()는 반복 요청 상태를 지우고 대기 중인 3A 결과가 SUBMIT_CANCELLED로 끝나도록 한다. 중단 직후 세션을 닫고 다시 열 때 이전 요청의 대기가 남는지 확인해 보자.</span></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730">CameraX에서 다이내믹 레인지별 지원 색 공간 조회</a><span class="reference-meta">AndroidX (2026-12-02) · Camera2 구현의 getSupportedColorSpaces()는 기기의 색 공간 프로필과 CameraX 호환 조건을 함께 적용한다. API 34 미만이거나 프로필이 없을 때는 일치하는 범위에 SDR이 있으면 sRGB를, 없으면 빈 집합을 반환한다. PhysicalCameraInfoAdapter에서는 UnsupportedOperationException이 발생하므로 빈 결과와 예외를 구분해야 한다.</span></li></ul>
+      </section>
+
+      <section class="section issue-references" aria-labelledby="issue-references-title">
+        <h2 id="issue-references-title">참고자료</h2>
+        <div class="reference-list"><ul><li><a href="https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp">Android 17 QPR2 공개 발표</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.hardware.camera2.params.OutputConfiguration">Camera2 API 변경 목록</a></li><li><a href="https://developer.android.com/reference/android/hardware/camera2/params/OutputConfiguration">물리 카메라 ID 반환 조건</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView">SurfaceView API 변경</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl">SurfaceControl API 변경</a></li><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1">CTS 17.2 R1 태그</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1">VTS 17.2 R1 태그</a></li><li><a href="https://source.android.com/docs/compatibility/cts/downloads">CTS 및 CTS Verifier 다운로드</a></li><li><a href="https://source.android.com/docs/whatsnew/android-17-release">CTS Verifier 호스트 요건</a></li><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1/tests/camera/Android.bp">CTS 카메라 모듈</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1/camera/provider/aidl/vts/Android.bp">VTS 카메라 제공자 모듈</a></li><li><a href="https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456">CameraX 플래시 요청 수정</a></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356">삼성 HDR 반복 요청 우회 조건</a></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959">CameraPipe의 프레임 반환 조건</a></li></ul></div>
+      </section>
+
+      <nav class="issue-footer-navigation" aria-label="이슈 하단 이동">
+        <a href="../../index.html">← 뉴스룸으로</a>
+        <span aria-hidden="true">·</span>
+        <a href="../../archive.html">아카이브 전체 보기 →</a>
+      </nav>
+
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="content-wrap footer-inner">
+      <div class="footer-cols">
+        <div class="footer-col">
+          <span class="footer-col-title">뉴스레터</span>
+          <a class="footer-link" href="../../index.html">홈</a>
+          <a class="footer-link" href="../../archive.html">아카이브</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">주제</span>
+          <span class="footer-note">Camera HAL · Android</span>
+          <span class="footer-note">Driver · Image Processing</span>
+          <span class="footer-note">AI · SoC Platform · C++</span>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">리소스</span>
+          <a class="footer-link" href="../../learning/ai-engineering/index.html">AI Engineering Lab</a>
+          <a class="footer-link" href="https://github.com/TTolsun/camera-hal-sw-newsletter">GitHub</a>
+          <span class="footer-note">RSS (지원예정)</span>
+          <span class="footer-note">편집 정책 (지원예정)</span>
+        </div>
+      </div>
+      <div class="footer-legal"><small>© 2026 Camera SW Newsletter · Gemini 뉴스룸이 모아 사람이 검토·발행합니다.</small></div>
+    </div>
+  </footer>
+</body>
+</html>

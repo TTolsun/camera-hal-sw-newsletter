@@ -1,0 +1,567 @@
+{
+  "status": "PASS",
+  "must_fix": [],
+  "recommended_fixes": [
+    "섹션 1(CTS·VTS 17.2 R1)의 claims[].impact_level을 'camera_framework_behavior'에서 'cts_vts_its_cdd'로 조정하면 테스트 스펙 및 호환성 분류의 기술 계층이 더욱 명확해집니다."
+  ],
+  "source_gaps": [],
+  "source_gap_count": 0,
+  "article_quality": [
+    {
+      "section_index": 0,
+      "headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "Android 17 QPR2(SDK 37.2)에서 OutputConfiguration에 getPhysicalCameraId()가 추가되어 출력별 지정 물리 카메라 ID 조회가 가능해졌고, SurfaceView와 SurfaceControl에 registerOnJankDataListener()가 추가되어 목표 시각이나 VsyncId가 설정된 프레임의 실제 화면 표시 시각과 지연 유형을 추적할 수 있게 되었다.",
+        "article_explanation": "적용 조건과 변경 전후로 SDK 37.2의 신규 메서드 추가 및 null 반환 조건(물리 카메라 미지정 시)과 JankData 발생 조건(목표 시각 또는 VsyncId 설정)을 명시했다. 관찰 대상으로는 출력별 조회값과 HAL configureStreams 파라미터 대조, Perfetto 기반 HAL 버퍼 전달과 presentTimeNanos 및 desiredPresentTimeNanos 비교를 제시했다. 반영 한계로는 AOSP 소스 공개 시점과 API 차분 문서 작성 시점의 차이, 기기 제품 빌드 반영 및 HAL 의무 사항 미확정 상태를 공개 본문과 takeaway에서 정확히 한정했다.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:0",
+              "0:body_markdown:1",
+              "0:body_markdown:3"
+            ],
+            "reason": "Android 17 QPR2 환경에서 OutputConfiguration.getPhysicalCameraId()의 반환 및 null 조건과 JankData 수신 조건을 구체적으로 설명했다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:0",
+                "text": "Google이 12월 3일 Android 17 QPR2(SDK 37.2) 소스를 AOSP에 공개했다. Camera2의 OutputConfiguration에 추가된 getPhysicalCameraId()는 해당 출력에 지정한 물리 카메라 ID를 반환한다. 이 API가 처음 문서에 등장한 시점과 소스 공개 시점은 다르다. SDK 37.1과 37.2의 차이를 정리한 문서는 8월 28일에 작성됐다."
+              },
+              {
+                "id": "0:body_markdown:1",
+                "text": "특정 물리 카메라를 지정하지 않고 논리 카메라에 렌즈 선택을 맡기면 조회값은 null이다. 이 값만으로 렌즈 선택이 실패했다고 판단할 수 없다. 같은 세션에 물리 카메라를 지정한 출력과 지정하지 않은 출력을 넣어 보자. 출력별 조회값과 HAL의 configureStreams()에 전달된 physicalCameraId를 비교하되, 미지정 상태는 계층별로 어떻게 표현되는지 따로 기록한다."
+              },
+              {
+                "id": "0:body_markdown:3",
+                "text": "QPR2의 SurfaceView와 SurfaceControl에 추가된 registerOnJankDataListener()는 목표 표시 시각이나 특정 VsyncId를 설정한 프레임의 표시 정보를 전달한다. 콜백이 없으면 먼저 이 조건을 확인한다. 목표 시각과 실제 시각 중 하나라도 PRESENTATION_TIME_UNSET이면 지연 계산에서 제외한다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:1",
+              "0:body_markdown:3",
+              "0:body_markdown:4"
+            ],
+            "reason": "물리 카메라 지정/미지정 출력을 세션에 구성하여 HAL 스트림 설정과 비교하는 점검안과, Perfetto에서 VsyncId 및 프레임 표시 시각 차이를 계산하는 점검 절차를 제시했다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:1",
+                "text": "특정 물리 카메라를 지정하지 않고 논리 카메라에 렌즈 선택을 맡기면 조회값은 null이다. 이 값만으로 렌즈 선택이 실패했다고 판단할 수 없다. 같은 세션에 물리 카메라를 지정한 출력과 지정하지 않은 출력을 넣어 보자. 출력별 조회값과 HAL의 configureStreams()에 전달된 physicalCameraId를 비교하되, 미지정 상태는 계층별로 어떻게 표현되는지 따로 기록한다."
+              },
+              {
+                "id": "0:body_markdown:3",
+                "text": "QPR2의 SurfaceView와 SurfaceControl에 추가된 registerOnJankDataListener()는 목표 표시 시각이나 특정 VsyncId를 설정한 프레임의 표시 정보를 전달한다. 콜백이 없으면 먼저 이 조건을 확인한다. 목표 시각과 실제 시각 중 하나라도 PRESENTATION_TIME_UNSET이면 지연 계산에서 제외한다."
+              },
+              {
+                "id": "0:body_markdown:4",
+                "text": "Perfetto에서 HAL이 버퍼를 넘긴 시점과 화면 표시 이벤트를 함께 기록한다. 두 시계의 기준과 카메라 프레임 번호에 대응하는 VsyncId를 확인한 뒤, 실제 표시 시각(presentTimeNanos)에서 목표 시각(desiredPresentTimeNanos)을 빼고 끊김 유형(jankType)을 함께 본다. HAL 전달 간격이 일정한데 표시만 늦으면 앱 렌더링과 SurfaceFlinger 구간을 더 살펴본다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:0",
+              "0:camera_hal_takeaway:0"
+            ],
+            "reason": "AOSP 소스 공개 사실과 문서 작성 시점을 구분하고 새 HAL 의무 사항이나 제품 빌드 반영 여부는 미확인임을 명시했다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:0",
+                "text": "Google이 12월 3일 Android 17 QPR2(SDK 37.2) 소스를 AOSP에 공개했다. Camera2의 OutputConfiguration에 추가된 getPhysicalCameraId()는 해당 출력에 지정한 물리 카메라 ID를 반환한다. 이 API가 처음 문서에 등장한 시점과 소스 공개 시점은 다르다. SDK 37.1과 37.2의 차이를 정리한 문서는 8월 28일에 작성됐다."
+              },
+              {
+                "id": "0:camera_hal_takeaway:0",
+                "text": "물리 카메라 ID는 출력 설정을 알려 준다. 실제 촬영에 쓰인 센서나 프리뷰가 늦어진 원인은 별도 기록과 대조해야 한다. 이번 공개만으로 새 HAL 의무 사항이나 제품별 반영 여부를 확인할 수는 없다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:1",
+              "0:body_markdown:4",
+              "0:camera_hal_takeaway:0"
+            ],
+            "reason": "null 조회가 렌즈 선택 실패가 아니라는 점과 물리 카메라 ID 조회가 출력 구성 정보일 뿐 센서 동작 결과나 HAL 성능 보장을 의미하지 않음을 명확히 분리했다.",
+            "source_behavior": "OutputConfiguration.getPhysicalCameraId()는 설정된 물리 카메라 ID를 반환하거나 논리 카메라 대상일 때 null을 반환하며, SurfaceControl/SurfaceView jank listener는 목표 시각이나 VsyncId가 지정된 프레임에 대해 JankData를 방출한다.",
+            "article_behavior": "API 조회 결과를 출력 설정 확인용으로 한정하고, 화면 표시 지연은 Perfetto 교차 분석으로 검증하도록 제안하여 원문 허용 범위를 넘는 성공 보장을 하지 않았다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:1",
+                "text": "특정 물리 카메라를 지정하지 않고 논리 카메라에 렌즈 선택을 맡기면 조회값은 null이다. 이 값만으로 렌즈 선택이 실패했다고 판단할 수 없다. 같은 세션에 물리 카메라를 지정한 출력과 지정하지 않은 출력을 넣어 보자. 출력별 조회값과 HAL의 configureStreams()에 전달된 physicalCameraId를 비교하되, 미지정 상태는 계층별로 어떻게 표현되는지 따로 기록한다."
+              },
+              {
+                "id": "0:body_markdown:4",
+                "text": "Perfetto에서 HAL이 버퍼를 넘긴 시점과 화면 표시 이벤트를 함께 기록한다. 두 시계의 기준과 카메라 프레임 번호에 대응하는 VsyncId를 확인한 뒤, 실제 표시 시각(presentTimeNanos)에서 목표 시각(desiredPresentTimeNanos)을 빼고 끊김 유형(jankType)을 함께 본다. HAL 전달 간격이 일정한데 표시만 늦으면 앱 렌더링과 SurfaceFlinger 구간을 더 살펴본다."
+              },
+              {
+                "id": "0:camera_hal_takeaway:0",
+                "text": "물리 카메라 ID는 출력 설정을 알려 준다. 실제 촬영에 쓰인 센서나 프리뷰가 늦어진 원인은 별도 기록과 대조해야 한다. 이번 공개만으로 새 HAL 의무 사항이나 제품별 반영 여부를 확인할 수는 없다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:1",
+              "0:body_markdown:3",
+              "0:body_markdown:4"
+            ],
+            "reason": "원문의 API 스펙과 독자가 수행할 Perfetto 기반 진단 제안(조건문 및 신호 비교)을 명확한 어조로 구분하여 작성했다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:1",
+                "text": "특정 물리 카메라를 지정하지 않고 논리 카메라에 렌즈 선택을 맡기면 조회값은 null이다. 이 값만으로 렌즈 선택이 실패했다고 판단할 수 없다. 같은 세션에 물리 카메라를 지정한 출력과 지정하지 않은 출력을 넣어 보자. 출력별 조회값과 HAL의 configureStreams()에 전달된 physicalCameraId를 비교하되, 미지정 상태는 계층별로 어떻게 표현되는지 따로 기록한다."
+              },
+              {
+                "id": "0:body_markdown:3",
+                "text": "QPR2의 SurfaceView와 SurfaceControl에 추가된 registerOnJankDataListener()는 목표 표시 시각이나 특정 VsyncId를 설정한 프레임의 표시 정보를 전달한다. 콜백이 없으면 먼저 이 조건을 확인한다. 목표 시각과 실제 시각 중 하나라도 PRESENTATION_TIME_UNSET이면 지연 계산에서 제외한다."
+              },
+              {
+                "id": "0:body_markdown:4",
+                "text": "Perfetto에서 HAL이 버퍼를 넘긴 시점과 화면 표시 이벤트를 함께 기록한다. 두 시계의 기준과 카메라 프레임 번호에 대응하는 VsyncId를 확인한 뒤, 실제 표시 시각(presentTimeNanos)에서 목표 시각(desiredPresentTimeNanos)을 빼고 끊김 유형(jankType)을 함께 본다. HAL 전달 간격이 일정한데 표시만 늦으면 앱 렌더링과 SurfaceFlinger 구간을 더 살펴본다."
+              }
+            ]
+          }
+        }
+      },
+      "reason": "신규 Camera2 API와 프레임 표시 지연 측정 리스너의 제약 조건을 명시하고, Perfetto를 통한 실무적 지연 분석 방안을 제공하여 가치가 높음. / 원문 API 명세와 블로그 발표에 부합하게 변경 API 동작 조건, 진단 관찰 지표, 플랫폼 배포 한계를 정확히 구분하여 기술했다."
+    },
+    {
+      "section_index": 1,
+      "headline": "CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "Android 17 QPR2를 위한 android-cts-17.2_r1 및 android-vts-17.2_r1 태그가 공개되었으며, CTS Verifier 호스트 측 테스트 실행을 위해 호스트 환경에 Python 3.12 이상이 요구됩니다.",
+        "article_explanation": "공개 기사는 CTS/VTS 17.2 R1 태그 릴리스 사실과 함께 Android 17 QPR2 기기 테스트를 위한 호스트 Python 3.12 이상 요구사항을 설명하고, CI 환경에서 Python 경로/버전 확인 및 이전 버전 대비 실행/스킵 사유 비교 점검을 제안하며 새 태그가 개별 HAL/ITS 판정 기준 변경을 의미하지 않는다는 한계를 명시했습니다.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:0",
+              "1:body_markdown:1"
+            ],
+            "reason": "CTS 및 VTS 17.2 R1 태그 릴리스와 Android 17 QPR2 CTS Verifier 호스트 테스트 실행을 위한 Python 3.12 이상 요건 및 관련 카메라 테스트 모듈 범위를 명시했습니다.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:0",
+                "text": "12월 3일 오전 7시 43분과 44분(한국 시간)에 AOSP에 각각 android-cts-17.2_r1과 android-vts-17.2_r1 태그가 붙었다. Google은 CTS와 CTS Verifier 17.2 R1을 ARM과 x86용으로 제공한다. VTS는 소스 태그를 확인했다."
+              },
+              {
+                "id": "1:body_markdown:1",
+                "text": "Android 17 QPR2 기기를 대상으로 CTS Verifier 호스트 측 테스트를 실행하려면 PC에 Python 3.12 이상이 필요하다. 개발자 터미널과 CI 작업이 서로 다른 가상 환경을 쓰면 같은 PC에서도 버전이 달라질 수 있다. 두 태그의 빌드 파일에서 비교할 모듈로 CTS의 CtsCameraTestCases와 VTS의 VtsAidlHalCameraProvider_TargetTest를 찾을 수 있다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "CI 작업 내 Python 경로/버전 로깅과 기존 패키지 대비 모듈 목록, 실행 조건, 건너뛴 사유를 대조하여 호스트 차단 여부와 기기 실패를 분리하는 관찰 절차를 제시했습니다.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "CI 작업 안에서 Python 실행 파일 경로와 버전을 남긴다. 같은 기기와 빌드에서 기존 패키지와 17.2 R1의 카메라 모듈 목록, 실행 조건, 건너뛴 사유를 비교한다. 새 실패가 나오면 호스트에서 실행이 막혔는지 기기에서 판정에 실패했는지 먼저 구분한다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:0",
+              "1:camera_hal_takeaway:0"
+            ],
+            "reason": "CTS 배포 파일과 VTS 소스 태그 상태를 구분하고, 테스트 태그 추가만으로 HAL이나 ITS 개별 합격 기준이 바뀐 것으로 볼 수 없음을 명시했습니다.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:0",
+                "text": "12월 3일 오전 7시 43분과 44분(한국 시간)에 AOSP에 각각 android-cts-17.2_r1과 android-vts-17.2_r1 태그가 붙었다. Google은 CTS와 CTS Verifier 17.2 R1을 ARM과 x86용으로 제공한다. VTS는 소스 태그를 확인했다."
+              },
+              {
+                "id": "1:camera_hal_takeaway:0",
+                "text": "CTS Verifier 호스트에서 Python 3.12 이상을 사용하는지 확인한다. 새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수는 없다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:1",
+              "1:camera_hal_takeaway:0"
+            ],
+            "reason": "호스트 실행 환경 요건을 다루면서 기기 측 HAL 통과 보장이나 기능 변경으로 확대 해석하지 않고 경계를 준수했습니다.",
+            "source_behavior": "Android 17 QPR2 CTS Verifier 호스트 테스트 실행을 위해 Python 3.12 이상이 요구되며 CTS/VTS 17.2 R1 태그가 공개됨.",
+            "article_behavior": "호스트 테스트 실행 요건으로 Python 3.12 이상을 확인하도록 안내하고, HAL이나 ITS 개별 판정 기준이 변경된 것은 아니라고 한정함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:1",
+                "text": "Android 17 QPR2 기기를 대상으로 CTS Verifier 호스트 측 테스트를 실행하려면 PC에 Python 3.12 이상이 필요하다. 개발자 터미널과 CI 작업이 서로 다른 가상 환경을 쓰면 같은 PC에서도 버전이 달라질 수 있다. 두 태그의 빌드 파일에서 비교할 모듈로 CTS의 CtsCameraTestCases와 VTS의 VtsAidlHalCameraProvider_TargetTest를 찾을 수 있다."
+              },
+              {
+                "id": "1:camera_hal_takeaway:0",
+                "text": "CTS Verifier 호스트에서 Python 3.12 이상을 사용하는지 확인한다. 새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수는 없다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "호스트 요구사항과 시험 전 CI에서 수행할 진단/점검 제안(경로 확인, 스킵 사유 대조)을 명확한 조건과 관찰 신호로 구분하여 서술했습니다.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "CI 작업 안에서 Python 실행 파일 경로와 버전을 남긴다. 같은 기기와 빌드에서 기존 패키지와 17.2 R1의 카메라 모듈 목록, 실행 조건, 건너뛴 사유를 비교한다. 새 실패가 나오면 호스트에서 실행이 막혔는지 기기에서 판정에 실패했는지 먼저 구분한다."
+              }
+            ]
+          }
+        }
+      },
+      "reason": "QPR2 호환성 검증을 앞두고 사전에 점검해야 할 호스트 환경 요구사항과 핵심 카메라 테스트 모듈을 정확히 짚어주어 실무 준비에 유용함. / Android 17 QPR2 호환성 테스트 도구 태그 릴리스와 호스트 Python 3.12 요구사항, CI 점검 포인트를 원문 범위에 맞추어 과장 없이 정확히 기술했습니다."
+    },
+    {
+      "section_index": 2,
+      "headline": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "AndroidX CameraX에서 정지 사진 촬영 요청 시 사전 캡처(Torch-as-Flash, 저조도 부스트 일시 중지, 화면 플래시) 작업이 완료된 후 sessionConfigOptions를 지연 평가하도록 변경하여, 이전의 오래된 CONTROL_AE_MODE 및 플래시 설정이 최신 3A 상태를 덮어쓰지 않도록 수정함.",
+        "article_explanation": "적용 범위는 삼성 Exynos 850 등 토치 플래시 사용 기기이며, 변경 전후로 요청 사전 병합에 따른 AE 모드 스킵 문제와 지연 평가를 통한 해결 원리를 설명함. 관찰 대상으로 CONTROL_AE_MODE, FLASH_MODE, 트리거 메타데이터를 제시하고, 라이브러리 배포 및 제품 적용 여부는 미확인임을 명시함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:lead:0",
+              "2:body_markdown:0",
+              "2:body_markdown:1"
+            ],
+            "reason": "Exynos 850 기기에서의 토치 플래시 타임아웃 문제와 사전 캡처 작업 후 설정 읽기로 변경된 전후 동작이 공개 본문에 상세히 기술됨.",
+            "verified_passages": [
+              {
+                "id": "2:lead:0",
+                "text": "삼성 Exynos 850을 쓰는 일부 기기에서 토치를 플래시처럼 켜고 사진을 찍으면 촬영이 실패하거나 시간이 초과됐다."
+              },
+              {
+                "id": "2:body_markdown:0",
+                "text": "12월 4일 AndroidX에 반영된 수정은 CameraX가 촬영 요청을 만드는 순서를 바꿨다. 기존에는 UseCaseCameraRequestControlImpl.issueSingleCaptureAsync()가 촬영 준비 전에 설정을 합쳤다. 요청에 CONTROL_AE_MODE가 이미 있으면 CameraPipe는 이후 갱신된 자동 노출(AE) 값을 건너뛰었다. Low Light Boost와 토치를 함께 쓸 때는 플래시 모드도 잘못 전달될 수 있었다."
+              },
+              {
+                "id": "2:body_markdown:1",
+                "text": "수정 후에는 CapturePipelineImpl.submitRequestInternal()이 토치 켜기, 저조도 부스트 일시 중지, 화면 플래시 준비 등 해당 작업을 마친 다음 설정을 한 번 읽는다. 이렇게 해야 최종 사진 요청에 준비 단계의 변경이 반영된다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:3"
+            ],
+            "reason": "Torch-as-Flash와 Low Light Boost 조합 조건 및 프레임별 CONTROL_AE_MODE, FLASH_MODE, CONTROL_AE_PRECAPTURE_TRIGGER 등 관찰할 메타데이터와 완료 시각을 구체적으로 제시함.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:3",
+                "text": "같은 장면에서 Torch-as-Flash를 쓰고 Low Light Boost를 켰을 때와 껐을 때를 비교한다. 준비 요청부터 정지 사진 요청까지 프레임별 CONTROL_AE_MODE, FLASH_MODE, CONTROL_AE_PRECAPTURE_TRIGGER와 촬영 완료 시각을 기록한다. 화면 플래시는 지원 기기에서 별도로 시험한다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:camera_hal_takeaway:0"
+            ],
+            "reason": "AndroidX 소스 변경 사항이며 벤더 HAL 변경 여부 및 실제 라이브러리 배포·제품 빌드 적용 여부는 확인되지 않았음을 분명히 밝힘.",
+            "verified_passages": [
+              {
+                "id": "2:camera_hal_takeaway:0",
+                "text": "HAL에 도착한 최종 요청에 촬영 준비 전의 노출 설정이 남았는지 살핀다. AndroidX 소스에 반영된 수정으로, Exynos ISP나 벤더 HAL의 변경 여부와 라이브러리 배포·제품 적용 여부는 확인되지 않았다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:0",
+              "2:camera_hal_takeaway:0"
+            ],
+            "reason": "변경 계층이 CameraX 요청 파이프라인임을 명확히 하고, HAL 자체의 수정이나 ISP 동작 보장으로 과장하지 않음.",
+            "source_behavior": "CameraX/CameraPipe에서 사전 캡처 작업 완료 후 파라미터 공급자를 평가하여 정지 촬영 요청에 최신 3A 상태를 전달하도록 수정함.",
+            "article_behavior": "CameraX 요청 파이프라인에서 설정 읽기 순서를 지연 평가로 바꾼 소프트웨어 수정으로 정확히 설명함.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:0",
+                "text": "12월 4일 AndroidX에 반영된 수정은 CameraX가 촬영 요청을 만드는 순서를 바꿨다. 기존에는 UseCaseCameraRequestControlImpl.issueSingleCaptureAsync()가 촬영 준비 전에 설정을 합쳤다. 요청에 CONTROL_AE_MODE가 이미 있으면 CameraPipe는 이후 갱신된 자동 노출(AE) 값을 건너뛰었다. Low Light Boost와 토치를 함께 쓸 때는 플래시 모드도 잘못 전달될 수 있었다."
+              },
+              {
+                "id": "2:camera_hal_takeaway:0",
+                "text": "HAL에 도착한 최종 요청에 촬영 준비 전의 노출 설정이 남았는지 살핀다. AndroidX 소스에 반영된 수정으로, Exynos ISP나 벤더 HAL의 변경 여부와 라이브러리 배포·제품 적용 여부는 확인되지 않았다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:3"
+            ],
+            "reason": "독자가 점검할 재현 조건(토치 플래시 + 저조도 부스트 설정)과 추적할 프레임 메타데이터 신호를 측정 제안으로 명확히 구분하여 서술함.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:3",
+                "text": "같은 장면에서 Torch-as-Flash를 쓰고 Low Light Boost를 켰을 때와 껐을 때를 비교한다. 준비 요청부터 정지 사진 요청까지 프레임별 CONTROL_AE_MODE, FLASH_MODE, CONTROL_AE_PRECAPTURE_TRIGGER와 촬영 완료 시각을 기록한다. 화면 플래시는 지원 기기에서 별도로 시험한다."
+              }
+            ]
+          }
+        }
+      },
+      "reason": "3A 상태 머신 및 요청 파라미터 전달 순서의 오류 원인과 수정 기전을 명확히 설명하여 프레임워크 및 HAL 상호작용 분석에 실질적인 도움을 줌. / CameraX의 촬영 파이프라인 수정 원리와 대상 조건, 검증 관찰 항목 및 배포 한계가 원문 근거에 부합하게 명확히 서술됨."
+    },
+    {
+      "section_index": 3,
+      "headline": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "삼성 기기에서 10비트 HDR VideoCapture 실행 시 프리뷰와 화면비가 다르거나 프리뷰가 없을 때(암시적 4:3 측광 스트림 포함) Surface 처리를 강제 활성화하도록 쿼크 적용 대상을 삼성 기기 전반으로 넓히고 화면비 판정 기반 조건부 우회로 변경함",
+        "article_explanation": "공개 본문은 적용 조건(삼성 전반, 10비트 HDR, 고속 세션 제외, 같은 화면비 프리뷰 부재 시), 변경 전후(기존 개별 모델명 기반 상시 활성화에서 해상도 결정 후 화면비 비교 기반 조건부 활성화로 전환), 관찰 대상(프리뷰 화면비 16:9, 4:3, 미연결에 따른 스트림 크기, Surface 처리 강제 여부, 반복 요청 오류 및 첫 녹화 프레임 도착 여부), 반영 한계(12월 2일 AndroidX 병합 확인, 배포 버전 및 제품 빌드 반영 미확인)를 모두 명확하게 설명함",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:0",
+              "3:body_markdown:1"
+            ],
+            "reason": "화면비 불일치 스트림 조합 시 발생하는 반복 요청 실패 원인과 기존 모델별 상시 처리에서 해상도 결정 후 조건부 강제로 바뀐 전후 동작 및 적용 범위를 명시함",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:0",
+                "text": "12월 2일 AndroidX에 병합된 변경은 영상 인코더로 HDR 영상을 보내면서 화면비가 다른 스트림에 반복 요청을 보낼 때 발생하는 실패를 다룬다. 예를 들어 16:9 녹화에 4:3 프리뷰를 조합한 경우다. VideoCapture만 연결해도 내부적으로 4:3 측광 스트림이 생길 수 있다."
+              },
+              {
+                "id": "3:body_markdown:1",
+                "text": "기존 CameraX는 지정한 삼성 모델에서 HDR 녹화 때마다 별도의 Surface 처리 단계를 켰다. 이제 삼성 기기 전반에서 해상도를 결정한 뒤, 일반 세션의 10비트 HDR 녹화에 같은 화면비의 프리뷰가 하나도 없을 때만 이 처리를 강제한다. 고속 세션과 8비트 Dolby Vision은 제외된다. StreamSharing이 이미 SurfaceTexture로 출력을 받는 경로도 구분해야 한다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:3"
+            ],
+            "reason": "16:9 녹화 조건 고정 후 프리뷰 화면비 변경 및 미연결 시 실제 선택된 스트림 크기, Surface 처리 강제 여부, 반복 요청 오류와 첫 프레임 도착 여부 등 입력 조건과 관찰 대상을 제시함",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:3",
+                "text": "같은 기기에서 16:9 녹화 조건을 고정하고 프리뷰를 16:9, 4:3, 미연결 순으로 바꾼다. 각 경우에 실제로 선택된 스트림 크기와 Surface 처리 강제 여부, 반복 요청 오류와 첫 녹화 프레임 도착 여부를 기록한다. 같은 화면비에서도 실패하면 이 우회 조건만으로 증상을 설명하기 어렵다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:0",
+              "3:camera_hal_takeaway:0"
+            ],
+            "reason": "12월 2일 AndroidX 메인 브랜치 병합 사실과 배포 버전 및 제품 반영 여부는 미확인 상태임을 분명히 구분하여 밝힘",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:0",
+                "text": "12월 2일 AndroidX에 병합된 변경은 영상 인코더로 HDR 영상을 보내면서 화면비가 다른 스트림에 반복 요청을 보낼 때 발생하는 실패를 다룬다. 예를 들어 16:9 녹화에 4:3 프리뷰를 조합한 경우다. VideoCapture만 연결해도 내부적으로 4:3 측광 스트림이 생길 수 있다."
+              },
+              {
+                "id": "3:camera_hal_takeaway:0",
+                "text": "모델명보다 실제 스트림 조합이 중요하다. CameraX의 적용 범위가 넓어졌어도 모든 삼성 기기에서 실패가 재현됐다는 뜻은 아니다. 배포 버전과 제품 반영 여부는 아직 확인되지 않았다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:0",
+              "3:body_markdown:1",
+              "3:camera_hal_takeaway:0"
+            ],
+            "reason": "수정이 이루어진 CameraX 프레임워크 계층의 우회 원리(SurfaceTexture 처리)를 설명하고 모든 삼성 기기에서 실패가 발생함을 의미하지 않는다는 한계를 보존함",
+            "source_behavior": "삼성 기기에서 10비트 HDR 비디오와 다른 화면비의 반복 스트림이 함께 출력될 때 SurfaceTexture 처리를 강제하여 인코더 Surface 직접 출력 오류를 우회함",
+            "article_behavior": "지정 모델 상시 켜기에서 해상도 결정 후 화면비 불일치 시에만 Surface 처리를 강제하는 조건부 우회로 설명함",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:0",
+                "text": "12월 2일 AndroidX에 병합된 변경은 영상 인코더로 HDR 영상을 보내면서 화면비가 다른 스트림에 반복 요청을 보낼 때 발생하는 실패를 다룬다. 예를 들어 16:9 녹화에 4:3 프리뷰를 조합한 경우다. VideoCapture만 연결해도 내부적으로 4:3 측광 스트림이 생길 수 있다."
+              },
+              {
+                "id": "3:body_markdown:1",
+                "text": "기존 CameraX는 지정한 삼성 모델에서 HDR 녹화 때마다 별도의 Surface 처리 단계를 켰다. 이제 삼성 기기 전반에서 해상도를 결정한 뒤, 일반 세션의 10비트 HDR 녹화에 같은 화면비의 프리뷰가 하나도 없을 때만 이 처리를 강제한다. 고속 세션과 8비트 Dolby Vision은 제외된다. StreamSharing이 이미 SurfaceTexture로 출력을 받는 경로도 구분해야 한다."
+              },
+              {
+                "id": "3:camera_hal_takeaway:0",
+                "text": "모델명보다 실제 스트림 조합이 중요하다. CameraX의 적용 범위가 넓어졌어도 모든 삼성 기기에서 실패가 재현됐다는 뜻은 아니다. 배포 버전과 제품 반영 여부는 아직 확인되지 않았다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:3"
+            ],
+            "reason": "현장 점검 절차를 기기 실측 성과나 보장된 성공으로 왜곡하지 않고 독자가 화면비를 바꾸며 신호를 기록해보는 조건부 확인 제안으로 서술함",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:3",
+                "text": "같은 기기에서 16:9 녹화 조건을 고정하고 프리뷰를 16:9, 4:3, 미연결 순으로 바꾼다. 각 경우에 실제로 선택된 스트림 크기와 Surface 처리 강제 여부, 반복 요청 오류와 첫 녹화 프레임 도착 여부를 기록한다. 같은 화면비에서도 실패하면 이 우회 조건만으로 증상을 설명하기 어렵다."
+              }
+            ]
+          }
+        }
+      },
+      "reason": "스트림 화면비 불일치 시의 HAL 반복 요청 실패 이슈와 CameraX의 우회 로직 조건을 구체적으로 설명하여 기기별 호환성 검증에 유용함. / 원문의 핵심 변경점과 적용 조건, 전후 동작 차이, 점검 시 관찰할 신호 및 릴리스 미확인 한계를 과장 없이 정확히 서술함"
+    },
+    {
+      "section_index": 4,
+      "headline": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "ImageReaderImageSource에 onOverCapacity 콜백을 추가하여, 활성 상태 및 메모리 여유 조건에서 새 이미지 도착 시 maxImages를 초과하면 스트림별로 오래된 AVAILABLE 프레임을 방출(trimFirstFor)하고 PENDING 프레임 및 앱 외부 보유 이미지는 건너뛰도록 개선함",
+        "article_explanation": "적용 조건(반복 스트림에서 maxImages 도달, 활성 상태 및 메모리 예산 충족), 변경 전후(명시적 캡처 기준 정리에서 새 이미지 도착 시 방출 확인으로 전환, PENDING 및 앱 보유 프레임 보존), 관찰 대상(앱의 이미지 보유 여부에 따른 프레임 번호 및 도착 시각 비교), 반영 한계(AndroidX 병합 확인, 라이브러리 배포 및 제품 적용 미확인)를 모두 공개 본문에서 설명함",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:0",
+              "4:body_markdown:1"
+            ],
+            "reason": "반복 스트림에서 maxImages 도달 시 이전 동작(명시적 캡처 기준 버퍼 정리로 인한 새 이미지 버림)과 새 동작(onOverCapacity를 통한 AVAILABLE 프레임 방출 및 PENDING/앱 보유 프레임 보존)을 구분하여 설명함.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:0",
+                "text": "12월 3일(한국 시간) AndroidX에 병합된 변경은 반복 스트림에서 새 이미지가 들어올 때의 처리 순서를 바꿨다. 기존에는 명시적인 캡처 요청을 기준으로 버퍼를 정리했다. 반복 요청만 이어지는 동안에는 여러 곳에서 보유한 이미지 수가 합쳐져 maxImages에 도달해도 기존 프레임은 남고 새 이미지만 버려질 수 있었다."
+              },
+              {
+                "id": "4:body_markdown:1",
+                "text": "이제 ImageReaderImageSource가 활성 상태이고 메모리 예산이 충분하면, 새 이미지가 한도를 넘길 때 onOverCapacity로 빈자리를 만들 수 있는지 확인한다. 해당 스트림에서 사용 가능한 상태(AVAILABLE)인 오래된 프레임부터 찾는다. 처리 중인 PENDING 프레임과 앱도 함께 보유한 이미지는 건너뛴다. 앱에 참조가 남아 있으면 버퍼 쪽 참조만 풀어도 자리가 나지 않기 때문이다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:3"
+            ],
+            "reason": "앱의 이미지 즉시 반환 여부를 비교 조건으로 제시하고, 이미지 반환 시각, 버퍼 방출 프레임 번호, 새 이미지 도착 시각 및 방출 실패 시 프레임 유실 가능성을 관찰 신호로 명시함.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:3",
+                "text": "반복 스트림에서 앱이 이미지를 바로 닫는 경우와 일부를 계속 보유하는 경우를 비교한다. 한도에 도달한 시점부터 앱의 이미지 반환 시각, 버퍼에서 빠진 프레임 번호, 다음 이미지의 도착 시각을 기록한다. 반환 가능한 프레임이 없거나 정리에 실패하면 새 이미지가 여전히 버려질 수 있다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:0",
+              "4:camera_hal_takeaway:0"
+            ],
+            "reason": "AndroidX 소스 병합 사실을 밝히고 라이브러리 공식 릴리스 및 제품별 빌드 적용 여부는 확인되지 않았음을 구분하여 서술함.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:0",
+                "text": "12월 3일(한국 시간) AndroidX에 병합된 변경은 반복 스트림에서 새 이미지가 들어올 때의 처리 순서를 바꿨다. 기존에는 명시적인 캡처 요청을 기준으로 버퍼를 정리했다. 반복 요청만 이어지는 동안에는 여러 곳에서 보유한 이미지 수가 합쳐져 maxImages에 도달해도 기존 프레임은 남고 새 이미지만 버려질 수 있었다."
+              },
+              {
+                "id": "4:camera_hal_takeaway:0",
+                "text": "프레임이 끊기면 HAL 출력과 함께 앱이 반환하지 않은 이미지 수도 확인한다. CameraPipe의 버퍼 관리 변경이며 라이브러리 배포와 제품별 적용 여부는 확인되지 않았다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:1",
+              "4:body_markdown:3",
+              "4:camera_hal_takeaway:0"
+            ],
+            "reason": "HAL 자체의 변경이 아닌 CameraPipe의 버퍼 관리 로직 수정임을 밝히고, 반환 가능한 프레임이 없거나 정리에 실패하면 새 이미지가 여전히 버려질 수 있다는 한계를 명확히 함.",
+            "source_behavior": "ImageReaderImageSource.onImageListener에서 currentImageCount > maxImages이고 ACTIVE 상태 및 메모리 할당 가능 시 onOverCapacity를 호출해 FrameBufferImpl.trimFirstFor(streamId)로 hasEvictableImage가 참인 프레임을 방출하며, 앱이 보유하거나 PENDING 상태인 프레임은 건너뛰고 방출 실패 시 이미지를 drop함.",
+            "article_behavior": "ImageReaderImageSource 활성 상태와 메모리 예산 충족 시 onOverCapacity를 호출하여 AVAILABLE 프레임을 찾고 PENDING/앱 보유 이미지는 제외하며, 반환 가능한 프레임이 없으면 이미지가 여전히 버려질 수 있음을 안내함.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:1",
+                "text": "이제 ImageReaderImageSource가 활성 상태이고 메모리 예산이 충분하면, 새 이미지가 한도를 넘길 때 onOverCapacity로 빈자리를 만들 수 있는지 확인한다. 해당 스트림에서 사용 가능한 상태(AVAILABLE)인 오래된 프레임부터 찾는다. 처리 중인 PENDING 프레임과 앱도 함께 보유한 이미지는 건너뛴다. 앱에 참조가 남아 있으면 버퍼 쪽 참조만 풀어도 자리가 나지 않기 때문이다."
+              },
+              {
+                "id": "4:body_markdown:3",
+                "text": "반복 스트림에서 앱이 이미지를 바로 닫는 경우와 일부를 계속 보유하는 경우를 비교한다. 한도에 도달한 시점부터 앱의 이미지 반환 시각, 버퍼에서 빠진 프레임 번호, 다음 이미지의 도착 시각을 기록한다. 반환 가능한 프레임이 없거나 정리에 실패하면 새 이미지가 여전히 버려질 수 있다."
+              },
+              {
+                "id": "4:camera_hal_takeaway:0",
+                "text": "프레임이 끊기면 HAL 출력과 함께 앱이 반환하지 않은 이미지 수도 확인한다. CameraPipe의 버퍼 관리 변경이며 라이브러리 배포와 제품별 적용 여부는 확인되지 않았다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:3",
+              "4:camera_hal_takeaway:0"
+            ],
+            "reason": "제안된 확인 절차를 기기 실측 결과로 과장하지 않고 독자가 앱의 보유 동작을 비교하여 확인할 수 있는 진단 신호로 올바르게 귀속함.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:3",
+                "text": "반복 스트림에서 앱이 이미지를 바로 닫는 경우와 일부를 계속 보유하는 경우를 비교한다. 한도에 도달한 시점부터 앱의 이미지 반환 시각, 버퍼에서 빠진 프레임 번호, 다음 이미지의 도착 시각을 기록한다. 반환 가능한 프레임이 없거나 정리에 실패하면 새 이미지가 여전히 버려질 수 있다."
+              },
+              {
+                "id": "4:camera_hal_takeaway:0",
+                "text": "프레임이 끊기면 HAL 출력과 함께 앱이 반환하지 않은 이미지 수도 확인한다. CameraPipe의 버퍼 관리 변경이며 라이브러리 배포와 제품별 적용 여부는 확인되지 않았다."
+              }
+            ]
+          }
+        }
+      },
+      "reason": "반복 스트림의 큐 포화 및 드롭 메커니즘을 상세히 다루고 버퍼 점유 상태 확인법을 제시하여 카메라 파이프라인 최적화에 기여함. / CameraPipe의 ImageReader 용량 초과 방출 조건과 예외 처리 대상을 정확히 설명하고 진단 신호와 반영 한계를 명확히 밝힘."
+    }
+  ],
+  "final_comment": "모든 기사가 제공된 1차 공식 출처(AOSP 블로그, SDK API diff, Gerrit 커밋/diff)의 기술적 사실을 충실히 반영하고 있으며, 과장된 확정이나 미확인 병합 추론 없이 한계 범위(배포 및 벤더 제품 반영 미확인)를 명확히 기술했습니다. 결격 사유가 없어 전체 섹션 발행 가능(PASS)으로 판정합니다."
+}
