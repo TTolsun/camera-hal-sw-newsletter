@@ -111,7 +111,7 @@
       "reader_brief": {
         "schema_version": 1,
         "locale": "en",
-        "intro": "Android 17 QPR2 makes it possible to check physical camera configurations and preview presentation timestamps. Before running CTS and VTS 17.2 R1 tests, check the Python version used by CTS Verifier first. For flash capture failures on certain Exynos 850 devices, examine the exposure settings in the final request; for 10-bit HDR recording failures on Samsung devices, examine the preview aspect ratio. When new frames stop arriving in ImageReader, the number of images held by the app also serves as a clue.",
+        "intro": "Android 17 QPR2 lets apps check physical camera settings and preview presentation times. Before running CTS and VTS 17.2 R1 tests, check which Python version CTS Verifier uses. For flash capture failures on some Exynos 850 devices, inspect the exposure settings in the final request. For 10-bit HDR recording failures on Samsung devices, compare the preview and recording aspect ratios. If ImageReader stops delivering frames, check how many images the app still holds.",
         "items": [
           {
             "id": "url:https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
@@ -148,7 +148,7 @@
             "href": "en/newsletters/2026-W50/index.html#article-why-flash-captures-froze-on-certain-exynos-850-devices",
             "headline": "Why Flash Captures Froze on Certain Exynos 850 Devices",
             "lead": "On certain devices using the Samsung Exynos 850, taking a photo with the torch acting as a flash caused captures to fail or time out.",
-            "takeaway": "Check whether exposure settings configured before capture preparation remain stuck in the final request reaching the HAL. This fix was merged into AndroidX source; changes to Exynos ISP firmware, vendor HALs, library distribution, and device updates remain unconfirmed.",
+            "takeaway": "Check whether the final request reaching the HAL still contains exposure settings from before capture preparation. The fix was merged into AndroidX. Changes to the Exynos ISP or vendor HAL, library releases and device adoption remain unconfirmed.",
             "tags": [
               "Android"
             ],
@@ -162,7 +162,7 @@
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
             "href": "en/newsletters/2026-W50/index.html#article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as",
             "headline": "10-Bit HDR Recording on Samsung Devices: Workaround Behavior Varies by Preview Aspect Ratio",
-            "lead": "If 10-bit HDR recording fails on Samsung devices, check the aspect ratio relationship between recording and preview resolutions. Problems can occur even when no preview is bound.",
+            "lead": "If 10-bit HDR recording fails on a Samsung device, compare the recording and preview aspect ratios. The problem can also occur without a preview.",
             "takeaway": "The actual stream combination matters more than the model name. While CameraX expanded device coverage, this does not mean failures reproduce on every Samsung model. Release versions and product integration remain unconfirmed.",
             "tags": [
               "Android"
@@ -177,8 +177,8 @@
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
             "href": "en/newsletters/2026-W50/index.html#article-frames-eligible-for-eviction-by-camerapipe-when-imagereader-reaches-capacity",
             "headline": "Frames Eligible for Eviction by CameraPipe When ImageReader Reaches Capacity",
-            "lead": "Even with capacity in individual buffers, if the app and multiple buffers share open references, ImageReader can hit its limit and continuously drop new incoming frames.",
-            "takeaway": "When frames are dropped, inspect both HAL output and the count of images retained by the app. This is a buffer management change in CameraPipe; library distribution and device adoption remain unconfirmed.",
+            "lead": "ImageReader can reach its limit even when individual buffers still have room. If the app and several buffers hold images at the same time, new frames may keep getting dropped.",
+            "takeaway": "When frames stop arriving, check the HAL output and count the images the app still holds. The change affects buffer management in CameraPipe. Library release and device adoption remain unconfirmed.",
             "tags": [
               "Android"
             ],

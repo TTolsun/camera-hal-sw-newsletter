@@ -8,7 +8,7 @@
 
 ## 1. What the HAL team should check first this week
 
-Android 17 QPR2 makes it possible to check physical camera configurations and preview presentation timestamps. Before running CTS and VTS 17.2 R1 tests, check the Python version used by CTS Verifier first. For flash capture failures on certain Exynos 850 devices, examine the exposure settings in the final request; for 10-bit HDR recording failures on Samsung devices, examine the preview aspect ratio. When new frames stop arriving in ImageReader, the number of images held by the app also serves as a clue.
+Android 17 QPR2 lets apps check physical camera settings and preview presentation times. Before running CTS and VTS 17.2 R1 tests, check which Python version CTS Verifier uses. For flash capture failures on some Exynos 850 devices, inspect the exposure settings in the final request. For 10-bit HDR recording failures on Samsung devices, compare the preview and recording aspect ratios. If ImageReader stops delivering frames, check how many images the app still holds.
 
 - [Android 17 QPR2: How to Check Physical Camera Settings and Preview Presentation Delays](#article-android-17-qpr2-how-to-check-physical-camera-settings-and-preview-presentation-d)
 
@@ -20,7 +20,7 @@ Android 17 QPR2 makes it possible to check physical camera configurations and pr
 
 - [Why Flash Captures Froze on Certain Exynos 850 Devices](#article-why-flash-captures-froze-on-certain-exynos-850-devices) · CameraX · AndroidX
 
-  Check whether exposure settings configured before capture preparation remain stuck in the final request reaching the HAL. This fix was merged into AndroidX source; changes to Exynos ISP firmware, vendor HALs, library distribution, and device updates remain unconfirmed.
+  Check whether the final request reaching the HAL still contains exposure settings from before capture preparation. The fix was merged into AndroidX. Changes to the Exynos ISP or vendor HAL, library releases and device adoption remain unconfirmed.
 
 - [10-Bit HDR Recording on Samsung Devices: Workaround Behavior Varies by Preview Aspect Ratio](#article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as) · CameraX · AndroidX
 
@@ -28,7 +28,7 @@ Android 17 QPR2 makes it possible to check physical camera configurations and pr
 
 - [Frames Eligible for Eviction by CameraPipe When ImageReader Reaches Capacity](#article-frames-eligible-for-eviction-by-camerapipe-when-imagereader-reaches-capacity) · CameraX · AndroidX
 
-  When frames are dropped, inspect both HAL output and the count of images retained by the app. This is a buffer management change in CameraPipe; library distribution and device adoption remain unconfirmed.
+  When frames stop arriving, check the HAL output and count the images the app still holds. The change affects buffer management in CameraPipe. Library release and device adoption remain unconfirmed.
 
 
 
@@ -49,13 +49,13 @@ The physical camera ID reveals output configuration. The sensor actually used fo
 ![](../../../assets/images/fallback/android.svg)
 
 
-Google released the Android 17 QPR2 (SDK 37.2) source to AOSP on December 3. The newly added getPhysicalCameraId() method in Camera2 OutputConfiguration returns the physical camera ID specified for that output. The time this API first appeared in documentation differs from when the source code was released. The document detailing the differences between SDK 37.1 and SDK 37.2 was drafted on August 28.
+Google released the Android 17 QPR2 (SDK 37.2) source to AOSP on December 3. The newly added getPhysicalCameraId() method in Camera2 OutputConfiguration returns the physical camera ID specified for that output. The API appeared in documentation before the source release. The document comparing SDK 37.1 and 37.2 dates to August 28.
 
 When an application does not specify a physical camera and leaves lens selection to the logical camera, the queried value is null. A null value alone does not indicate that lens selection failed. Test by placing an output with an assigned physical camera and an unassigned output in the same session. Compare the queried value for each output with the physicalCameraId passed to configureStreams() in the HAL, recording separately how each layer represents the unassigned state.
 
 ### How to Separate HAL Delivery from Display Presentation During Preview Stutters
 
-The registerOnJankDataListener() method added to SurfaceView and SurfaceControl in QPR2 delivers presentation information for frames configured with a target presentation timestamp or a specific VsyncId. If no callback occurs, check this condition first. If either the target time or actual time is PRESENTATION_TIME_UNSET, exclude it from latency calculations.
+The registerOnJankDataListener() method added to SurfaceView and SurfaceControl in QPR2 delivers presentation information for frames configured with a target presentation timestamp or a specific VsyncId. If no callback occurs, check this condition first. Exclude the frame from latency calculations if either the target or actual time is PRESENTATION_TIME_UNSET.
 
 Record both the HAL buffer handover timestamp and display presentation events in Perfetto. Verify the reference timebase for both clocks and find the VsyncId matching the camera frame number. Then subtract the target timestamp (desiredPresentTimeNanos) from the actual presentation timestamp (presentTimeNanos) and evaluate the jank type (jankType). If the HAL handover interval is consistent but display presentation is delayed, inspect the application rendering and SurfaceFlinger stages.
 
@@ -87,9 +87,9 @@ Verify that the CTS Verifier host uses Python 3.12 or higher. The appearance of 
 ![](../../../assets/images/fallback/android.svg)
 
 
-On December 3 at 07:43 and 07:44 KST, the android-cts-17.2_r1 and android-vts-17.2_r1 tags were added to AOSP. Google provides CTS and CTS Verifier 17.2 R1 for ARM and x86 architectures. The VTS release was confirmed via source tags.
+On December 3 at 07:43 and 07:44 KST, the android-cts-17.2_r1 and android-vts-17.2_r1 tags were added to AOSP. Google provides CTS and CTS Verifier 17.2 R1 for ARM and x86 architectures. For VTS, we verified only the source tag.
 
-Running CTS Verifier host-side tests against Android 17 QPR2 devices requires Python 3.12 or higher on the host PC. When developer terminals and CI jobs use different virtual environments, Python versions can diverge on the same machine. In the build files of both tags, CtsCameraTestCases in CTS and VtsAidlHalCameraProvider_TargetTest in VTS serve as the primary modules to compare.
+Running CTS Verifier host-side tests against Android 17 QPR2 devices requires Python 3.12 or higher on the host PC. When developer terminals and CI jobs use different virtual environments, Python versions can diverge on the same machine. The tagged build files identify two modules to compare, CtsCameraTestCases in CTS and VtsAidlHalCameraProvider_TargetTest in VTS.
 
 ### Pre-Test Checklist for Compatibility
 
@@ -118,7 +118,7 @@ On certain devices using the Samsung Exynos 850, taking a photo with the torch a
 
 ### Camera HAL/Driver perspective: what it means
 
-Check whether exposure settings configured before capture preparation remain stuck in the final request reaching the HAL. This fix was merged into AndroidX source; changes to Exynos ISP firmware, vendor HALs, library distribution, and device updates remain unconfirmed.
+Check whether the final request reaching the HAL still contains exposure settings from before capture preparation. The fix was merged into AndroidX. Changes to the Exynos ISP or vendor HAL, library releases and device adoption remain unconfirmed.
 
 
 ![](../../../assets/images/fallback/android.svg)
@@ -146,7 +146,7 @@ Compare behavior in the same scene when using Torch-as-Flash with Low Light Boos
 
 _CameraX · AndroidX · VideoCapture / Preview_
 
-If 10-bit HDR recording fails on Samsung devices, check the aspect ratio relationship between recording and preview resolutions. Problems can occur even when no preview is bound.
+If 10-bit HDR recording fails on a Samsung device, compare the recording and preview aspect ratios. The problem can also occur without a preview.
 
 ### Camera HAL/Driver perspective: what it means
 
@@ -158,7 +158,7 @@ The actual stream combination matters more than the model name. While CameraX ex
 
 A change merged into AndroidX on December 2 addresses failures that occur when sending HDR video frames to a video encoder while repeating requests run on streams with different aspect ratios. An example is pairing 16:9 recording with a 4:3 preview. Even when binding only VideoCapture, an internal 4:3 metering stream may still be generated.
 
-Previously, CameraX enabled an extra Surface processing stage for HDR recording across specified Samsung models. CameraX now determines resolution across Samsung devices generally and forces this processing only when a regular session 10-bit HDR recording lacks any preview sharing the same aspect ratio. High-speed sessions and 8-bit Dolby Vision are excluded. Paths where StreamSharing already routes output through SurfaceTexture must also be distinguished.
+Previously, CameraX enabled an extra Surface processing stage for HDR recording across specified Samsung models. The new rule applies across Samsung devices after CameraX selects the stream resolutions. In a regular 10-bit HDR recording session, CameraX forces this processing only if no preview matches the recording aspect ratio. High-speed sessions and 8-bit Dolby Vision are excluded. Check separately whether StreamSharing already routes output through SurfaceTexture.
 
 ### Testing the Same Video Configuration with Different Preview Streams
 
@@ -178,11 +178,11 @@ Hold the 16:9 recording settings constant on the same device and change the prev
 
 _CameraX · AndroidX · Camera2 Pipe · ImageReader / FrameBuffer_
 
-Even with capacity in individual buffers, if the app and multiple buffers share open references, ImageReader can hit its limit and continuously drop new incoming frames.
+ImageReader can reach its limit even when individual buffers still have room. If the app and several buffers hold images at the same time, new frames may keep getting dropped.
 
 ### Camera HAL/Driver perspective: what it means
 
-When frames are dropped, inspect both HAL output and the count of images retained by the app. This is a buffer management change in CameraPipe; library distribution and device adoption remain unconfirmed.
+When frames stop arriving, check the HAL output and count the images the app still holds. The change affects buffer management in CameraPipe. Library release and device adoption remain unconfirmed.
 
 
 ![](../../../assets/images/fallback/android.svg)
@@ -194,7 +194,7 @@ Now, if ImageReaderImageSource is active and memory quota permits, the pipeline 
 
 ### Checking Image Retention
 
-Compare repeating stream behavior when an app closes images immediately versus retaining a subset. Record the time the app closes images once capacity is reached, the frame numbers removed from the buffer, and the arrival timestamp of the next image. If no eligible frames can be returned or cleanup fails, newly arriving images will still be dropped.
+Compare repeating stream behavior when an app closes images immediately versus retaining a subset. Record the time the app closes images once capacity is reached, the frame numbers removed from the buffer, and the arrival timestamp of the next image. If no eligible frames can be returned or cleanup fails, new images may still be dropped.
 
 [Back to this week’s HAL checks](#issue-briefing)
 
@@ -214,8 +214,8 @@ Compare repeating stream behavior when an app closes images immediately versus r
 ## Further reading
 
 - [Do Preview Settings Persist After Querying Extensions Support?](<https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4>) — AndroidX (2026-12-02) · CameraX's mock session configuration now preserves extension settings and physical camera IDs, removing the behavior that reapplied configurations to the active camera during queries. Call isSessionConfigSupported() repeatedly with preview running to compare settings and frame intervals before and after. A supported response alone does not guarantee successful session creation.
-- [Sequence of FrameGraphSession Teardown and 3A Wait Release](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556>) — AndroidX (2026-12-03) · CameraPipe clears frame buffers before resetting 3A state when closing a session. If no repeating request is active, it skips submitting an autofocus trigger. Calling abort() clears repeating request state and marks pending 3A results as SUBMIT_CANCELLED. Check whether pending waits from previous requests linger when aborting and immediately reopening a session.
-- [Querying Supported Color Spaces by Dynamic Range in CameraX](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730>) — AndroidX (2026-12-02) · Camera2 implementation of getSupportedColorSpaces() applies both device color space profiles and CameraX compatibility conditions. Below API 34 or when profiles are absent, it returns sRGB if SDR is in the matching range, and an empty set otherwise. PhysicalCameraInfoAdapter throws UnsupportedOperationException, requiring distinguishing empty results from exceptions.
+- [Sequence of FrameGraphSession Teardown and 3A Wait Release](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556>) — AndroidX (2026-12-03) · CameraPipe clears frame buffers before resetting 3A state when closing a session. If no repeating request is active, it skips submitting an autofocus trigger. Calling abort() clears repeating request state and marks pending 3A results as SUBMIT_CANCELLED. Check whether pending waits from previous requests linger when you close and reopen the session immediately after calling abort().
+- [Querying Supported Color Spaces by Dynamic Range in CameraX](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730>) — AndroidX (2026-12-02) · The Camera2 implementation of getSupportedColorSpaces() applies both device color space profiles and CameraX compatibility conditions. Below API 34 or when profiles are absent, it returns sRGB if SDR is in the matching range, and an empty set otherwise. PhysicalCameraInfoAdapter throws UnsupportedOperationException. Handle that exception separately from an empty result.
 
 ## References
 
