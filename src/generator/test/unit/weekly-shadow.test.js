@@ -2,11 +2,18 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { compareSelection, readiness } = require('../../diagnostics/weekly-shadow');
 
-test('isolated selection cannot count as a writing or reader trial', () => {
+test('isolated selection cannot count as a writing or reader trial', t => {
+  // Install spies before loading the selection module and its CommonJS dependencies.
+  const client = require('../../../shared/llm/llm-client');
+  const unexpected = () => assert.fail('Selection must run offline');
+  const calls = [t.mock.method(globalThis, 'fetch', unexpected),
+    t.mock.method(client, 'callLlmJson', unexpected), t.mock.method(client, 'callLlmJsonBudgeted', unexpected)];
+  const { compareSelection, readiness } = require('../../diagnostics/weekly-shadow');
   const weeks = ['2026-12-07', '2026-12-14'].map(date => compareSelection(date,
-    JSON.stringify({ date, candidates: [] }), { homepageHeadlineState: {} }));
+    JSON.stringify({ date, candidates: [{ url: 'https://example.org/camera', title: 'Camera HAL' }] }),
+    { homepageHeadlineState: {} }));
+  for (const call of calls) assert.equal(call.mock.callCount(), 0);
   assert.equal(weeks[0].usage.model_calls, 0);
   assert.equal(readiness(weeks).ready_for_review, false);
   assert.ok(readiness(weeks).reasons.includes('generation_review_required'));
@@ -15,6 +22,7 @@ test('isolated selection cannot count as a writing or reader trial', () => {
 });
 
 test('readiness rejects source drift, false claims, lost decisions, excess cost and reader misunderstandings', () => {
+  const { readiness } = require('../../diagnostics/weekly-shadow');
   const reader = { answer: 'Check the request', passage: 'article 1', misunderstandings: 0 };
   const review = { reviewed: true, required: 1, missing: [], forbidden: [],
     events: [{ id: 'camera', priority: 'required', stage: 'selected' }] };
