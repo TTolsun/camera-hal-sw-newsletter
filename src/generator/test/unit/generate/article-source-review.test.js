@@ -24,7 +24,7 @@ test('a proposed check needs source-scoped public conditions, signal and interpr
     for (const id of ['', '1:body_markdown:0', '0:body_markdown:1']) {
       const review = verdict();
       review.briefing_checks.public_verification[field] = id;
-      review.briefing_checks.public_verification.evidence_passage_ids.push(id);
+      if (id === '0:body_markdown:1') review.briefing_checks.public_verification.evidence_passage_ids.push(id);
       const result = await reviewArticleSources(issue, capsules, { article_quality: [verdict()] }, async () => ({ article_quality: [review] }));
       assert.equal(result.article_quality[0].publishable, false);
       assert.match(result.article_quality[0].reason, new RegExp(field));
@@ -32,6 +32,24 @@ test('a proposed check needs source-scoped public conditions, signal and interpr
   }
   const result = await reviewArticleSources(issue, capsules, { article_quality: [verdict()] }, async () => ({ article_quality: [verdict()] }));
   assert.equal(result.article_quality[0].publishable, true);
+  assert.deepEqual(result.article_quality[0].source_review.reviewed_evidence_ids, ['body:1']);
+});
+
+test('adjacent heading and prose have distinct IDs and lost source evidence invalidates a prior review', async () => {
+  const issue = structuredClone(editor);
+  issue.sections[0].public_article.body_markdown = '### Check\nGeneric advice';
+  const [row] = sourceReviewInput(issue, capsules);
+  assert.equal(row.public_passages.find(p => p.id === '0:body_markdown:1').text, 'Generic advice');
+  const review = verdict();
+  const id = '0:body_markdown:1';
+  Object.assign(review.briefing_checks.public_verification, { evidence_passage_ids: [id],
+    condition_passage: id, signal_passage: id, interpretation_passage: id });
+  const result = await reviewArticleSources(issue, capsules, { article_quality: [verdict()] },
+    async () => ({ article_quality: [review] }));
+  assert.equal(result.article_quality[0].publishable, true);
+  const lost = await reviewArticleSources(issue, {}, result);
+  assert.equal(lost.article_quality[0].publishable, false);
+  assert.deepEqual(lost.article_quality[0].source_review.reviewed_evidence_ids, []);
   assert.deepEqual(result.article_quality[0].source_review.reviewed_evidence_ids, ['body:1']);
 });
 

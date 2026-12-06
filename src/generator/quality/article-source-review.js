@@ -4,6 +4,7 @@ const { publicInterpretationReviewPrompt } = require('../reporter/newsletter-pro
 const { technicalBriefingContractPrompt } = require('../reporter/technical-briefing-contract');
 const { storyContractMarkers } = require('../reporter/public-article-contract');
 const { usesBodyMarkdown } = require('../../shared/common/story-contract-version');
+const { parseBodyBlocks } = require('../reporter/public-body-markdown');
 
 const BRIEFING_CHECKS = ['scope_and_behavior', 'public_verification', 'release_limitations', 'effect_boundaries', 'diagnostic_attribution'];
 const briefingCheckSchema = {
@@ -73,6 +74,12 @@ function sourceReviewInput(editor, capsuleReport = {}) {
     }
     const publicPassages = ['headline', 'lead', 'body_markdown', 'body_paragraphs', 'camera_hal_takeaway'].flatMap(field => {
       const value = publicArticle[field];
+      if (field === 'body_markdown' && typeof value === 'string') {
+        return parseBodyBlocks(value).map(block => ({
+          id: section_index + ':body_markdown:' + block.blockIndex,
+          text: block.type === 'subheading' ? '### ' + block.text : block.text
+        }));
+      }
       const paragraphs = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/\n\s*\n/) : [];
       return paragraphs.filter(text => typeof text === 'string' && text.trim()).map((text, index) =>
         ({ id: `${section_index}:${field}:${index}`, text }));
@@ -83,6 +90,16 @@ function sourceReviewInput(editor, capsuleReport = {}) {
 
 async function reviewArticleSources(editor, capsuleReport, factCheck, request) {
   const input = sourceReviewInput(editor, capsuleReport);
+  const stale = (factCheck.article_quality || []).filter(row => row.source_review?.reviewed_evidence_ids?.length &&
+    !input.some(article => article.section_index === row.section_index));
+  if (stale.length) {
+    const reason = 'Previously reviewed source evidence is unavailable. Re-read the source before publication.';
+    factCheck = { ...factCheck, article_quality: factCheck.article_quality.map(row => stale.includes(row)
+      ? { ...row, publishable: false, reason: [row.reason, reason].filter(Boolean).join(' / '),
+        source_review: { reviewed_evidence_ids: [], core_change: '', article_explanation: '',
+          material_omissions: [reason], unaddressed_source_conflicts: [] } }
+      : row) };
+  }
   if (!input.length) return factCheck;
   const results = [];
   // Keep each source-bound review isolated from unrelated articles and sources.
@@ -137,7 +154,7 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request) {
       }
       if (key === 'public_verification' && check.applicable && check.satisfied) {
         const missing = verificationFields.filter(field => !usesPassages || !passageIds.includes(check[field]) ||
-          !row.public_passages.some(p => p.id === check[field] && !p.id.includes(':headline:') && !/^\s*#/.test(p.text)));
+          !row.public_passages.some(p => p.id === check[field] && !p.id.includes(':headline:') && !/^\s*#{1,6}(?:\s|$)/.test(p.text)));
         if (missing.length) {
           verdict.source_review.material_omissions.push('public_verification: supply the missing public evidence for ' + missing.join(', '));
           verdict.publishable = false;
