@@ -114,6 +114,7 @@ const DEFAULT_RUNTIME_CONFIG = {
   // Phase 3 producer flip: 주간 coverage 대상 주(YYYY-Www)를 강제 지정하는 override.
   // 비면 producer가 현재 주를 스스로 계산한다.
   coverageWeekKeyOverride: '',
+  issuePlanning: false,
   // carry(이월) 소스 파일 경로 override. 존재 검증은 이 값을 읽는 소비자 몫이다.
   carrySourcePathOverride: ''
 };
@@ -723,6 +724,7 @@ function sanitizeRuntimeConfig(config) {
       config.newsroomEnableLinkedEvidenceDiscovery ?? DEFAULT_RUNTIME_CONFIG.newsroomEnableLinkedEvidenceDiscovery,
     githubEventName: config.githubEventName,
     coverageWeekKeyOverride: config.coverageWeekKeyOverride ?? DEFAULT_RUNTIME_CONFIG.coverageWeekKeyOverride,
+    issuePlanning: config.issuePlanning ?? DEFAULT_RUNTIME_CONFIG.issuePlanning,
     carrySourcePathOverride: config.carrySourcePathOverride ?? DEFAULT_RUNTIME_CONFIG.carrySourcePathOverride,
     proPolicy: 'disabled',
     proModelConfigured: configuredModelList(config).some(isProModel),

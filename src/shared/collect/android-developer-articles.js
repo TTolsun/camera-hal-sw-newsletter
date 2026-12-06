@@ -48,7 +48,8 @@ function parseAndroidDeveloperArticle(html, expectedUrl) {
   const jank = current.find(value => /registerOnJankDataListener/.test(value) && /camera viewfinder/i.test(value));
   const component = camera?.match(/\b(?:Camera2|OutputConfiguration|getPhysicalCameraId)\b/i)?.[0] ||
     /\b(?:Android Studio|Android CLI|CameraX|Camera2|Jetpack Compose|Android NDK)\b/i.exec(bodyText)?.[0] || '';
-  const focus = camera || jank;
+  const explicitQuarter = value => quarter && value?.toUpperCase().match(/\bQPR\d+\b/g)?.includes(quarter);
+  const focus = explicitQuarter(jank) && !explicitQuarter(camera) ? jank : camera || jank;
   const official = new Set();
   for (const link of bodyHtml.matchAll(/href=["']([^"']+)["']/gi)) {
     try {

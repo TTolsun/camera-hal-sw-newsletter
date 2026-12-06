@@ -644,7 +644,8 @@ function hasExtractedWorkflowBehavior(raw, behaviorChange) {
 
 function hasBehaviorChangeForRaw(raw, behaviorChange) {
   const passages = raw?.source_extraction?.platform?.paragraphs;
-  if (raw.sourceKind === 'blog_post_item' && Array.isArray(passages) && passages.includes(behaviorChange) &&
+  if (raw.sourceKind === 'blog_post_item' && Array.isArray(passages) &&
+      passages.some(value => stripMarkup(value).slice(0, CANDIDATE_TEXT_MAX_LENGTH).trim() === behaviorChange) &&
       /\b(?:SurfaceView|SurfaceControl)\b.{0,90}\bnow exposes?\s+registerOnJankDataListener\b/i.test(behaviorChange) &&
       /\bcamera viewfinders?\b/i.test(behaviorChange)) return true;
   if (raw?.source_extraction?.mode === 'roundup_child_topic') {

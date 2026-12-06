@@ -35,6 +35,8 @@ async function compatibilityReleases({ text, source, fetchClient, now = new Date
     if (versions.size === 2) break;
   }
   const items = [];
+  if (!versions.size) onDiagnostic?.({ kind: 'fail_closed', url: source.sourceUrl || source.url,
+    reason: 'compatibility_versions_missing', detail: 'No CTS versions found in the download index' });
   const read = async url => {
     const response = await fetchClient.fetchBounded(url, { maxBytes: MAX_BYTES_PER_ARTICLE });
     if (response.ok && !response.truncated && !response.sourceBudgetExhausted) return response.body;

@@ -419,6 +419,10 @@ async function main() {
     selectionWindowPolicy: runtimeConfig.selectionWindowPolicy,
     coverageWeekKeyOverride: runtimeConfig.coverageWeekKeyOverride || undefined
   });
+  if (runtimeConfig.issuePlanning) {
+    const { decisions } = require('../select/issue-events');
+    shortlistReport.issue_decisions = { ...decisions(candidates.candidates || candidates, shortlistReport), stage: 'selection' };
+  }
   await readArticleSources(shortlistReport);
   generationRunState.shortlistReport = shortlistReport;
   generationRunState.selectedInputs = shortlistReport.selected_articles;
@@ -956,8 +960,10 @@ async function main() {
       const { decisions } = require('../select/issue-events');
       shortlistReport.issue_decisions = decisions(candidates.candidates || candidates, shortlistReport,
         editor.reference_articles, shortlistReport.issue_plans);
+      shortlistReport.issue_decisions.stage = 'render';
       delete shortlistReport.issue_plans;
       writeJson(path.join(newsroomDir, 'shortlisted-candidates.json'), shortlistReport);
+      writeSelectionDiagnosticsArtifact(newsroomDir, shortlistReport);
     }
     newsletterMarkdown = buildMarkdown(editor);
     newsletterHtmlContent = buildHtml(editor);

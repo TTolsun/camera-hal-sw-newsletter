@@ -27,7 +27,10 @@ function researchTargets(candidate) {
   }
   if (candidate.source_id === 'android-developers-blog' && extraction.platform &&
       /^https:\/\/developer\.android\.com\/blog\/posts\//.test(candidate.url)) {
-    const sdk = candidate.behavior_change?.match(/\bSDK\s+(\d{1,3}\.\d{1,2})\b/)?.[1];
+    const sdk = candidate.behavior_change?.match(/\bSDK\s+(\d{1,3}(?:\.\d{1,2})?)\b(?!\.)/)?.[1];
+    for (const link of extraction.platform.links || []) {
+      add(link, 'api_diff', /^https:\/\/developer\.android\.com\/sdk\/api_diff\/\d{1,3}(?:\.\d{1,2})?\/changes\/android\.(?:hardware\.camera2|view\.Surface(?:View|Control))[\w.#(),%]*$/);
+    }
     if (sdk) {
       for (const name of ['hardware.camera2.params.OutputConfiguration', 'view.SurfaceView', 'view.SurfaceControl']) {
         add('https://developer.android.com/sdk/api_diff/' + sdk + '/changes/android.' + name, 'api_diff', /^https:\/\/developer\.android\.com\/sdk\//);
@@ -45,7 +48,7 @@ function researchIndex(candidate, reading, attempts) {
   const identity = group ? 'compatibility/' + group : candidate.url;
   return {
     version: 1, event_id: createHash('sha256').update(identity).digest('hex').slice(0, 20),
-    dated_by: candidate.date_evidence_url || candidate.url,
+    dated_by: candidate.date_evidence_url || candidate.dateEvidenceUrl || null,
     occurred_at: candidate.source_extraction?.compatibility?.tagged_at || candidate.effective_date || candidate.published_date,
     release: candidate.version_or_release || null,
     evidence: reading.documents.map(doc => ({

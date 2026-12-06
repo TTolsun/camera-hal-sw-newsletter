@@ -4,6 +4,22 @@ const assert = require('node:assert/strict');
 const { readArticleSources } = require('../../../reporter/article-source-reader');
 const { buildArticleCapsule } = require('../../../select/article-capsules');
 
+test('the host requirement survives an unrelated earlier CTS Verifier section', async () => {
+  const candidate = { source_id: 'aosp-camera-compatibility',
+    url: 'https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-20_r1',
+    source_extraction: { compatibility: { version: '20_r1',
+      host_reference: 'https://source.android.com/docs/whatsnew/android-20-release' } } };
+  await readArticleSources({ selected_articles: [candidate] }, { fetchImpl: async url => {
+    if (url === candidate.url) return new Response('<article>primary tag</article>');
+    assert.equal(url, candidate.source_extraction.compatibility.host_reference + '?hl=en');
+    return new Response('<article>CTS Verifier audio tests. ' + 'text '.repeat(900) + 'Python version must be 3.12 or higher.</article>');
+  } });
+  const [primary, background] = candidate.article_source_reading.documents;
+  assert.match(primary.text, /primary tag/);
+  assert.match(background.text, /Python version must be 3\.12/);
+  assert.equal(background.truncated, true);
+});
+
 test('secondary research uses remaining budget, scopes URLs and replaces stale evidence on reread', async () => {
   const url = 'https://developer.android.com/blog/posts/platform';
   const related = 'https://developer.android.com/reference/android/view/SurfaceView';
@@ -25,6 +41,33 @@ test('secondary research uses remaining budget, scopes URLs and replaces stale e
     ? new Response('', { status: 403 }) : new Response('<article>updated</article>') });
   assert.equal(candidate.event_research.gaps[0].url, related);
   assert.ok(!JSON.stringify(buildArticleCapsule(candidate)).includes(record.id));
+});
+
+test('alias URLs and redirects retain primary identity without manufacturing a date', async () => {
+  const url = 'https://developer.android.com/blog/posts/camera';
+  const candidate = { articleUrl: url + '#section', source_id: 'android-developers-blog', behavior_change: 'SDK 37',
+    source_extraction: { platform: { links: ['https://developer.android.com/sdk/api_diff/37/changes/android.hardware.camera2.CameraDevice'] } } };
+  const report = { selected_articles: [candidate] };
+  const calls = [];
+  await readArticleSources(report, { fetchImpl: async target => {
+    calls.push(target);
+    if (target.endsWith('?hl=en')) return Response.redirect(url + '/en');
+    return new Response('<article>' + 'unrelated '.repeat(300) + '</article>');
+  } });
+  assert.equal(report.source_read_budget.requests, calls.length);
+  assert.equal(calls.length, 6);
+  assert.equal(candidate.event_research.dated_by, null);
+  assert.equal(candidate.event_research.evidence[0].role, 'primary');
+  assert.equal(candidate.event_research.gaps.length, 4);
+  await readArticleSources(report, { fetchImpl: async () => new Response('', { status: 404 }) });
+  assert.equal(candidate.event_research.gaps.filter(row => row.error === 'primary_unavailable').length, 4);
+});
+
+test('related patches cannot consume the final primary read', async () => {
+  const candidates = Array.from({ length: 24 }, (_, i) => ({ url: 'https://patchwork.libcamera.org/patch/' + (i + 1) + '/' }));
+  await readArticleSources({ shortlisted_candidates: candidates }, { fetchImpl: async () =>
+    new Response('<article>body<table><tr><th>Related</th><td><a href="/cover/99/">Cover</a></td></tr></table></article>') });
+  assert.ok(candidates.every(c => c.article_source_reading.status === 'read'));
 });
 
 test('compatibility evidence is scoped to the matching suite, module and Android release', () => {

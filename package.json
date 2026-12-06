@@ -10,6 +10,8 @@
     "collect": "node src/shared/cli/collect-news-candidates.js",
     "doctor:config": "node src/shared/tooling/cli/doctor-config.js",
     "generate": "node src/generator/publish/gemini-newsroom-newsletter.js",
+    "newsroom:replay": "node src/generator/diagnostics/weekly-replay.js",
+    "newsroom:shadow": "node src/generator/diagnostics/weekly-shadow.js",
     "ci": "npm run test && npm run validate",
     "report:source-effectiveness": "node src/generator/publish/build-source-effectiveness-report.js",
     "report:source-quality-diagnosis": "node src/generator/publish/build-source-quality-diagnosis.js",

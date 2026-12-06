@@ -153,6 +153,7 @@ function buildSelectionReport(date, shortlistReport, selectionDiagnostics) {
     : selectionErrors.join('; ');
   return {
     schema_version: 1,
+    ...(report.issue_planning && report.issue_decisions ? { issue_decisions: report.issue_decisions } : {}),
     date,
     generated_at: new Date().toISOString(),
     status: candidateShortage
