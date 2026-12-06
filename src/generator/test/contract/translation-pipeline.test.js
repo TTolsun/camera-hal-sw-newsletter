@@ -60,6 +60,18 @@ test('translate defaults to Gemini 3.8 Flash with ordered Flash-Lite fallbacks a
   assert.equal(readRuntimeConfig({ NEWSROOM_TRANSLATE_MODEL: 'manual-model' }).llmStageModels.translate, 'manual-model');
 });
 
+test('identical issue-wide link sets cannot hide title sources swapped between articles or reordered briefs', () => {
+  const { externalLinks, orderedSourceGroups } = require('../../validate/validate-translation-parity');
+  const link = n => '<li><a href="https://example.org/' + n + '">Title</a></li>';
+  const article = n => '<div class="source-list"><strong>Sources</strong><ul>' + link(n) + '</ul></div>';
+  const briefs = (a, b) => '<ul class="reference-articles-list">' + link(a) + link(b) + '</ul>';
+  const original = article(1) + article(2) + briefs(3, 4);
+  for (const swapped of [article(2) + article(1) + briefs(3, 4), article(1) + article(2) + briefs(4, 3)]) {
+    assert.deepEqual(externalLinks(original), externalLinks(swapped));
+    assert.notDeepEqual(orderedSourceGroups(original), orderedSourceGroups(swapped));
+  }
+});
+
 test('issue-level reference titles can be translated without changing reference URLs', t => {
   const { target, overlay } = sample(t);
   const url = 'https://example.com/standalone-reference';

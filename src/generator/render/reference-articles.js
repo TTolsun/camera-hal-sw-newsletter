@@ -204,7 +204,25 @@ function buildReferenceArticles(candidates = [], options = {}) {
  * 배선을 되돌려도 단위 테스트가 전부 통과하는 상태가 된다(2026-08-11 리뷰 지적).
  */
 function buildReferenceArticlesForIssue(shortlistReport = {}, options = {}) {
-  return buildReferenceArticles(referenceArticleCandidatePool(shortlistReport), {
+  let pool = referenceArticleCandidatePool(shortlistReport);
+  if (shortlistReport.issue_planning) {
+    const { eventKey } = require('../select/issue-events');
+    const covered = new Set([...ensureArray(shortlistReport.selected_articles),
+      ...ensureArray(shortlistReport.demoted_candidates)].map(eventKey));
+    const seen = new Set();
+    pool = byCoverageWeekThenBucketPriority(pool).filter(candidate => {
+      const identity = eventKey(candidate);
+      if (!identity || covered.has(identity) || seen.has(identity) ||
+          (candidate.hasDatedEvidence ?? candidate.has_dated_evidence) !== true ||
+          candidate.sourceGapRisk === true || candidate.finalSelectionEligibility === 'exclude' ||
+          candidate.final_selection_eligibility === 'exclude' || candidate.freshness_window === 'not_yet_eligible' ||
+          candidate.article_source_reading?.status === 'unavailable' ||
+          !buildReferenceArticles([candidate]).length) return false;
+      seen.add(identity);
+      return true;
+    });
+  }
+  return buildReferenceArticles(pool, {
     ...options,
     excludeUrls: referenceArticleExcludeUrls(shortlistReport)
   });

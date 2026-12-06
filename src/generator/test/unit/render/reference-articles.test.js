@@ -19,6 +19,21 @@ function candidate(overrides = {}) {
   };
 }
 
+test('planned references cannot recycle an unavailable, undated or already covered event', () => {
+  const item = (id, extra) => candidate({ url: 'https://example.org/' + id, hasDatedEvidence: true, ...extra });
+  const tag = { source_id: 'aosp-camera-compatibility', source_extraction: { compatibility: {
+    version: '20_r1', companion: { tag: 'paired' }
+  } } };
+  const report = { issue_planning: true, selected_articles: [item('cts-20_r1', tag)], shortlisted_candidates: [
+    item('vts-20_r1', tag), item('failed', { article_source_reading: { status: 'unavailable' } }),
+    item('no-date', { hasDatedEvidence: false }), item('blocked', { finalSelectionEligibility: 'exclude' }),
+    item('ok', { note: 'Unsupported editorial claim' })
+  ] };
+  const refs = buildReferenceArticlesForIssue(report);
+  assert.deepEqual(refs.map(ref => ref.url), ['https://example.org/ok']);
+  assert.notEqual(refs[0].note, 'Unsupported editorial claim');
+});
+
 test('keeps only qualified buckets and shapes each item', () => {
   const items = buildReferenceArticles([
     candidate(),

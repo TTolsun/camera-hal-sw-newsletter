@@ -10,6 +10,11 @@ function externalLinks(html) {
     .filter(url => !url.startsWith('https://ttolsun.github.io/camera-hal-sw-newsletter/')))].sort();
 }
 
+function orderedSourceGroups(html) {
+  return Array.from(html.matchAll(/<(?:div|ul)\s+class="(source-list|reference-articles-list)"[^>]*>([\s\S]*?)<\/ul>/gi),
+    match => [match[1], ...Array.from(match[2].matchAll(/href="(https?:[^"\s]+)"/g), link => link[1])]);
+}
+
 function validateTranslationParity(root) {
   const index = JSON.parse(fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8'));
   const errors = [];
@@ -22,8 +27,11 @@ function validateTranslationParity(root) {
     const issue = JSON.parse(fs.readFileSync(path.join(root, 'articles/newsletters', entry.weeklyKey, 'issue.json'), 'utf8'));
     const english = fs.readFileSync(path.join(root, 'articles', entry.en.html), 'utf8');
     // Historical Korean HTML predates renderer features (e.g. full patch-series links).
-    if (JSON.stringify(externalLinks(buildHtml(issue))) !== JSON.stringify(externalLinks(english))) {
+    const korean = buildHtml(issue);
+    if (JSON.stringify(externalLinks(korean)) !== JSON.stringify(externalLinks(english))) {
       errors.push(`Translation source link mismatch: ${entry.weeklyKey}`);
+    } else if (JSON.stringify(orderedSourceGroups(korean)) !== JSON.stringify(orderedSourceGroups(english))) {
+      errors.push(`Translation article or reference link mismatch: ${entry.weeklyKey}`);
     }
   }
   return { errors, untranslated };
@@ -37,4 +45,4 @@ if (require.main === module) {
   else console.log('Translation parity passed.');
 }
 
-module.exports = { externalLinks, validateTranslationParity };
+module.exports = { externalLinks, orderedSourceGroups, validateTranslationParity };
