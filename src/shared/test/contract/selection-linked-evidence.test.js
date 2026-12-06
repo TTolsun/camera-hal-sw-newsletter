@@ -106,7 +106,11 @@ function watchLinkedEvidence(impactType = 'build_dependency_fix') {
 }
 
 test('AI and resolved-link bonuses require independent positive evidence', () => {
-  const { hasAiValue, linkedEvidenceAdjustment } = require('../../../generator/select/selection-candidate-scoring');
+  const { hasAiValue, hasCppFallbackValue, linkedEvidenceAdjustment } = require('../../../generator/select/selection-candidate-scoring');
+  for (const title of ['GPU compositing', 'NPU power rail', 'type inference', '//example.org/AI/C++', 'www.example.org/AI/NDK']) {
+    assert.equal(hasAiValue({ title }), false, title);
+    assert.equal(hasCppFallbackValue({ title }), false, title);
+  }
   for (const title of ['androidx-main', 'CameraInfo fails', 'Constrain', 'device model', 'https://example.com/AI']) {
     assert.equal(hasAiValue({ title }), false, title);
   }

@@ -18,6 +18,13 @@ test('paired tags have a terminal parent only if one is actually covered', () =>
   const result = decisions(all, report, [other]);
   assert.deepEqual(result.rows.map(row => row.state), ['main', 'integrated', 'brief', 'hold', 'exclude']);
   assert.equal(result.rows[1].parent, result.lead);
+  const paired = reasons => decisions([a, b], { selected_articles: [a],
+    excluded_candidates: [{ ...b, exclusion_reasons: reasons }] }).rows[1];
+  const duplicate = 'duplicate URL or near-duplicate title';
+  assert.equal(paired([duplicate]).state, 'integrated');
+  assert.equal(paired([duplicate, 'selection_window=not_yet_eligible']).state, 'exclude');
+  assert.equal(paired(['source gap']).reason, 'source gap');
+  assert.equal(decisions([a, b], report, [], [{ url: b.url, coverage_decision: 'exclude' }]).rows[1].state, 'exclude');
   assert.ok(result.rows.every(row => row.reason));
   assert.ok(decisions(all, { selected_articles: [] }).rows.every(row => row.state === 'hold'));
 });
