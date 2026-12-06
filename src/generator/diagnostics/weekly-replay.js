@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { buildShortlistReport } = require('../select/newsroom-selection');
+const { normalizeUrl } = require('../../shared/common/selection-normalizers');
 
 const weeks = ['2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09',
   '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07'];
@@ -11,6 +12,8 @@ const holdout = new Set(['2026-11-09', '2026-11-30']);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function assessEvents(events, collected, eligible, selected) {
+  if (events !== undefined && !Array.isArray(events)) throw new Error('Invalid weekly review');
+  const pools = [selected, eligible, collected].map(pool => new Set(Array.from(pool || [], normalizeUrl)));
   const ids = new Set();
   const rows = (events || []).map(event => {
     if (!event.id || ids.has(event.id) || !['required', 'optional', 'exclude'].includes(event.priority) ||
@@ -19,13 +22,14 @@ function assessEvents(events, collected, eligible, selected) {
       throw new Error('Invalid or duplicate editorial event');
     }
     ids.add(event.id);
-    return { ...event, stage: [selected, eligible, collected].map((pool, i) =>
-      event.urls.some(url => pool.has(url)) && ['selected', 'eligible', 'collected'][i]).find(Boolean) || 'missing' };
+    return { ...event, stage: pools.map((pool, i) =>
+      event.urls.some(url => pool.has(normalizeUrl(url))) && ['selected', 'eligible', 'collected'][i]).find(Boolean) || 'missing' };
   });
   const required = rows.filter(row => row.priority === 'required');
   const misses = required.filter(row => !['selected', 'eligible'].includes(row.stage));
   return {
-    events: rows, required: required.length, missing: misses.map(row => row.id),
+    reviewed: events !== undefined, events: rows, required: required.length, missing: misses.map(row => row.id),
+    selection_recall: required.length ? required.filter(row => row.stage === 'selected').length / required.length : null,
     recall: required.length ? (required.length - misses.length) / required.length : null,
     forbidden: rows.filter(row => row.priority === 'exclude' && row.stage === 'selected').map(row => row.id)
   };
@@ -49,10 +53,14 @@ function replayWeek(date, bytes, events, options = {}) {
 
 function replay(root, reviews = {}, options = {}) {
   const read = file => fs.readFileSync(path.join(root, file));
+  // The data directory can be an archive. Selection uses this checkout's policy.
+  const { includeHoldout, issuePlanning = false, root: ignoredRoot, exposureHistory, homepageHeadlineState, ...overrides } = options;
+  const policy = require('../../shared/config/newsletter-policy.json');
   return {
-    schema_version: 1, mode: 'fixed-policy-no-exposure', policy: digest(read('src/shared/config/newsletter-policy.json')),
-    weeks: weeks.filter(date => options.includeHoldout || !holdout.has(date)).map(date =>
-      replayWeek(date, read('articles/content/collected-news/' + date + '/merged-candidates.json'), reviews[date], options))
+    schema_version: 2, mode: 'fixed-policy-no-exposure', issue_planning: issuePlanning,
+    policy: digest(JSON.stringify({ policy, overrides })),
+    weeks: weeks.filter(date => includeHoldout || !holdout.has(date)).map(date =>
+      replayWeek(date, read('articles/content/collected-news/' + date + '/merged-candidates.json'), reviews[date], { ...overrides, issuePlanning }))
   };
 }
 

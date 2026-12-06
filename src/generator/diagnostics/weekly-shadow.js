@@ -11,7 +11,7 @@ const { buildReferenceArticlesForIssue } = require('../render/reference-articles
 const { assessEvents } = require('./weekly-replay');
 const { geminiUsageBudget } = require('../../../config/newsroom-budget.json');
 
-function compareSelection(date, bytes, options = {}, events = []) {
+function compareSelection(date, bytes, options = {}, events) {
   const input = JSON.parse(bytes);
   if (!Array.isArray(input.candidates) || (input.date || input.newsletter_date) !== date) throw new Error('Invalid shadow date or candidates');
   function select(issuePlanning) {
@@ -40,18 +40,27 @@ function validUsage(usage) {
     usage.duration_ms > 0 && usage.model_calls <= geminiUsageBudget.hardLimitCallsPerRun;
 }
 
+function validSelection(result, count) {
+  const rows = result?.ledger?.rows;
+  return result?.selection_ready === true && !result.errors?.length &&
+    Array.isArray(rows) && rows.length === count && rows.some(row => row?.state === 'main') &&
+    rows.every((row, index) => row?.input_index === index && typeof row.reason === 'string' && row.reason.trim() &&
+      ['main', 'brief', 'integrated', 'hold', 'exclude'].includes(row.state));
+}
+
 function readiness(reports) {
   const reasons = new Set();
-  if (!Array.isArray(reports) || reports.length !== 2 ||
+  if (!Array.isArray(reports) || reports.length !== 2 || !reports.every(run =>
+    /^\d{4}-\d{2}-\d{2}$/.test(run?.date) && Number.isFinite(Date.parse(run.date)) &&
+    new Date(run.date).toISOString().slice(0, 10) === run.date) ||
       Date.parse(reports[1]?.date) - Date.parse(reports[0]?.date) !== 7 * 86400000) {
     return { ready_for_review: false, reasons: ['two_consecutive_weeks_required'] };
   }
   for (const run of reports) {
-    if (!/^[a-f0-9]{64}$/.test(run.input_sha256 || '') || run.planned?.selection_ready !== true || run.planned.errors?.length ||
-        !run.input_count || run.planned.ledger?.rows?.length !== run.input_count ||
-        !run.planned.ledger.rows.every(row => row.state && row.reason)) reasons.add('incomplete_selection');
+    if (!/^[a-f0-9]{64}$/.test(run.input_sha256 || '') || reports[0].input_sha256 === reports[1].input_sha256 ||
+        !validSelection(run.baseline, run.input_count) || !validSelection(run.planned, run.input_count)) reasons.add('incomplete_selection');
     const a = run.baseline?.review, b = run.planned?.review;
-    if (!Number.isInteger(a?.required) || a.required <= 0 || a.required !== b?.required ||
+    if (a?.reviewed !== true || b?.reviewed !== true || !Number.isInteger(a?.required) || a.required <= 0 || a.required !== b?.required ||
         !Array.isArray(a.missing) || !Array.isArray(b?.missing) ||
         b.missing.length > a.missing?.length || b.forbidden?.length !== 0) reasons.add('editorial_review_required');
     const audit = run.generation_review;
@@ -79,7 +88,7 @@ function main(args, root = process.cwd(), env = process.env) {
   const date = config.newsletterDate;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('NEWSLETTER_DATE required');
   const artifact = resolveCandidateInputArtifact({ root, date, env });
-  const events = args[0] ? JSON.parse(fs.readFileSync(args[0], 'utf8'))[date] : [];
+  const events = args[0] ? JSON.parse(fs.readFileSync(args[0], 'utf8'))[date] : undefined;
   const report = compareSelection(date, fs.readFileSync(artifact.path), {
     root, coverageWeekKeyOverride: config.coverageWeekKeyOverride || undefined, selectionWindowPolicy: config.selectionWindowPolicy
   }, events);
