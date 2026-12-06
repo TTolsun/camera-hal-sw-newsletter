@@ -9,7 +9,7 @@
 - 임시 시각 요소 수 (`fallback_visual_count`): 0
 - 이미지 후보 수 (`image_candidates_count`): 0
 - 검증 통과 이미지 후보 수 (`valid_image_candidate_count`): 0
-- 선택된 대표 이미지 수 (`selected_image_count`): 5
+- 선택된 대표 이미지 수 (`selected_image_count`): 0
 - 출처 근거 부족 대표 이미지 수 (`selected_image_without_valid_candidate_count`): 0
 - 후보 목록 불일치 대표 이미지 수 (`selected_image_not_in_candidates_count`): 0
 - 복원 가능 기사 수 (`repairable_article_count`): 0
@@ -21,11 +21,11 @@
 
 | # | 기사 | 선택된 대표 이미지 | 후보 | 검증 통과 후보 | 상태 |
 | ---: | --- | --- | ---: | ---: | --- |
-| 1 | Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법 | 있음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
-| 2 | CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건 | 있음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
-| 3 | Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정 | 있음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
-| 4 | CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존 | 있음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
-| 5 | 프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다 | 있음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
+| 1 | Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법 | 없음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
+| 2 | CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건 | 없음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
+| 3 | 일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유 | 없음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
+| 4 | 삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리 | 없음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
+| 5 | ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임 | 없음 | 0 | 0 | 이미지 후보 없음 (no_candidate) |
 
 ## 복원 가능 기사
 

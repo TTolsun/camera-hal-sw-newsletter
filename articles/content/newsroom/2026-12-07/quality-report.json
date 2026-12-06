@@ -11,7 +11,7 @@
       "category": "image-fallback",
       "points": 1,
       "reason": "Article image uses a local fallback visual.",
-      "location": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+      "location": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
       "blocking": false,
       "severity": "soft",
       "reason_code": "",
@@ -31,7 +31,7 @@
       "category": "image-fallback",
       "points": 1,
       "reason": "Article image uses a local fallback visual.",
-      "location": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+      "location": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
       "blocking": false,
       "severity": "soft",
       "reason_code": "",
@@ -41,7 +41,7 @@
       "category": "image-fallback",
       "points": 1,
       "reason": "Article image uses a local fallback visual.",
-      "location": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
+      "location": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
       "blocking": false,
       "severity": "soft",
       "reason_code": "",
@@ -51,7 +51,7 @@
       "category": "image-fallback",
       "points": 1,
       "reason": "Article image uses a local fallback visual.",
-      "location": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
+      "location": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
       "blocking": false,
       "severity": "soft",
       "reason_code": "",
@@ -62,7 +62,7 @@
   "article_results": [
     {
       "index": 1,
-      "headline": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+      "headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
       "category": "android",
       "status": "PASS",
       "repair_action": "preserve",
@@ -78,6 +78,14 @@
         {
           "title": "물리 카메라 ID 반환 조건",
           "url": "https://developer.android.com/reference/android/hardware/camera2/params/OutputConfiguration"
+        },
+        {
+          "title": "SurfaceView API 변경",
+          "url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView"
+        },
+        {
+          "title": "SurfaceControl API 변경",
+          "url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl"
         }
       ],
       "section_contract": {
@@ -93,17 +101,17 @@
       },
       "scope_count": {
         "index": 1,
-        "headline": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+        "headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
         "source_candidate_url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
         "source_candidate_hash": "b1909ee14515ac99b15b4ca7a951e67b6f00055d2fc1fa88dfdb0ae700171e48",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -114,9 +122,10 @@
         "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
         "exclusion_reason_if_not_counted": ""
       },
-      "guardrail_impact_class": "framework_adjacent",
+      "guardrail_impact_class": "direct_hal_contract",
       "hal_impact_axes": [
-        "stream_buffer_metadata"
+        "stream_buffer_metadata",
+        "performance_latency_frame_drop"
       ],
       "actionability_level": "",
       "effective_actionability_level": "",
@@ -178,13 +187,13 @@
         "source_candidate_url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
         "source_candidate_hash": "70fd63f8198bf43d66c79fbb51a5d3bda6040ef09856802ab1e2246d92890df2",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -195,7 +204,7 @@
         "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
         "exclusion_reason_if_not_counted": ""
       },
-      "guardrail_impact_class": "framework_adjacent",
+      "guardrail_impact_class": "direct_hal_contract",
       "hal_impact_axes": [
         "cts_vts_its_cdd"
       ],
@@ -217,7 +226,7 @@
     },
     {
       "index": 3,
-      "headline": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+      "headline": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
       "category": "android",
       "status": "PASS",
       "repair_action": "preserve",
@@ -240,17 +249,17 @@
       },
       "scope_count": {
         "index": 3,
-        "headline": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+        "headline": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
         "source_candidate_url": "https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456",
         "source_candidate_hash": "ba2d230e9517b3171e85af0a9417d39507788b0af8135d14623fc100730089ae",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -261,7 +270,7 @@
         "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
         "exclusion_reason_if_not_counted": ""
       },
-      "guardrail_impact_class": "framework_adjacent",
+      "guardrail_impact_class": "direct_hal_contract",
       "hal_impact_axes": [
         "camerax_app_compatibility",
         "stream_buffer_metadata"
@@ -284,14 +293,14 @@
     },
     {
       "index": 4,
-      "headline": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
+      "headline": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
       "category": "android",
       "status": "PASS",
       "repair_action": "preserve",
       "sources": [
         {
-          "title": "CameraX 확장 설정 보존",
-          "url": "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4"
+          "title": "삼성 HDR 반복 요청 우회 조건",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
         }
       ],
       "section_contract": {
@@ -307,17 +316,17 @@
       },
       "scope_count": {
         "index": 4,
-        "headline": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
-        "source_candidate_url": "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
-        "source_candidate_hash": "a34b189c278c02720ccddb863570bf5bb66959a14d584734e538740ce06abb34",
+        "headline": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+        "source_candidate_hash": "d3ea384455c35946c5952a2f992b501c63580b5d24175efcfd2a11c69c1dc208",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -328,9 +337,10 @@
         "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
         "exclusion_reason_if_not_counted": ""
       },
-      "guardrail_impact_class": "framework_adjacent",
+      "guardrail_impact_class": "direct_hal_contract",
       "hal_impact_axes": [
-        "camerax_app_compatibility"
+        "camerax_app_compatibility",
+        "stream_buffer_metadata"
       ],
       "actionability_level": "",
       "effective_actionability_level": "",
@@ -350,18 +360,14 @@
     },
     {
       "index": 5,
-      "headline": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
+      "headline": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
       "category": "android",
       "status": "PASS",
       "repair_action": "preserve",
       "sources": [
         {
-          "title": "SurfaceView API 변경",
-          "url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView"
-        },
-        {
-          "title": "SurfaceControl API 변경",
-          "url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl"
+          "title": "CameraPipe의 프레임 반환 조건",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959"
         }
       ],
       "section_contract": {
@@ -377,17 +383,17 @@
       },
       "scope_count": {
         "index": 5,
-        "headline": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
-        "source_candidate_url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
-        "source_candidate_hash": "faba32abc8fa94da9c4d2a45a1840ccda0ba0fc34fa8a301e4ae8ef138d44c84",
-        "relevance_bucket": "android",
-        "editorial_priority": 3,
-        "counts_as_primary_camera_topic": false,
+        "headline": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+        "source_candidate_hash": "f3e830ed2045505e75b5a7ec11412a7438bde1a93a7fb04aa7352ba9b842e9ea",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
-        "counts_as_supporting_main_article": true,
+        "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -395,11 +401,12 @@
         "binding_reason": "",
         "publishable_scope": true,
         "missing_score_fields": [],
-        "count_reason": "android counts toward supporting_main_article_count, not primary_camera_stack_count.",
-        "exclusion_reason_if_not_counted": "Supporting bucket is allowed by Newsletter Policy but is not a Primary Camera Stack topic."
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
       },
-      "guardrail_impact_class": "framework_adjacent",
+      "guardrail_impact_class": "direct_hal_contract",
       "hal_impact_axes": [
+        "stream_buffer_metadata",
         "performance_latency_frame_drop"
       ],
       "actionability_level": "",
@@ -421,8 +428,8 @@
   ],
   "claim_validation_summary": {
     "status": "available",
-    "bound_claims": 16,
-    "total_claims": 16,
+    "bound_claims": 18,
+    "total_claims": 18,
     "derived_evidence_mapping_count": 0,
     "overclaim_risk": "low",
     "available_article_count": 5,
@@ -431,7 +438,7 @@
   "claim_results": [
     {
       "article_index": 1,
-      "article_headline": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+      "article_headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
       "claim_id": "fact-1-1",
       "claim_type": "fact",
       "status": "bound",
@@ -465,7 +472,7 @@
     },
     {
       "article_index": 1,
-      "article_headline": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+      "article_headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
       "claim_id": "fact-1-2",
       "claim_type": "fact",
       "status": "bound",
@@ -499,7 +506,7 @@
     },
     {
       "article_index": 1,
-      "article_headline": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+      "article_headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
       "claim_id": "fact-1-3",
       "claim_type": "fact",
       "status": "bound",
@@ -532,12 +539,114 @@
       "issues": []
     },
     {
+      "article_index": 1,
+      "article_headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
+      "claim_id": "fact-1-4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "performance_latency_thermal",
+      "overclaim_risk": "low",
+      "text": "SDK 37.2에서 SurfaceView에 registerOnJankDataListener()가 추가됐다.",
+      "evidence_ids": [
+        "source-body:cfe5a9be7e31241ba2a2"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:cfe5a9be7e31241ba2a2"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:cfe5a9be7e31241ba2a2",
+          "resolved_evidence_id": "source-body:cfe5a9be7e31241ba2a2",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
+      "claim_id": "fact-1-5",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "performance_latency_thermal",
+      "overclaim_risk": "low",
+      "text": "SurfaceControl에도 registerOnJankDataListener()가 추가됐다.",
+      "evidence_ids": [
+        "source-body:3b1686b381b264bd5def"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:3b1686b381b264bd5def"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:3b1686b381b264bd5def",
+          "resolved_evidence_id": "source-body:3b1686b381b264bd5def",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
+      "claim_id": "fact-1-6",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "performance_latency_thermal",
+      "overclaim_risk": "low",
+      "text": "목표 표시 시각이나 특정 VsyncId가 설정된 경우에 지연 데이터가 생성된다.",
+      "evidence_ids": [
+        "source-body:b4cbc99c9b914673b924"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:b4cbc99c9b914673b924"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:b4cbc99c9b914673b924",
+          "resolved_evidence_id": "source-body:b4cbc99c9b914673b924",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
       "article_index": 2,
       "article_headline": "CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건",
       "claim_id": "fact-2-1",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "cts_vts_its_cdd",
       "overclaim_risk": "low",
       "text": "CTS 소스 태그는 android-cts-17.2_r1이다.",
       "evidence_ids": [
@@ -571,7 +680,7 @@
       "claim_id": "fact-2-2",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "cts_vts_its_cdd",
       "overclaim_risk": "low",
       "text": "VTS 소스 태그는 android-vts-17.2_r1이다.",
       "evidence_ids": [
@@ -605,7 +714,7 @@
       "claim_id": "fact-2-3",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "cts_vts_its_cdd",
       "overclaim_risk": "low",
       "text": "CTS와 CTS Verifier 17.2 R1은 ARM과 x86용으로 제공된다.",
       "evidence_ids": [
@@ -639,7 +748,7 @@
       "claim_id": "fact-2-4",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "cts_vts_its_cdd",
       "overclaim_risk": "low",
       "text": "Android 17 QPR2의 CTS Verifier 호스트 테스트에는 Python 3.12 이상이 필요하다.",
       "evidence_ids": [
@@ -673,7 +782,7 @@
       "claim_id": "fact-2-5",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "cts_vts_its_cdd",
       "overclaim_risk": "low",
       "text": "CTS 17.2 R1에 CtsCameraTestCases 모듈이 있다.",
       "evidence_ids": [
@@ -707,7 +816,7 @@
       "claim_id": "fact-2-6",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "cts_vts_its_cdd",
       "overclaim_risk": "low",
       "text": "VTS 17.2 R1에 VtsAidlHalCameraProvider_TargetTest 모듈이 있다.",
       "evidence_ids": [
@@ -737,11 +846,11 @@
     },
     {
       "article_index": 3,
-      "article_headline": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+      "article_headline": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
       "claim_id": "fact-3-1",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "app_api_or_framework_adjacent",
       "overclaim_risk": "low",
       "text": "ImageCapture에서 torch-as-flash 촬영이 일부 Samsung Exynos 850 기기에서 실패하거나 시간 초과로 끝날 수 있었다.",
       "evidence_ids": [
@@ -771,11 +880,11 @@
     },
     {
       "article_index": 3,
-      "article_headline": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+      "article_headline": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
       "claim_id": "fact-3-2",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "app_api_or_framework_adjacent",
       "overclaim_risk": "low",
       "text": "CapturePipelineImpl.submitRequestInternal은 촬영 준비가 끝난 뒤 sessionConfigOptions를 읽는다.",
       "evidence_ids": [
@@ -805,33 +914,33 @@
     },
     {
       "article_index": 4,
-      "article_headline": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
+      "article_headline": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
       "claim_id": "fact-4-1",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "app_api_or_framework_adjacent",
       "overclaim_risk": "low",
-      "text": "UseCaseAdditionSimulator가 확장 CameraConfig와 물리 카메라 ID를 보존하도록 수정됐다.",
+      "text": "CameraX는 삼성 기기의 HDR 녹화에서 화면비가 다른 반복 스트림과 인코더 출력을 함께 쓸 때 발생하는 실패를 다룬다.",
       "evidence_ids": [
-        "source-body:55ad3541092e7ebf8f2f"
+        "source-body:a64a4e2ffe46018625bf"
       ],
       "resolved_evidence_ids": [
-        "source-body:55ad3541092e7ebf8f2f"
+        "source-body:a64a4e2ffe46018625bf"
       ],
       "invalid_evidence_ids": [],
       "blocked_evidence_ids": [],
       "source_mismatched_evidence_ids": [],
       "evidence_statuses": [
         {
-          "evidence_id": "source-body:55ad3541092e7ebf8f2f",
-          "resolved_evidence_id": "source-body:55ad3541092e7ebf8f2f",
+          "evidence_id": "source-body:a64a4e2ffe46018625bf",
+          "resolved_evidence_id": "source-body:a64a4e2ffe46018625bf",
           "status": "allowed",
           "raw_status": "allowed",
           "normalized_status": "allowed"
         }
       ],
       "source_urls": [
-        "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4"
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
       ],
       "bound": true,
       "derived_evidence_mapping": false,
@@ -839,33 +948,33 @@
     },
     {
       "article_index": 4,
-      "article_headline": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
+      "article_headline": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
       "claim_id": "fact-4-2",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "app_api_or_framework_adjacent",
       "overclaim_risk": "low",
-      "text": "simulateAddUseCases()에서 applyCameraConfig() 호출을 제거했다.",
+      "text": "10비트 HDR 녹화에서 화면비가 일치하는 Preview가 없으면 Surface 처리를 강제하며 고속 세션은 제외한다.",
       "evidence_ids": [
-        "source-body:55ad3541092e7ebf8f2f"
+        "source-body:a64a4e2ffe46018625bf"
       ],
       "resolved_evidence_ids": [
-        "source-body:55ad3541092e7ebf8f2f"
+        "source-body:a64a4e2ffe46018625bf"
       ],
       "invalid_evidence_ids": [],
       "blocked_evidence_ids": [],
       "source_mismatched_evidence_ids": [],
       "evidence_statuses": [
         {
-          "evidence_id": "source-body:55ad3541092e7ebf8f2f",
-          "resolved_evidence_id": "source-body:55ad3541092e7ebf8f2f",
+          "evidence_id": "source-body:a64a4e2ffe46018625bf",
+          "resolved_evidence_id": "source-body:a64a4e2ffe46018625bf",
           "status": "allowed",
           "raw_status": "allowed",
           "normalized_status": "allowed"
         }
       ],
       "source_urls": [
-        "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4"
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
       ],
       "bound": true,
       "derived_evidence_mapping": false,
@@ -873,33 +982,33 @@
     },
     {
       "article_index": 5,
-      "article_headline": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
+      "article_headline": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
       "claim_id": "fact-5-1",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "stream_buffer_metadata",
       "overclaim_risk": "low",
-      "text": "SDK 37.2에서 SurfaceView에 registerOnJankDataListener()가 추가됐다.",
+      "text": "반복 스트림에서 외부 보유 이미지와 FrameBuffer가 함께 ImageReader의 maxImages 한도에 도달할 수 있다.",
       "evidence_ids": [
-        "source-body:cfe5a9be7e31241ba2a2"
+        "source-body:4562706f2e5c1b3ea29b"
       ],
       "resolved_evidence_ids": [
-        "source-body:cfe5a9be7e31241ba2a2"
+        "source-body:4562706f2e5c1b3ea29b"
       ],
       "invalid_evidence_ids": [],
       "blocked_evidence_ids": [],
       "source_mismatched_evidence_ids": [],
       "evidence_statuses": [
         {
-          "evidence_id": "source-body:cfe5a9be7e31241ba2a2",
-          "resolved_evidence_id": "source-body:cfe5a9be7e31241ba2a2",
+          "evidence_id": "source-body:4562706f2e5c1b3ea29b",
+          "resolved_evidence_id": "source-body:4562706f2e5c1b3ea29b",
           "status": "allowed",
           "raw_status": "allowed",
           "normalized_status": "allowed"
         }
       ],
       "source_urls": [
-        "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView"
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959"
       ],
       "bound": true,
       "derived_evidence_mapping": false,
@@ -907,67 +1016,33 @@
     },
     {
       "article_index": 5,
-      "article_headline": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
+      "article_headline": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
       "claim_id": "fact-5-2",
       "claim_type": "fact",
       "status": "bound",
-      "impact_level": "camera_framework_behavior",
+      "impact_level": "stream_buffer_metadata",
       "overclaim_risk": "low",
-      "text": "SurfaceControl에도 registerOnJankDataListener()가 추가됐다.",
+      "text": "trimFirstFor는 해당 스트림에서 PENDING 상태이거나 앱이 이미지를 함께 보유하는 프레임을 건너뛴다.",
       "evidence_ids": [
-        "source-body:3b1686b381b264bd5def"
+        "source-body:4562706f2e5c1b3ea29b"
       ],
       "resolved_evidence_ids": [
-        "source-body:3b1686b381b264bd5def"
+        "source-body:4562706f2e5c1b3ea29b"
       ],
       "invalid_evidence_ids": [],
       "blocked_evidence_ids": [],
       "source_mismatched_evidence_ids": [],
       "evidence_statuses": [
         {
-          "evidence_id": "source-body:3b1686b381b264bd5def",
-          "resolved_evidence_id": "source-body:3b1686b381b264bd5def",
+          "evidence_id": "source-body:4562706f2e5c1b3ea29b",
+          "resolved_evidence_id": "source-body:4562706f2e5c1b3ea29b",
           "status": "allowed",
           "raw_status": "allowed",
           "normalized_status": "allowed"
         }
       ],
       "source_urls": [
-        "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl"
-      ],
-      "bound": true,
-      "derived_evidence_mapping": false,
-      "issues": []
-    },
-    {
-      "article_index": 5,
-      "article_headline": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
-      "claim_id": "fact-5-3",
-      "claim_type": "fact",
-      "status": "bound",
-      "impact_level": "camera_framework_behavior",
-      "overclaim_risk": "low",
-      "text": "목표 표시 시각이나 특정 VsyncId가 설정된 경우에 지연 데이터가 생성된다.",
-      "evidence_ids": [
-        "source-body:b4cbc99c9b914673b924"
-      ],
-      "resolved_evidence_ids": [
-        "source-body:b4cbc99c9b914673b924"
-      ],
-      "invalid_evidence_ids": [],
-      "blocked_evidence_ids": [],
-      "source_mismatched_evidence_ids": [],
-      "evidence_statuses": [
-        {
-          "evidence_id": "source-body:b4cbc99c9b914673b924",
-          "resolved_evidence_id": "source-body:b4cbc99c9b914673b924",
-          "status": "allowed",
-          "raw_status": "allowed",
-          "normalized_status": "allowed"
-        }
-      ],
-      "source_urls": [
-        "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp"
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959"
       ],
       "bound": true,
       "derived_evidence_mapping": false,
@@ -985,7 +1060,7 @@
     "blocked_source_gap_count": 0,
     "article_count_with_hal_signal_capsule": 5,
     "article_count_without_hal_signal_capsule": 0,
-    "main_articles_with_owner_metric_log": 3,
+    "main_articles_with_owner_metric_log": 5,
     "main_articles_with_concrete_action": 5,
     "fallback_main_article_count": 0,
     "android_multimedia_camera_output_count": 0,
@@ -994,18 +1069,16 @@
     "hal_signal_hard_blocker_count": 0,
     "hard_blocker_reason_code_counts": {},
     "hal_impact_axis_counts": {
-      "stream_buffer_metadata": 2,
+      "stream_buffer_metadata": 4,
+      "performance_latency_frame_drop": 2,
       "cts_vts_its_cdd": 1,
-      "camerax_app_compatibility": 2,
-      "performance_latency_frame_drop": 1
+      "camerax_app_compatibility": 2
     },
     "actionability_level_counts": {
-      "measurable_test": 2,
-      "owner_metric_log": 3
+      "owner_metric_log": 5
     },
     "effective_actionability_level_counts": {
-      "measurable_test": 2,
-      "owner_metric_log": 3
+      "owner_metric_log": 5
     },
     "signal_quality_status_counts": {
       "strong_signal": 5
@@ -1014,25 +1087,26 @@
   "main_article_signal_checks": [
     {
       "index": 1,
-      "title": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+      "title": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
       "url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
-      "relevance_bucket": "android",
+      "relevance_bucket": "direct_aosp_camera",
       "hal_impact_axes": [
-        "stream_buffer_metadata"
+        "stream_buffer_metadata",
+        "performance_latency_frame_drop"
       ],
       "reader_owners": [
         "camera_hal_owner",
         "camera_test_owner"
       ],
-      "actionability_level": "measurable_test",
-      "effective_actionability_level": "measurable_test",
+      "actionability_level": "owner_metric_log",
+      "effective_actionability_level": "owner_metric_log",
       "actionability_upgrade_reason": "",
       "signal_quality_status": "strong_signal",
-      "concrete_action_signal_count": 4,
+      "concrete_action_signal_count": 5,
       "fallback_promotion_allowed": true,
       "fallback_promotion_reason": "Android Developers Blog (official, high, score 72): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
       "fallback_guard_notes": [
-        "앱에서 읽는 값은 출력 설정이다. 이 API 추가만으로 HAL 인터페이스 변경이나 개별 제품의 탑재 여부까지 확인할 수는 없다."
+        "물리 카메라 ID는 출력 설정을 알려 준다. 실제 촬영에 쓰인 센서나 프리뷰가 늦어진 원인은 별도 기록과 대조해야 한다. 이번 공개만으로 새 HAL 의무 사항이나 제품별 반영 여부를 확인할 수는 없다."
       ],
       "soc_signal_type": "resource_budget",
       "soc_signal_source_allowed": true,
@@ -1047,7 +1121,7 @@
       "index": 2,
       "title": "CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건",
       "url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
-      "relevance_bucket": "android",
+      "relevance_bucket": "direct_aosp_camera",
       "hal_impact_axes": [
         "cts_vts_its_cdd"
       ],
@@ -1062,7 +1136,7 @@
       "fallback_promotion_allowed": true,
       "fallback_promotion_reason": "AOSP compatibility release tags (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 3 article-level signal(s) from article_text.)",
       "fallback_guard_notes": [
-        "새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수 없다. 실패한 테스트의 판정 코드와 적용 조건을 별도로 확인한다."
+        "CTS Verifier 호스트에서 Python 3.12 이상을 사용하는지 확인한다. 새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수는 없다."
       ],
       "soc_signal_type": "accelerator_camera_workload",
       "soc_signal_source_allowed": true,
@@ -1075,9 +1149,9 @@
     },
     {
       "index": 3,
-      "title": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+      "title": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
       "url": "https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456",
-      "relevance_bucket": "android",
+      "relevance_bucket": "direct_aosp_camera",
       "hal_impact_axes": [
         "camerax_app_compatibility",
         "stream_buffer_metadata"
@@ -1094,7 +1168,7 @@
       "fallback_promotion_allowed": true,
       "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
       "fallback_guard_notes": [
-        "먼저 최종 요청에 준비 전 값이 남았는지 살핀다. 이번 수정은 CameraX에 병합됐으며 Exynos ISP·벤더 HAL 변경이나 배포 라이브러리와 제품 반영 여부는 확인되지 않았다."
+        "HAL에 도착한 최종 요청에 촬영 준비 전의 노출 설정이 남았는지 살핀다. AndroidX 소스에 반영된 수정으로, Exynos ISP나 벤더 HAL의 변경 여부와 라이브러리 배포·제품 적용 여부는 확인되지 않았다."
       ],
       "soc_signal_type": "isp_image_pipeline",
       "soc_signal_source_allowed": true,
@@ -1107,27 +1181,28 @@
     },
     {
       "index": 4,
-      "title": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
-      "url": "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
-      "relevance_bucket": "android",
+      "title": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "relevance_bucket": "direct_aosp_camera",
       "hal_impact_axes": [
-        "camerax_app_compatibility"
+        "camerax_app_compatibility",
+        "stream_buffer_metadata"
       ],
       "reader_owners": [
         "camera_hal_owner",
         "camera_test_owner"
       ],
-      "actionability_level": "measurable_test",
-      "effective_actionability_level": "measurable_test",
+      "actionability_level": "owner_metric_log",
+      "effective_actionability_level": "owner_metric_log",
       "actionability_upgrade_reason": "",
       "signal_quality_status": "strong_signal",
-      "concrete_action_signal_count": 4,
+      "concrete_action_signal_count": 5,
       "fallback_promotion_allowed": true,
-      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 72): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 96): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
       "fallback_guard_notes": [
-        "지원 여부를 조회해도 실제 세션 생성 성공이 보장되지는 않는다. AndroidX 병합은 확인했지만 배포 버전과 제품 반영 여부, HAL 계약 변경은 확인되지 않았다."
+        "모델명보다 실제 스트림 조합이 중요하다. CameraX의 적용 범위가 넓어졌어도 모든 삼성 기기에서 실패가 재현됐다는 뜻은 아니다. 배포 버전과 제품 반영 여부는 아직 확인되지 않았다."
       ],
-      "soc_signal_type": "",
+      "soc_signal_type": "platform_signal",
       "soc_signal_source_allowed": true,
       "camera_pipeline_link": "",
       "has_hal_signal_capsule": true,
@@ -1138,10 +1213,11 @@
     },
     {
       "index": 5,
-      "title": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
-      "url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
-      "relevance_bucket": "android",
+      "title": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+      "relevance_bucket": "direct_aosp_camera",
       "hal_impact_axes": [
+        "stream_buffer_metadata",
         "performance_latency_frame_drop"
       ],
       "reader_owners": [
@@ -1154,9 +1230,9 @@
       "signal_quality_status": "strong_signal",
       "concrete_action_signal_count": 5,
       "fallback_promotion_allowed": true,
-      "fallback_promotion_reason": "Android SDK 37.2 API changes (official, high, score 63): android (Android platform evidence with a camera-impact path: compatibility, graphics buffer, Surface, media framework, power, thermal, scheduler, memory pressure, or security; Android camera-output and multimedia signals such as APV, Ultra HDR, HDR video, MediaCodec, Media3, MediaRecorder, MediaProvider, MediaStore, Photo Picker, preview output, gallery/media access, video call camera path, camera/audio sync, or captured image/video result behavior; and public SoC platform evidence with concrete ISP, image pipeline, camera performance, sensor, media pipeline, video capture, camera thermal, latency, or power impact. Matched 5 article-level signal(s) from article_text.)",
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
       "fallback_guard_notes": [
-        "표시 지연만으로 병목 위치를 단정할 수 없다. 이 API는 측정 수단이며 제품별 지원 여부와 HAL 성능 개선 효과는 확인되지 않았다."
+        "프레임이 끊기면 HAL 출력과 함께 앱이 반환하지 않은 이미지 수도 확인한다. CameraPipe의 버퍼 관리 변경이며 라이브러리 배포와 제품별 적용 여부는 확인되지 않았다."
       ],
       "soc_signal_type": "resource_budget",
       "soc_signal_source_allowed": true,
@@ -1171,36 +1247,36 @@
   "metrics": {
     "article_count": 5,
     "briefing_count": 3,
-    "camera_article_count": 4,
-    "legacy_regex_camera_article_count": 4,
+    "camera_article_count": 5,
+    "legacy_regex_camera_article_count": 5,
     "expanded_scope_article_count": 5,
-    "direct_aosp_camera_count": 4,
+    "direct_aosp_camera_count": 5,
     "camera_driver_image_pipeline_count": 0,
     "android_count": 0,
-    "android_multimedia_camera_output_count": 1,
+    "android_multimedia_camera_output_count": 0,
     "soc_platform_signal_count": 0,
     "cpp_ai_tooling_fallback_count": 0,
     "generic_tech_watchlist_count": 0,
-    "primary_camera_stack_count": 4,
-    "supporting_main_article_count": 1,
+    "primary_camera_stack_count": 5,
+    "supporting_main_article_count": 0,
     "forbidden_main_article_count": 0,
-    "fallback_relevance_count": 1,
+    "fallback_relevance_count": 0,
     "publishable_scope_count": 5,
-    "composition_mode": "FALLBACK_COMPOSITION",
+    "composition_mode": "NORMAL",
     "section_count_details": [
       {
         "index": 1,
-        "headline": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+        "headline": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
         "source_candidate_url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
         "source_candidate_hash": "b1909ee14515ac99b15b4ca7a951e67b6f00055d2fc1fa88dfdb0ae700171e48",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -1217,13 +1293,13 @@
         "source_candidate_url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
         "source_candidate_hash": "70fd63f8198bf43d66c79fbb51a5d3bda6040ef09856802ab1e2246d92890df2",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -1236,17 +1312,17 @@
       },
       {
         "index": 3,
-        "headline": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+        "headline": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
         "source_candidate_url": "https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456",
         "source_candidate_hash": "ba2d230e9517b3171e85af0a9417d39507788b0af8135d14623fc100730089ae",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -1259,17 +1335,17 @@
       },
       {
         "index": 4,
-        "headline": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
-        "source_candidate_url": "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
-        "source_candidate_hash": "a34b189c278c02720ccddb863570bf5bb66959a14d584734e538740ce06abb34",
+        "headline": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+        "source_candidate_hash": "d3ea384455c35946c5952a2f992b501c63580b5d24175efcfd2a11c69c1dc208",
         "relevance_bucket": "direct_aosp_camera",
-        "editorial_priority": 3,
+        "editorial_priority": 1,
         "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
         "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -1282,17 +1358,17 @@
       },
       {
         "index": 5,
-        "headline": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
-        "source_candidate_url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
-        "source_candidate_hash": "faba32abc8fa94da9c4d2a45a1840ccda0ba0fc34fa8a301e4ae8ef138d44c84",
-        "relevance_bucket": "android",
-        "editorial_priority": 3,
-        "counts_as_primary_camera_topic": false,
+        "headline": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+        "source_candidate_hash": "f3e830ed2045505e75b5a7ec11412a7438bde1a93a7fb04aa7352ba9b842e9ea",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
         "counts_as_driver_topic": false,
         "counts_as_soc_topic": false,
-        "counts_as_supporting_main_article": true,
+        "counts_as_supporting_main_article": false,
         "counts_as_forbidden_main_article": false,
-        "guardrail_impact_class": "framework_adjacent",
+        "guardrail_impact_class": "direct_hal_contract",
         "evidence_origin": "article_text",
         "metadata_source": "merged",
         "binding_status": "bound",
@@ -1300,21 +1376,21 @@
         "binding_reason": "",
         "publishable_scope": true,
         "missing_score_fields": [],
-        "count_reason": "android counts toward supporting_main_article_count, not primary_camera_stack_count.",
-        "exclusion_reason_if_not_counted": "Supporting bucket is allowed by Newsletter Policy but is not a Primary Camera Stack topic."
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
       }
     ],
     "relevance_bucket_counts": {
-      "direct_aosp_camera": 4,
+      "direct_aosp_camera": 5,
       "camera_driver_image_pipeline": 0,
       "android": 0,
-      "android_supporting": 1,
+      "android_supporting": 0,
       "cpp_ai_tooling_fallback": 0,
       "generic_tech_watchlist": 0
     },
     "topic_tier_distribution": {
-      "direct_camera": 4,
-      "supporting": 1,
+      "direct_camera": 5,
+      "supporting": 0,
       "fallback": 0,
       "watchlist": 0
     },
@@ -1426,8 +1502,8 @@
     },
     "claim_validation_summary": {
       "status": "available",
-      "bound_claims": 16,
-      "total_claims": 16,
+      "bound_claims": 18,
+      "total_claims": 18,
       "derived_evidence_mapping_count": 0,
       "overclaim_risk": "low",
       "available_article_count": 5,
@@ -1445,7 +1521,7 @@
       "blocked_source_gap_count": 0,
       "article_count_with_hal_signal_capsule": 5,
       "article_count_without_hal_signal_capsule": 0,
-      "main_articles_with_owner_metric_log": 3,
+      "main_articles_with_owner_metric_log": 5,
       "main_articles_with_concrete_action": 5,
       "fallback_main_article_count": 0,
       "android_multimedia_camera_output_count": 0,
@@ -1454,18 +1530,16 @@
       "hal_signal_hard_blocker_count": 0,
       "hard_blocker_reason_code_counts": {},
       "hal_impact_axis_counts": {
-        "stream_buffer_metadata": 2,
+        "stream_buffer_metadata": 4,
+        "performance_latency_frame_drop": 2,
         "cts_vts_its_cdd": 1,
-        "camerax_app_compatibility": 2,
-        "performance_latency_frame_drop": 1
+        "camerax_app_compatibility": 2
       },
       "actionability_level_counts": {
-        "measurable_test": 2,
-        "owner_metric_log": 3
+        "owner_metric_log": 5
       },
       "effective_actionability_level_counts": {
-        "measurable_test": 2,
-        "owner_metric_log": 3
+        "owner_metric_log": 5
       },
       "signal_quality_status_counts": {
         "strong_signal": 5
@@ -1474,25 +1548,26 @@
     "main_article_signal_checks": [
       {
         "index": 1,
-        "title": "Android 17 QPR2 공개, 출력별 물리 카메라 ID를 읽는 법",
+        "title": "Android 17 QPR2, 물리 카메라 설정과 프리뷰 표시 지연을 확인하는 법",
         "url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
-        "relevance_bucket": "android",
+        "relevance_bucket": "direct_aosp_camera",
         "hal_impact_axes": [
-          "stream_buffer_metadata"
+          "stream_buffer_metadata",
+          "performance_latency_frame_drop"
         ],
         "reader_owners": [
           "camera_hal_owner",
           "camera_test_owner"
         ],
-        "actionability_level": "measurable_test",
-        "effective_actionability_level": "measurable_test",
+        "actionability_level": "owner_metric_log",
+        "effective_actionability_level": "owner_metric_log",
         "actionability_upgrade_reason": "",
         "signal_quality_status": "strong_signal",
-        "concrete_action_signal_count": 4,
+        "concrete_action_signal_count": 5,
         "fallback_promotion_allowed": true,
         "fallback_promotion_reason": "Android Developers Blog (official, high, score 72): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
         "fallback_guard_notes": [
-          "앱에서 읽는 값은 출력 설정이다. 이 API 추가만으로 HAL 인터페이스 변경이나 개별 제품의 탑재 여부까지 확인할 수는 없다."
+          "물리 카메라 ID는 출력 설정을 알려 준다. 실제 촬영에 쓰인 센서나 프리뷰가 늦어진 원인은 별도 기록과 대조해야 한다. 이번 공개만으로 새 HAL 의무 사항이나 제품별 반영 여부를 확인할 수는 없다."
         ],
         "soc_signal_type": "resource_budget",
         "soc_signal_source_allowed": true,
@@ -1507,7 +1582,7 @@
         "index": 2,
         "title": "CTS·VTS 17.2 R1, 카메라 시험 전에 확인할 호스트 조건",
         "url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
-        "relevance_bucket": "android",
+        "relevance_bucket": "direct_aosp_camera",
         "hal_impact_axes": [
           "cts_vts_its_cdd"
         ],
@@ -1522,7 +1597,7 @@
         "fallback_promotion_allowed": true,
         "fallback_promotion_reason": "AOSP compatibility release tags (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 3 article-level signal(s) from article_text.)",
         "fallback_guard_notes": [
-          "새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수 없다. 실패한 테스트의 판정 코드와 적용 조건을 별도로 확인한다."
+          "CTS Verifier 호스트에서 Python 3.12 이상을 사용하는지 확인한다. 새 태그만으로 Camera HAL이나 Camera ITS의 개별 합격 기준이 바뀌었다고 볼 수는 없다."
         ],
         "soc_signal_type": "accelerator_camera_workload",
         "soc_signal_source_allowed": true,
@@ -1535,9 +1610,9 @@
       },
       {
         "index": 3,
-        "title": "Exynos 850에서 플래시 촬영이 멈춘 이유, 촬영 직전의 AE 설정",
+        "title": "일부 Exynos 850 기기에서 플래시 촬영이 멈춘 이유",
         "url": "https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456",
-        "relevance_bucket": "android",
+        "relevance_bucket": "direct_aosp_camera",
         "hal_impact_axes": [
           "camerax_app_compatibility",
           "stream_buffer_metadata"
@@ -1554,7 +1629,7 @@
         "fallback_promotion_allowed": true,
         "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
         "fallback_guard_notes": [
-          "먼저 최종 요청에 준비 전 값이 남았는지 살핀다. 이번 수정은 CameraX에 병합됐으며 Exynos ISP·벤더 HAL 변경이나 배포 라이브러리와 제품 반영 여부는 확인되지 않았다."
+          "HAL에 도착한 최종 요청에 촬영 준비 전의 노출 설정이 남았는지 살핀다. AndroidX 소스에 반영된 수정으로, Exynos ISP나 벤더 HAL의 변경 여부와 라이브러리 배포·제품 적용 여부는 확인되지 않았다."
         ],
         "soc_signal_type": "isp_image_pipeline",
         "soc_signal_source_allowed": true,
@@ -1567,27 +1642,28 @@
       },
       {
         "index": 4,
-        "title": "CameraX, 세션 지원 여부를 조회할 때 활성 카메라 설정 보존",
-        "url": "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
-        "relevance_bucket": "android",
+        "title": "삼성 기기의 10비트 HDR 녹화, 프리뷰 화면비에 따라 달라지는 우회 처리",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+        "relevance_bucket": "direct_aosp_camera",
         "hal_impact_axes": [
-          "camerax_app_compatibility"
+          "camerax_app_compatibility",
+          "stream_buffer_metadata"
         ],
         "reader_owners": [
           "camera_hal_owner",
           "camera_test_owner"
         ],
-        "actionability_level": "measurable_test",
-        "effective_actionability_level": "measurable_test",
+        "actionability_level": "owner_metric_log",
+        "effective_actionability_level": "owner_metric_log",
         "actionability_upgrade_reason": "",
         "signal_quality_status": "strong_signal",
-        "concrete_action_signal_count": 4,
+        "concrete_action_signal_count": 5,
         "fallback_promotion_allowed": true,
-        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 72): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 96): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
         "fallback_guard_notes": [
-          "지원 여부를 조회해도 실제 세션 생성 성공이 보장되지는 않는다. AndroidX 병합은 확인했지만 배포 버전과 제품 반영 여부, HAL 계약 변경은 확인되지 않았다."
+          "모델명보다 실제 스트림 조합이 중요하다. CameraX의 적용 범위가 넓어졌어도 모든 삼성 기기에서 실패가 재현됐다는 뜻은 아니다. 배포 버전과 제품 반영 여부는 아직 확인되지 않았다."
         ],
-        "soc_signal_type": "",
+        "soc_signal_type": "platform_signal",
         "soc_signal_source_allowed": true,
         "camera_pipeline_link": "",
         "has_hal_signal_capsule": true,
@@ -1598,10 +1674,11 @@
       },
       {
         "index": 5,
-        "title": "프리뷰 끊김, HAL 전달 시각과 화면 표시 시각을 나눠 본다",
-        "url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
-        "relevance_bucket": "android",
+        "title": "ImageReader가 가득 찼을 때 CameraPipe가 비울 수 있는 프레임",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+        "relevance_bucket": "direct_aosp_camera",
         "hal_impact_axes": [
+          "stream_buffer_metadata",
           "performance_latency_frame_drop"
         ],
         "reader_owners": [
@@ -1614,9 +1691,9 @@
         "signal_quality_status": "strong_signal",
         "concrete_action_signal_count": 5,
         "fallback_promotion_allowed": true,
-        "fallback_promotion_reason": "Android SDK 37.2 API changes (official, high, score 63): android (Android platform evidence with a camera-impact path: compatibility, graphics buffer, Surface, media framework, power, thermal, scheduler, memory pressure, or security; Android camera-output and multimedia signals such as APV, Ultra HDR, HDR video, MediaCodec, Media3, MediaRecorder, MediaProvider, MediaStore, Photo Picker, preview output, gallery/media access, video call camera path, camera/audio sync, or captured image/video result behavior; and public SoC platform evidence with concrete ISP, image pipeline, camera performance, sensor, media pipeline, video capture, camera thermal, latency, or power impact. Matched 5 article-level signal(s) from article_text.)",
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
         "fallback_guard_notes": [
-          "표시 지연만으로 병목 위치를 단정할 수 없다. 이 API는 측정 수단이며 제품별 지원 여부와 HAL 성능 개선 효과는 확인되지 않았다."
+          "프레임이 끊기면 HAL 출력과 함께 앱이 반환하지 않은 이미지 수도 확인한다. CameraPipe의 버퍼 관리 변경이며 라이브러리 배포와 제품별 적용 여부는 확인되지 않았다."
         ],
         "soc_signal_type": "resource_budget",
         "soc_signal_source_allowed": true,
@@ -1639,10 +1716,10 @@
       "reference_only": true,
       "long_sentence_threshold": 120,
       "article_count": 5,
-      "sentence_count": 61,
-      "avg_sentence_length": 56.3,
+      "sentence_count": 70,
+      "avg_sentence_length": 56.7,
       "long_sentence_count": 1,
-      "long_sentence_ratio": 0.016,
+      "long_sentence_ratio": 0.014,
       "lead_count": 5,
       "purpose_clause_lead_count": 0,
       "purpose_clause_lead_ratio": 0,

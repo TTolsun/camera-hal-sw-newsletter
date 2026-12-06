@@ -7,9 +7,9 @@
   },
   "articles": [
     {
-      "article_identity_key": "url:https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
-      "title": "Android 17 QPR2 display jank for camera viewfinders",
-      "source_url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+      "title": "Evict buffered frames when ImageReaderImageSource is over capacity - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
       "newsletter_date": "2026-12-07",
       "newsletter_url": "newsletters/2026-W50/index.html",
       "exposure_type": "newsletter_article",
@@ -26,9 +26,9 @@
       ]
     },
     {
-      "article_identity_key": "url:https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
-      "title": "Support Extensions CameraConfig in simulation",
-      "source_url": "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "title": "Apply HDR repeating request workaround to Samsung - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
       "newsletter_date": "2026-12-07",
       "newsletter_url": "newsletters/2026-W50/index.html",
       "exposure_type": "newsletter_article",
