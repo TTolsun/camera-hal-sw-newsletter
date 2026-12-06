@@ -26,6 +26,9 @@ test('planned references cannot recycle an unavailable, undated or already cover
   } } };
   const report = { issue_planning: true, selected_articles: [item('cts-20_r1', tag)], shortlisted_candidates: [
     item('vts-20_r1', tag), item('failed', { article_source_reading: { status: 'unavailable' } }),
+    item('skipped', { article_source_reading: { status: 'skipped' } }),
+    item('unchecked', { evidence_validation_status: 'not_checked' }),
+    item('blocked-source', { evidence_validation_status: 'blocked' }),
     item('no-date', { hasDatedEvidence: false }), item('blocked', { finalSelectionEligibility: 'exclude' }),
     item('ok', { note: 'Unsupported editorial claim' })
   ] };
