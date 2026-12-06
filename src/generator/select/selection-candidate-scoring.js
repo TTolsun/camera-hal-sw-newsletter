@@ -190,10 +190,12 @@ function isForbiddenMainScope(candidate) {
   return isForbiddenMainBucket(candidateBucket(candidate));
 }
 
+function valueSignalText(candidate) {
+  return candidateBody(candidate).replace(/(?:\bhttps?:\/\/|\/\/|\bwww\.)\S+/gi, ' ');
+}
+
 function hasAiValue(candidate) {
-  const body = candidateBody(candidate);
-  return /\b(?:AI|LLMs?|Gemini|NPU|GPU|inference|Copilot|Codex|AI agents?|machine learning|neural networks?)\b/i.test(
-    body.replace(/https?:\/\/\S+/gi, ' '));
+  return /\b(?:AI|LLMs?|Gemini|Copilot|Codex|machine learning|neural networks?|(?:on-device|model|ML) inference)\b/i.test(valueSignalText(candidate));
 }
 
 function hasCameraPlatformValue(candidate) {
@@ -211,7 +213,7 @@ function hasCameraPlatformValue(candidate) {
 }
 
 function hasCppFallbackValue(candidate) {
-  return /\bC\+\+(?:\d+)?(?![A-Za-z_])|\b(?:cpp|LLVM|Clang|GCC|NDK|toolchain|sanitizer|AI coding|LLM agent|on-device AI|Android Studio|Android CLI|Google AI Studio|Gemini in Android Studio|native Android app)\b/i.test(candidateBody(candidate).replace(/https?:\/\/\S+/gi, ' '));
+  return /\bC\+\+(?:\d+)?(?![A-Za-z_])|\b(?:cpp|LLVM|Clang|GCC|NDK|toolchain|sanitizer|AI coding|LLM agent|on-device AI|Android Studio|Android CLI|Google AI Studio|Gemini in Android Studio|native Android app)\b/i.test(valueSignalText(candidate));
 }
 
 function hasPlatformSignalTerm(candidate) {
