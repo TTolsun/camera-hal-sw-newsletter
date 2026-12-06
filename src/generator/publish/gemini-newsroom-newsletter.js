@@ -415,6 +415,7 @@ async function main() {
   // exposureHistory를 직접 만들어 넘기지 않고 root를 넘겨 기존 읽기 경로를 그대로 쓴다.
   let shortlistReport = buildShortlistReport(date, candidates, {
     root,
+    issuePlanning: runtimeConfig.issuePlanning,
     selectionWindowPolicy: runtimeConfig.selectionWindowPolicy,
     coverageWeekKeyOverride: runtimeConfig.coverageWeekKeyOverride || undefined
   });
@@ -543,11 +544,13 @@ async function main() {
     // editor 작성을 안내한다.
     const editorialPlanReport = await buildEditorialPlanReport({
       date,
+      issuePlanning: runtimeConfig.issuePlanning,
       articleCapsuleReport,
       commonContext,
       stage: stageRun(LLM_STAGES.EDITORIAL_PLAN, { qualityAttempt: attempt, totalAttempts })
     });
     writeJson(path.join(newsroomDir, 'editorial-plan.json'), editorialPlanReport);
+    if (runtimeConfig.issuePlanning) shortlistReport.issue_plans = editorialPlanReport.editorial_plans;
     // #724: LLM coverage 등급을 결정론 재조정으로 main-set에 항상 반영한다(toggle 없음). 재조정
     // 입력은 항상 pristine 결정론 baseline(selected=primary_selected_articles, reserve=루프 밖에서
     // 캡처한 pristineReserveCandidates)이라 attempt 재시도에도 누적되지 않는다 — 이전 attempt가
@@ -557,6 +560,7 @@ async function main() {
       : shortlistReport.selected_articles;
     const coverageReconciliation = reconcileCoverage({
       shortlistReport: {
+        issue_planning: runtimeConfig.issuePlanning,
         selected_articles: deterministicSelectedBaseline,
         reserve_candidates: pristineReserveCandidates,
         // #1034: 판정 입력이 아니라 채점 투영 전용 우주다. 편집 계획은 바로 위에서
@@ -948,6 +952,13 @@ async function main() {
     // 적격 후보 12건 중 기사는 2건뿐이었고, AOSP Camera ITS 문서 갱신 2건을 포함한 나머지는
     // 어느 섹션에도 나오지 않았다. 풀 조립·제외 규칙은 reference-articles 모듈이 단일 출처다.
     editor.reference_articles = buildReferenceArticlesForIssue(shortlistReport);
+    if (runtimeConfig.issuePlanning) {
+      const { decisions } = require('../select/issue-events');
+      shortlistReport.issue_decisions = decisions(candidates.candidates || candidates, shortlistReport,
+        editor.reference_articles, shortlistReport.issue_plans);
+      delete shortlistReport.issue_plans;
+      writeJson(path.join(newsroomDir, 'shortlisted-candidates.json'), shortlistReport);
+    }
     newsletterMarkdown = buildMarkdown(editor);
     newsletterHtmlContent = buildHtml(editor);
     assertTerminalPublicationContracts({

@@ -164,9 +164,10 @@ function orderForClamp(items) {
     compareEditorialPriority(a, b) || Number(b.deterministic_score || 0) - Number(a.deterministic_score || 0));
 }
 
-function applyCaps(proposedMain) {
+function applyCaps(proposedMain, issuePlanning = false) {
   // 선택과 출력 모두 정책 순서를 따른다. 같은 주제의 출력은 입력 순서를 유지한다.
-  const ordered = orderForClamp(proposedMain);
+  const baseline = orderForClamp(proposedMain);
+  const ordered = issuePlanning ? require('./issue-events').orderEvents(baseline) : baseline;
   const supporting = supportingBuckets();
   const supportingMax = Number(articlePolicy.publishReadyComposition?.supportingMainMaxAllowed ?? 1);
   const mainMax = Number(articlePolicy.mainArticleCount?.max ?? 5);
@@ -183,7 +184,7 @@ function applyCaps(proposedMain) {
     survivors.add(candidateKey(candidate));
     kept.push(candidate);
   }
-  return proposedMain.filter(candidate => survivors.has(candidateKey(candidate))).sort(compareEditorialPriority);
+  return issuePlanning ? kept : proposedMain.filter(candidate => survivors.has(candidateKey(candidate))).sort(compareEditorialPriority);
 }
 
 // 결정론 재조정 진입점. 항상 실행된다(toggle 없음) — LLM coverage 제안을 받아 결정론
@@ -227,7 +228,7 @@ function reconcileCoverage({ shortlistReport, editorialPlanReport } = {}) {
 
   // 3. cap clamp.
   const proposedMainKeys = new Set(proposedMain.map(candidateKey));
-  const clamped = applyCaps(proposedMain);
+  const clamped = applyCaps(proposedMain, shortlistReport?.issue_planning === true);
   const clampedKeys = new Set(clamped.map(candidateKey));
 
   // 4. 발행가능 floor backfill. deterministicSelected는 이미 forbidden-free이고, 현재

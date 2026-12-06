@@ -1,4 +1,5 @@
 const { weeklyKeyForDate } = require('../reporter/weekly-newsletter');
+const { orderEvents, eventKey } = require('./issue-events');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const { compareEditorialPriority, hasDriverArticleCapacity } = require('../../shared/domain/aosp-camera-scope');
 const {
@@ -479,12 +480,16 @@ function buildEligibleShortlist(rawCandidates, newsletterDate, cap = SHORTLIST_C
     selectionWindowPolicy: options.selectionWindowPolicy,
     coverageWeekKeyOverride: options.coverageWeekKeyOverride
   };
-  for (const candidate of ensureArray(rawCandidates).map(item => decorateCandidate(item, newsletterDate, decorateOptions))) {
+  const inputs = ensureArray(rawCandidates).map(item => decorateCandidate(item, newsletterDate, decorateOptions));
+  if (options.issuePlanning) inputs.sort((a, b) => deterministicCandidateSort(a, b) || candidateUrl(a).localeCompare(candidateUrl(b)));
+  for (const candidate of inputs) {
     if (candidate.exclusion_reasons.length > 0) {
       excluded.push(appendSelectionWindowExclusion(candidate));
       continue;
     }
-    const duplicateIndex = eligible.findIndex(existing => candidatesAreDuplicate(existing, candidate));
+    const duplicateIndex = eligible.findIndex(existing => candidatesAreDuplicate(existing, candidate) ||
+      (options.issuePlanning && eventKey(candidate) && eventKey(existing) === eventKey(candidate) &&
+        existing.freshness_window === candidate.freshness_window));
     if (duplicateIndex >= 0) {
       if (shouldPreferDuplicateCandidate(candidate, eligible[duplicateIndex])) {
         excluded.push(appendSelectionWindowExclusion({
@@ -505,6 +510,10 @@ function buildEligibleShortlist(rawCandidates, newsletterDate, cap = SHORTLIST_C
 
   eligible.sort(deterministicCandidateSort);
   const windows = partitionSelectionWindows(eligible);
+  if (options.issuePlanning) {
+    windows.primary = orderEvents(windows.primary);
+    windows.fallback = orderEvents(windows.fallback);
+  }
   const mainSelectionCandidates = [...windows.primary, ...windows.fallback];
 
   return {
@@ -650,7 +659,7 @@ function selectFinalArticlesFromPool(shortlist, options = {}) {
   // 소스 정책 차단을 여기서 거르므로 선정이 차단 후보를 main에 넣어 생기던 selected > rendered는
   // 사라진다. editor hard block에는 capsule 시점에만 계산되는 다른 사유가 남아 있다.
   const mainEligible = candidates.filter(isMainSlotEligible).sort(deterministicCandidateSort);
-  for (const candidate of mainEligible) {
+  for (const candidate of options.issuePlanning ? orderEvents(mainEligible) : mainEligible) {
     if (selected.length >= maxArticles) break;
     // Android native tooling roundup의 관련 항목은 한 메인 기사로 묶는다.
     if (candidateGroupKey(candidate) === ANDROID_NATIVE_TOOLING_GROUP_KEY &&
@@ -1239,6 +1248,7 @@ function buildShortlistReport(date, collectedCandidates, options = {}) {
   const cap = options.cap ?? SHORTLIST_CAP;
   const selectionWindowPolicy = options.selectionWindowPolicy || getSelectionWindowPolicy();
   const eligible = buildEligibleShortlist(rawCandidates, date, cap, {
+    issuePlanning: options.issuePlanning,
     selectionWindowPolicy,
     coverageWeekKeyOverride: options.coverageWeekKeyOverride
   });
@@ -1435,6 +1445,7 @@ function buildShortlistReport(date, collectedCandidates, options = {}) {
 
   return normalizeShortlistReport({
     schema_version: 3,
+    ...(options.issuePlanning ? { issue_planning: true } : {}),
     date,
     generated_at: new Date().toISOString(),
     input_candidate_count: rawCandidates.length,
