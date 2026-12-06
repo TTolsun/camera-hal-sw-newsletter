@@ -2,6 +2,7 @@ const { createBoundedFetchClient } = require('../../shared/collect/bounded-fetch
 const { articleBody } = require('../../shared/collect/document-section-parsing');
 const { decodeHtml } = require('../../shared/common/common');
 const { createHash } = require('crypto');
+const { researchTargets, researchIndex } = require('./event-research');
 const { GERRIT_REVISION, gerritTarget, readGerritSource } = require('./gerrit-source-reader');
 
 const MAX_SOURCE_READS = 24;
@@ -112,7 +113,8 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       documents.set(key, result);
       return result;
     }
-    const response = await client.fetchBounded(url);
+    const fetchUrl = /^https:\/\/developer\.android\.com\/blog\/posts\/[^?#]+$/.test(url) ? url + '?hl=en' : url;
+    const response = await client.fetchBounded(fetchUrl);
     const extracted = response.ok ? sourceBody(response.body) : '';
     const shell = /To use PolyGerrit, please enable JavaScript/i.test(extracted);
     const body = shell ? '' : extracted;
@@ -141,6 +143,32 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
     for (const related of primary.related || []) blocks.push(...(await read(related)).blocks);
     enriched.set(key, { blocks, status: primary.status, error: primary.error || '' });
   }
+  // Spend the remaining shared allowance on secondary material only after primary reads.
+  const attempts = new Map();
+  for (const candidate of candidates) {
+    const url = publicSourceUrl(candidate.url || candidate.article_url || candidate.articleUrl);
+    const key = url + '\n' + (candidate.gerrit_commit_sha || '');
+    const entry = enriched.get(key);
+    if (!entry || entry.status !== 'read' || attempts.has(key) || keepsSeedProvenance(candidate, url)) continue;
+    const rows = [];
+    attempts.set(key, rows);
+    for (const target of researchTargets(candidate)) {
+      const related = await read(target.url);
+      rows.push({ ...target, status: related.status, error: related.error || (related.status === 'skipped' ? 'read_limit' : '') });
+      if (related.status !== 'read') continue;
+      for (const block of related.blocks) {
+        if (entry.blocks.some(existing => existing.evidence_id === block.evidence_id)) continue;
+        // Never give a partial excerpt the full document's identifier.
+        const marker = /CTS Verifier|CtsCameraTestCases|VtsAidlHalCameraProvider_TargetTest|getPhysicalCameraId|registerOnJankDataListener/i;
+        const start = Math.max(0, block.text.search(marker) - 480);
+        const excerpt = block.text.slice(start, start + 2200);
+        if (excerpt === block.text) entry.blocks.push({ ...block, role: target.role });
+        else entry.blocks.push({ ...block, role: target.role, truncated: true, offset: start, text: excerpt,
+          evidence_id: 'source-body:' + createHash('sha256').update(block.url + '\n' + start + '\n' + excerpt).digest('hex').slice(0, 20) });
+      }
+    }
+  }
+  report.source_read_budget = { requests: client.requestCount(), bytes: client.consumedBytes(), documents: documents.size };
   const attached = new WeakSet();
   for (const value of Object.values(report)) {
     if (!Array.isArray(value)) continue;
@@ -153,6 +181,9 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       attached.add(candidate);
       const previousIds = new Set((candidate.article_source_reading?.documents || []).map(d => d.evidence_id));
       candidate.article_source_reading = { status: read.status, error: read.error, documents: read.blocks };
+      const extra = attempts.get(url + '\n' + (candidate.gerrit_commit_sha || '')) || [];
+      candidate.event_research = researchIndex(candidate, candidate.article_source_reading,
+        [{ url, role: 'primary', status: read.status, error: read.error }, ...extra]);
       candidate.source_extraction = {
         ...candidate.source_extraction,
         evidence_blocks: [...(candidate.source_extraction?.evidence_blocks || [])
