@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source_id": "aosp-camera-docs",
-  "updated_at": "2026-11-30T00:00:00.000Z",
+  "updated_at": "2026-12-07T00:00:00.000Z",
   "pages": [
     {
       "source_identity_key": "aosp-camera-docs:2e09be47b7d035b1b1509fe59f1caf95",
@@ -9,12 +9,12 @@
       "canonical_url": "https://source.android.com/docs/core/camera",
       "title": "Camera | Android OS core topics | Android Open Source Project",
       "visible_date": "",
-      "visible_last_updated": "2026-10-09",
+      "visible_last_updated": "2026-12-01",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-10-09",
-      "content_hash": "d433fb550962a62cf95a2e1339c92a08a0a464f34929bec559b538c19a0f8801",
+      "http_last_modified": "2026-12-01",
+      "content_hash": "fdf269ac1a8e48ce24adab1e0b1bc045d72a3fe4b47db30f54dc7eec58e58d20",
       "normalized_content_hash": "0aabbca210c2605399ac52c9845ee552be761d10974d186b1d6beeee8c8a9171",
       "release_note_sections": [],
       "anchors": [
@@ -26,8 +26,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-05-22T00:00:00.000Z",
-      "last_seen_at": "2026-11-30T00:00:00.000Z",
-      "seen_count": 132,
+      "last_seen_at": "2026-12-07T00:00:00.000Z",
+      "seen_count": 133,
       "status": 200
     }
   ],
@@ -36,7 +36,8 @@
     "source-event-431890618aed14a771aafc7d8dbb7d30",
     "source-event-5ef683a455dfcbff161e6ec0239026dd",
     "source-event-d49a7eb04dc36cd30d3b11ab44770e7a",
-    "source-event-653943e4776845eb0bc95b649b6370ff"
+    "source-event-653943e4776845eb0bc95b649b6370ff",
+    "source-event-d534cd16a7dbd1cefcfeec8e09e83622"
   ],
   "processed_evidence_ids": [
     "evidence-788f9d9f210990dc2288a7a4ecab04bd",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source_id": "aosp-camera-its-release-notes",
-  "updated_at": "2026-11-30T00:00:00.000Z",
+  "updated_at": "2026-12-07T00:00:00.000Z",
   "pages": [
     {
       "source_identity_key": "aosp-camera-its-release-notes:a67cc111aac23254e453759a5bae82dc",
@@ -9,13 +9,13 @@
       "canonical_url": "https://source.android.com/docs/compatibility/cts/camera-its",
       "title": "Camera ITS overview | Android Open Source Project",
       "visible_date": "",
-      "visible_last_updated": "2026-07-23",
+      "visible_last_updated": "2026-12-01",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-07-23",
-      "content_hash": "ad269ac74082649ae23a9f5a72f9d8b7e42dce096b001a6d666aa015bb215ebf",
-      "normalized_content_hash": "d5726d61fe18159b7374c2a2db47c2b8fe34e000e117f745bdf14636f122c41d",
+      "http_last_modified": "2026-12-01",
+      "content_hash": "6d8e025f617b2f63ce2ff10b613e7c486266915cb05334aeed23d30e05796224",
+      "normalized_content_hash": "f06d70903c34d341099c1bcb4ff73fb9e8fca47223fb3a345fae8b960f35fb53",
       "release_note_sections": [],
       "anchors": [
         "https://source.android.com/docs/compatibility/cts/camera-its#benefits-marginal-pass",
@@ -28,8 +28,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-03T00:00:00.000Z",
-      "last_seen_at": "2026-11-30T00:00:00.000Z",
-      "seen_count": 31,
+      "last_seen_at": "2026-12-07T00:00:00.000Z",
+      "seen_count": 32,
       "status": 200
     },
     {
@@ -38,12 +38,12 @@
       "canonical_url": "https://source.android.com/docs/compatibility/cts/its-release-notes-17",
       "title": "Android 17 Camera Image Test Suite release notes | Android Open Source Project",
       "visible_date": "",
-      "visible_last_updated": "2026-10-01",
+      "visible_last_updated": "2026-12-01",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-10-01",
-      "content_hash": "9f6c2e11a534fb42dcc14cdccf8dc24c989cc816844f9d1375240efcb4e3f9ce",
+      "http_last_modified": "2026-12-01",
+      "content_hash": "fbe47742f79b73fae171ae877c54c67bb05e530fc0ba96ef7ead91e529a1a78b",
       "normalized_content_hash": "2520441c8626ffb8f0b199a2aed7572b3cc9a7fcd3e6aa9508571f13cc928f59",
       "release_note_sections": [
         {
@@ -98,8 +98,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-03T00:00:00.000Z",
-      "last_seen_at": "2026-11-30T00:00:00.000Z",
-      "seen_count": 31,
+      "last_seen_at": "2026-12-07T00:00:00.000Z",
+      "seen_count": 32,
       "status": 200
     }
   ],
@@ -111,7 +111,9 @@
     "source-event-ccd0690c57ad3f4db1f1e3509abf02e4",
     "source-event-668e228b103409e520cb2146e738ec03",
     "source-event-d49655b8b45bba0c8786d7958540bc18",
-    "source-event-063bd66226c13cf7ea7f64c1d82476d5"
+    "source-event-063bd66226c13cf7ea7f64c1d82476d5",
+    "source-event-6e9cf8e238018a29acd5e4986e5376d6",
+    "source-event-eb0b5ec6d2c8925d092d761b5a503f94"
   ],
   "processed_evidence_ids": [
     "evidence-e3e8f17f3e26e490f5c7766bd371bcae",
@@ -120,6 +122,7 @@
     "evidence-e879d366803f89f8d90d69c6f7a15ca7",
     "evidence-50404c40b2189dcfcf44f0360bbd5f67",
     "evidence-a1d50c4f6c8bffeff92b8ffafae16e4c",
-    "evidence-7db255a84cbe69453a1286f93c83faa8"
+    "evidence-7db255a84cbe69453a1286f93c83faa8",
+    "evidence-306d8cb7d072d55f76a9593a7fd12543"
   ]
 }
