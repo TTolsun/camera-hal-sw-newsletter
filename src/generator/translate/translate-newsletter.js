@@ -123,7 +123,17 @@ async function translateIssue(target, { call, debugDir } = {}) {
     if (debugDir) fs.writeFileSync(path.join(debugDir, `response-${attempt}.json`), `${JSON.stringify(response, null, 2)}\n`, 'utf8');
     let overlay;
     try {
-      overlay = normalizeTranslationResponse(response, requested);
+      // A partial retry cannot replace already accepted articles, even if the model repeats them.
+      let scoped = response;
+      if (first && Array.isArray(response?.sections)) {
+        const accepted = new Set(first.sections.filter((_, i) => !failedSections.has(i)).map(item => item.id));
+        scoped = { ...response, sections: response.sections.filter(item => !accepted.has(item?.id)) };
+        if (scoped.sections.length !== requested.sections.length ||
+            scoped.sections.some((item, i) => item?.id !== requested.sections[i].id)) {
+          throw new Error('Translation ID order mismatch: sections');
+        }
+      }
+      overlay = normalizeTranslationResponse(scoped, requested);
       if (first) overlay = mergeRetry(first, overlay, input, problems, issueFailed);
       // 조립한 결과도 1회차와 같은 전체 검사를 다시 통과해야 채택한다.
       const { checks } = translationChecks(target.issue, overlay, target.sourceText);
