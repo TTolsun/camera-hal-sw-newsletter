@@ -1,27 +1,29 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
+const { suiteTargets } = require('../../shared/collect/compatibility-releases');
 
 function researchTargets(candidate) {
   const extraction = candidate.source_extraction || {};
   const rows = [];
   function add(raw, role, pattern) {
-    if (typeof raw !== 'string' || !pattern.test(raw)) return;
+    if (typeof raw !== 'string' || !(typeof pattern === 'string' ? raw === pattern : pattern.test(raw))) return;
     const url = raw.split('#')[0];
     if (!rows.some(row => row.url === url)) rows.push({ role, url });
   }
   const tag = extraction.compatibility;
   if (tag && candidate.source_id === 'aosp-camera-compatibility' && /^\d+(?:\.\d+){0,2}_r\d+$/.test(tag.version)) {
-    const root = /^https:\/\/android\.googlesource\.com\/platform\/(?:cts|hardware\/interfaces)\/\+\/refs\/tags\/android-(?:cts|vts)-[\d.]+_r\d+$/;
-    const module = /^https:\/\/android\.googlesource\.com\/platform\/(?:cts|hardware\/interfaces)\/\+\/refs\/tags\/android-(?:cts|vts)-[\d.]+_r\d+\/(?:tests\/camera|camera\/provider\/aidl\/vts)\/Android\.bp$/;
-    if (!root.test(candidate.url) || !candidate.url.endsWith('-' + tag.version)) return [];
-    if (tag.module_url?.startsWith(candidate.url + '/')) add(tag.module_url, 'test', module);
-    if (tag.companion?.url?.endsWith('-' + tag.version) && root.test(tag.companion.url)) {
-      add(tag.companion.url, 'companion_tag', root);
-      if (tag.companion.module_url?.startsWith(tag.companion.url + '/')) add(tag.companion.module_url, 'test', module);
+    const targets = suiteTargets(tag.version);
+    const primary = targets.find(target => target.url === candidate.url);
+    if (!primary || (tag.tag && tag.tag !== primary.tag)) return [];
+    add(tag.module_url, 'test', primary.moduleUrl);
+    const peer = targets.find(target => target !== primary && target.url === tag.companion?.url);
+    if (peer && tag.companion.tag === peer.tag) {
+      add(tag.companion.url, 'companion_tag', peer.url);
+      add(tag.companion.module_url, 'test', peer.moduleUrl);
     }
     add(tag.downloads, 'distribution', /^https:\/\/source\.android\.com\/docs\/compatibility\/cts\/downloads(?:\?hl=en)?$/);
-    add(tag.host_reference, 'background', /^https:\/\/source\.android\.com\/docs\/whatsnew\/android-\d+-release$/);
+    add(tag.host_reference, 'background', 'https://source.android.com/docs/whatsnew/android-' + tag.version.split(/[._]/)[0] + '-release');
   }
   if (candidate.source_id === 'android-developers-blog' && extraction.platform &&
       /^https:\/\/developer\.android\.com\/blog\/posts\//.test(candidate.url)) {
