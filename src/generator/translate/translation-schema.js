@@ -100,9 +100,10 @@ function normalizeTranslationResponse(response, input) {
   const requested = modelTranslationInput(input);
   if (Array.isArray(result?.sections)) {
     for (const item of result.sections) {
-      if (!Array.isArray(item?.source_titles)) continue;
-      const index = input.sections.findIndex(source => source.id === item.id);
+      const index = input.sections.findIndex(source => source.id === item?.id);
       if (index < 0) throw new Error('Unknown or duplicate translation ID: sections');
+      if (!Object.hasOwn(requested.sections[index], 'source_titles') && !Object.hasOwn(item, 'source_titles')) continue;
+      if (!Array.isArray(item.source_titles)) throw new Error(`Invalid source_titles for ${item.id}: expected an array of title IDs and titles.`);
       const expected = requested.sections[index].source_titles || [];
       const urls = Object.keys(input.sections[index].source_titles || {});
       if (item.source_titles.length !== expected.length || item.source_titles.some((entry, i) =>

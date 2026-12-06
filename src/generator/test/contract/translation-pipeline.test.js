@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { tempRoot, writeJson, writeText, readJson } = require('../../../shared/test/helpers/fs');
-const { translationInput, translationSchema, normalizeTranslationResponse } = require('../../translate/translation-schema');
+const { translationInput, translationSchema, modelTranslationInput, normalizeTranslationResponse } = require('../../translate/translation-schema');
 const { translationChecks } = require('../../translate/translation-checks');
 const { parseArgs, readTarget, selectTarget, translateIssue, translateNewsletter } = require('../../translate/translate-newsletter');
 const { invalidateTranslation, translationArtifactPaths } = require('../../render/translation-state');
@@ -132,7 +132,7 @@ test('mixed optional prose is schema-required and only source-absent nulls can b
   const response = structuredClone(overlay);
   response.sections[0].image_alt = null;
   response.sections.push({ ...response.sections[0], id: 'second', image_alt: null });
-  const normalized = normalizeTranslationResponse(response, input);
+  const normalized = normalizeTranslationResponse(modelTranslationInput(response), input);
   assert.equal(normalized.sections[0].image_alt, null, 'a missing required translation is not silently repaired');
   assert.equal(Object.hasOwn(normalized.sections[1], 'image_alt'), false);
   assert.throws(() => translationChecks(target.issue, { ...normalized, sections: normalized.sections.slice(0, 1) }, target.sourceText), /Missing translation/);
@@ -182,6 +182,17 @@ test('title IDs are scoped to each article and resolve only to its original URLs
   assert.throws(() => translationChecks(target.issue, leaked, target.sourceText), /cannot override section.source_titles/);
 });
 
+test('model responses cannot bypass title IDs with URL maps, null or omitted fields', async t => {
+  const { target, overlay } = sample(t);
+  for (const value of [overlay.sections[0].source_titles, null, undefined]) {
+    const response = structuredClone(overlay);
+    if (value === undefined) delete response.sections[0].source_titles;
+    else response.sections[0].source_titles = value;
+    await assert.rejects(translateIssue(target, { call: async () => response }), /two attempts: Invalid source_titles/);
+  }
+  assert.doesNotThrow(() => translationChecks(target.issue, overlay, target.sourceText));
+});
+
 test('one failed response is retried once with check feedback and stage telemetry identity', async t => {
   const { target, overlay } = sample(t);
   let calls = 0;
@@ -196,10 +207,10 @@ test('one failed response is retried once with check feedback and stage telemetr
     assert.match(system, /must not summarize away details/);
     calls++;
     assert.equal(run.qualityAttempt, calls);
-    if (calls === 1) return { ...overlay, title: '오류' };
+    if (calls === 1) return modelTranslationInput({ ...overlay, title: '오류' });
     assert.match(prompt, /Translate all Korean text in title into English/);
     assert.doesNotMatch(prompt, /Korean text remains|translation\./);
-    return overlay;
+    return modelTranslationInput(overlay);
   } });
   assert.equal(calls, 2);
   assert.deepEqual(result.overlay, overlay);
@@ -209,7 +220,7 @@ test('two invalid responses write no public artifacts or index changes', async t
   const { root, target, overlay } = sample(t);
   const before = fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8');
   let calls = 0;
-  await assert.rejects(translateNewsletter(root, target, { call: async () => { calls++; return { ...overlay, title: '오류' }; } }), /two attempts/);
+  await assert.rejects(translateNewsletter(root, target, { call: async () => { calls++; return modelTranslationInput({ ...overlay, title: '오류' }); } }), /two attempts/);
   assert.equal(calls, 2);
   assert.equal(fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8'), before);
   assert.equal(fs.existsSync(path.join(target.dir, 'translation.en.json')), false);
@@ -220,7 +231,7 @@ test('CLI writes both matching English entries and parity passes without touchin
   const korean = buildHtml(target.issue);
   writeText(path.join(target.dir, 'index.html'), korean);
   writeText(path.join(target.dir, 'newsletter.md'), buildMarkdown(target.issue));
-  const result = await translateNewsletter(root, target, { call: async () => overlay });
+  const result = await translateNewsletter(root, target, { call: async () => modelTranslationInput(overlay) });
   assert.match(result.body, /IPU6 패치 제안.*Proposed IPU6 patch/);
   const weekly = readJson(path.join(root, 'articles/data/newsletters-weekly.json'))[0];
   const dated = readJson(path.join(root, 'articles/data/newsletters.json'))[0];
@@ -241,7 +252,7 @@ test('CLI writes both matching English entries and parity passes without touchin
 
 test('Korean corrections invalidate stale indexes, backing files and sitemap before retranslation', async t => {
   const { root, key, target, overlay } = sample(t);
-  await translateNewsletter(root, target, { call: async () => overlay });
+  await translateNewsletter(root, target, { call: async () => modelTranslationInput(overlay) });
   assert.deepEqual(invalidateTranslation(root, key, target.sourceText), []);
   const corrected = target.sourceText + '\n';
   fs.writeFileSync(target.sourcePath, corrected);
@@ -272,7 +283,7 @@ test('auto never backfills older untranslated issues and explicit missing input 
 
 test('Korean publication allowlist carries tracked translation deletions but diagnostics-only excludes them', async t => {
   const { root, key, target, overlay } = sample(t);
-  await translateNewsletter(root, target, { call: async () => overlay });
+  await translateNewsletter(root, target, { call: async () => modelTranslationInput(overlay) });
   execFileSync('git', ['init', '--quiet'], { cwd: root });
   execFileSync('git', ['add', 'articles'], { cwd: root, stdio: 'pipe' });
   invalidateTranslation(root, key, target.sourceText + '\n');
@@ -349,13 +360,13 @@ test('a contract violation is retried with its feedback before anything is writt
   let calls = 0;
   const result = await translateIssue(target, { call: async (run, system, prompt) => {
     calls++;
-    if (calls === 1) return withBlockquoteBody(overlay);
+    if (calls === 1) return modelTranslationInput(withBlockquoteBody(overlay));
     // 재시도는 한 번뿐이라 위반한 기사 전부가 코드명 없는 문장으로 피드백에 실려야 한다.
     const { previous_check_error: feedback } = JSON.parse(prompt);
     assert.equal(feedback.split('\n').length, 2);
     assert.match(feedback, /Remove the blockquote formatting from body_markdown/);
     assert.doesNotMatch(feedback, /body_markdown_forbidden_construct|public_article_leakage|Public article contract/);
-    return overlay;
+    return modelTranslationInput(overlay);
   } });
   assert.equal(calls, 2);
   assert.deepEqual(result.overlay, overlay);
@@ -370,12 +381,12 @@ test('backticks the model added to a source without backticks are stripped befor
   response.sections[0].body_markdown = `\`\`\`c\n${response.sections[0].body_markdown}\n\`\`\``;
   response.sections[1].headline = 'Why `HM1246` reached v10';
   const input = translationInput(target.issue, target.sourceText);
-  const normalized = normalizeTranslationResponse(response, input);
+  const normalized = normalizeTranslationResponse(modelTranslationInput(response), input);
   assert.deepEqual(normalized.sections.map(section => section.body_markdown), overlay.sections.map(section => section.body_markdown));
   assert.equal(normalized.sections[1].headline, 'Why HM1246 reached v10');
   assert.equal(response.sections[1].body_markdown.includes('`'), true, 'input response is not mutated');
   let calls = 0;
-  const result = await translateIssue(target, { call: async () => { calls++; return response; } });
+  const result = await translateIssue(target, { call: async () => { calls++; return modelTranslationInput(response); } });
   assert.equal(calls, 1);
   assert.equal(result.overlay.sections[1].headline, 'Why HM1246 reached v10');
 });
@@ -385,7 +396,7 @@ test('backticks are preserved in fields whose Korean source already had them', t
   const input = translationInput(target.issue, target.sourceText);
   assert.ok(input.sections[0].body_markdown.includes('`camera_open`'));
   const response = { ...overlay, title: 'Weekly `camera` news' };
-  const normalized = normalizeTranslationResponse(response, input);
+  const normalized = normalizeTranslationResponse(modelTranslationInput(response), input);
   assert.equal(normalized.sections[0].body_markdown, overlay.sections[0].body_markdown);
   assert.equal(normalized.title, 'Weekly camera news');
   assert.deepEqual(translationChecks(target.issue, normalized, target.sourceText).checks, { ids: true, urls: true, english: true, tokens: true });
@@ -395,7 +406,7 @@ test('stripping backticks never hides a missing protected token', async t => {
   const { target, overlay } = storySample(t);
   const response = withBacktickedBody(overlay);
   response.sections[0].body_markdown = response.sections[0].body_markdown.replace('v4l2_subdev_format', 'format');
-  await assert.rejects(translateIssue(target, { call: async () => response }), /Missing protected token v4l2_subdev_format: translation\.sections\[0\]\.body_markdown/);
+  await assert.rejects(translateIssue(target, { call: async () => modelTranslationInput(response) }), /Missing protected token v4l2_subdev_format: translation\.sections\[0\]\.body_markdown/);
 });
 
 // 아래 시험은 한국어 원문을 일부 바꿔 쓴다. 번역문은 storySample의 영어 문장에 덧붙인다.
@@ -435,6 +446,12 @@ test('pipeline-only terms stay blocked even when the Korean source has a technic
   }
 });
 
+// The second article is first in the partial request. The model also repeats an accepted article.
+function retryResponse(overlay) {
+  const [accepted, failed] = overlay.sections;
+  return modelTranslationInput({ ...overlay, sections: [failed, accepted] });
+}
+
 test('a failed article alone is retranslated and the passing article stays as translated', async t => {
   const { target, overlay } = storySample(t);
   const first = structuredClone(overlay);
@@ -442,12 +459,12 @@ test('a failed article alone is retranslated and the passing article stays as tr
   const prompts = [];
   const result = await translateIssue(target, { call: async (run, system, prompt) => {
     prompts.push(JSON.parse(prompt));
-    if (prompts.length === 1) return first;
+    if (prompts.length === 1) return modelTranslationInput(first);
     // 모델이 통과한 기사까지 돌려줘도 1회차 번역이 고정되어야 한다.
     const changed = structuredClone(overlay);
     changed.sections[0].headline = 'Changed after acceptance';
     changed.sections[1].headline = 'Retry regressed an already valid field';
-    return changed;
+    return retryResponse(changed);
   } });
   assert.equal(prompts.length, 2);
   assert.deepEqual(prompts[0].display_text.sections.map(section => section.id), overlay.sections.map(section => section.id));
@@ -468,7 +485,7 @@ test('articles that fail for different reasons are all retried with each error i
   const prompts = [];
   const result = await translateIssue(target, { call: async (run, system, prompt) => {
     prompts.push(JSON.parse(prompt));
-    return prompts.length === 1 ? first : overlay;
+    return modelTranslationInput(prompts.length === 1 ? first : overlay);
   } });
   assert.equal(prompts.length, 2);
   assert.equal(prompts[1].display_text.sections.length, 2);
@@ -482,11 +499,12 @@ test('articles that fail for different reasons are all retried with each error i
 
 test('structural errors retranslate the whole issue, and a still-failing article throws after the retry', async t => {
   const { target, overlay } = storySample(t);
-  const reversed = { ...structuredClone(overlay), sections: [...overlay.sections].reverse() };
   const prompts = [];
   await translateIssue(target, { call: async (run, system, prompt) => {
     prompts.push(JSON.parse(prompt));
-    return prompts.length === 1 ? reversed : overlay;
+    const response = modelTranslationInput(overlay);
+    if (prompts.length === 1) response.sections.reverse();
+    return response;
   } });
   assert.equal(prompts[1].display_text.sections.length, 2);
   assert.match(prompts[1].previous_check_error, /ID order mismatch/);
@@ -496,7 +514,7 @@ test('structural errors retranslate the whole issue, and a still-failing article
   const retried = [];
   await assert.rejects(translateIssue(target, { call: async (run, system, prompt) => {
     retried.push(JSON.parse(prompt));
-    return broken;
+    return retried.length === 1 ? modelTranslationInput(broken) : retryResponse(broken);
   } }), /two attempts: Missing protected token v4l2_subdev_format: translation\.sections\[1\]\.body_markdown/);
   assert.equal(retried.length, 2);
   assert.equal(retried[1].display_text.sections.length, 1);
@@ -558,6 +576,6 @@ test('backtick stripping leaves ids alone and removes long fences with their inf
 
   const fenced = structuredClone(overlay);
   fenced.sections[0].body_markdown = `\`\`\`\`c\n${overlay.sections[0].body_markdown}\n\`\`\`\``;
-  const normalized = normalizeTranslationResponse(fenced, input);
+  const normalized = normalizeTranslationResponse(modelTranslationInput(fenced), input);
   assert.equal(normalized.sections[0].body_markdown, overlay.sections[0].body_markdown);
 });
