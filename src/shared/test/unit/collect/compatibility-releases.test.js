@@ -12,6 +12,10 @@ test('the announcement keeps a late preview paragraph and distinguishes the prec
     '<p>QPR2 adds registerOnJankDataListener for camera viewfinders.</p><div class="adb--post-continue-reading-heading"></div>';
   const article = parseAndroidDeveloperArticle(page, url);
   assert.match(article.summary, /registerOnJank/);
+  assert.doesNotMatch(article.summary, /QPR1/);
+  const later = parseAndroidDeveloperArticle(page.replace('QPR1', 'QPR20')
+    .replace('</p><div', '</p><p>qpr2 adds Camera2 changes.</p><div'), url);
+  assert.equal(later.behavior_change, 'qpr2 adds Camera2 changes.');
   assert.equal(article.source_extraction.platform.paragraphs.length, 2);
   assert.equal(parseAndroidDeveloperArticle(page.replace('2026-12-03', ''), url), null);
 });
