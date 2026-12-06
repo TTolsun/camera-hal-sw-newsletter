@@ -77,7 +77,7 @@ function linkedScoreCandidate(overrides = {}) {
 
 function mainLinkedEvidence() {
   return {
-    linked_evidence_summary: { total_count: 1 },
+    linked_evidence_summary: { total_count: 1, by_fetch_status: { resolved: 1 }, has_resolved_evidence: true },
     impact_classification: {
       impact_type: 'runtime_behavior_change',
       hal_runtime_impact: true,
@@ -104,6 +104,22 @@ function watchLinkedEvidence(impactType = 'build_dependency_fix') {
     }
   };
 }
+
+test('AI and resolved-link bonuses require independent positive evidence', () => {
+  const { hasAiValue, hasCppFallbackValue, linkedEvidenceAdjustment } = require('../../../generator/select/selection-candidate-scoring');
+  for (const title of ['GPU compositing', 'NPU power rail', 'type inference', '//example.org/AI/C++', 'www.example.org/AI/NDK']) {
+    assert.equal(hasAiValue({ title }), false, title);
+    assert.equal(hasCppFallbackValue({ title }), false, title);
+  }
+  for (const title of ['androidx-main', 'CameraInfo fails', 'Constrain', 'device model', 'https://example.com/AI']) {
+    assert.equal(hasAiValue({ title }), false, title);
+  }
+  for (const title of ['AI를', 'Gemini', 'on-device inference']) assert.equal(hasAiValue({ title }), true);
+  const bonus = summary => linkedEvidenceAdjustment({ ...mainLinkedEvidence(), linked_evidence_summary: summary }).linked_evidence_runtime_bonus;
+  assert.equal(bonus({ total_count: 1, by_fetch_status: { unsupported: 1 } }), 0);
+  assert.equal(bonus({ total_count: 2, by_fetch_status: { resolved: 1, failed: 1 }, has_resolved_evidence: true }), LINKED_EVIDENCE_RUNTIME_BONUS);
+  assert.equal(bonus({ total_count: 2, by_fetch_status: { resolved: 2 }, has_resolved_evidence: true }), LINKED_EVIDENCE_RUNTIME_BONUS);
+});
 
 test('linked evidence main hint adjusts total only', () => {
   const baseCandidate = linkedScoreCandidate();
