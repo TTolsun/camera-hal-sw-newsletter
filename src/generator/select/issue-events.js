@@ -63,13 +63,18 @@ function decisions(candidates, report, references = [], plans = []) {
     });
     if (briefs.has(url)) return record('brief', 'dated_reference');
     if (dropped.has(url)) return record('hold', 'editor_demoted');
+    // A paired tag may be deduplicated, but cannot override a source or date exclusion.
+    const reasons = excluded.get(url);
+    if (excluded.has(url) && !(reasons?.length === 1 && reasons[0] === 'duplicate URL or near-duplicate title')) {
+      return record('exclude', reasons?.join(', ') || 'selection_policy');
+    }
+    if (plan?.coverage_decision === 'exclude') return record('exclude', plan.change_assessment || 'editorial_exclusion');
     const parent = normalizeUrl(item.source_extraction?.compatibility?.companion?.url || '');
     if (parent && parent !== url && (mains.has(parent) || briefs.has(parent)) &&
         candidates.some(other => urlOf(other) === parent && eventKey(other) === row.event)) {
       return record('integrated', 'paired_test_release', { parent });
     }
     if (excluded.has(url)) return record('exclude', excluded.get(url)?.join(', ') || 'selection_policy');
-    if (plan?.coverage_decision === 'exclude') return record('exclude', plan.change_assessment || 'editorial_exclusion');
     return record('hold', plan ? 'capacity_or_policy' : 'not_planned');
   });
   return { schema_version: 1, lead: urlOf(report.selected_articles[0]), rows };
