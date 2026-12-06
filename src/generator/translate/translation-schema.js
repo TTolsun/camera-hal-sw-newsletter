@@ -35,6 +35,20 @@ function translationInput(issue, sourceText) {
   };
 }
 
+// The model sees only this article's title IDs. Keep the URL-keyed overlay on disk.
+function modelTranslationInput(input) {
+  if (!input.sections.some(item => item.source_titles)) return input;
+  return {
+    ...input,
+    sections: input.sections.map((item, index) => ({
+      ...item,
+      source_titles: Object.values(item.source_titles || {}).map((title, offset) => ({
+        id: `s${index + 1}_t${offset + 1}`, title
+      }))
+    }))
+  };
+}
+
 // Small response schema. Per-item keys and immutable values are checked after decoding.
 function translationSchema(input) {
   const string = { type: 'STRING' };
@@ -47,8 +61,9 @@ function translationSchema(input) {
   for (const field of ['lead', 'source_subtitle', 'image_alt']) {
     if (input.sections.some(item => Object.hasOwn(item, field))) section[field] = { ...string, nullable: true };
   }
-  const urls = [...new Set(input.sections.flatMap(item => Object.keys(item.source_titles || {})))];
-  if (urls.length) section.source_titles = { type: 'OBJECT', properties: Object.fromEntries(urls.map(url => [url, string])) };
+  if (input.sections.some(item => item.source_titles)) {
+    section.source_titles = { type: 'ARRAY', items: object({ id: string, title: string }) };
+  }
   const reference = { id: string, title: string };
   if (input.reference_articles.some(item => Object.hasOwn(item, 'note'))) reference.note = { ...string, nullable: true };
   return object({
@@ -82,6 +97,20 @@ function stripAddedBackticks(source, target) {
 
 function normalizeTranslationResponse(response, input) {
   const result = structuredClone(response);
+  const requested = modelTranslationInput(input);
+  if (Array.isArray(result?.sections)) {
+    for (const item of result.sections) {
+      if (!Array.isArray(item?.source_titles)) continue;
+      const index = input.sections.findIndex(source => source.id === item.id);
+      if (index < 0) throw new Error('Unknown or duplicate translation ID: sections');
+      const expected = requested.sections[index].source_titles || [];
+      const urls = Object.keys(input.sections[index].source_titles || {});
+      if (item.source_titles.length !== expected.length || item.source_titles.some((entry, i) =>
+        entry?.id !== expected[i].id || typeof entry.title !== 'string' || Object.keys(entry).length !== 2
+      )) throw new Error(`Invalid source_titles for ${item.id}: copy exactly the supplied title IDs in order.`);
+      item.source_titles = Object.fromEntries(item.source_titles.map((entry, i) => [urls[i], entry.title]));
+    }
+  }
   // sections와 reference_articles는 응답 순서가 아니라 id로 원문 항목과 짝을 짓는다.
   for (const group of ['sections', 'reference_articles']) {
     if (!Array.isArray(result?.[group])) continue;
@@ -103,4 +132,4 @@ function normalizeTranslationResponse(response, input) {
   return result;
 }
 
-module.exports = { translationInput, translationSchema, normalizeTranslationResponse };
+module.exports = { translationInput, modelTranslationInput, translationSchema, normalizeTranslationResponse };

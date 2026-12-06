@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { translationSourceHash } = require('../render/apply-translation');
 const { writeEnglishEditions } = require('../render/english-edition');
-const { translationInput, translationSchema, normalizeTranslationResponse } = require('./translation-schema');
+const { translationInput, modelTranslationInput, translationSchema, normalizeTranslationResponse } = require('./translation-schema');
 const { translationChecks } = require('./translation-checks');
 const { LLM_STAGES, stageRun } = require('../../shared/llm/stage-catalog');
 const { readableProsePrompt } = require('../reporter/readable-prose-prompt');
@@ -20,7 +20,8 @@ const SYSTEM = 'Translate the supplied newsletter display text into precise Engl
   'Apply these clarity rules to the full English body as well as homepage text. Preserve the Korean article\'s explanation order, short paragraphs, concrete subheadings, and term explanations. Use natural English sentence structure rather than literal Korean syntax or compressed jargon. You may split a sentence for clarity, but must not summarize away details, add explanations unsupported by the input, or change the article structure. ' +
   'Use original source titles as a terminology glossary. Translate Korean image descriptions and source titles. ' +
   'Preserve existing markdown links and code verbatim. Do not add markdown formatting absent from the input: in body_markdown, keep plain paragraphs and existing subheadings, without adding backticks around identifiers, bold, lists, or links. No Korean prose may remain. ' +
-  'Include every required field, especially image_alt. For optional text absent from an individual input item, use null; for absent source_titles use {}.';
+  'Include every required field, especially image_alt. For optional text absent from an individual input item, use null. ' +
+  'For source_titles, copy only the IDs supplied for that article in order and translate each title. Keep empty arrays empty.';
 
 function assertWeeklyKey(key) {
   if (!/^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/.test(key || '')) throw new Error(`Invalid weekly key: ${key}`);
@@ -109,7 +110,7 @@ async function translateIssue(target, { call, debugDir } = {}) {
     const requested = first ? { ...input, sections: input.sections.filter((_, index) => failedSections.has(index)) } : input;
     const requestedIds = new Set(requested.sections.map(section => section.id));
     const prompt = JSON.stringify({
-      display_text: requested,
+      display_text: modelTranslationInput(requested),
       immutable_metadata_and_glossary: immutable.filter(item => requestedIds.has(item.id)),
       previous_check_error: failure,
       ...(first ? { retry_scope: 'Only the articles that failed the checks are included. The other articles are already accepted; do not return them.' } : {})
@@ -120,9 +121,10 @@ async function translateIssue(target, { call, debugDir } = {}) {
     }
     const response = await invoke(stageRun(LLM_STAGES.TRANSLATE, { qualityAttempt: attempt, totalAttempts: 2 }), SYSTEM, prompt, translationSchema(requested));
     if (debugDir) fs.writeFileSync(path.join(debugDir, `response-${attempt}.json`), `${JSON.stringify(response, null, 2)}\n`, 'utf8');
-    let overlay = normalizeTranslationResponse(response, requested);
-    if (first) overlay = mergeRetry(first, overlay, input, problems, issueFailed);
+    let overlay;
     try {
+      overlay = normalizeTranslationResponse(response, requested);
+      if (first) overlay = mergeRetry(first, overlay, input, problems, issueFailed);
       // 조립한 결과도 1회차와 같은 전체 검사를 다시 통과해야 채택한다.
       const { checks } = translationChecks(target.issue, overlay, target.sourceText);
       return { overlay, checks };
