@@ -26,3 +26,16 @@ test('secondary research uses remaining budget, scopes URLs and replaces stale e
   assert.equal(candidate.event_research.gaps[0].url, related);
   assert.ok(!JSON.stringify(buildArticleCapsule(candidate)).includes(record.id));
 });
+
+test('compatibility evidence is scoped to the matching suite, module and Android release', () => {
+  const { researchTargets } = require('../../../reporter/event-research');
+  const url = 'https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-20.1_r2';
+  const compatibility = { version: '20.1_r2', module_url: url + '/camera/provider/aidl/vts/Android.bp',
+    companion: { url, tag: 'android-cts-20.1_r2' },
+    host_reference: 'https://source.android.com/docs/whatsnew/android-19-release' };
+  const candidate = { url, source_id: 'aosp-camera-compatibility', source_extraction: { compatibility } };
+  assert.deepEqual(researchTargets(candidate), []);
+  compatibility.module_url = url + '/tests/camera/Android.bp';
+  compatibility.host_reference = compatibility.host_reference.replace('19', '20');
+  assert.deepEqual(researchTargets(candidate).map(row => row.role), ['test', 'background']);
+});

@@ -39,13 +39,16 @@ function parseAndroidDeveloperArticle(html, expectedUrl) {
   const paragraphs = [...bodyHtml.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '').matchAll(/<(p|li|h[2-4])\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map(match => cardText(match[2])).filter(Boolean);
   const relevant = paragraphs.filter(value => /\b(?:Camera2|CameraX|OutputConfiguration|getPhysicalCameraId|registerOnJankDataListener|camera viewfinders?)\b/i.test(value));
-  const camera = relevant.find(value => /\b(?:Camera2|OutputConfiguration|getPhysicalCameraId)\b/i.test(value));
-  const jank = relevant.find(value => /registerOnJankDataListener/.test(value));
+  const quarter = cardText(heading[1]).match(/\bQPR\d+\b/i)?.[0].toUpperCase();
+  const current = relevant.filter(value => {
+    const mentions = value.toUpperCase().match(/\bQPR\d+\b/g);
+    return !quarter || !mentions || mentions.includes(quarter);
+  });
+  const camera = current.find(value => /\b(?:Camera2|OutputConfiguration|getPhysicalCameraId)\b/i.test(value));
+  const jank = current.find(value => /registerOnJankDataListener/.test(value) && /camera viewfinder/i.test(value));
   const component = camera?.match(/\b(?:Camera2|OutputConfiguration|getPhysicalCameraId)\b/i)?.[0] ||
     /\b(?:Android Studio|Android CLI|CameraX|Camera2|Jetpack Compose|Android NDK)\b/i.exec(bodyText)?.[0] || '';
-  const quarter = cardText(heading[1]).match(/\bQPR\d+\b/i)?.[0];
-  const current = value => value && (!quarter || !/\bQPR\d+\b/i.test(value) || value.includes(quarter));
-  const focus = [camera, jank && /camera viewfinder/i.test(jank) ? jank : ''].find(current);
+  const focus = camera || jank;
   const official = new Set();
   for (const link of bodyHtml.matchAll(/href=["']([^"']+)["']/gi)) {
     try {
@@ -54,7 +57,7 @@ function parseAndroidDeveloperArticle(html, expectedUrl) {
     } catch { /* Invalid links cannot supply evidence. */ }
   }
   return { title: cardText(heading[1]), publishedAt: new Date(timestamp).toISOString().slice(0, 10),
-    summary: focus && camera && focus !== camera ? [focus, camera].join(' ') : focus || evidence.summary,
+    summary: focus || evidence.summary,
     summary_truncated: focus ? true : evidence.summaryTruncated,
     api_or_component: focus === jank && focus ? 'SurfaceView / SurfaceControl camera preview' : component,
     behavior_change: focus || evidence.behaviorChange,
