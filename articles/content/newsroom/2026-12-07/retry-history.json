@@ -1,0 +1,603 @@
+[
+  {
+    "attempt": 1,
+    "model": "reporter=gemini-3.8-flash, editor=gemini-3.8-flash, public-article-judge=gemini-2.5-flash-lite, fact-checker=gemini-3.8-flash",
+    "score": 70,
+    "threshold": 60,
+    "status": "NEEDS_FIX",
+    "rendered_main_article_count": 3,
+    "locked_article_count": 0,
+    "demoted_article_count": 0,
+    "reserve_pool_opened": false,
+    "reserve_open_reason": "",
+    "reserve_candidates_used": [],
+    "candidate_rejections": [],
+    "underfilled_reason": "",
+    "completion_fallback_to_prepass": false,
+    "deductions": [
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: action_hint.",
+        "location": "briefing 1",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, reader_perspective, action_hint.",
+        "location": "briefing 2",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, reader_perspective, action_hint.",
+        "location": "briefing 3",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      }
+    ],
+    "selected_article_headlines": [
+      "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대",
+      "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+      "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선"
+    ],
+    "locked_article_headlines": [],
+    "source_gap_sections": [],
+    "demoted_sections": [],
+    "replaced_sections": [],
+    "locked_sections": [],
+    "failed_sections": [
+      {
+        "index": 1,
+        "headline": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera (platform/frameworks/support)"
+        ]
+      }
+    ],
+    "regenerated_sections": [],
+    "rejected_retry_outputs": [],
+    "repair_actions": [
+      "repair-section(patch): 삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대"
+    ],
+    "max_section_repairs": 1,
+    "repair_plan": [
+      {
+        "headline": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리를 전면 확대"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      }
+    ],
+    "skipped_repair_sections": [
+      {
+        "headline": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      }
+    ],
+    "article_locks": [],
+    "final_article_slot_distribution": {
+      "android_camera_platform_api": 0,
+      "camerax_aosp_camera_compatibility": 1,
+      "linux_camera_libcamera_v4l2": 0,
+      "ai_camera_path_hal_workflow": 0,
+      "cpp_toolchain_fallback": 0,
+      "other": 2
+    },
+    "reporter_eligibility_blocked_sections": [],
+    "rejected_main_ineligible_candidates": [],
+    "lock_blockers": [],
+    "rejected_duplicate_headlines": [],
+    "source_gap_count": 0,
+    "must_fix_count": 0
+  },
+  {
+    "attempt": 2,
+    "model": "reporter=gemini-3.8-flash, editor=gemini-3.8-flash, public-article-judge=gemini-2.5-flash-lite, fact-checker=gemini-3.8-flash",
+    "score": 70,
+    "threshold": 60,
+    "status": "NEEDS_FIX",
+    "rendered_main_article_count": 3,
+    "locked_article_count": 0,
+    "demoted_article_count": 0,
+    "reserve_pool_opened": false,
+    "reserve_open_reason": "",
+    "reserve_candidates_used": [],
+    "candidate_rejections": [],
+    "underfilled_reason": "",
+    "completion_fallback_to_prepass": false,
+    "deductions": [
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, reader_perspective, action_hint.",
+        "location": "briefing 1",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, reader_perspective.",
+        "location": "briefing 2",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened, reader_perspective, action_hint.",
+        "location": "briefing 3",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "linked-evidence-overclaim",
+        "points": 8,
+        "reason": "Article describes unresolved linked evidence as confirmed detail.",
+        "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      }
+    ],
+    "selected_article_headlines": [
+      "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대",
+      "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+      "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선"
+    ],
+    "locked_article_headlines": [],
+    "source_gap_sections": [],
+    "demoted_sections": [],
+    "replaced_sections": [],
+    "locked_sections": [],
+    "failed_sections": [
+      {
+        "index": 1,
+        "headline": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대",
+        "category": "Camera Framework",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera"
+        ]
+      }
+    ],
+    "regenerated_sections": [],
+    "rejected_retry_outputs": [],
+    "repair_actions": [
+      "repair-section(patch): 삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대"
+    ],
+    "max_section_repairs": 1,
+    "repair_plan": [
+      {
+        "headline": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      }
+    ],
+    "skipped_repair_sections": [
+      {
+        "headline": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "linked-evidence-overclaim",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "linked-evidence-overclaim",
+            "points": 8,
+            "reason": "Article describes unresolved linked evidence as confirmed detail.",
+            "reason_code": "",
+            "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선"
+          },
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": {
+          "section_index": 2,
+          "headline": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+          "publishable": false,
+          "confidence": "high",
+          "source_review": {
+            "core_change": "CameraX의 UseCaseCameraRequestControlImpl에서 세션 설정 옵션을 즉시 병합하던 방식을 사전 캡처 작업 완료 후 실제 정지 캡처 요청 생성 직전에 평가되는 지연 공급자(() -> Config?)로 변경하여, 토치 플래시나 저조도 부스트 비활성화 등 사전 작업 중 갱신된 3A 상태(CONTROL_AE_MODE 등)가 요청에 유실 없이 전달되도록 수정함.",
+            "article_explanation": "공개 본문은 사전 작업 전 스냅샷으로 인한 CONTROL_AE_MODE 유실 및 타임아웃 문제(변경 전), 지연 공급자 도입 및 최신 설정 반영 원리(변경 후), CameraX 계층 한정 및 androidx-main 병합 상태(범위 및 반영 한계)를 충실히 설명했으나, 독자가 현장에서 확인해 볼 수 있는 구체적인 입력 조건과 관찰 가능한 신호(점검 방법)의 핵심 세부 내용이 빠져 있습니다.",
+            "material_omissions": [
+              "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609, 원문: 'taking a photo with torch-as-flash could fail or time out on some devices (such as Samsung Exynos 850 models)... stillRequest[CONTROL_AE_MODE] == CONTROL_AE_MODE_ON, stillRequest[FLASH_MODE] == FLASH_MODE_TORCH'. 본문에서 점검을 권고하면서 FLASH_TYPE_USE_TORCH_AS_FLASH 또는 저조도 부스트 활성화 시 캡처 콜백에서 CONTROL_AE_MODE와 FLASH_MODE가 정상 전달되는지 확인하는 구체적 관찰 신호가 누락되었습니다.",
+              "public_verification: 상위 프레임워크의 세션 옵션 생성 흐름을 점검해 볼 수 있다는 일반적 권고만 있을 뿐, 독자가 수행할 재현 입력 조건(예: 토치 플래시 또는 저조도 부스트 활성화)과 캡처 요청 메타데이터에서 관찰할 구체적 신호가 제시되지 않았습니다."
+            ],
+            "unaddressed_source_conflicts": [],
+            "briefing_checks": {
+              "scope_and_behavior": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "2:lead:0",
+                  "2:body_markdown:0",
+                  "2:body_markdown:1",
+                  "2:body_markdown:2"
+                ],
+                "reason": "사전 캡처 작업 전 eager merge로 인한 3A 메타데이터 유실 문제와 지연 공급자 도입을 통한 해결 원리 및 적용 범위가 구체적으로 기술되었습니다.",
+                "verified_passages": [
+                  {
+                    "id": "2:lead:0",
+                    "text": "사진을 촬영하기 직전 토치를 켜거나 저조도 부스트를 끄면서 바뀐 플래시 설정이 실제 촬영 요청에 반영되지 않아 촬영이 실패하던 문제를 바로잡았습니다."
+                  },
+                  {
+                    "id": "2:body_markdown:0",
+                    "text": "ImageCapture로 사진을 찍을 때 프레임워크는 셔터를 누른 직후 사전 작업을 거칩니다. 플래시 대신 토치를 미리 켜 두거나, 플래시 발광을 위해 저조도 부스트를 잠시 끄거나, 화면 플래시를 준비하는 과정이 여기에 들어갑니다. 이전 구조에서는 이 사전 작업이 시작되기도 전에 세션 설정 스냅샷을 미리 만들어 정지 캡처 파이프라인으로 넘겼습니다."
+                  },
+                  {
+                    "id": "2:body_markdown:1",
+                    "text": "그 결과 사전 작업 단계에서 바뀐 자동 노출 모드나 플래시 설정이 실제 정지 영상 캡처 요청에 전달되지 못했습니다. 카메라 파이프라인은 파라미터 맵에 이미 들어 있는 3A 키를 건너뛰기 때문에, 사전 작업 전의 오래된 CONTROL_AE_MODE 값이 최신 설정을 덮어썼습니다. 이로 인해 토치를 플래시로 사용하는 일부 단말에서 촬영이 타임아웃으로 실패하거나, 저조도 부스트가 켜진 상태에서 엉뚱한 플래시 모드가 전달되는 오류가 발생했습니다."
+                  },
+                  {
+                    "id": "2:body_markdown:2",
+                    "text": "수정된 코드는 세션 설정 옵션을 즉시 병합하지 않고 함수 형태의 지연 공급자로 전달합니다. 사전 캡처 작업이 완전히 끝나고 실제 캡처 요청을 빌드하기 직전에 이 공급자를 호출해 최신 세션 설정을 가져옵니다. 이전의 임시 조치였던 getFlashOverrideAeMode 수동 오버라이드는 완전히 걷어냈습니다."
+                  }
+                ]
+              },
+              "public_verification": {
+                "applicable": true,
+                "satisfied": false,
+                "evidence_passage_ids": [],
+                "reason": "상위 프레임워크의 세션 옵션 생성 흐름을 점검해 볼 수 있다는 일반적 권고만 있을 뿐, 독자가 수행할 재현 입력 조건(예: 토치 플래시 또는 저조도 부스트 활성화)과 캡처 요청 메타데이터에서 관찰할 구체적 신호가 제시되지 않았습니다."
+              },
+              "release_limitations": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "2:body_markdown:3"
+                ],
+                "reason": "androidx-main 소스 병합 상태와 배포 라이브러리 출시 노트를 통한 별도 확인 필요성이 명확히 구분되어 서술되었습니다.",
+                "verified_passages": [
+                  {
+                    "id": "2:body_markdown:3",
+                    "text": "만약 사전 작업 중 카메라나 그래프가 닫혀 공급자가 null을 반환하면, 잘못된 설정을 보내는 대신 ERROR_CAMERA_CLOSED 오류와 함께 안전하게 종료됩니다. 이번 수정은 Camera HAL3 구현이나 드라이버 자체의 플래시 제어 로직을 바꾼 것이 아니며, CameraX 내부의 파라미터 평가 시점을 교정한 것입니다. 야간 촬영이나 토치 플래시 조건에서 메타데이터 전달 불일치 문제가 발생하던 프로젝트라면, 상위 프레임워크의 세션 옵션 생성 흐름을 먼저 점검해 볼 수 있습니다. 현재 확인된 범위는 androidx-main 소스 병합이며 배포 라이브러리 반영 여부는 출시 노트로 확인해야 합니다."
+                  }
+                ]
+              },
+              "effect_boundaries": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "2:body_markdown:3",
+                  "2:camera_hal_takeaway:0"
+                ],
+                "reason": "HAL3 인터페이스나 ISP 드라이버 변경이 아닌 상위 CameraX 라이브러리의 캡처 요청 평가 시점 수정임을 명확히 한정했습니다.",
+                "source_behavior": "사전 캡처 완료 후 파이프라인에서 lazy sessionConfigOptions()를 호출하여 최신 3A 파라미터가 캡처 요청에 포함되도록 하며, 카메라나 그래프가 닫힌 경우 null을 반환하여 ERROR_CAMERA_CLOSED를 발생시킴.",
+                "article_behavior": "수정의 범위가 Camera HAL3 구현이나 드라이버 변경이 아니며 CameraX 내부의 메타데이터 생성 시점 교정임을 명확히 서술함.",
+                "verified_passages": [
+                  {
+                    "id": "2:body_markdown:3",
+                    "text": "만약 사전 작업 중 카메라나 그래프가 닫혀 공급자가 null을 반환하면, 잘못된 설정을 보내는 대신 ERROR_CAMERA_CLOSED 오류와 함께 안전하게 종료됩니다. 이번 수정은 Camera HAL3 구현이나 드라이버 자체의 플래시 제어 로직을 바꾼 것이 아니며, CameraX 내부의 파라미터 평가 시점을 교정한 것입니다. 야간 촬영이나 토치 플래시 조건에서 메타데이터 전달 불일치 문제가 발생하던 프로젝트라면, 상위 프레임워크의 세션 옵션 생성 흐름을 먼저 점검해 볼 수 있습니다. 현재 확인된 범위는 androidx-main 소스 병합이며 배포 라이브러리 반영 여부는 출시 노트로 확인해야 합니다."
+                  },
+                  {
+                    "id": "2:camera_hal_takeaway:0",
+                    "text": "HAL3 인터페이스 변경이 아닌 CameraX의 캡처 요청 메타데이터 생성 시점 수정이므로, 토치-as-flash나 저조도 모드에서 CONTROL_AE_MODE 및 FLASH_MODE가 예상과 다르게 인입될 때 프레임워크 스냅샷 평가 시점 문제인지 HAL 처리 문제인지 명확히 가를 수 있습니다."
+                  }
+                ]
+              },
+              "diagnostic_attribution": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "2:body_markdown:3"
+                ],
+                "reason": "점검 권고를 테스트 단언문이나 기기 실측 결과와 혼동하지 않고 제안 수준의 점검으로 서술했습니다.",
+                "verified_passages": [
+                  {
+                    "id": "2:body_markdown:3",
+                    "text": "만약 사전 작업 중 카메라나 그래프가 닫혀 공급자가 null을 반환하면, 잘못된 설정을 보내는 대신 ERROR_CAMERA_CLOSED 오류와 함께 안전하게 종료됩니다. 이번 수정은 Camera HAL3 구현이나 드라이버 자체의 플래시 제어 로직을 바꾼 것이 아니며, CameraX 내부의 파라미터 평가 시점을 교정한 것입니다. 야간 촬영이나 토치 플래시 조건에서 메타데이터 전달 불일치 문제가 발생하던 프로젝트라면, 상위 프레임워크의 세션 옵션 생성 흐름을 먼저 점검해 볼 수 있습니다. 현재 확인된 범위는 androidx-main 소스 병합이며 배포 라이브러리 반영 여부는 출시 노트로 확인해야 합니다."
+                  }
+                ]
+              }
+            }
+          },
+          "reason": "토치 플래시 및 저조도 부스트 환경에서 still CaptureRequest로 전달되는 CONTROL_AE_MODE 메타데이터 갱신 시점을 검증하고 프레임워크 타임아웃 오류를 분석하는 데 유용함 / 버그 수정에 대한 기술적 기전과 라이브러리 반영 한계는 잘 서술되었으나, 현장 점검 제안에서 구체적인 입력 조건과 관찰 대상 신호가 명시되지 않아 검증 안내가 불완전합니다. / Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609, 원문: 'taking a photo with torch-as-flash could fail or time out on some devices (such as Samsung Exynos 850 models)... stillRequest[CONTROL_AE_MODE] == CONTROL_AE_MODE_ON, stillRequest[FLASH_MODE] == FLASH_MODE_TORCH'. 본문에서 점검을 권고하면서 FLASH_TYPE_USE_TORCH_AS_FLASH 또는 저조도 부스트 활성화 시 캡처 콜백에서 CONTROL_AE_MODE와 FLASH_MODE가 정상 전달되는지 확인하는 구체적 관찰 신호가 누락되었습니다. / public_verification: 상위 프레임워크의 세션 옵션 생성 흐름을 점검해 볼 수 있다는 일반적 권고만 있을 뿐, 독자가 수행할 재현 입력 조건(예: 토치 플래시 또는 저조도 부스트 활성화)과 캡처 요청 메타데이터에서 관찰할 구체적 신호가 제시되지 않았습니다."
+        }
+      }
+    ],
+    "article_locks": [],
+    "final_article_slot_distribution": {
+      "android_camera_platform_api": 0,
+      "camerax_aosp_camera_compatibility": 0,
+      "linux_camera_libcamera_v4l2": 0,
+      "ai_camera_path_hal_workflow": 3,
+      "cpp_toolchain_fallback": 0,
+      "other": 0
+    },
+    "reporter_eligibility_blocked_sections": [],
+    "rejected_main_ineligible_candidates": [],
+    "lock_blockers": [],
+    "rejected_duplicate_headlines": [],
+    "source_gap_count": 0,
+    "must_fix_count": 0
+  }
+]

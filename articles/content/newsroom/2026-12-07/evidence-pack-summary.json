@@ -1,0 +1,1101 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "generated_at": "2026-12-06T15:38:03.209Z",
+  "inputs": {
+    "required": [],
+    "preferred": [
+      "articles/content/newsroom/2026-12-07/generation-status.json",
+      "articles/content/newsroom/2026-12-07/selection-report.json",
+      "articles/content/newsroom/2026-12-07/shortlisted-candidates.json",
+      "articles/content/collected-news/2026-12-07/candidates.json"
+    ],
+    "optional": [
+      "articles/content/newsroom/2026-12-07/article-capsules.json",
+      "articles/content/newsroom/2026-12-07/reporter-candidates.json",
+      "articles/content/newsroom/2026-12-07/quality-report.json",
+      "articles/content/newsroom/2026-12-07/fact-check-report.json",
+      "articles/content/newsroom/2026-12-07/source-effectiveness-report.json",
+      "articles/content/source-events/2026-12-07/source-change-events.json",
+      "articles/content/newsroom/2026-12-07/repair-failure.json",
+      "articles/content/newsroom/2026-12-07/stale-claim-report.json"
+    ],
+    "missing": [
+      "articles/content/newsroom/2026-12-07/repair-failure.json"
+    ],
+    "used": [
+      "articles/content/newsroom/2026-12-07/generation-status.json",
+      "articles/content/newsroom/2026-12-07/selection-report.json",
+      "articles/content/newsroom/2026-12-07/shortlisted-candidates.json",
+      "articles/content/collected-news/2026-12-07/candidates.json",
+      "articles/content/newsroom/2026-12-07/article-capsules.json",
+      "articles/content/newsroom/2026-12-07/reporter-candidates.json",
+      "articles/content/newsroom/2026-12-07/quality-report.json",
+      "articles/content/newsroom/2026-12-07/fact-check-report.json",
+      "articles/content/newsroom/2026-12-07/source-effectiveness-report.json",
+      "articles/content/source-events/2026-12-07/source-change-events.json",
+      "articles/content/newsroom/2026-12-07/stale-claim-report.json"
+    ]
+  },
+  "publish_status": {
+    "status": "needs-fix",
+    "run_mode": "diagnostics_only",
+    "quality_score": 70,
+    "quality_threshold": 60,
+    "fact_check_status": "PASS",
+    "final_publish_ready": false,
+    "public_newsletter_ready": false,
+    "review_pr_ready": true
+  },
+  "selection_summary": {
+    "raw_candidate_count": 75,
+    "eligible_candidate_count": 12,
+    "selected_main_article_count": 3,
+    "reserve_candidate_count": 7,
+    "excluded_candidate_count": 55,
+    "primary_camera_stack_count": 3,
+    "android_multimedia_camera_output_count": 0,
+    "supporting_bucket_count": 0,
+    "fallback_window_used": false,
+    "fallback_window_consulted": false,
+    "fallback_window_reason": "",
+    "fallback_candidates_promoted_count": 0,
+    "fallback_bucket_used": null,
+    "candidate_shortage_hints": [
+      "No eligible Android candidate is available in this pool. Check collection results and selection exclusions; an empty bucket alone does not establish a parser defect.",
+      "Add public SoC ISP/GPU/NPU/power/thermal/performance sources only when article-level camera or image pipeline impact is present."
+    ]
+  },
+  "claim_validation_summary": {
+    "status": "available",
+    "bound_claims": 13,
+    "total_claims": 13,
+    "derived_evidence_mapping_count": 0,
+    "overclaim_risk": "low",
+    "available_article_count": 3,
+    "not_available_article_count": 0
+  },
+  "hal_impact_summary": {
+    "axes": [
+      "\\bCamera2\\b",
+      "\\bCameraX\\b",
+      "\\bVideoCapture\\b",
+      "\\bImageReader\\b"
+    ],
+    "article_count_with_axes": 5,
+    "article_count_without_axes": 0
+  },
+  "hal_signal_quality_summary": {
+    "schema_version": 1,
+    "main_article_count": 5,
+    "strong_signal_count": 0,
+    "usable_signal_count": 0,
+    "weak_signal_count": 5,
+    "watchlist_only_count": 0,
+    "blocked_source_gap_count": 0,
+    "article_count_with_hal_signal_capsule": 0,
+    "article_count_without_hal_signal_capsule": 5,
+    "main_articles_with_owner_metric_log": 0,
+    "main_articles_with_concrete_action": 0,
+    "fallback_main_article_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "generic_signal_hard_blocker_count": 5,
+    "hal_signal_hard_blocker_count": 5,
+    "hard_blocker_reason_code_counts": {
+      "hal_actionability_none": 5,
+      "hal_signal_capsule_missing": 5
+    },
+    "hal_impact_axis_counts": {
+      "framework_hal_contract": 5,
+      "camerax_app_compatibility": 1,
+      "stream_buffer_metadata": 2
+    },
+    "actionability_level_counts": {
+      "none": 5
+    },
+    "effective_actionability_level_counts": {
+      "none": 5
+    },
+    "signal_quality_status_counts": {
+      "weak_signal": 5
+    }
+  },
+  "main_article_signal_checks": [
+    {
+      "index": 1,
+      "title": "Add CameraInfo.getSupportedColorSpaces in camera2 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "none",
+      "effective_actionability_level": "none",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "weak_signal",
+      "concrete_action_signal_count": 1,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": false,
+      "hal_signal_capsule_complete": false,
+      "hal_signal_capsule_missing_keys": [
+        "why_now",
+        "reader_owners",
+        "check_within_2_weeks",
+        "impact_axes",
+        "do_not_overstate"
+      ],
+      "hard_blockers": [
+        "actionability_none"
+      ],
+      "hard_blocker_reason_codes": [
+        "hal_actionability_none",
+        "hal_signal_capsule_missing"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Apply HDR repeating request workaround to Samsung - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata"
+      ],
+      "reader_owners": [
+        "camera_hal_owner"
+      ],
+      "actionability_level": "none",
+      "effective_actionability_level": "none",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "weak_signal",
+      "concrete_action_signal_count": 1,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 96): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": false,
+      "hal_signal_capsule_complete": false,
+      "hal_signal_capsule_missing_keys": [
+        "why_now",
+        "reader_owners",
+        "check_within_2_weeks",
+        "impact_axes",
+        "do_not_overstate"
+      ],
+      "hard_blockers": [
+        "actionability_none"
+      ],
+      "hard_blocker_reason_codes": [
+        "hal_actionability_none",
+        "hal_signal_capsule_missing"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Evict buffered frames when ImageReaderImageSource is over capacity - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract"
+      ],
+      "reader_owners": [
+        "camera_hal_owner"
+      ],
+      "actionability_level": "none",
+      "effective_actionability_level": "none",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "weak_signal",
+      "concrete_action_signal_count": 0,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": false,
+      "hal_signal_capsule_complete": false,
+      "hal_signal_capsule_missing_keys": [
+        "why_now",
+        "reader_owners",
+        "check_within_2_weeks",
+        "impact_axes",
+        "do_not_overstate"
+      ],
+      "hard_blockers": [
+        "actionability_none"
+      ],
+      "hard_blocker_reason_codes": [
+        "hal_actionability_none",
+        "hal_signal_capsule_missing"
+      ]
+    },
+    {
+      "index": 4,
+      "title": "Fix FrameGraphSessionImpl close and GraphLoop abort state - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract"
+      ],
+      "reader_owners": [
+        "camera_hal_owner"
+      ],
+      "actionability_level": "none",
+      "effective_actionability_level": "none",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "weak_signal",
+      "concrete_action_signal_count": 0,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 84): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": false,
+      "hal_signal_capsule_complete": false,
+      "hal_signal_capsule_missing_keys": [
+        "why_now",
+        "reader_owners",
+        "check_within_2_weeks",
+        "impact_axes",
+        "do_not_overstate"
+      ],
+      "hard_blockers": [
+        "actionability_none"
+      ],
+      "hard_blocker_reason_codes": [
+        "hal_actionability_none",
+        "hal_signal_capsule_missing"
+      ]
+    },
+    {
+      "index": 5,
+      "title": "Fix ImageCapture using outdated flash settings - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata"
+      ],
+      "reader_owners": [
+        "camera_hal_owner"
+      ],
+      "actionability_level": "none",
+      "effective_actionability_level": "none",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "weak_signal",
+      "concrete_action_signal_count": 1,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 96): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": false,
+      "hal_signal_capsule_complete": false,
+      "hal_signal_capsule_missing_keys": [
+        "why_now",
+        "reader_owners",
+        "check_within_2_weeks",
+        "impact_axes",
+        "do_not_overstate"
+      ],
+      "hard_blockers": [
+        "actionability_none"
+      ],
+      "hard_blocker_reason_codes": [
+        "hal_actionability_none",
+        "hal_signal_capsule_missing"
+      ]
+    }
+  ],
+  "selected_main_articles": [
+    {
+      "candidate_id": "681a61e8a6cbbf994c57a07319411295427229a75a2e1be74032db087b577e09",
+      "title": "Add CameraInfo.getSupportedColorSpaces in camera2 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [
+        {
+          "title": "AndroidX Gerrit Camera",
+          "url": "https://android-review.googlesource.com/changes/?q=project%3Aplatform%2Fframeworks%2Fsupport%20AND%20directory%3Acamera%20AND%20status%3Amerged&n=100",
+          "normalized_url": "https://android-review.googlesource.com/changes",
+          "canonical_url": "https://android-review.googlesource.com/changes",
+          "source": "AndroidX Gerrit Camera",
+          "published_date": "",
+          "relevance_bucket": "direct_aosp_camera",
+          "finalSelectionEligibility": "exclude",
+          "context_role": "parent_roundup_context_only",
+          "context_usage_label": "parent_roundup_context_only",
+          "source_quality_status": "unknown",
+          "context_usage_allowed": false,
+          "can_create_independent_article": false,
+          "blocked_from_independent_main_reason": "parent_roundup_context_only",
+          "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730"
+        }
+      ],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bCamera2\\b",
+        "\\bCameraX\\b"
+      ],
+      "key_evidence": [
+        "behavior_change: CameraInfoAdapter.getSupportedColorSpaces(DynamicRange)를 신규 ColorSpaceResolver를 통해 호출하도록 구현하고, API 34(UPSIDE_DOWN_CAKE) 미만에서는 DynamicRange.SDR...",
+        "version_or_release: androidx-main (Gerrit change 4456730, merged 2026-12-02)",
+        "summary: Gerrit change 4456730 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I91e6a9929866c5ea834d34f41af3b..."
+      ],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "available",
+        "bound_claims": 4,
+        "total_claims": 4,
+        "overclaim_risk": "low"
+      }
+    },
+    {
+      "candidate_id": "d3ea384455c35946c5952a2f992b501c63580b5d24175efcfd2a11c69c1dc208",
+      "title": "Apply HDR repeating request workaround to Samsung - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [
+        {
+          "title": "AndroidX Gerrit Camera",
+          "url": "https://android-review.googlesource.com/changes/?q=project%3Aplatform%2Fframeworks%2Fsupport%20AND%20directory%3Acamera%20AND%20status%3Amerged&n=100",
+          "normalized_url": "https://android-review.googlesource.com/changes",
+          "canonical_url": "https://android-review.googlesource.com/changes",
+          "source": "AndroidX Gerrit Camera",
+          "published_date": "",
+          "relevance_bucket": "direct_aosp_camera",
+          "finalSelectionEligibility": "exclude",
+          "context_role": "parent_roundup_context_only",
+          "context_usage_label": "parent_roundup_context_only",
+          "source_quality_status": "unknown",
+          "context_usage_allowed": false,
+          "can_create_independent_article": false,
+          "blocked_from_independent_main_reason": "parent_roundup_context_only",
+          "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356"
+        }
+      ],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bVideoCapture\\b"
+      ],
+      "key_evidence": [
+        "behavior_change: 기존 개별 디바이스 모델명 하드코딩 방식을 제거하고 'samsung' 브랜드/제조사 전체로 HdrRepeatingRequestFailureQuirk 대상을 확장하였으며, 10-bit HDR VideoCapture 바인딩 시 동일 종횡비의 Preview가...",
+        "version_or_release: androidx-main (Gerrit change 4478356, merged 2026-12-02)",
+        "summary: Gerrit change 4478356 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I5f0142d579f2c2992fbd8f71a6a89..."
+      ],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 96): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "available",
+        "bound_claims": 4,
+        "total_claims": 4,
+        "overclaim_risk": "low"
+      }
+    },
+    {
+      "candidate_id": "f3e830ed2045505e75b5a7ec11412a7438bde1a93a7fb04aa7352ba9b842e9ea",
+      "title": "Evict buffered frames when ImageReaderImageSource is over capacity - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [
+        {
+          "title": "AndroidX Gerrit Camera",
+          "url": "https://android-review.googlesource.com/changes/?q=project%3Aplatform%2Fframeworks%2Fsupport%20AND%20directory%3Acamera%20AND%20status%3Amerged&n=100",
+          "normalized_url": "https://android-review.googlesource.com/changes",
+          "canonical_url": "https://android-review.googlesource.com/changes",
+          "source": "AndroidX Gerrit Camera",
+          "published_date": "",
+          "relevance_bucket": "direct_aosp_camera",
+          "finalSelectionEligibility": "exclude",
+          "context_role": "parent_roundup_context_only",
+          "context_usage_label": "parent_roundup_context_only",
+          "source_quality_status": "unknown",
+          "context_usage_allowed": false,
+          "can_create_independent_article": false,
+          "blocked_from_independent_main_reason": "parent_roundup_context_only",
+          "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959"
+        }
+      ],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bCamera2\\b",
+        "\\bImageReader\\b"
+      ],
+      "key_evidence": [
+        "behavior_change: ImageReader 슬롯(maxImages) 초과 시 도착한 새 이미지가 일률적으로 드롭되던 동작을 변경하여, onOverCapacity 콜백을 통해 버퍼 내에서 외부 참조가 없는 가장 오래된 AVAILABLE 프레임을 선별 축출(trimFirstFor...",
+        "version_or_release: androidx-main (Gerrit change 4481959, merged 2026-12-02)",
+        "summary: Gerrit change 4481959 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-02). Change-Id I3a5acc4b5e15b5da11ad98d733b1a..."
+      ],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "available",
+        "bound_claims": 5,
+        "total_claims": 5,
+        "overclaim_risk": "low"
+      }
+    },
+    {
+      "candidate_id": "c0506f2b37a1d579f5c0770370ded8b57afbd64f2f039b5e30b71ad84498cba6",
+      "title": "Fix FrameGraphSessionImpl close and GraphLoop abort state - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [
+        {
+          "title": "AndroidX Gerrit Camera",
+          "url": "https://android-review.googlesource.com/changes/?q=project%3Aplatform%2Fframeworks%2Fsupport%20AND%20directory%3Acamera%20AND%20status%3Amerged&n=100",
+          "normalized_url": "https://android-review.googlesource.com/changes",
+          "canonical_url": "https://android-review.googlesource.com/changes",
+          "source": "AndroidX Gerrit Camera",
+          "published_date": "",
+          "relevance_bucket": "direct_aosp_camera",
+          "finalSelectionEligibility": "exclude",
+          "context_role": "parent_roundup_context_only",
+          "context_usage_label": "parent_roundup_context_only",
+          "source_quality_status": "unknown",
+          "context_usage_allowed": false,
+          "can_create_independent_article": false,
+          "blocked_from_independent_main_reason": "parent_roundup_context_only",
+          "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556"
+        }
+      ],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bCamera2\\b"
+      ],
+      "key_evidence": [
+        "behavior_change: FrameGraphSessionImpl.close() 호출 시 Controller3A.reset3A() 전에 FrameGraphBuffers.flush()를 먼저 수행하여 반복 요청 상태를 복원하도록 순서를 변경하고, GraphLoop.abort()에서...",
+        "version_or_release: androidx-main (Gerrit change 4473556, merged 2026-12-03)",
+        "summary: Gerrit change 4473556 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-03). Change-Id I3fa20f3b7a018e4509b5eca8017d6..."
+      ],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 84): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    },
+    {
+      "candidate_id": "c5efad762f585b8b79cb070df360a0fd02958b792ec8db0eb627c32bf0e880e6",
+      "title": "Fix ImageCapture using outdated flash settings - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [
+        {
+          "title": "AndroidX Gerrit Camera",
+          "url": "https://android-review.googlesource.com/changes/?q=project%3Aplatform%2Fframeworks%2Fsupport%20AND%20directory%3Acamera%20AND%20status%3Amerged&n=100",
+          "normalized_url": "https://android-review.googlesource.com/changes",
+          "canonical_url": "https://android-review.googlesource.com/changes",
+          "source": "AndroidX Gerrit Camera",
+          "published_date": "",
+          "relevance_bucket": "direct_aosp_camera",
+          "finalSelectionEligibility": "exclude",
+          "context_role": "parent_roundup_context_only",
+          "context_usage_label": "parent_roundup_context_only",
+          "source_quality_status": "unknown",
+          "context_usage_allowed": false,
+          "can_create_independent_article": false,
+          "blocked_from_independent_main_reason": "parent_roundup_context_only",
+          "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609"
+        }
+      ],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bCamera2\\b",
+        "\\bCameraX\\b"
+      ],
+      "key_evidence": [
+        "behavior_change: ImageCapture 실행 시 사전 캡처(토치 켜기, Low Light Boost 비활성화, 스크린 플래시 등) 단계에서 갱신된 3A 파라미터가 정지 영상 캡처 요청에 누락되던 문제를 해결하기 위해, sessionConfigOptions를 람다 공급자(...",
+        "version_or_release: androidx-main (Gerrit change 4456609, merged 2026-12-04)",
+        "summary: Gerrit change 4456609 on platform/frameworks/support (branch androidx-main) is merged (submitted 2026-12-04). Change-Id I52480fb1af6110120e64b8c6d69a7..."
+      ],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 96): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    }
+  ],
+  "reserve_candidates": [
+    {
+      "candidate_id": "6b2e0d494d6c6eb6e43366ad9f3a244b245a5d48ec3db454f840c313c312cdc7",
+      "title": "Match metering stream aspect ratio to HDR video - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478358",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4478358",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bCamera2\\b",
+        "\\bVideoCapture\\b"
+      ],
+      "key_evidence": [],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    },
+    {
+      "candidate_id": "e507d36be03aedec3e803ade640601469b0f083d5986de7dbb832fb3e16690d8",
+      "title": "Scope StreamSharing effect targets to its children - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4483135",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4483135",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bVideoCapture\\b"
+      ],
+      "key_evidence": [],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    },
+    {
+      "candidate_id": "8d17ab765ba9b856c9e68bb21bc15e996b2d013b2242d65f4be87590964274a9",
+      "title": "Wire ColorSpaceResolver into surface resolution - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4468985",
+      "source": "AndroidX Gerrit Camera",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4468985",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bCamera2\\b"
+      ],
+      "key_evidence": [],
+      "selection_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    },
+    {
+      "candidate_id": "70b3c986c8f906ee91400c49bf251495b6330ee3e67321d7fee1dc68a71b8ecc",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/frameworks/av",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "source": "AOSP Release Source Drop (camera changes)",
+      "source_tier": "high",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 8,
+      "hal_impact_axes": [
+        "\\bcamera\\b"
+      ],
+      "key_evidence": [],
+      "selection_reason": "AOSP Release Source Drop (camera changes) (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    },
+    {
+      "candidate_id": "a67cc111aac23254e453759a5bae82dcad30bb210bb9af73ae945d1f04e10ab4",
+      "title": "Camera ITS overview | Android Open Source Project",
+      "url": "https://source.android.com/docs/compatibility/cts/camera-its",
+      "source": "aosp-camera-its-release-notes",
+      "source_tier": "high",
+      "source_role": "official_documentation_reference",
+      "source_url_quality": "official_site_update_row",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "article_group_key": "article:https://source.android.com/docs/compatibility/cts/camera-its",
+      "tooling_workflow_type": "",
+      "source_event_id": "source-event-eb0b5ec6d2c8925d092d761b5a503f94",
+      "evidence_id": "evidence-306d8cb7d072d55f76a9593a7fd12543",
+      "event_type": "last_updated_changed",
+      "effective_date": "2026-12-01",
+      "date_quality": {
+        "effective_date": "2026-12-01",
+        "published_date_present": false,
+        "date_source": "visible_last_updated",
+        "date_confidence": 85,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "effective_date"
+      },
+      "related_context_candidates": [],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 8,
+      "hal_impact_axes": [
+        "\\bCamera (?:ITS|Image Test Suite)\\b"
+      ],
+      "key_evidence": [],
+      "selection_reason": "unknown",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    },
+    {
+      "candidate_id": "e437b702ddada31fd4d2329e62addeabf8e39f88b120653a489c48f76b4c4219",
+      "title": "The first beta of Android 18",
+      "url": "https://developer.android.com/blog/posts/the-first-beta-of-android-18",
+      "source": "Android Developers Blog",
+      "source_tier": "high",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "source_reliability": "official",
+      "freshness_window": "primary",
+      "relevance_bucket": "cpp_ai_tooling_fallback",
+      "article_group_key": "android_native_tooling_workflow",
+      "tooling_workflow_type": "native_tooling_workflow",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "2026-12-04",
+      "date_quality": {
+        "effective_date": "2026-12-04",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [],
+      "finalSelectionEligibility": "short",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 8,
+      "hal_impact_axes": [
+        "\\bAndroid\\s+Studio\\b",
+        "\\bAndroid\\b[^.\\n]{0,140}\\b(?:build|test|debug|profil(?:e|ing)|run|device execution|agent workflow|coding assistant|native app)\\b",
+        "\\b(?:build|test|debug|profil(?:e|ing)|run|device execution|agent workflow|coding assistant|native app)\\b[^.\\n]{0,140}\\bAndroid\\b"
+      ],
+      "key_evidence": [],
+      "selection_reason": "Android Developers Blog (official, high, score 54): cpp_ai_tooling_fallback (C++, LLVM, Clang, GCC, sanitizer, native performance, build/test tooling, AI coding tools, on-device AI, or LLM agent workflow evidence. Matched 3 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    },
+    {
+      "candidate_id": "7e23addb80127cb317bc6d2f8ab2a606337e70922357e5807b6d85db93c6dd8e",
+      "title": "[PATCH v3 2/2] media: i2c: add isx031 sensor driver",
+      "url": "https://lore.kernel.org/linux-media/20261201090934.2921462-3-vunny.sodhi@intel.com/",
+      "source": "lore.kernel.org linux-media list",
+      "source_tier": "high",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "source_reliability": "project-official",
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "article_group_key": "lore-series:20261201090934.2921462-vunny.sodhi@intel.com",
+      "tooling_workflow_type": "",
+      "source_event_id": "",
+      "evidence_id": "",
+      "event_type": "",
+      "effective_date": "",
+      "date_quality": {
+        "effective_date": "",
+        "published_date_present": true,
+        "date_source": "visible_date",
+        "date_confidence": 100,
+        "needs_editor_date_review": false,
+        "main_article_date_eligible": true,
+        "date_field": "published_date"
+      },
+      "related_context_candidates": [],
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "has_dated_evidence": true,
+      "evidence_score": 6,
+      "hal_impact_axes": [
+        "\\bimage sensor\\b",
+        "\\bMIPI\\s*CSI-?2\\b",
+        "\\bV4L2\\b"
+      ],
+      "key_evidence": [],
+      "selection_reason": "lore.kernel.org linux-media list (project-official, high, score 81): camera_driver_image_pipeline (Linux camera driver, V4L2, media controller, libcamera, image sensor, ISP, MIPI CSI-2, DMA-BUF, video capture pipeline, or Linux media subsystem evidence. Matched 3 article-level signal(s) from article_text.)",
+      "claim_validation": {
+        "status": "not_available",
+        "bound_claims": null,
+        "total_claims": null,
+        "overclaim_risk": "unknown"
+      }
+    }
+  ],
+  "excluded_candidates_top": [
+    {
+      "candidate_id": "ebae3f03aebd80b4453b33c19886e774a4c2a663cede443a559974374d337678",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/google/camera",
+      "url": "https://android.googlesource.com/platform/hardware/google/camera/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "source": "AOSP Release Source Drop (camera changes)",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "exclusion_reason": "duplicate URL or near-duplicate title"
+    },
+    {
+      "candidate_id": "7d8affa2c8a26e88b7359fad5e1ca9768a672517068e9abcecb80e7b6e93b2bb",
+      "title": "[PATCH v4 00/14] media: qcom: camss: Report the hardware SOF timestamp",
+      "url": "https://lore.kernel.org/linux-media/20261203-camss-hw-ts-v4-0-c271022b4b0d@oss.qualcomm.com/",
+      "source": "lore.kernel.org linux-media list",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "exclusion_reason": "finalSelectionEligibility=exclude"
+    },
+    {
+      "candidate_id": "09a0f8e23e15a7293fe6635625eb6998458f7efd36628a21a359d0d12b749c84",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/interfaces",
+      "url": "https://android.googlesource.com/platform/hardware/interfaces/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "source": "AOSP Release Source Drop (camera changes)",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "exclusion_reason": "duplicate URL or near-duplicate title"
+    },
+    {
+      "candidate_id": "b1909ee14515ac99b15b4ca7a951e67b6f00055d2fc1fa88dfdb0ae700171e48",
+      "title": "Android 17 QPR2 is live in AOSP",
+      "url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
+      "source": "Android Developers Blog",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "freshness_window": "primary",
+      "relevance_bucket": "generic_tech_watchlist",
+      "exclusion_reason": "finalSelectionEligibility=watchlist"
+    },
+    {
+      "candidate_id": "c612335703a0e2a814f7e1f215180ce5358b26b4f5573e3a07afcbe35d2bbbb3",
+      "title": "Vulkan: The Essential Standard for High-Performance Android Gaming",
+      "url": "https://developer.android.com/blog/posts/vulkan-high-performance-android-gaming",
+      "source": "Android Developers Blog",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "freshness_window": "primary",
+      "relevance_bucket": "generic_tech_watchlist",
+      "exclusion_reason": "finalSelectionEligibility=watchlist"
+    },
+    {
+      "candidate_id": "061a561f41da02e0f0f006891ae91caa65a1f069978fe7de488a0782d44827ff",
+      "title": "Add testAvifEncoderAvailable to AvifWriterTest - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4408216",
+      "source": "AndroidX Gerrit HeifWriter",
+      "source_role": "project_mailing_list_source",
+      "source_url_quality": "project_mailing_list_release",
+      "freshness_window": "reference",
+      "relevance_bucket": "android",
+      "exclusion_reason": "duplicate URL or near-duplicate title"
+    },
+    {
+      "candidate_id": "1bb46bb177671408e05625b01686d27d8ed9557432d98ccf507e54d9935c2895",
+      "title": "What's new in the Jetpack Compose November '26 release",
+      "url": "https://developer.android.com/blog/posts/jetpack-compose-november-2026-release",
+      "source": "Android Developers Blog",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "freshness_window": "fallback",
+      "relevance_bucket": "generic_tech_watchlist",
+      "exclusion_reason": "finalSelectionEligibility=watchlist"
+    },
+    {
+      "candidate_id": "078d014afa60f8f602365184a283b979935a6530bc3489e9368f284de6798164",
+      "title": "CameraX Release Notes - CameraX 1.7.0-rc02",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0-rc02",
+      "source": "CameraX Release Notes",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_release_note_anchor",
+      "freshness_window": "reference",
+      "relevance_bucket": "direct_aosp_camera",
+      "exclusion_reason": "duplicate URL or near-duplicate title"
+    },
+    {
+      "candidate_id": "e39c6ec8c268df92b7c83df1556b487d6a65ef236cf66e68dd04b3f6ae7a00c9",
+      "title": "1.4.0-alpha07",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.4.0-alpha07",
+      "source": "Android Developers Latest Updates",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_site_update_row",
+      "freshness_window": "fallback",
+      "relevance_bucket": "direct_aosp_camera",
+      "exclusion_reason": "missing dated evidence"
+    },
+    {
+      "candidate_id": "3d4f13dcba77f0636507e0d638282ed0d65f8d6dc797dfca71cfb8f723ef8123",
+      "title": "Elevating apps: New adaptive quality standards on Google Play",
+      "url": "https://developer.android.com/blog/posts/google-play-adaptive-quality-standards",
+      "source": "Android Developers Blog",
+      "source_role": "official_release_source",
+      "source_url_quality": "official_dated_release",
+      "freshness_window": "fallback",
+      "relevance_bucket": "generic_tech_watchlist",
+      "exclusion_reason": "finalSelectionEligibility=watchlist"
+    }
+  ],
+  "excluded_candidates_truncated": true,
+  "failure_diagnostics": {
+    "quality_hard_failures": [
+      "Article describes unresolved linked evidence as confirmed detail."
+    ],
+    "fact_check_must_fix": [],
+    "repair_failures": [],
+    "candidate_shortage_hints": [
+      "No eligible Android candidate is available in this pool. Check collection results and selection exclusions; an empty bucket alone does not establish a parser defect.",
+      "Add public SoC ISP/GPU/NPU/power/thermal/performance sources only when article-level camera or image pipeline impact is present."
+    ],
+    "source_gap_warnings": [],
+    "missing_artifacts": [
+      "articles/content/newsroom/2026-12-07/repair-failure.json"
+    ],
+    "invalid_artifacts": []
+  },
+  "warnings": [
+    "Missing optional artifact: articles/content/newsroom/2026-12-07/repair-failure.json",
+    "Fallback claim_validation.status=not_available for selected article: Add CameraInfo.getSupportedColorSpaces in camera2 - platform/frameworks/support",
+    "Fallback claim_validation.status=not_available for selected article: Apply HDR repeating request workaround to Samsung - platform/frameworks/support",
+    "Fallback claim_validation.status=not_available for selected article: Evict buffered frames when ImageReaderImageSource is over capacity - platform/frameworks/support",
+    "Fallback claim_validation.status=not_available for selected article: Fix FrameGraphSessionImpl close and GraphLoop abort state - platform/frameworks/support",
+    "Fallback claim_validation.status=not_available for selected article: Fix ImageCapture using outdated flash settings - platform/frameworks/support"
+  ]
+}

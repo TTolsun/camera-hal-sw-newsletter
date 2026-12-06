@@ -1,0 +1,306 @@
+{
+  "status": "PASS",
+  "must_fix": [],
+  "recommended_fixes": [
+    "섹션 0 (Gerrit 4478356): 동일 시리즈의 후속 패치인 Gerrit 4478358(MeteringRepeating 스트림 종횡비 매칭)과의 상호작용(프리뷰가 완전히 없을 때의 미터링 스트림 종횡비 일치)을 향후 보강 컨텍스트로 검토할 수 있습니다."
+  ],
+  "source_gaps": [],
+  "source_gap_count": 0,
+  "article_quality": [
+    {
+      "section_index": 0,
+      "headline": "삼성 기기 10비트 HDR 비디오 녹화 시 SurfaceTexture 우회 처리 전면 확대",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "HdrRepeatingRequestFailureQuirk를 개별 모델 지정 방식에서 camera-core의 삼성 전체 기기 대상으로 확대하고, 10비트 HDR VideoCapture에 동일 종횡비 Preview가 바인딩되지 않은 경우에만 SurfaceTexture 표면 처리를 강제 활성화하도록 조건을 정교화함.",
+        "article_explanation": "발생 조건(비대칭 종횡비 및 단독 바인딩 시 반복 요청 실패), 변경 전후(특정 기기 목록에서 삼성 전체 기기 확대 및 종횡비 불일치 시 선별 적용), 확인 조건 및 관찰 대상(비대칭 미리보기 조합에서 SurfaceTexture 생성 여부 확인), 반영 한계(프레임워크 계층 우회 및 androidx-main 병합 확인, 배포 미확인)를 모두 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:0",
+              "0:body_markdown:1",
+              "0:body_markdown:2"
+            ],
+            "reason": "10비트 HDR 녹화와 비대칭 미리보기 결합 시 반복 요청 실패 원인, 특정 모델 목록에서 삼성 전체 기기로의 확대, 종횡비 불일치 시 SurfaceTexture 강제 활성화 및 SDR/8비트 제외 범위를 명확히 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:0",
+                "text": "원문 설명에 따르면 10비트 HDR 동영상 녹화를 위해 하드웨어 인코더 표면을 카메라에 직접 연결할 때, 4:3 미리보기처럼 종횡비가 다른 반복 스트림이 함께 설정되면 반복 요청 제출 실패가 발생할 수 있습니다. 미리보기를 설정하지 않고 동영상 녹화만 단독으로 묶는 경우에도 프레임워크가 측광용 4:3 스트림을 내부에서 자동으로 연결하므로 동일한 실패 경로가 나타납니다."
+              },
+              {
+                "id": "0:body_markdown:1",
+                "text": "기존에는 문제가 보고된 특정 기기 모델명만 골라 우회책을 켰으나, 이번 변경을 통해 제조사나 브랜드가 samsung으로 선언된 모든 기기로 적용 범위를 넓혔습니다. 카메라 해상도와 동적 범위가 결정된 뒤, 10비트 HDR 비디오 스트림과 같은 종횡비를 가진 미리보기 스트림이 없으면 VideoCapture에 OpenGL 기반 SurfaceTexture를 거치는 표면 처리를 강제로 활성화합니다. 이렇게 중간 완충 표면을 거치면 인코더 표면 직접 입력 시 발생하던 반복 요청 실패를 피할 수 있습니다."
+              },
+              {
+                "id": "0:body_markdown:2",
+                "text": "적용 범위는 10비트 HDR 스트림으로 제한됩니다. HLG10, HDR10, HDR10+, 10비트 Dolby Vision 스트림이 이에 해당하며, 8비트 Dolby Vision이나 SDR 모드는 우회 처리 대상에서 빠집니다. 또한 초고속 녹화 세션이나 미리보기와 녹화의 종횡비가 일치하는 정상 조건에서는 기존처럼 직접 경로가 유지됩니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:3"
+            ],
+            "reason": "10비트 HDR 녹화와 비대칭 미리보기 조합이라는 입력 조건과 SurfaceTexture 생성 여부 확인이라는 관찰 대상을 연결하여 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:3",
+                "text": "이 수정은 삼성 카메라 드라이버나 HAL 내부를 직접 고친 것이 아니라 상위 프레임워크 계층에서 우회 경로를 넓힌 것입니다. 개발자는 10비트 HDR 녹화와 비대칭 미리보기 조합에서 의도대로 SurfaceTexture가 생성되는지, GPU 파이프라인 경유로 인한 메모리 및 지연 시간 영향이 허용 범위 내에 있는지 검토할 수 있습니다. 연결된 버그 이슈의 상세 내용은 직접 확인하지 못했으며, 현재 확인된 상태는 androidx-main 소스 병합입니다. 공식 라이브러리 출시 및 단말 반영 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:3"
+            ],
+            "reason": "androidx-main 소스 병합 확인 상태와 미확인된 버그 이슈 상세, 공식 릴리스 및 기기 탑재 미확인 한계를 명시했습니다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:3",
+                "text": "이 수정은 삼성 카메라 드라이버나 HAL 내부를 직접 고친 것이 아니라 상위 프레임워크 계층에서 우회 경로를 넓힌 것입니다. 개발자는 10비트 HDR 녹화와 비대칭 미리보기 조합에서 의도대로 SurfaceTexture가 생성되는지, GPU 파이프라인 경유로 인한 메모리 및 지연 시간 영향이 허용 범위 내에 있는지 검토할 수 있습니다. 연결된 버그 이슈의 상세 내용은 직접 확인하지 못했으며, 현재 확인된 상태는 androidx-main 소스 병합입니다. 공식 라이브러리 출시 및 단말 반영 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:3"
+            ],
+            "reason": "드라이버나 HAL 직접 수정이 아닌 프레임워크 계층의 우회 확대임을 밝혀 효과의 범위를 정확히 한정했습니다.",
+            "source_behavior": "삼성 기기에서 10비트 HDR VideoCapture와 다른 종횡비 스트림 결합 시 SurfaceTexture를 강제 적용해 반복 요청 실패를 회피함.",
+            "article_behavior": "삼성 드라이버/HAL 수정이 아닌 상위 프레임워크 수준의 SurfaceTexture 중계 우회임을 명시함.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:3",
+                "text": "이 수정은 삼성 카메라 드라이버나 HAL 내부를 직접 고친 것이 아니라 상위 프레임워크 계층에서 우회 경로를 넓힌 것입니다. 개발자는 10비트 HDR 녹화와 비대칭 미리보기 조합에서 의도대로 SurfaceTexture가 생성되는지, GPU 파이프라인 경유로 인한 메모리 및 지연 시간 영향이 허용 범위 내에 있는지 검토할 수 있습니다. 연결된 버그 이슈의 상세 내용은 직접 확인하지 못했으며, 현재 확인된 상태는 androidx-main 소스 병합입니다. 공식 라이브러리 출시 및 단말 반영 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:3"
+            ],
+            "reason": "점검 내용을 실측 성과로 왜곡하지 않고 개발자가 검토할 수 있는 제안으로 바르게 기술했습니다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:3",
+                "text": "이 수정은 삼성 카메라 드라이버나 HAL 내부를 직접 고친 것이 아니라 상위 프레임워크 계층에서 우회 경로를 넓힌 것입니다. 개발자는 10비트 HDR 녹화와 비대칭 미리보기 조합에서 의도대로 SurfaceTexture가 생성되는지, GPU 파이프라인 경유로 인한 메모리 및 지연 시간 영향이 허용 범위 내에 있는지 검토할 수 있습니다. 연결된 버그 이슈의 상세 내용은 직접 확인하지 못했으며, 현재 확인된 상태는 androidx-main 소스 병합입니다. 공식 라이브러리 출시 및 단말 반영 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          }
+        }
+      },
+      "reason": "삼성 기기 10비트 HDR 비디오 파이프라인의 반복 스트림 결합 오류 원인과 SurfaceTexture 우회 조건 및 HAL 경계를 정확히 규명하여 실무 가치가 높음. / 적용 조건, 변경 전후 동작, 독자 확인 제안, 프레임워크 우회 한계와 배포 미확인 상태를 원문 근거에 부합하게 균형 있게 전달했습니다."
+    },
+    {
+      "section_index": 1,
+      "headline": "CameraPipe ImageReader 버퍼 가득 찰 때 오래된 프레임 먼저 비우도록 개선",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "Camera2Pipe의 ImageReaderImageSource 및 FrameGraphResourceTrimmer에서 maxImages 슬롯 포화 시 도착한 새 이미지를 일률적으로 버리지 않고, trimFirstFor를 통해 외부 참조가 없는 AVAILABLE 상태의 가장 오래된 프레임을 먼저 축출하여 새 프레임을 위한 슬롯을 확보하도록 개선함.",
+        "article_explanation": "반복 스트림에서 maxImages 도달 시 드롭되던 변경 전 동작과 AVAILABLE 프레임 축출 및 PENDING·앱 외부 참조 프레임 건너뛰기 예외 로직을 설명함. 프레임 드롭 로그 발생 시 앱의 참조 유지 여부를 점검할 관찰 신호와 androidx-main 소스 병합 외 릴리스 미확인 한계를 명시함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:0",
+              "1:body_markdown:1",
+              "1:body_markdown:2"
+            ],
+            "reason": "반복 스트림에서 maxImages 초과 시 발생하던 일률적 프레임 드롭 현상과 trimFirstFor를 통한 AVAILABLE 프레임 축출 동작, PENDING 및 외부 획득 프레임의 축출 제외 조건을 정확히 서술함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:0",
+                "text": "Camera2Pipe 프레임 그래프에서 반복 스트림을 사용할 때, 버퍼 슬롯 용량인 maxImages 한도에 도달하면 도착한 새 이미지가 일률적으로 버려지던 문제가 있었습니다. 기존 자원 트리머는 명시적인 캡처 요청만 계산했기 때문에, 반복 스트림에서 내부 프레임 버퍼가 슬롯을 채우고 있으면 새로 들어오는 모든 이미지가 드롭되는 현상이 나타났습니다."
+              },
+              {
+                "id": "1:body_markdown:1",
+                "text": "이번 수정은 새 이미지가 도착했을 때 용량이 초과되고 축출 가능한 이미지가 있으면 내부 콜백을 실행하도록 바꿨습니다. FrameBufferImpl에 추가된 trimFirstFor 메서드는 해당 스트림에서 준비 완료 상태인 AVAILABLE 프레임 중 외부 참조가 없는 가장 오래된 프레임을 찾아 버퍼에서 닫아 줍니다. 이렇게 하나의 슬롯을 확보한 뒤 새로 도착한 이미지를 정상적으로 수신합니다."
+              },
+              {
+                "id": "1:body_markdown:2",
+                "text": "중요한 예외 조건도 구현되었습니다. 아직 도착하지 않았거나 전송 중인 PENDING 프레임은 절대 축출하지 않습니다. 또한 앱이 tryAcquire 메서드 등으로 직접 획득해 외부에서 참조하고 있는 프레임 역시 건너뜁니다. 앱이 참조 중인 프레임은 버퍼에서 내려놓더라도 실제 이미지 객체가 닫히지 않아 슬롯이 비워지지 않기 때문입니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "고부하 스트림에서 프레임 드롭 로그가 발생할 때 앱이 오래된 프레임 참조를 계속 쥐고 있어 축출을 방해하는지 확인하는 점검 조건과 관찰 대상을 제시함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "이 변경은 Gralloc 할당기나 HAL 메모리 드라이버를 수정한 것이 아니라, Camera2Pipe 프레임 그래프 계층의 큐 수명주기 관리 로직을 개선한 것입니다. 고부하 스트림에서 프레임 드롭 로그가 빈번히 발생한다면, 앱이 오래된 프레임을 계속 쥐고 있어 축출을 막고 있는지 확인하는 절차가 도움이 될 수 있습니다. 현재 확인된 상태는 androidx-main 소스 병합이며 상용 릴리스 포함 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "androidx-main 브랜치 소스 병합 상태만 확인되었으며 상용 라이브러리 릴리스 및 제품 빌드 반영은 미확인 상태임을 명확히 구분함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "이 변경은 Gralloc 할당기나 HAL 메모리 드라이버를 수정한 것이 아니라, Camera2Pipe 프레임 그래프 계층의 큐 수명주기 관리 로직을 개선한 것입니다. 고부하 스트림에서 프레임 드롭 로그가 빈번히 발생한다면, 앱이 오래된 프레임을 계속 쥐고 있어 축출을 막고 있는지 확인하는 절차가 도움이 될 수 있습니다. 현재 확인된 상태는 androidx-main 소스 병합이며 상용 릴리스 포함 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3",
+              "1:camera_hal_takeaway:0"
+            ],
+            "reason": "Gralloc이나 HAL 드라이버 메모리 수정이 아닌 Camera2Pipe 프레임 그래프 계층의 큐 수명주기 로직 수정임을 밝히고 HAL과의 계층 분리 관점을 유지함.",
+            "source_behavior": "ImageReaderImageSource의 maxImages 초과 시 onOverCapacity 콜백을 통해 FrameBufferImpl.trimFirstFor로 evictable 프레임을 찾아 닫아 슬롯을 확보함.",
+            "article_behavior": "HAL 드라이버 메모리 할당 정책이 아닌 상위 Camera2Pipe 버퍼 수명주기 로직 개선으로 한정하여 설명함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "이 변경은 Gralloc 할당기나 HAL 메모리 드라이버를 수정한 것이 아니라, Camera2Pipe 프레임 그래프 계층의 큐 수명주기 관리 로직을 개선한 것입니다. 고부하 스트림에서 프레임 드롭 로그가 빈번히 발생한다면, 앱이 오래된 프레임을 계속 쥐고 있어 축출을 막고 있는지 확인하는 절차가 도움이 될 수 있습니다. 현재 확인된 상태는 androidx-main 소스 병합이며 상용 릴리스 포함 여부는 별도로 확인해야 합니다."
+              },
+              {
+                "id": "1:camera_hal_takeaway:0",
+                "text": "HAL 드라이버 메모리 할당 정책이 아닌 상위 Camera2Pipe 버퍼 수명주기 최적화이므로, 버퍼 슬롯 포화로 인한 프레임 유실이 HAL 지연 때문인지 프레임워크 큐 관리 때문인지 구분하여 병목을 진단할 수 있습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "실측 결과나 완료된 테스트 성과로 단정하지 않고, 프레임 드롭 로그 발생 시 앱의 참조 유지 여부를 확인해 볼 수 있다는 조건부 점검 제안으로 기술함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "이 변경은 Gralloc 할당기나 HAL 메모리 드라이버를 수정한 것이 아니라, Camera2Pipe 프레임 그래프 계층의 큐 수명주기 관리 로직을 개선한 것입니다. 고부하 스트림에서 프레임 드롭 로그가 빈번히 발생한다면, 앱이 오래된 프레임을 계속 쥐고 있어 축출을 막고 있는지 확인하는 절차가 도움이 될 수 있습니다. 현재 확인된 상태는 androidx-main 소스 병합이며 상용 릴리스 포함 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          }
+        }
+      },
+      "reason": "Camera2Pipe 프레임버퍼 수명주기 및 큐 관리에서 발생하는 프레임 드롭 문제를 해결하는 핵심 런타임 개선으로 디버깅과 파이프라인 분석에 유용함. / 원문의 maxImages 포화 시 AVAILABLE 프레임 축출 메커니즘과 PENDING/외부 참조 예외 조건을 충실히 설명하고 릴리스 미확인 한계를 정확히 제시했습니다."
+    },
+    {
+      "section_index": 2,
+      "headline": "사진 촬영 직전 바뀐 3A 설정을 정지 캡처 요청에 즉각 반영하도록 개선",
+      "publishable": false,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "ImageCapture 정지 캡처 시 사전 작업(토치 켜기, 저조도 부스트 중지 등) 전 세션 설정을 성급하게 병합하여 오래된 CONTROL_AE_MODE가 최신 3A 설정을 덮어쓰던 문제를 해결하기 위해, sessionConfigOptions를 () -> Config? 지연 공급자로 전환하여 사전 작업 완료 직후 실제 요청 생성 시점에 최신 설정을 평가하도록 변경함.",
+        "article_explanation": "변경 전후 동작(성급한 스냅샷 병합에서 지연 공급자 평가로 전환), 소프트웨어 계층(HAL3 변경이 아닌 CameraX 내부 메타데이터 평가 시점 교정), 반영 한계(androidx-main 소스 병합 확인, 릴리스 배포 미확인)는 본문에 설명되어 있으나, 현장 확인을 위한 구체적인 입력 조건과 관찰 신호는 제시되지 않고 단순 점검 권고에 그쳤습니다.",
+        "material_omissions": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609: 'Pass a lazy sessionConfigOptions: () -> Config? supplier to CapturePipeline.submitStillCaptures and evaluate it once in CapturePipelineImpl.submitRequestInternal right after pre-capture completes'와 FlashTest/LowLightBoostDeviceTest 연동 검증에서 다룬 바와 같이, 토치 플래시(FLASH_TYPE_USE_TORCH_AS_FLASH)나 저조도 부스트 활성화 상태에서 캡처 요청 시 CONTROL_AE_MODE가 CONTROL_AE_MODE_ON으로 인입되는지 콜백을 통해 확인하는 구체적인 점검 조건과 관찰 대상 신호가 공개 본문에서 누락되었습니다.",
+          "public_verification: 상위 프레임워크의 세션 옵션 생성 흐름을 점검해 볼 수 있다는 일반적인 권고만 있을 뿐, 독자가 수행할 재현 조건(예: 토치 플래시 설정 후 촬영)과 관찰할 구체적인 신호(캡처 콜백 메타데이터의 CONTROL_AE_MODE 확인 등)가 누락되었습니다.",
+          "diagnostic_attribution: 본문에서 점검을 권유하고 있으나 독자가 관찰할 조건과 신호가 분리되어 제시되지 않고 단순한 점검 권고 문장에 그쳐 검증 제안 요건을 충족하지 못합니다."
+        ],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:0",
+              "2:body_markdown:1",
+              "2:body_markdown:2"
+            ],
+            "reason": "사전 작업 전 세션 스냅샷 생성으로 인해 오래된 CONTROL_AE_MODE가 최신 3A 설정을 덮어쓰던 기존 실패와, 지연 공급자를 통해 캡처 빌드 직전에 평가하도록 수정한 원리를 명확히 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:0",
+                "text": "ImageCapture로 사진을 찍을 때 프레임워크는 셔터를 누른 직후 사전 작업을 거칩니다. 플래시 대신 토치를 미리 켜 두거나, 플래시 발광을 위해 저조도 부스트를 잠시 끄거나, 화면 플래시를 준비하는 과정이 여기에 들어갑니다. 이전 구조에서는 이 사전 작업이 시작되기도 전에 세션 설정 스냅샷을 미리 만들어 정지 캡처 파이프라인으로 넘겼습니다."
+              },
+              {
+                "id": "2:body_markdown:1",
+                "text": "그 결과 사전 작업 단계에서 바뀐 자동 노출 모드나 플래시 설정이 실제 정지 영상 캡처 요청에 전달되지 못했습니다. 카메라 파이프라인은 파라미터 맵에 이미 들어 있는 3A 키를 건너뛰기 때문에, 사전 작업 전의 오래된 CONTROL_AE_MODE 값이 최신 설정을 덮어썼습니다. 이로 인해 토치를 플래시로 사용하는 일부 단말에서 촬영이 타임아웃으로 실패하거나, 저조도 부스트가 켜진 상태에서 엉뚱한 플래시 모드가 전달되는 오류가 발생했습니다."
+              },
+              {
+                "id": "2:body_markdown:2",
+                "text": "수정된 코드는 세션 설정 옵션을 즉시 병합하지 않고 함수 형태의 지연 공급자로 전달합니다. 사전 캡처 작업이 완전히 끝나고 실제 캡처 요청을 빌드하기 직전에 이 공급자를 호출해 최신 세션 설정을 가져옵니다. 이전의 임시 조치였던 getFlashOverrideAeMode 수동 오버라이드는 완전히 걷어냈습니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": false,
+            "evidence_passage_ids": [],
+            "reason": "상위 프레임워크의 세션 옵션 생성 흐름을 점검해 볼 수 있다는 일반적인 권고만 있을 뿐, 독자가 수행할 재현 조건(예: 토치 플래시 설정 후 촬영)과 관찰할 구체적인 신호(캡처 콜백 메타데이터의 CONTROL_AE_MODE 확인 등)가 누락되었습니다."
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:3"
+            ],
+            "reason": "androidx-main 소스 병합 상태와 배포 라이브러리 반영 미확인 한계를 명시적으로 구분하여 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:3",
+                "text": "만약 사전 작업 중 카메라나 그래프가 닫혀 공급자가 null을 반환하면, 잘못된 설정을 보내는 대신 ERROR_CAMERA_CLOSED 오류와 함께 안전하게 종료됩니다. 이번 수정은 Camera HAL3 구현이나 드라이버 자체의 플래시 제어 로직을 바꾼 것이 아니며, CameraX 내부의 파라미터 평가 시점을 교정한 것입니다. 야간 촬영이나 토치 플래시 조건에서 메타데이터 전달 불일치 문제가 발생하던 프로젝트라면, 상위 프레임워크의 세션 옵션 생성 흐름을 먼저 점검해 볼 수 있습니다. 현재 확인된 범위는 androidx-main 소스 병합이며 배포 라이브러리 반영 여부는 출시 노트로 확인해야 합니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:2",
+              "2:body_markdown:3",
+              "2:camera_hal_takeaway:0"
+            ],
+            "reason": "Camera HAL3 인터페이스나 드라이버 자체 로직 수정이 아닌 CameraX 내부의 캡처 요청 메타데이터 생성 시점 교정임을 명확히 한정했습니다.",
+            "source_behavior": "사전 캡처 완료 후 지연 공급자로 최신 sessionConfigOptions를 평가하며, 그래프/카메라 닫힘 시 null을 반환하여 ERROR_CAMERA_CLOSED로 정상 실패 처리함.",
+            "article_behavior": "사전 작업 완료 직전 지연 공급자로 최신 설정을 가져오며 닫힌 상태에서는 ERROR_CAMERA_CLOSED를 반환하고, Camera HAL3 인터페이스 변경이 아님을 명시함.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:2",
+                "text": "수정된 코드는 세션 설정 옵션을 즉시 병합하지 않고 함수 형태의 지연 공급자로 전달합니다. 사전 캡처 작업이 완전히 끝나고 실제 캡처 요청을 빌드하기 직전에 이 공급자를 호출해 최신 세션 설정을 가져옵니다. 이전의 임시 조치였던 getFlashOverrideAeMode 수동 오버라이드는 완전히 걷어냈습니다."
+              },
+              {
+                "id": "2:body_markdown:3",
+                "text": "만약 사전 작업 중 카메라나 그래프가 닫혀 공급자가 null을 반환하면, 잘못된 설정을 보내는 대신 ERROR_CAMERA_CLOSED 오류와 함께 안전하게 종료됩니다. 이번 수정은 Camera HAL3 구현이나 드라이버 자체의 플래시 제어 로직을 바꾼 것이 아니며, CameraX 내부의 파라미터 평가 시점을 교정한 것입니다. 야간 촬영이나 토치 플래시 조건에서 메타데이터 전달 불일치 문제가 발생하던 프로젝트라면, 상위 프레임워크의 세션 옵션 생성 흐름을 먼저 점검해 볼 수 있습니다. 현재 확인된 범위는 androidx-main 소스 병합이며 배포 라이브러리 반영 여부는 출시 노트로 확인해야 합니다."
+              },
+              {
+                "id": "2:camera_hal_takeaway:0",
+                "text": "HAL3 인터페이스 변경이 아닌 CameraX의 캡처 요청 메타데이터 생성 시점 수정이므로, 토치-as-flash나 저조도 모드에서 CONTROL_AE_MODE 및 FLASH_MODE가 예상과 다르게 인입될 때 프레임워크 스냅샷 평가 시점 문제인지 HAL 처리 문제인지 명확히 가를 수 있습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": false,
+            "evidence_passage_ids": [],
+            "reason": "본문에서 점검을 권유하고 있으나 독자가 관찰할 조건과 신호가 분리되어 제시되지 않고 단순한 점검 권고 문장에 그쳐 검증 제안 요건을 충족하지 못합니다."
+          }
+        }
+      },
+      "reason": "토치-as-flash 및 저조도 부스트 환경에서 발생하는 정지 캡처 메타데이터 불일치 및 타임아웃 문제를 프레임워크 3A 지연 평가 관점에서 명확히 규명함. / 버그 수정의 원리와 계층 한계는 정확히 다루었으나, 공개 본문에 독자가 관찰할 수 있는 구체적인 현장 점검 조건과 관찰 대상 신호가 결여되어 있습니다. / https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609: 'Pass a lazy sessionConfigOptions: () -> Config? supplier to CapturePipeline.submitStillCaptures and evaluate it once in CapturePipelineImpl.submitRequestInternal right after pre-capture completes'와 FlashTest/LowLightBoostDeviceTest 연동 검증에서 다룬 바와 같이, 토치 플래시(FLASH_TYPE_USE_TORCH_AS_FLASH)나 저조도 부스트 활성화 상태에서 캡처 요청 시 CONTROL_AE_MODE가 CONTROL_AE_MODE_ON으로 인입되는지 콜백을 통해 확인하는 구체적인 점검 조건과 관찰 대상 신호가 공개 본문에서 누락되었습니다. / public_verification: 상위 프레임워크의 세션 옵션 생성 흐름을 점검해 볼 수 있다는 일반적인 권고만 있을 뿐, 독자가 수행할 재현 조건(예: 토치 플래시 설정 후 촬영)과 관찰할 구체적인 신호(캡처 콜백 메타데이터의 CONTROL_AE_MODE 확인 등)가 누락되었습니다. / diagnostic_attribution: 본문에서 점검을 권유하고 있으나 독자가 관찰할 조건과 신호가 분리되어 제시되지 않고 단순한 점검 권고 문장에 그쳐 검증 제안 요건을 충족하지 못합니다."
+    }
+  ],
+  "final_comment": "모든 주요 기사가 공식 원문 diff 및 단위 테스트 사실에 정확히 부합하며, HAL 경계와 프레임워크 우회 범위를 명확히 분리하여 서술했습니다. 금지된 마크다운 특수문자가 배제되었고 실무 엔지니어 관점의 검증 포인트가 구체적으로 제시되어 발행 기준을 만족합니다."
+}

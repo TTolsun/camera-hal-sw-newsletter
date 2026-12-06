@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "report_type": "source-followup-issues",
+  "date": "2026-12-07",
+  "minimum_consecutive_runs": 10,
+  "runs_examined": 41,
+  "actionable_recommendation_count": 22,
+  "items": [
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: AOSP Site Updates",
+      "reason": "AOSP Site Updates에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "aosp-site-updates"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "high",
+      "source_reliability": "official",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: Claude Blog",
+      "reason": "Claude Blog에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "claude-blog"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "medium",
+      "source_reliability": "official",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: Codex Releases",
+      "reason": "Codex Releases에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다. 진단이 적은 사유: Generic technology item without article-level camera, driver, SoC, or native tooling evidence; keep as watchlist/briefing material.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "codex-releases"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "medium",
+      "source_reliability": "official",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: ISO C++ Blog",
+      "reason": "ISO C++ Blog에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "iso-cpp-blog"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "high",
+      "source_reliability": "official-community",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: libcamera Documentation",
+      "reason": "libcamera Documentation에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "libcamera-documentation"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "medium",
+      "source_reliability": "project-official",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: LLVM Project Blog",
+      "reason": "LLVM Project Blog에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "llvm-project-blog"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "medium",
+      "source_reliability": "project-official",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: Reddit r/artificial",
+      "reason": "Reddit r/artificial에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "reddit-artificial-camera"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "low",
+      "source_reliability": "community",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: Reddit r/Camera",
+      "reason": "Reddit r/Camera에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "reddit-camera-community"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "low",
+      "source_reliability": "community",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: Reddit r/cpp",
+      "reason": "Reddit r/cpp에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "reddit-cpp-camera"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "low",
+      "source_reliability": "community",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    },
+    {
+      "scope": "source",
+      "title": "[Source] 소스 풀 보강 검토: Reddit r/linux",
+      "reason": "Reddit r/linux에 REVIEW_SOURCE_GAP 권고가 10회 연속 붙었습니다.",
+      "consecutive_runs": 10,
+      "recommended_action": "REVIEW_SOURCE_GAP",
+      "source_ids": [
+        "reddit-linux-camera"
+      ],
+      "source_effectiveness_recommendation": "REVIEW_SOURCE_OR_PARSER",
+      "source_priority": "low",
+      "source_reliability": "community",
+      "diagnosis_refs": [
+        "source-quality-diagnosis.json",
+        "source-effectiveness-report.json"
+      ],
+      "suggested_labels": [
+        "area:newsroom",
+        "source-coverage"
+      ],
+      "suggested_workflow": [
+        "이 소스가 내는 신호가 실제로 카메라 범위인지 1차 출처로 확인한다",
+        "evidence 추출이 api_or_component를 채우는지 본다",
+        "범위 밖이면 등록부에서 우선순위를 내린다"
+      ]
+    }
+  ],
+  "warnings": []
+}

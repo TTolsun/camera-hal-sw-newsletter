@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "generated_at": "2026-12-06T15:17:55.783Z",
+  "cache_root": "cache/news-summary",
+  "totals": {
+    "candidate_count": 12,
+    "hit_count": 0,
+    "miss_count": 12,
+    "by_url_hit_count": 0,
+    "by_content_hit_count": 0,
+    "legacy_hit_count": 0
+  },
+  "reasons": [
+    {
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "count": 12
+    }
+  ],
+  "entries": [
+    {
+      "title": "Add CameraInfo.getSupportedColorSpaces in camera2 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-02",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730",
+        "url_hash": "681a61e8a6cbbf994c57a07319411295427229a75a2e1be74032db087b577e09",
+        "published_date": "2026-12-02",
+        "content_hash": "b92b81038ef502951dafda1b4360c950495c82fb8cac5b8e0504c1a8dcc8bead"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Apply HDR repeating request workaround to Samsung - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-02",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+        "url_hash": "d3ea384455c35946c5952a2f992b501c63580b5d24175efcfd2a11c69c1dc208",
+        "published_date": "2026-12-02",
+        "content_hash": "66b3e7c61bc4f44aea858e3c12c95d58e8e7081d2be26835563afe796414f64b"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Evict buffered frames when ImageReaderImageSource is over capacity - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-02",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959",
+        "url_hash": "f3e830ed2045505e75b5a7ec11412a7438bde1a93a7fb04aa7352ba9b842e9ea",
+        "published_date": "2026-12-02",
+        "content_hash": "bfdb0e8b078a1b8b85f3c31a909e7b4e721175814ca9f136eff593349fed6dac"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Fix FrameGraphSessionImpl close and GraphLoop abort state - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-03",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556",
+        "url_hash": "c0506f2b37a1d579f5c0770370ded8b57afbd64f2f039b5e30b71ad84498cba6",
+        "published_date": "2026-12-03",
+        "content_hash": "06f5a85a212bde207c8985ab0da0c36bca8fdf151abaf668919f0ce90df90ffe"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Fix ImageCapture using outdated flash settings - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-04",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456609",
+        "url_hash": "c5efad762f585b8b79cb070df360a0fd02958b792ec8db0eb627c32bf0e880e6",
+        "published_date": "2026-12-04",
+        "content_hash": "20111282450ab5e815470bac5d79bb2c007bc3cbf3255256a9159f170229bcba"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Match metering stream aspect ratio to HDR video - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478358",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-02",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478358",
+        "url_hash": "6b2e0d494d6c6eb6e43366ad9f3a244b245a5d48ec3db454f840c313c312cdc7",
+        "published_date": "2026-12-02",
+        "content_hash": "0963cd590e8e03e47253f427bca1dbe86fbdec4d099dea305f4f432e22d89c5e"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Scope StreamSharing effect targets to its children - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4483135",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-03",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4483135",
+        "url_hash": "e507d36be03aedec3e803ade640601469b0f083d5986de7dbb832fb3e16690d8",
+        "published_date": "2026-12-03",
+        "content_hash": "95afa0f897c1237d04bac0c00dd8dec041181ea32238129e1f65225f3ca7e684"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Wire ColorSpaceResolver into surface resolution - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4468985",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-02",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4468985",
+        "url_hash": "8d17ab765ba9b856c9e68bb21bc15e996b2d013b2242d65f4be87590964274a9",
+        "published_date": "2026-12-02",
+        "content_hash": "5e031818e5541732b0f41e27efdd66ae7e1a6b0f2ffaeacaa1620e5fa69a3d76"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/frameworks/av",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "source": "AOSP Release Source Drop (camera changes)",
+      "published_date": "2026-12-05",
+      "cache_key": {
+        "normalized_url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+        "url_hash": "70b3c986c8f906ee91400c49bf251495b6330ee3e67321d7fee1dc68a71b8ecc",
+        "published_date": "2026-12-05",
+        "content_hash": "45da4633f2c2d94d10cf4c30a8e5d04e00c56fc91958dcf830dc1ecce9600637"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Camera ITS overview | Android Open Source Project",
+      "url": "https://source.android.com/docs/compatibility/cts/camera-its",
+      "source": "aosp-camera-its-release-notes",
+      "published_date": "",
+      "cache_key": {
+        "normalized_url": "https://source.android.com/docs/compatibility/cts/camera-its",
+        "url_hash": "a67cc111aac23254e453759a5bae82dcad30bb210bb9af73ae945d1f04e10ab4",
+        "published_date": "",
+        "content_hash": "e4c24a9edefba1ebd0dd711f9c5c61e31fdd0c17ec2462cbc551cf5adc5586ef"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "The first beta of Android 18",
+      "url": "https://developer.android.com/blog/posts/the-first-beta-of-android-18",
+      "source": "Android Developers Blog",
+      "published_date": "2026-12-04",
+      "cache_key": {
+        "normalized_url": "https://developer.android.com/blog/posts/the-first-beta-of-android-18",
+        "url_hash": "e437b702ddada31fd4d2329e62addeabf8e39f88b120653a489c48f76b4c4219",
+        "published_date": "2026-12-04",
+        "content_hash": "6a7ef280a2315d37d0688ce5abf795b25ee3df610e945dfdf901fe22356d0329"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "[PATCH v3 2/2] media: i2c: add isx031 sensor driver",
+      "url": "https://lore.kernel.org/linux-media/20261201090934.2921462-3-vunny.sodhi@intel.com/",
+      "source": "lore.kernel.org linux-media list",
+      "published_date": "2026-12-01T11:04:26Z",
+      "cache_key": {
+        "normalized_url": "https://lore.kernel.org/linux-media/20261201090934.2921462-3-vunny.sodhi@intel.com",
+        "url_hash": "7e23addb80127cb317bc6d2f8ab2a606337e70922357e5807b6d85db93c6dd8e",
+        "published_date": "2026-12-01T11:04:26Z",
+        "content_hash": "0b9658e0bd628a4c927cf8554ba37108a25c6d0009f98ca78f0f4ec4dac29f25"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    }
+  ]
+}

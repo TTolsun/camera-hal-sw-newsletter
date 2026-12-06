@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "retention_weeks": 12,
-  "last_window_end_date": "2026-11-22",
+  "last_window_end_date": "2026-12-06",
   "entries": [
     {
       "change_number": 4440995,
@@ -112,6 +112,58 @@
         }
       ],
       "no_device": false,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4451658,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4451658",
+      "submitted_date": "2026-12-02",
+      "subject": "Workaround AAC encoder priming delay",
+      "quirk_classes": [
+        {
+          "name": "AudioEncoderPrimingDelayQuirk",
+          "change": "added"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4478356,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356",
+      "submitted_date": "2026-12-02",
+      "subject": "Apply HDR repeating request workaround to Samsung",
+      "quirk_classes": [
+        {
+          "name": "HdrRepeatingRequestFailureQuirk",
+          "change": "added"
+        },
+        {
+          "name": "HdrRepeatingRequestFailureQuirk",
+          "change": "deleted"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4478358,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4478358",
+      "submitted_date": "2026-12-02",
+      "subject": "Match metering stream aspect ratio to HDR video",
+      "quirk_classes": [
+        {
+          "name": "HdrRepeatingRequestFailureQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
       "exynos": false,
       "exynos_evidence": []
     }
