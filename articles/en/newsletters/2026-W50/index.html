@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-alternate-href="/camera-hal-sw-newsletter/newsletters/2026-W50/index.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 W49 Camera SW Newsletter (Published W50)</title>
+  <link rel="alternate" hreflang="ko" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W50/index.html" />
+  <link rel="alternate" hreflang="en" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W50/index.html" />
+  <link rel="alternate" hreflang="x-default" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W50/index.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="description" content="Android 17 QPR2 lets apps check physical camera settings and preview presentation times. Before running CTS and VTS 17.2 R1 tests, check which Python version CTS Verifier uses. For flash capture failures on some Exynos 850 devices, inspect the exposure settings in the final request. For 10-bit HDR recording failures on Samsung devices, compare the preview and recording aspect ratios. If ImageReader stops delivering frames, check how many images the app still holds." />
+  <link rel="canonical" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W50/index.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Camera SW Newsletter" />
+  <meta property="og:title" content="2026 W49 Camera SW Newsletter (Published W50)" />
+  <meta property="og:description" content="Android 17 QPR2 lets apps check physical camera settings and preview presentation times. Before running CTS and VTS 17.2 R1 tests, check which Python version CTS Verifier uses. For flash capture failures on some Exynos 850 devices, inspect the exposure settings in the final request. For 10-bit HDR recording failures on Samsung devices, compare the preview and recording aspect ratios. If ImageReader stops delivering frames, check how many images the app still holds." />
+  <meta property="og:url" content="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W50/index.html" />
+  <meta property="og:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026 W49 Camera SW Newsletter (Published W50)" />
+  <meta name="twitter:description" content="Android 17 QPR2 lets apps check physical camera settings and preview presentation times. Before running CTS and VTS 17.2 R1 tests, check which Python version CTS Verifier uses. For flash capture failures on some Exynos 850 devices, inspect the exposure settings in the final request. For 10-bit HDR recording failures on Samsung devices, compare the preview and recording aspect ratios. If ImageReader stops delivering frames, check how many images the app still holds." />
+  <meta name="twitter:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="stylesheet" href="../../../css/styles.css" />
+  <script src="../../../assets/js/site-header.js" defer></script>
+</head>
+<body class="homepage newsletter-issue-page">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header homepage-site-header">
+    <div class="homepage-nav content-wrap">
+      <a class="site-brand homepage-brand" href="../../../en/index.html" aria-label="Camera SW Newsroom">
+        <img class="brand-logo" src="../../../assets/images/brand/HALley-logo.png" alt="" width="30" height="30">
+        <span class="brand-name">Camera SW <span class="brand-subtitle">Newsroom</span></span>
+      </a>
+      <div class="nav-links homepage-nav-links" aria-label="Primary navigation">
+        <a href="../../../en/index.html">Home</a>
+        <a href="../../../en/archive.html">Archive</a>
+        <a href="https://github.com/TTolsun/camera-hal-sw-newsletter">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="site-main article-page newsletter-main">
+    <article class="wrap issue-wrap">
+      <header class="article-header issue-hero">
+        <a class="issue-back" href="../../index.html">← Newsroom</a>
+        <div class="article-meta issue-hero-meta">
+          <span class="issue-kicker">2026.11.30 – 12.06</span>
+        </div>
+        <h1 class="issue-title"><span>2026 W49</span></h1>
+        <p class="issue-publish-badge">Published W50</p>
+        
+        <div class="tag-row issue-tags"><span class="tag">Camera HAL</span><span class="tag">Android</span></div>
+      </header>
+
+      <section class="section issue-briefing" id="issue-briefing" tabindex="-1" aria-labelledby="issue-briefing-title">
+        <div class="issue-briefing-card">
+          <h2 id="issue-briefing-title">What the HAL team should check first this week</h2>
+          <ol class="reader-brief-items"><li>
+            <a href="#article-android-17-qpr2-how-to-check-physical-camera-settings-and-preview-presentation-d">Android 17 QPR2: How to Check Physical Camera Settings and Preview Presentation Delays</a>
+            <p class="reader-brief-takeaway">The physical camera ID reveals output configuration. The sensor actually used for capture and the cause of preview delays must be cross-checked against separate logs. This release alone does not establish new HAL requirements or confirm product-level adoption.</p>
+          </li><li>
+            <a href="#article-cts-and-vts-17-2-r1-host-requirements-to-verify-before-camera-testing">CTS and VTS 17.2 R1: Host Requirements to Verify Before Camera Testing</a>
+            <p class="reader-brief-takeaway">Verify that the CTS Verifier host uses Python 3.12 or higher. The appearance of new tags does not by itself imply changes to individual passing criteria for Camera HAL or Camera ITS.</p>
+          </li><li>
+            <a href="#article-why-flash-captures-froze-on-certain-exynos-850-devices">Why Flash Captures Froze on Certain Exynos 850 Devices</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">Check whether the final request reaching the HAL still contains exposure settings from before capture preparation. The fix was merged into AndroidX. Changes to the Exynos ISP or vendor HAL, library releases and device adoption remain unconfirmed.</p>
+          </li><li>
+            <a href="#article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as">10-Bit HDR Recording on Samsung Devices: Workaround Behavior Varies by Preview Aspect Ratio</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">The actual stream combination matters more than the model name. While CameraX expanded device coverage, this does not mean failures reproduce on every Samsung model. Release versions and product integration remain unconfirmed.</p>
+          </li><li>
+            <a href="#article-frames-eligible-for-eviction-by-camerapipe-when-imagereader-reaches-capacity">Frames Eligible for Eviction by CameraPipe When ImageReader Reaches Capacity</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">When frames stop arriving, check the HAL output and count the images the app still holds. The change affects buffer management in CameraPipe. Library release and device adoption remain unconfirmed.</p>
+          </li></ol><details class="reader-brief-context"><summary>About this issue</summary><p class="reader-brief-intro">Android 17 QPR2 lets apps check physical camera settings and preview presentation times. Before running CTS and VTS 17.2 R1 tests, check which Python version CTS Verifier uses. For flash capture failures on some Exynos 850 devices, inspect the exposure settings in the final request. For 10-bit HDR recording failures on Samsung devices, compare the preview and recording aspect ratios. If ImageReader stops delivering frames, check how many images the app still holds.</p></details>
+        </div>
+        
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-android-17-qpr2-how-to-check-physical-camera-settings-and-preview-presentation-d" tabindex="-1" aria-labelledby="article-android-17-qpr2-how-to-check-physical-camera-settings-and-preview-presentation-d-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 1">01</span>
+          <span class="issue-story-category">AOSP Camera</span>
+        </div>
+        <h2 id="article-android-17-qpr2-how-to-check-physical-camera-settings-and-preview-presentation-d-title" class="article-title">Android 17 QPR2: How to Check Physical Camera Settings and Preview Presentation Delays</h2>
+        <p class="article-source-subtitle">Camera2 · SurfaceView · SurfaceControl</p>
+        <p class="article-lead">Android 17 QPR2 allows apps to read the physical camera ID assigned to each output and check the exact timestamp when a preview frame appeared on screen.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>The physical camera ID reveals output configuration. The sensor actually used for capture and the cause of preview delays must be cross-checked against separate logs. This release alone does not establish new HAL requirements or confirm product-level adoption.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Android 17 QPR2: How to Check Physical Camera Settings and Preview Presentation Delays image" loading="lazy" decoding="async">
+        </figure>
+        <p>Google released the Android 17 QPR2 (SDK 37.2) source to AOSP on December 3. The newly added getPhysicalCameraId() method in Camera2 OutputConfiguration returns the physical camera ID specified for that output. The API appeared in documentation before the source release. The document comparing SDK 37.1 and 37.2 dates to August 28.</p>
+        <p>When an application does not specify a physical camera and leaves lens selection to the logical camera, the queried value is null. A null value alone does not indicate that lens selection failed. Test by placing an output with an assigned physical camera and an unassigned output in the same session. Compare the queried value for each output with the physicalCameraId passed to configureStreams() in the HAL, recording separately how each layer represents the unassigned state.</p>
+        <h3 class="article-subheading">How to Separate HAL Delivery from Display Presentation During Preview Stutters</h3>
+        <p>The registerOnJankDataListener() method added to SurfaceView and SurfaceControl in QPR2 delivers presentation information for frames configured with a target presentation timestamp or a specific VsyncId. If no callback occurs, check this condition first. Exclude the frame from latency calculations if either the target or actual time is PRESENTATION_TIME_UNSET.</p>
+        <p>Record both the HAL buffer handover timestamp and display presentation events in Perfetto. Verify the reference timebase for both clocks and find the VsyncId matching the camera frame number. Then subtract the target timestamp (desiredPresentTimeNanos) from the actual presentation timestamp (presentTimeNanos) and evaluate the jank type (jankType). If the HAL handover interval is consistent but display presentation is delayed, inspect the application rendering and SurfaceFlinger stages.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp">Android 17 QPR2 Public Release Announcement</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.hardware.camera2.params.OutputConfiguration">Camera2 API Differences</a></li><li><a href="https://developer.android.com/reference/android/hardware/camera2/params/OutputConfiguration">Physical Camera ID Return Conditions</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView">SurfaceView API Differences</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl">SurfaceControl API Differences</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          <a href="#article-cts-and-vts-17-2-r1-host-requirements-to-verify-before-camera-testing" aria-label="Next article: CTS and VTS 17.2 R1: Host Requirements to Verify Before Camera Testing">Next article →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-cts-and-vts-17-2-r1-host-requirements-to-verify-before-camera-testing" tabindex="-1" aria-labelledby="article-cts-and-vts-17-2-r1-host-requirements-to-verify-before-camera-testing-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 2">02</span>
+          <span class="issue-story-category">AOSP Camera</span>
+        </div>
+        <h2 id="article-cts-and-vts-17-2-r1-host-requirements-to-verify-before-camera-testing-title" class="article-title">CTS and VTS 17.2 R1: Host Requirements to Verify Before Camera Testing</h2>
+        <p class="article-source-subtitle">Android Compatibility · CTS / VTS</p>
+        <p class="article-lead">Before starting QPR2 compatibility testing, pin the test package version and the Python binary path used by CTS Verifier.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>Verify that the CTS Verifier host uses Python 3.12 or higher. The appearance of new tags does not by itself imply changes to individual passing criteria for Camera HAL or Camera ITS.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="CTS and VTS 17.2 R1: Host Requirements to Verify Before Camera Testing image" loading="lazy" decoding="async">
+        </figure>
+        <p>On December 3 at 07:43 and 07:44 KST, the android-cts-17.2_r1 and android-vts-17.2_r1 tags were added to AOSP. Google provides CTS and CTS Verifier 17.2 R1 for ARM and x86 architectures. For VTS, we verified only the source tag.</p>
+        <p>Running CTS Verifier host-side tests against Android 17 QPR2 devices requires Python 3.12 or higher on the host PC. When developer terminals and CI jobs use different virtual environments, Python versions can diverge on the same machine. The tagged build files identify two modules to compare, CtsCameraTestCases in CTS and VtsAidlHalCameraProvider_TargetTest in VTS.</p>
+        <h3 class="article-subheading">Pre-Test Checklist for Compatibility</h3>
+        <p>Log the Python executable path and version inside the CI job. Using the same device and build, compare the camera module lists, execution conditions, and skipped test reasons between the prior package and 17.2 R1. If new failures occur, distinguish first whether host-side execution was blocked or on-device evaluation failed.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1">CTS 17.2 R1 Tag</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1">VTS 17.2 R1 Tag</a></li><li><a href="https://source.android.com/docs/compatibility/cts/downloads">CTS and CTS Verifier Downloads</a></li><li><a href="https://source.android.com/docs/whatsnew/android-17-release">CTS Verifier Host Requirements</a></li><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1/tests/camera/Android.bp">CTS Camera Module</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1/camera/provider/aidl/vts/Android.bp">VTS Camera Provider Module</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          <a href="#article-android-17-qpr2-how-to-check-physical-camera-settings-and-preview-presentation-d" aria-label="Previous article: Android 17 QPR2: How to Check Physical Camera Settings and Preview Presentation Delays">← Previous article</a>
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          <a href="#article-why-flash-captures-froze-on-certain-exynos-850-devices" aria-label="Next article: Why Flash Captures Froze on Certain Exynos 850 Devices">Next article →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-why-flash-captures-froze-on-certain-exynos-850-devices" tabindex="-1" aria-labelledby="article-why-flash-captures-froze-on-certain-exynos-850-devices-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 3">03</span>
+          <span class="issue-story-category">CameraX · AndroidX</span>
+        </div>
+        <h2 id="article-why-flash-captures-froze-on-certain-exynos-850-devices-title" class="article-title">Why Flash Captures Froze on Certain Exynos 850 Devices</h2>
+        <p class="article-source-subtitle">Camera2 Pipe · ImageCapture</p>
+        <p class="article-lead">On certain devices using the Samsung Exynos 850, taking a photo with the torch acting as a flash caused captures to fail or time out.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>Check whether the final request reaching the HAL still contains exposure settings from before capture preparation. The fix was merged into AndroidX. Changes to the Exynos ISP or vendor HAL, library releases and device adoption remain unconfirmed.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Why Flash Captures Froze on Certain Exynos 850 Devices image" loading="lazy" decoding="async">
+        </figure>
+        <p>A patch merged into AndroidX on December 4 altered the order in which CameraX builds capture requests. Previously, UseCaseCameraRequestControlImpl.issueSingleCaptureAsync() merged configurations before capture preparation began. If CONTROL_AE_MODE was already present in the request, CameraPipe skipped subsequent auto-exposure (AE) updates. When Low Light Boost and torch were used together, flash mode could also be passed incorrectly.</p>
+        <p>Following the fix, CapturePipelineImpl.submitRequestInternal() completes prerequisite tasks—such as turning on the torch, pausing Low Light Boost, and preparing screen flash—before reading the configuration once. This ensures that changes made during the preparation phase are applied to the final still-capture request.</p>
+        <h3 class="article-subheading">Tracing Capture Requests</h3>
+        <p>Compare behavior in the same scene when using Torch-as-Flash with Low Light Boost enabled versus disabled. Record CONTROL_AE_MODE, FLASH_MODE, CONTROL_AE_PRECAPTURE_TRIGGER, and capture completion timestamps for each frame from the preparation request to the still-photo request. Test screen flash separately on supported devices.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456">CameraX Flash Request Fix</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          <a href="#article-cts-and-vts-17-2-r1-host-requirements-to-verify-before-camera-testing" aria-label="Previous article: CTS and VTS 17.2 R1: Host Requirements to Verify Before Camera Testing">← Previous article</a>
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          <a href="#article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as" aria-label="Next article: 10-Bit HDR Recording on Samsung Devices: Workaround Behavior Varies by Preview Aspect Ratio">Next article →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as" tabindex="-1" aria-labelledby="article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 4">04</span>
+          <span class="issue-story-category">CameraX · AndroidX</span>
+        </div>
+        <h2 id="article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as-title" class="article-title">10-Bit HDR Recording on Samsung Devices: Workaround Behavior Varies by Preview Aspect Ratio</h2>
+        <p class="article-source-subtitle">VideoCapture / Preview</p>
+        <p class="article-lead">If 10-bit HDR recording fails on a Samsung device, compare the recording and preview aspect ratios. The problem can also occur without a preview.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>The actual stream combination matters more than the model name. While CameraX expanded device coverage, this does not mean failures reproduce on every Samsung model. Release versions and product integration remain unconfirmed.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="10-Bit HDR Recording on Samsung Devices: Workaround Behavior Varies by Preview Aspect Ratio image" loading="lazy" decoding="async">
+        </figure>
+        <p>A change merged into AndroidX on December 2 addresses failures that occur when sending HDR video frames to a video encoder while repeating requests run on streams with different aspect ratios. An example is pairing 16:9 recording with a 4:3 preview. Even when binding only VideoCapture, an internal 4:3 metering stream may still be generated.</p>
+        <p>Previously, CameraX enabled an extra Surface processing stage for HDR recording across specified Samsung models. The new rule applies across Samsung devices after CameraX selects the stream resolutions. In a regular 10-bit HDR recording session, CameraX forces this processing only if no preview matches the recording aspect ratio. High-speed sessions and 8-bit Dolby Vision are excluded. Check separately whether StreamSharing already routes output through SurfaceTexture.</p>
+        <h3 class="article-subheading">Testing the Same Video Configuration with Different Preview Streams</h3>
+        <p>Hold the 16:9 recording settings constant on the same device and change the preview stream in sequence: 16:9, 4:3, and unbound. For each case, record the selected stream dimensions, whether extra Surface processing was forced, repeating request errors, and the arrival of the first recorded frame. If failures persist across identical aspect ratios, this workaround condition alone does not account for the symptom.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356">Samsung HDR Repeating Request Workaround Conditions</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          <a href="#article-why-flash-captures-froze-on-certain-exynos-850-devices" aria-label="Previous article: Why Flash Captures Froze on Certain Exynos 850 Devices">← Previous article</a>
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          <a href="#article-frames-eligible-for-eviction-by-camerapipe-when-imagereader-reaches-capacity" aria-label="Next article: Frames Eligible for Eviction by CameraPipe When ImageReader Reaches Capacity">Next article →</a>
+        </nav>
+      </section>
+
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-frames-eligible-for-eviction-by-camerapipe-when-imagereader-reaches-capacity" tabindex="-1" aria-labelledby="article-frames-eligible-for-eviction-by-camerapipe-when-imagereader-reaches-capacity-title">
+        <div class="issue-story-eyebrow">
+          <span class="issue-story-number" aria-label="Article 5">05</span>
+          <span class="issue-story-category">CameraX · AndroidX</span>
+        </div>
+        <h2 id="article-frames-eligible-for-eviction-by-camerapipe-when-imagereader-reaches-capacity-title" class="article-title">Frames Eligible for Eviction by CameraPipe When ImageReader Reaches Capacity</h2>
+        <p class="article-source-subtitle">Camera2 Pipe · ImageReader / FrameBuffer</p>
+        <p class="article-lead">ImageReader can reach its limit even when individual buffers still have room. If the app and several buffers hold images at the same time, new frames may keep getting dropped.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>When frames stop arriving, check the HAL output and count the images the app still holds. The change affects buffer management in CameraPipe. Library release and device adoption remain unconfirmed.</p></div>
+        <figure class="article-media article-media-decoration" aria-hidden="true">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Frames Eligible for Eviction by CameraPipe When ImageReader Reaches Capacity image" loading="lazy" decoding="async">
+        </figure>
+        <p>A change merged into AndroidX on December 3 KST modified how incoming frames are handled on repeating streams. Previously, buffer cleanups were triggered around explicit capture requests. While only repeating requests were actively running, the aggregate number of images held across multiple consumers could reach maxImages, leaving existing frames cached and causing new images to be discarded.</p>
+        <p>Now, if ImageReaderImageSource is active and memory quota permits, the pipeline invokes onOverCapacity to check whether capacity can be freed when a new image exceeds limits. It searches for older frames in the AVAILABLE state on that stream. Frames in the PENDING state and images still referenced by the app are skipped. If an app reference remains, releasing the buffer reference alone does not free up a slot.</p>
+        <h3 class="article-subheading">Checking Image Retention</h3>
+        <p>Compare repeating stream behavior when an app closes images immediately versus retaining a subset. Record the time the app closes images once capacity is reached, the frame numbers removed from the buffer, and the arrival timestamp of the next image. If no eligible frames can be returned or cleanup fails, new images may still be dropped.</p>
+        <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959">CameraPipe Frame Return Conditions</a></li></ul></div>
+        <nav class="article-navigation" aria-label="Article navigation">
+          <a href="#article-10-bit-hdr-recording-on-samsung-devices-workaround-behavior-varies-by-preview-as" aria-label="Previous article: 10-Bit HDR Recording on Samsung Devices: Workaround Behavior Varies by Preview Aspect Ratio">← Previous article</a>
+          <a href="#issue-briefing">Back to this week’s HAL checks</a>
+          
+        </nav>
+      </section>
+
+      <section class="section issue-watch-points" aria-labelledby="issue-watch-points-title">
+        <div class="card issue-watch-points-card">
+          <div class="issue-section-heading">
+            <h2 id="issue-watch-points-title">What to watch next</h2>
+          </div>
+          <ul><li>P1 · Compare camera test lists and passing criteria between existing test packages and CTS/VTS 17.2 R1.</li><li>P1 · Cross-check final capture request AE and flash values when using torch alongside Low Light Boost.</li><li>P1 · On Samsung devices during 10-bit HDR recording, test varying preview aspect ratios and unbinding preview to compare repeating request errors.</li><li>P1 · When ImageReader capacity is reached, compare app image release timestamps against next frame arrival timestamps.</li><li>P2 · Correlate HAL buffer handover timestamps with display presentation timestamps in Perfetto.</li></ul>
+        </div>
+      </section>
+
+      <section class="section issue-reference-articles" aria-labelledby="issue-reference-articles-title">
+        <h2 id="issue-reference-articles-title">Further reading</h2>
+        <ul class="reference-articles-list"><li><a href="https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4">Do Preview Settings Persist After Querying Extensions Support?</a><span class="reference-meta">AndroidX (2026-12-02) · CameraX&#39;s mock session configuration now preserves extension settings and physical camera IDs, removing the behavior that reapplied configurations to the active camera during queries. Call isSessionConfigSupported() repeatedly with preview running to compare settings and frame intervals before and after. A supported response alone does not guarantee successful session creation.</span></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4473556">Sequence of FrameGraphSession Teardown and 3A Wait Release</a><span class="reference-meta">AndroidX (2026-12-03) · CameraPipe clears frame buffers before resetting 3A state when closing a session. If no repeating request is active, it skips submitting an autofocus trigger. Calling abort() clears repeating request state and marks pending 3A results as SUBMIT_CANCELLED. Check whether pending waits from previous requests linger when you close and reopen the session immediately after calling abort().</span></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4456730">Querying Supported Color Spaces by Dynamic Range in CameraX</a><span class="reference-meta">AndroidX (2026-12-02) · The Camera2 implementation of getSupportedColorSpaces() applies both device color space profiles and CameraX compatibility conditions. Below API 34 or when profiles are absent, it returns sRGB if SDR is in the matching range, and an empty set otherwise. PhysicalCameraInfoAdapter throws UnsupportedOperationException. Handle that exception separately from an empty result.</span></li></ul>
+      </section>
+
+      <section class="section issue-references" aria-labelledby="issue-references-title">
+        <h2 id="issue-references-title">References</h2>
+        <div class="reference-list"><ul><li><a href="https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp">Android 17 QPR2 Public Release Announcement</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.hardware.camera2.params.OutputConfiguration">Camera2 API Differences</a></li><li><a href="https://developer.android.com/reference/android/hardware/camera2/params/OutputConfiguration">Physical Camera ID Return Conditions</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView">SurfaceView API Differences</a></li><li><a href="https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceControl">SurfaceControl API Differences</a></li><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1">CTS 17.2 R1 Tag</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1">VTS 17.2 R1 Tag</a></li><li><a href="https://source.android.com/docs/compatibility/cts/downloads">CTS and CTS Verifier Downloads</a></li><li><a href="https://source.android.com/docs/whatsnew/android-17-release">CTS Verifier Host Requirements</a></li><li><a href="https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1/tests/camera/Android.bp">CTS Camera Module</a></li><li><a href="https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1/camera/provider/aidl/vts/Android.bp">VTS Camera Provider Module</a></li><li><a href="https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456">CameraX Flash Request Fix</a></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4478356">Samsung HDR Repeating Request Workaround Conditions</a></li><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4481959">CameraPipe Frame Return Conditions</a></li></ul></div>
+      </section>
+
+      <nav class="issue-footer-navigation" aria-label="Issue navigation">
+        <a href="../../index.html">← Back to newsroom</a>
+        <span aria-hidden="true">·</span>
+        <a href="../../archive.html">View all issues →</a>
+      </nav>
+
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="content-wrap footer-inner">
+      <div class="footer-cols">
+        <div class="footer-col">
+          <span class="footer-col-title">Newsletter</span>
+          <a class="footer-link" href="../../../en/index.html">Home</a>
+          <a class="footer-link" href="../../../en/archive.html">Archive</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Topics</span>
+          <span class="footer-note">Camera HAL · Android</span>
+          <span class="footer-note">Driver · Image Processing</span>
+          <span class="footer-note">AI · SoC Platform · C++</span>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Resources</span>
+          <a class="footer-link" href="../../../learning/ai-engineering/index.html">AI Engineering Lab</a>
+          <a class="footer-link" href="https://github.com/TTolsun/camera-hal-sw-newsletter">GitHub</a>
+          <span class="footer-note">RSS (coming soon)</span>
+          <span class="footer-note">Editorial policy (coming soon)</span>
+        </div>
+      </div>
+      <div class="footer-legal"><small>© 2026 Camera SW Newsletter · Collected by the Gemini newsroom, reviewed and published by people.</small></div>
+    </div>
+  </footer>
+</body>
+</html>
