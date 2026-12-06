@@ -509,6 +509,7 @@ function buildArticleCapsule(candidate, contextCandidates = [], options = {}) {
     main_article_readiness: readiness,
     component: compactText(candidate.api_or_component || candidate.version_or_release, 160),
     source_fact_bundle: buildArticleSourceFactBundle(candidate, contextCandidates),
+    ...(candidate.event_research ? { event_research: candidate.event_research } : {}),
     // 원문 요약이 수집 단계에서 500자로 잘렸는지(#1226). 요약 문자열에는 표식이 붙지 않으므로 이 필드가
     // 없으면 잘린 요약과 온전한 요약을 구별할 수 없다. 수집기가 값을 싣지 않은 후보(이월 후보 등)는
     // isSummaryTruncated가 요약 길이로 유도한다. 잘리지 않은 후보가 대부분이라 false면 키를 아래에서

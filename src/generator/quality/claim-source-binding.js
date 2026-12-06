@@ -194,7 +194,7 @@ function sourceExtractionItems(candidate = {}) {
       kind: 'source_extraction_item',
       status: 'allowed',
       section_key: 'evidence_blocks',
-      urls: [block.url, candidate.url, candidate.article_url, candidate.articleUrl, ...linkedUrls].map(text).filter(Boolean),
+      urls: (block.role ? [block.url] : [block.url, candidate.url, candidate.article_url, candidate.articleUrl, ...linkedUrls]).map(text).filter(Boolean),
       texts: [itemText, block.heading].map(text).filter(Boolean),
       fragment_specific: hasUrlFragment(block.url || candidate.url) && hasConcreteFactualText(itemText)
     });

@@ -8,6 +8,14 @@ const suites = [
   ['vts', 'hardware/interfaces', 'camera/provider/aidl/vts/Android.bp', 'VtsAidlHalCameraProvider_TargetTest']
 ];
 
+function suiteTargets(version) {
+  return suites.map(([suite, repo, file, moduleName]) => {
+    const tag = 'android-' + suite + '-' + version;
+    const url = 'https://android.googlesource.com/platform/' + repo + '/+/refs/tags/' + tag;
+    return { suite, tag, url, moduleUrl: url + '/' + file, moduleName };
+  });
+}
+
 function annotatedTag(html, tag) {
   const body = cardText(html);
   if (!body.includes('refs/tags/' + tag + ' - ')) return null;
@@ -34,14 +42,11 @@ async function compatibilityReleases({ text, source, fetchClient, now = new Date
     return '';
   };
   for (const version of versions) {
-    for (const [suite, repo, file, moduleName] of suites) {
-      const tag = 'android-' + suite + '-' + version;
-      const url = 'https://android.googlesource.com/platform/' + repo + '/+/refs/tags/' + tag;
+    for (const { suite, tag, url, moduleUrl, moduleName } of suiteTargets(version)) {
       const info = annotatedTag(await read(url), tag);
       if (!info) continue;
       const age = now.getTime() - Date.parse(info.tagged_at);
       if (age < 0 || age > lookbackDays * 86400000) continue;
-      const moduleUrl = url + '/' + file;
       if (!cardText(await read(moduleUrl)).includes('"' + moduleName + '"')) continue;
       const summary = 'The ' + tag + ' source tag includes the camera test module ' + moduleName +
         '. Compare the test inventory before running compatibility tests. The tag alone does not establish changed pass criteria.';
@@ -65,4 +70,4 @@ async function compatibilityReleases({ text, source, fetchClient, now = new Date
   return items;
 }
 
-module.exports = { annotatedTag, compatibilityReleases };
+module.exports = { annotatedTag, compatibilityReleases, suiteTargets };
