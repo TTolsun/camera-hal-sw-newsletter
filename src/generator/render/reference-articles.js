@@ -15,6 +15,7 @@ const { excludeParentRoundupContainers } = require('../../shared/common/article-
 const { isCoverageWeekWindow } = require('../../shared/common/coverage-week');
 const { displayDate } = require('../../shared/common/date-signals');
 const { normalizeUrl } = require('../../shared/common/selection-normalizers');
+const { isEvidenceUnchecked } = require('../select/selection-candidate-fields');
 const { ensureArray } = require('../../shared/common/value-coercion');
 
 // generic_tech_watchlist를 뺀 모든 도메인 버킷이 참고 섹션 적격이다.
@@ -216,7 +217,8 @@ function buildReferenceArticlesForIssue(shortlistReport = {}, options = {}) {
           (candidate.hasDatedEvidence ?? candidate.has_dated_evidence) !== true ||
           candidate.sourceGapRisk === true || candidate.finalSelectionEligibility === 'exclude' ||
           candidate.final_selection_eligibility === 'exclude' || candidate.freshness_window === 'not_yet_eligible' ||
-          candidate.article_source_reading?.status === 'unavailable' ||
+          isEvidenceUnchecked(candidate) || candidate.evidence_validation_status === 'blocked' ||
+          (candidate.article_source_reading != null && candidate.article_source_reading.status !== 'read') ||
           !buildReferenceArticles([candidate]).length) return false;
       seen.add(identity);
       return true;
