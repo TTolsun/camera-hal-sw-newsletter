@@ -138,6 +138,50 @@ test('mixed optional prose is schema-required and only source-absent nulls can b
   assert.throws(() => translationChecks(target.issue, { ...normalized, sections: normalized.sections.slice(0, 1) }, target.sourceText), /Missing translation/);
 });
 
+test('title IDs are scoped to each article and resolve only to its original URLs', async t => {
+  const { target, overlay } = sample(t);
+  const url = 'https://example.com/cts/downloads';
+  target.issue.sections.push({ ...target.issue.sections[0], id: 'cts', sources: [
+    { url, title: 'CTS 다운로드' }, { url: url + '/host', title: '호스트 요건' }
+  ] });
+  target.sourceText = JSON.stringify(target.issue);
+  overlay.source_hash = translationSourceHash(target.sourceText);
+  overlay.sections.push({ ...overlay.sections[0], id: 'cts', source_titles: {
+    [url]: 'CTS downloads', [url + '/host']: 'Host requirements'
+  } });
+  let calls = 0;
+  const result = await translateIssue(target, { call: async (_, system, prompt, schema) => {
+    const { display_text: input, previous_check_error: error } = JSON.parse(prompt);
+    const field = schema.properties.sections.items.properties.source_titles;
+    assert.equal(field.type, 'ARRAY');
+    assert.deepEqual(field.items.required, ['id', 'title']);
+    assert.equal(JSON.stringify(field).includes(url), false);
+    const response = structuredClone(overlay);
+    for (const [i, section] of response.sections.entries()) {
+      const titles = Object.values(section.source_titles);
+      section.source_titles = input.sections[i].source_titles.map(({ id }, j) => ({ id, title: titles[j] }));
+    }
+    const [first, second] = response.sections;
+    if (++calls === 1) {
+      first.source_titles[0] = second.source_titles[0];
+    } else {
+      assert.match(error, /Invalid source_titles/);
+      for (const invalid of [[], [second.source_titles[0], second.source_titles[0]], [...second.source_titles].reverse(),
+        [{ ...second.source_titles[0], url }, second.source_titles[1]]]) {
+        const bad = structuredClone(response);
+        bad.sections[1].source_titles = invalid;
+        assert.throws(() => normalizeTranslationResponse(bad, translationInput(target.issue, target.sourceText)), /Invalid source_titles/);
+      }
+    }
+    return response;
+  } });
+  assert.equal(calls, 2);
+  assert.deepEqual(result.overlay, overlay);
+  const leaked = structuredClone(overlay);
+  leaked.sections[0].source_titles[url] = 'CTS downloads';
+  assert.throws(() => translationChecks(target.issue, leaked, target.sourceText), /cannot override section.source_titles/);
+});
+
 test('one failed response is retried once with check feedback and stage telemetry identity', async t => {
   const { target, overlay } = sample(t);
   let calls = 0;
