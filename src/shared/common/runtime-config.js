@@ -271,6 +271,7 @@ function readRuntimeConfig(env = process.env, options = {}) {
 
   const config = {
     newsletterDate,
+    issuePlanning: env.NEWSROOM_ISSUE_PLANNING === 'true',
     lookbackDays: parseInteger(envValue(env, 'LOOKBACK_DAYS', DEFAULT_RUNTIME_CONFIG.lookbackDays), 'LOOKBACK_DAYS', { min: 1 }),
     selectionWindowPolicy: {
       primarySelectionDays: parseInteger(

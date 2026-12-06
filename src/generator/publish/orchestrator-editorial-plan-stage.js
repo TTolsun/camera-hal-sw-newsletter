@@ -87,7 +87,12 @@ function normalizeEditorialPlanReport(value, date, capsules = []) {
 
 // #724: coverage 권한은 항상 켜져 있으므로 editorial-plan은 언제나 reserve 포함 shortlisted
 // view를 받아 승급 후보까지 등급을 매긴다.
-async function buildEditorialPlanReport({ date, articleCapsuleReport, commonContext, stage }) {
+async function buildEditorialPlanReport({ date, articleCapsuleReport, commonContext, stage, issuePlanning = false }) {
+  if (issuePlanning) {
+    const { eventBrief } = require('../select/issue-events');
+    commonContext += '\n호 전체를 먼저 비교하세요. 이번 주 바뀐 사실, 적용 범위, 독자가 내려야 할 결정, 재현 가능성, 이전 보도와의 차이를 검토하세요. 같은 사건은 대표 기사에 통합하고 다른 결함은 독립적으로 판단하세요. 모든 후보에 결정과 근거를 남기고 reader_takeaway와 source_limitations에 다음 행동과 미확인 사항을 쓰세요.\n' +
+      JSON.stringify(eventBrief(articleCapsuleReport.shortlisted_capsules || []));
+  }
   const result = await callLlmJson(
     stage,
     editorialPlanSystemPrompt(),
