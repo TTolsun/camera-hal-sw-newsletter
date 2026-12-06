@@ -7,6 +7,101 @@
   },
   "articles": [
     {
+      "article_identity_key": "url:https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
+      "title": "Android 17 QPR2 display jank for camera viewfinders",
+      "source_url": "https://developer.android.com/sdk/api_diff/37.2/changes/android.view.SurfaceView",
+      "newsletter_date": "2026-12-07",
+      "newsletter_url": "newsletters/2026-W50/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-07",
+      "newsletter_article_date": "2026-12-07",
+      "cooldown_until": "2026-12-28",
+      "first_exposed_at": "2026-12-07",
+      "last_exposed_at": "2026-12-07",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
+      "title": "Support Extensions CameraConfig in simulation",
+      "source_url": "https://android.googlesource.com/superprojects/androidx/+/f7e0c5a3e0b78f9e6a9c3789b77fe716b25c9af4",
+      "newsletter_date": "2026-12-07",
+      "newsletter_url": "newsletters/2026-W50/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-07",
+      "newsletter_article_date": "2026-12-07",
+      "cooldown_until": "2026-12-28",
+      "first_exposed_at": "2026-12-07",
+      "last_exposed_at": "2026-12-07",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456",
+      "title": "Fix ImageCapture using outdated flash settings",
+      "source_url": "https://android.googlesource.com/superprojects/androidx/+/f7e7a7d06e36cdfb91cde8b54d66e9423884a456",
+      "newsletter_date": "2026-12-07",
+      "newsletter_url": "newsletters/2026-W50/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-07",
+      "newsletter_article_date": "2026-12-07",
+      "cooldown_until": "2026-12-28",
+      "first_exposed_at": "2026-12-07",
+      "last_exposed_at": "2026-12-07",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
+      "title": "Android 17 QPR2 CTS and VTS 17.2 R1",
+      "source_url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
+      "newsletter_date": "2026-12-07",
+      "newsletter_url": "newsletters/2026-W50/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-07",
+      "newsletter_article_date": "2026-12-07",
+      "cooldown_until": "2026-12-28",
+      "first_exposed_at": "2026-12-07",
+      "last_exposed_at": "2026-12-07",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
+      "title": "Android 17 QPR2 is live in AOSP — Camera2 OutputConfiguration",
+      "source_url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
+      "newsletter_date": "2026-12-07",
+      "newsletter_url": "newsletters/2026-W50/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-07",
+      "newsletter_article_date": "2026-12-07",
+      "cooldown_until": "2026-12-28",
+      "first_exposed_at": "2026-12-07",
+      "last_exposed_at": "2026-12-07",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
       "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
       "title": "CameraPipe가 HAL 파이프라인 깊이를 메모리 예산에 반영하는 조건",
       "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4464068",
