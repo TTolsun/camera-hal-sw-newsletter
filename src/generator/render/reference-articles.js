@@ -15,6 +15,7 @@ const { excludeParentRoundupContainers } = require('../../shared/common/article-
 const { isCoverageWeekWindow } = require('../../shared/common/coverage-week');
 const { displayDate } = require('../../shared/common/date-signals');
 const { normalizeUrl } = require('../../shared/common/selection-normalizers');
+const { isEvidenceUnchecked } = require('../select/selection-candidate-fields');
 const { ensureArray } = require('../../shared/common/value-coercion');
 
 // generic_tech_watchlist를 뺀 모든 도메인 버킷이 참고 섹션 적격이다.
@@ -204,7 +205,26 @@ function buildReferenceArticles(candidates = [], options = {}) {
  * 배선을 되돌려도 단위 테스트가 전부 통과하는 상태가 된다(2026-08-11 리뷰 지적).
  */
 function buildReferenceArticlesForIssue(shortlistReport = {}, options = {}) {
-  return buildReferenceArticles(referenceArticleCandidatePool(shortlistReport), {
+  let pool = referenceArticleCandidatePool(shortlistReport);
+  if (shortlistReport.issue_planning) {
+    const { eventKey } = require('../select/issue-events');
+    const covered = new Set([...ensureArray(shortlistReport.selected_articles),
+      ...ensureArray(shortlistReport.demoted_candidates)].map(eventKey));
+    const seen = new Set();
+    pool = byCoverageWeekThenBucketPriority(pool).filter(candidate => {
+      const identity = eventKey(candidate);
+      if (!identity || covered.has(identity) || seen.has(identity) ||
+          (candidate.hasDatedEvidence ?? candidate.has_dated_evidence) !== true ||
+          candidate.sourceGapRisk === true || candidate.finalSelectionEligibility === 'exclude' ||
+          candidate.final_selection_eligibility === 'exclude' || candidate.freshness_window === 'not_yet_eligible' ||
+          isEvidenceUnchecked(candidate) || candidate.evidence_validation_status === 'blocked' ||
+          (candidate.article_source_reading != null && candidate.article_source_reading.status !== 'read') ||
+          !buildReferenceArticles([candidate]).length) return false;
+      seen.add(identity);
+      return true;
+    });
+  }
+  return buildReferenceArticles(pool, {
     ...options,
     excludeUrls: referenceArticleExcludeUrls(shortlistReport)
   });
