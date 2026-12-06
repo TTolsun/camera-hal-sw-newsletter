@@ -35,6 +35,7 @@ test('registers exactly the known followed-source resolver ids', () => {
       'androidx-gerrit-camera-changes',
       'androidx-gerrit-heifwriter-changes',
       'anthropic-news',
+      'aosp-camera-compatibility',
       'aosp-gerrit-camera-changes',
       'aosp-release-camera-changes',
       'aosp-site-updates',
@@ -49,7 +50,7 @@ test('registers exactly the known followed-source resolver ids', () => {
       'raspberrypi-libcamera-releases'
     ]
   );
-  assert.equal(FOLLOWED_SOURCE_RESOLVERS.length, 18);
+  assert.equal(FOLLOWED_SOURCE_RESOLVERS.length, 19);
 });
 
 test('routes raspberrypi-libcamera-releases to the release resolver with text (atom) as the first arg', async () => {

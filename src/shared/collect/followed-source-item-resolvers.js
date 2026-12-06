@@ -20,6 +20,11 @@ const { resolveAndroidDeveloperArticles } = require('./android-developer-article
 // ({ indexItems, text, source, fetchTextImpl })를 받아 각자에게 맞는 위치 인자로 풀어 넘긴다.
 const FOLLOWED_SOURCE_RESOLVERS = [
   {
+    id: 'aosp-camera-compatibility',
+    requiresFetchClient: true,
+    resolve: require('./compatibility-releases').compatibilityReleases
+  },
+  {
     id: 'android-developers-blog',
     requiresFetchClient: true,
     resolve: ({ indexItems, fetchClient, now, lookbackDays, onDiagnostic }) =>
