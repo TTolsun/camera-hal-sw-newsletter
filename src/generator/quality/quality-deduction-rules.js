@@ -299,7 +299,7 @@ const GERRIT_STATE_SPAN_LIMIT = 120;
 // 낱말 검사를 비켜 가므로 이 목록 밖의 문자가 하나라도 있으면 치환하지 않는다(fail-closed).
 const GERRIT_STATE_SPAN_CHARS = /^[A-Za-z0-9/._=:\s가-힣(),-]+$/;
 // 구간 안의 한국어도 제한한다. 확정 주장 정규식은 영어만 보므로 '해결하고' 같은 한국어 낱말이 끼면 막을 수 없다.
-const GERRIT_STATE_KOREAN_WORD = /^(?:(?:브랜치|병합|상태|변경|커밋)(?:은|는|이|가|에|의|로|으로)?|은|는|이|가|에|의|로|으로)$/;
+const GERRIT_STATE_KOREAN_WORD = /^(?:(?:브랜치|병합|상태|변경|커밋)(?:은|는|이|가|에|의|로|으로)?|최종|은|는|이|가|에|의|로|으로)$/;
 
 // submitted는 'YYYY-MM-DD HH:MM:SS[.fff]' 문자열이어야 한다. 아니면 null(치환하지 않음 = 차단 유지).
 function gerritSubmittedParts(metadata) {

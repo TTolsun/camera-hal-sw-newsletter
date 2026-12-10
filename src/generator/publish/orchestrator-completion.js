@@ -9,6 +9,8 @@
 // (gemini-newsroom-newsletter.js).
 
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { candidateGroupKey } = require('../../shared/common/article-groups');
+const { selectedGroupCoverage, EditorSemanticValidationError } = require('../editor/editor-output-contract');
 const { sectionSummary } = require('../../shared/common/section-identity');
 const { isFinalSelected } = require('../select/selection-diagnostics');
 const {
@@ -70,7 +72,31 @@ function buildCompletionExclusionContext(lockedSections, duplicateSections, sour
   return JSON.stringify(context, null, 2);
 }
 
+// Only fill silently missing selections. The normal editor validator owns all
+// other errors and still validates the entire combined draft, including claims.
+async function completeMissingSelectedGroups(draft, reporter, publishMode, candidates, requestSections) {
+  if (!Array.isArray(draft?.sections) || !candidates.length) return draft;
+  let coverage;
+  try {
+    coverage = selectedGroupCoverage(draft, reporter, publishMode);
+  } catch (error) {
+    if (error instanceof EditorSemanticValidationError) return draft;
+    throw error;
+  }
+  const missing = new Set(coverage?.missing_group_keys);
+  if (!missing.size) return draft;
+  const targets = candidates.filter(candidate => missing.has(candidateGroupKey(candidate)));
+  if (targets.length !== missing.size || new Set(targets.map(candidateGroupKey)).size !== missing.size) return draft;
+  const additions = ensureArray((await requestSections(targets))?.sections);
+  const expectedUrls = new Set(targets.map(candidate => candidate.url).filter(Boolean));
+  if (additions.length !== targets.length || !additions.every(section =>
+    expectedUrls.delete(section?.sources?.[0]?.url)
+  )) return draft;
+  return { ...draft, sections: [...draft.sections, ...additions] };
+}
+
 module.exports = {
   availableCompletionCandidates,
-  buildCompletionExclusionContext
+  buildCompletionExclusionContext,
+  completeMissingSelectedGroups
 };

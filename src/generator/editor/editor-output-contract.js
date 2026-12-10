@@ -398,9 +398,26 @@ function hasBlockingClaimIssues(result) {
   ].some(item => item.blocking !== false);
 }
 
+// 같은 릴리스 URL에서도 기능별 발췌는 서로 다른 근거다. API 식별자를 실제로
+// 포함하는 행이 있으면 그 식별자가 없는 다른 행을 자동 연결하지 않는다.
+function evidenceForFactText(allowedEvidence, factText) {
+  const rows = allowedEvidence.filter(item => item.kind === 'source_extraction_item');
+  if (rows.length < 2) return allowedEvidence;
+  const identifiers = (factText.match(/[A-Za-z][A-Za-z0-9_]*/g) || [])
+    .filter(word => word.length > 1 && /[A-Z_]/.test(word.slice(1)));
+  if (!identifiers.length) return allowedEvidence;
+  const terms = new Map(rows.map(row => [row, new Set(row.text.match(/[A-Za-z][A-Za-z0-9_]*/g) || [])]));
+  const distinct = identifiers.filter(word => rows.some(row => terms.get(row).has(word)) &&
+    rows.some(row => !terms.get(row).has(word)));
+  if (!distinct.length) return allowedEvidence;
+  return [...rows.filter(row => distinct.every(word => terms.get(row).has(word))),
+    ...allowedEvidence.filter(item => item.kind !== 'source_extraction_item')];
+}
+
 function backfillFactClaim({ section, candidate, articleIndex, seedEvidencePack, factText, allowedEvidence, claimId }) {
+  const candidates = evidenceForFactText(allowedEvidence, factText);
   for (const impactLevel of BACKFILL_FACT_CLAIM_IMPACT_LEVELS) {
-    for (const evidence of allowedEvidence) {
+    for (const evidence of candidates) {
       const evidenceId = text(evidence.evidence_id);
       const sourceUrls = ensureArray(evidence.source_urls).map(text).filter(Boolean);
       if (!evidenceId || sourceUrls.length === 0) continue;
@@ -550,7 +567,7 @@ function deterministicallyBackfillFactClaims(value, options = {}) {
 function bindEvidenceForExistingFactClaim({ section, candidate, articleIndex, seedEvidencePack, claim, allowedEvidence }) {
   const factText = text(claim.text || claim.claim);
   if (!factText) return null;
-  for (const evidence of allowedEvidence) {
+  for (const evidence of evidenceForFactText(allowedEvidence, factText)) {
     const evidenceId = text(evidence.evidence_id);
     const sourceUrls = ensureArray(evidence.source_urls).map(text).filter(Boolean);
     if (!evidenceId || sourceUrls.length === 0) continue;
@@ -1103,7 +1120,7 @@ function pruneGroupDeclarationsOutsideSelection(value, reporter = {}) {
   value.dropped_outside_selection_group_declaration_count = declarations.length;
 }
 
-function validateSelectedGroupCoverage(value, reporter = {}, publishMode = 'DEEP') {
+function selectedGroupCoverage(value, reporter = {}, publishMode = 'DEEP') {
   const selectedGroupKeys = [...new Set(selectedReporterCandidates(reporter).map(candidateGroupKey).filter(Boolean))];
   if (selectedGroupKeys.length === 0) return null;
   // CONTEXT/QUIET 모드는 "선택된 모든 그룹이 메인 섹션으로 렌더링되어야 한다"를 요구하지 않는다.
@@ -1125,12 +1142,17 @@ function validateSelectedGroupCoverage(value, reporter = {}, publishMode = 'DEEP
   const effectiveDemotedGroups = demotedGroups.filter(item => !hardBlockedKeys.has(text(item.article_group_key)));
   validateGroupStateReasonCodes(effectiveDemotedGroups, hardBlockedGroups);
   validateNativeToolingDemotions(selectedCandidates, effectiveDemotedGroups);
-  const coverage = groupCoverageSummary({
+  return groupCoverageSummary({
     selectedGroupKeys,
     renderedGroupKeys,
     demotedGroups: effectiveDemotedGroups,
     hardBlockedGroups
   });
+}
+
+function validateSelectedGroupCoverage(value, reporter, publishMode) {
+  const coverage = selectedGroupCoverage(value, reporter, publishMode);
+  if (!coverage) return null;
   value.selected_group_count = coverage.selected_group_count;
   value.rendered_group_count = coverage.rendered_group_count;
   value.explicitly_demoted_group_count = coverage.explicitly_demoted_group_count;
@@ -1569,6 +1591,12 @@ async function repairEditorOutputContract({
 
     if (deterministicRepair?.editor) {
       try {
+        // 필수 기사 필드와 사실의 근거 연결이 함께 빠진 경우 두 수리를 같은 초안에 적용한다.
+        // 확인할 수 없는 근거는 backfill이 거부하며 아래에서 전체 초안을 다시 검증한다.
+        if (strictClaims && repairField === 'sections.article_sections') {
+          const bound = deterministicallyBackfillFactClaims(deterministicRepair.editor, { reporter, seedEvidencePack });
+          if (bound.editor) deterministicRepair.editor = bound.editor;
+        }
         const deterministicEditor = validate(cloneJson(deterministicRepair.editor));
         // v2 per-article demote(#850)는 결손 섹션을 정당하게 제거한다. 보존 단언은
         // demote된 섹션을 뺀 나머지가 무변인지 본다 — demote 외의 어떤 섹션도
@@ -1736,6 +1764,7 @@ module.exports = {
   revertUncoveredPatchedVerifiedFacts,
   repairEditorOutputContract,
   serializeEditorValidationError,
+  selectedGroupCoverage,
   validateEditorArticlePolicy,
   validateEditorOutputContract,
   validatePublicArticleContract,

@@ -34,6 +34,33 @@ const {
 
 const DATE = '2026-05-08';
 
+test('a partial draft requests only missing selected sources and preserves holds, blocks and existing prose', async () => {
+  const { completeMissingSelectedGroups } = require('../../publish/orchestrator-completion');
+  const candidates = ['written', 'omitted', 'held', 'blocked'].map(name => ({
+    url: `https://example.com/${name}`, article_group_key: name,
+    final_selected: true, hasDatedEvidence: true, source_gap_risk: name === 'blocked'
+  }));
+  const existing = section('Existing', candidates[0].url);
+  const draft = { sections: [existing], explicitly_demoted_groups: [
+    { article_group_key: 'held', reason_code: 'explicit_editor_hold', demotion_reason: 'Awaiting verification' }
+  ] };
+  const reporter = { candidates };
+  const omitted = section('Omitted', candidates[1].url);
+  const complete = await completeMissingSelectedGroups(draft, reporter, 'DEEP', candidates, async targets => {
+    assert.deepEqual(targets, [candidates[1]]);
+    return { sections: [omitted] };
+  });
+  assert.deepEqual(complete.sections, [existing, omitted]);
+  assert.deepEqual(draft.sections, [existing]);
+  assert.equal(complete.explicitly_demoted_groups, draft.explicitly_demoted_groups);
+  assert.equal(await completeMissingSelectedGroups(draft, reporter, 'DEEP', candidates,
+    async () => ({ sections: [existing] })), draft);
+  for (const mode of ['QUIET', 'CONTEXT']) {
+    assert.equal(await completeMissingSelectedGroups(draft, reporter, mode, candidates,
+      () => assert.fail('unexpected completion')), draft);
+  }
+});
+
 test('prose-only repair preserves explicit group declarations for the unchanged coverage gate', () => {
   const { validateTargetedRepairResult: validate } = require('../../publish/orchestrator-targeted-repair');
   const baseIssue = { explicitly_demoted_groups: [{ article_group_key: 'article:held', reason_code: 'explicit_editor_hold', demotion_reason: 'Held for review' }],
@@ -889,6 +916,32 @@ test('editor retry contract uses previous valid draft as the target section coun
   assert.equal(contract.target_section_count, 3);
   assert.equal(contract.locked_section_count, 2);
   assert.equal(contract.replacement_required_count, 1);
+});
+
+test('retry includes four writable groups even when the previous draft contained only two sections', () => {
+  const locked = policySection('Locked release', 'https://example.com/release');
+  const previous = policySection('Previous draft', 'https://example.com/other');
+  const contract = buildEditorRetryContract({
+    lastKnownValidEditor: editorWithSections([locked, previous]),
+    lockedSections: [locked],
+    selectedGroupCount: 4
+  });
+  assert.equal(contract.target_section_count, 5);
+  assert.equal(contract.replacement_required_count, 4);
+  assert.throws(() => assertEditorRetryOutputContract(editorWithSections([locked, previous]), contract),
+    error => error.details.reason === 'editor_retry_section_count_drift');
+
+  const reporter = { candidates: [locked, previous, ...['held', 'blocked', 'duplicate'].map(name =>
+    policySection(name, `https://example.com/${name}`))].map(item => ({
+    title: item.headline, url: item.sources[0].url, final_selected: true, hasDatedEvidence: true,
+    article_group_key: item.sources[0].url, url_hash: item.source_candidate_hash
+  })) };
+  const accounted = editorWithSections([locked, previous]);
+  accounted.explicitly_demoted_groups = reporter.candidates.slice(2).map(candidate => ({
+    article_group_key: candidate.article_group_key, demotion_reason: 'Awaiting editorial verification',
+    reason_code: 'explicit_editor_hold'
+  }));
+  assert.equal(assertEditorRetryOutputContract(accounted, contract, reporter), true);
 });
 
 test('editor retry contract rejects locked-only output and section count drift', () => {

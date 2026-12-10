@@ -12,6 +12,7 @@ const { sourceCameraLayers } = require('../../shared/domain/camera-change-layer'
 
 const { ensureArray } = require('../../shared/common/value-coercion');
 const { bindPrimaryReadingNotes } = require('../reporter/primary-reading-provenance');
+const { bindReleaseExcerptNotes } = require('../quality/claim-source-binding');
 const { isSafeExternalImageUrl } = require('../../shared/render/image-candidates');
 const { numberOrDefault, stringOrEmpty } = require('./orchestrator-shared-helpers');
 const {
@@ -519,6 +520,7 @@ function normalizeEditorSection(section, index, reporter) {
   const candidate = ensureArray(reporter?.candidates).find(item => item.url === merged.source_candidate_url);
   if (candidate) {
     merged.source_verification_notes = bindPrimaryReadingNotes(merged, candidate);
+    merged.source_verification_notes = bindReleaseExcerptNotes(merged, candidate);
   }
   // LLM 이 임의로 채운 decision/evidenceLevel/selection 은 deterministic 코드가 결정해야 하므로 제거.
   delete merged.decision;

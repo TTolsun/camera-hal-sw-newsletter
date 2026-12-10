@@ -1,6 +1,19 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sourceReviewInput, reviewArticleSources, BRIEFING_CHECKS } = require('../../../quality/article-source-review');
+const { sourceReviewInput, reviewArticleSources, reuseIdenticalSourceReview, BRIEFING_CHECKS } = require('../../../quality/article-source-review');
+
+test('a repair reuses identical source reviews and isolates their verdict objects', async () => {
+  let calls = 0;
+  const request = reuseIdenticalSourceReview(async () => ({ call: ++calls, publishable: false }));
+  const args = ['system', { source: 'revision A', passage: 'public A' }, { type: 'OBJECT' }];
+  const first = await request(...args);
+  first.publishable = true;
+  assert.deepEqual(await request(...args), { call: 1, publishable: false });
+  for (const change of [{ source: 'revision B' }, { passage: 'public B' }]) {
+    await request(args[0], { ...args[1], ...change }, args[2]);
+  }
+  assert.equal(calls, 3);
+});
 
 const { buildArticleCapsule } = require('../../../select/article-capsules');
 

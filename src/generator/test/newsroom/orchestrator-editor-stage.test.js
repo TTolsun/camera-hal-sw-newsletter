@@ -7,6 +7,40 @@ const path = require('node:path');
 
 const { tempRoot } = require('../../../shared/test/helpers/fs');
 
+test('a reviewed retry edits each selected source in its original slot and preserves locks', async () => {
+  const { reviseReviewedSections } = require('../../publish/orchestrator-editor-stage');
+  const urls = ['https://example.org/a', 'https://example.org/b', 'https://example.org/c'];
+  const sections = urls.map(url => ({ sources: [{ url }], headline: url }));
+  const [a, , c] = urls.map(url => ({ url }));
+  const options = {
+    editor: { sections, title: 'issue' }, capsules: [c, a], lockedSections: [sections[1]],
+    factCheck: {
+      article_quality: [0, 2].map(section_index => ({ section_index,
+        source_review: { reviewed_evidence_ids: ['source-body:' + section_index],
+          briefing_checks: { public_verification: { applicable: true, satisfied: section_index === 0 } } } })),
+      must_fix: [{ location: 'sections[2].claims[0]' }]
+    }
+  };
+  const calls = [];
+  const requestSection = async ({ capsule, section, fixes }) => {
+    calls.push([capsule.url, fixes.length]);
+    return { sections: [{ ...section, headline: 'fixed', public_article: { body_markdown: '원문 설명.' } }],
+      verification_paragraph: '입력을 고정한 뒤 반환값을 비교한다.' };
+  };
+  const result = await reviseReviewedSections({ ...options, requestSection });
+  assert.deepEqual(calls, [[a.url, 0], [c.url, 1]]);
+  assert.deepEqual(result.sections.map(s => s.sources[0].url), urls);
+  assert.equal(result.sections[1], sections[1]);
+  assert.equal(result.title, 'issue');
+  assert.equal(result.sections[0].public_article.body_markdown, '원문 설명.');
+  assert.equal(result.sections[2].public_article.body_markdown, '원문 설명.\n\n입력을 고정한 뒤 반환값을 비교한다.');
+  assert.equal(await reviseReviewedSections({ ...options, capsules: [a], requestSection }), null);
+  assert.equal(await reviseReviewedSections({ ...options, factCheck: { ...options.factCheck,
+    must_fix: [{ location: 'briefing' }] }, requestSection }), null);
+  await assert.rejects(reviseReviewedSections({ ...options,
+    requestSection: async () => ({ sections: [sections[1]] }) }), /selected source/);
+});
+
 // 추출 전 main()의 attempt-loop 안 editor 단계 블록(생성→검증/repair→결정론적 후처리)을
 // 입력→동작으로 고정한다. 이 모듈의 책임은 orchestration(editor draft를 만들고 검증/repair한 뒤
 // locked section 병합·이미지 해소·evidence 재바인딩·last-known-valid 기록·editor-draft 산출물

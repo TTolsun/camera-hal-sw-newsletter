@@ -9,6 +9,7 @@ const {
 const {
   normalizeArticleSections
 } = require('../reporter/article-section-contract');
+const { isBoundCameraXQuirkPatch } = require('../reporter/primary-reading-provenance');
 const {
   CLAIM_TYPES,
   CLAIM_TYPE_VALUES,
@@ -766,7 +767,8 @@ function buildEvidenceIndex(candidate = {}, section = {}, options = {}) {
     anchorSpecificSourceKeys: new Set(),
     seedPackDiagnostics: [],
     seedPackDoNotClaim: [],
-    matchedSeedPack: null
+    matchedSeedPack: null,
+    cameraXQuirkSourceUrl: isBoundCameraXQuirkPatch(candidate) ? normalizeUrl(candidate.url) : ''
   };
   const compact = objectValue(candidate.compact_evidence);
   const compactUrls = ensureArray(compact.evidence_urls).map(text).filter(Boolean);
@@ -880,6 +882,27 @@ const ALLOWED_EVIDENCE_KIND_ORDER = Object.freeze({
   candidate_source_summary: 50
 });
 
+function bindReleaseExcerptNotes(section, candidate) {
+  const notes = ensureArray(section.source_verification_notes);
+  const extraction = candidate.source_extraction;
+  if (extraction?.source_type !== 'release_note' || extraction.mode !== 'versioned_release_row' ||
+      !extraction.release?.version || !extraction.release.date || extraction.source?.url !== candidate.url ||
+      section.sources?.[0]?.url !== candidate.url || !candidate.url.includes('#') ||
+      extraction.extraction_quality?.used_versioned_release_row_extractor !== true ||
+      extraction.extraction_quality.used_fallback !== false) return notes;
+  const excerpts = new Set(ensureArray(extraction.release.sections).flatMap(row =>
+    ensureArray(row.items).map(item => item.source_text).filter(Boolean)));
+  const claimed = new Set(ensureArray(section.claims).filter(claim => claim.claim_type === 'fact' &&
+    ensureArray(claim.source_urls).includes(candidate.url)).flatMap(claim => ensureArray(claim.evidence_ids)));
+  const bound = sourceExtractionItems(candidate).filter(item => claimed.has(item.id) &&
+    item.urls.includes(candidate.url) && item.texts.some(value => excerpts.has(value)));
+  if (!bound.length) return notes;
+  const urlLabel = 'Source URL: ' + candidate.url;
+  if (notes.some(note => /^Source URL:/i.test(note) && note !== urlLabel)) return notes;
+  return [...new Set([...notes, urlLabel, ...bound.map(item => 'Evidence ID: ' + item.id),
+    `Primary source: ${extraction.release.version}의 날짜가 명시된 릴리스 항목에서 인용한 발췌를 확인함.`])];
+}
+
 function buildAllowedClaimEvidence(candidate = {}, section = {}, options = {}) {
   const evidenceIndex = buildEvidenceIndex(candidate, section, {
     seedEvidencePack: options.seedEvidencePack || null
@@ -897,7 +920,7 @@ function buildAllowedClaimEvidence(candidate = {}, section = {}, options = {}) {
       text: evidencePromptText(item.texts),
       // Expose the existing validator boundary to authors; true is not proof of
       // any specific claim. The claim validator still checks the actual evidence.
-      supports_direct_hal_contract: DIRECT_HAL_WORDING.test(item.texts.join(' ')),
+      supports_direct_hal_contract: itemSupportsDirectHalContract(item, evidenceIndex),
       ...(cutSummary && item.texts.includes(cutSummary) ? { summary_truncated: true } : {})
     }))
     .sort((left, right) => {
@@ -1132,9 +1155,22 @@ function hasPositiveSupportWording(value) {
     !/\b(?:not\s+confirmed|not\s+resolved|cannot\s+confirm|no\s+direct\s+HAL\s+impact\s+is\s+confirmed)\b/i.test(value);
 }
 
-function evidenceHasDirectHalSupport(claim, evidenceIndex, candidate = {}) {
-  const evidenceText = evidenceTextForClaim(claim, evidenceIndex);
-  return DIRECT_HAL_WORDING.test(evidenceText);
+const NORMATIVE_HAL_EVIDENCE = /\b(?:I(?:CameraProvider|CameraDeviceSession|CameraDevice)\.aidl|HAL\s+(?:API|contract|interface)|camera\s+provider\s+(?:contract|interface))[^.\n]{0,120}\b(?:must|shall|required|requires?|defines?|adds?|changes?|extends?|specifies)\b/i;
+
+function itemSupportsDirectHalContract(item, evidenceIndex) {
+  const evidenceText = item.texts.join(' ');
+  if (!evidenceIndex.cameraXQuirkSourceUrl) return DIRECT_HAL_WORDING.test(evidenceText);
+  // A framework quirk can document vendor symptoms, never the normative HAL change by itself.
+  // Inspect each separately bound item; words from different sources cannot combine to confer support.
+  return item.status === 'allowed' && !item.provenance_only && item.urls.length > 0 &&
+    item.urls.every(url => normalizeUrl(url) !== evidenceIndex.cameraXQuirkSourceUrl) &&
+    NORMATIVE_HAL_EVIDENCE.test(evidenceText);
+}
+
+function evidenceHasDirectHalSupport(claim, evidenceIndex, resolvedEvidenceItems) {
+  if (!evidenceIndex.cameraXQuirkSourceUrl) return DIRECT_HAL_WORDING.test(evidenceTextForClaim(claim, evidenceIndex));
+  return resolvedEvidenceItems.some(item => claimSourceMatchesEvidenceItem(claim, item) &&
+    itemSupportsDirectHalContract(item, evidenceIndex) && !factSupportIssues(claim, [item]).some(issue => issue.blocking));
 }
 
 function claimSourceMatchesEvidenceItem(claim, item) {
@@ -1308,10 +1344,14 @@ function validateClaimEvidence(claim, evidenceIndex, candidate, strict) {
       }
     ));
   }
-  if (claim.impact_level === 'direct_hal_contract' && !evidenceHasDirectHalSupport(claim, evidenceIndex, candidate)) {
+  if (claim.impact_level === 'direct_hal_contract' && !evidenceHasDirectHalSupport(claim, evidenceIndex, resolvedEvidenceItems)) {
+    const scopedQuirk = Boolean(evidenceIndex.cameraXQuirkSourceUrl);
     issues.push(issue(
       'direct_hal_claim_without_direct_evidence',
-      'direct_hal_contract claim lacks direct HAL source evidence.'
+      scopedQuirk
+        ? 'CameraX quirk evidence supports the framework behavior or reported symptom, but does not establish a normative HAL contract change. Repair the impact_level of the identified claim if the factual text is supported.'
+        : 'direct_hal_contract claim lacks direct HAL source evidence.',
+      scopedQuirk ? { claim_id: claim.claim_id, field: 'impact_level' } : {}
     ));
   }
   // #651 claim-level salvage: a single unresolved evidence_id must not drop an otherwise
@@ -1543,6 +1583,7 @@ module.exports = {
   CLAIM_TYPES,
   OVERCLAIM_RISKS,
   buildAllowedClaimEvidence,
+  bindReleaseExcerptNotes,
   buildEvidenceIndex,
   factCoveredByClaim,
   normalizeSeedEvidencePack,

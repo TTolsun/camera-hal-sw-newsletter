@@ -18,7 +18,7 @@ const {
   isSupportedStoryContractVersion
 } = require('../../shared/common/story-contract-version');
 const { normalizeEditorSection } = require('./orchestrator-reporter-normalize');
-const { EditorSemanticValidationError } = require('../editor/editor-output-contract');
+const { EditorSemanticValidationError, selectedGroupCoverage } = require('../editor/editor-output-contract');
 
 // 묻는 것은 "이 draft가 story 계약을 요청했는가"이지 "생산자가 지금 찍는 버전인가"가
 // 아니다. 생산자 버전과 비교하면 flip 이후 v1 draft가 story 계약을 요청하지 않은 것으로
@@ -34,18 +34,23 @@ function editorRequestsStoryContract(editor = {}) {
 function buildEditorRetryContract({
   lastKnownValidEditor = null,
   currentEditor = null,
-  lockedSections = []
+  lockedSections = [],
+  selectedGroupCount
 } = {}) {
   const previousValidSections = ensureArray(lastKnownValidEditor?.sections);
   const currentSections = ensureArray(currentEditor?.sections);
   const locked = ensureArray(lockedSections);
-  const targetSectionCount = previousValidSections.length > 0
+  const previousTarget = previousValidSections.length > 0
     ? previousValidSections.length
     : currentSections.length > 0
       ? currentSections.length
       : articlePolicy.mainArticleCount.min;
+  const targetSectionCount = Number.isInteger(selectedGroupCount)
+    ? Math.max(previousTarget, locked.length + selectedGroupCount)
+    : previousTarget;
   return {
     target_section_count: targetSectionCount,
+    ...(targetSectionCount > previousTarget ? { previous_target_section_count: previousTarget } : {}),
     locked_section_count: locked.length,
     replacement_required_count: Math.max(0, targetSectionCount - locked.length),
     locked_section_signatures: locked.map(sectionRepairSignature),
@@ -56,9 +61,19 @@ function buildEditorRetryContract({
 function assertEditorRetryOutputContract(editor, contract, reporter = { candidates: [] }) {
   if (!contract) return true;
   const sections = ensureArray(editor?.sections);
-  const targetSectionCount = Number(contract.target_section_count);
+  const requestedCount = Number(contract.target_section_count);
+  // A newly requested group can still receive a validated editorial hold or hard block.
+  // Never use those dispositions to shrink the pre-existing retry contract.
+  let targetSectionCount = requestedCount;
+  if (sections.length < requestedCount && contract.previous_target_section_count !== undefined) {
+    const coverage = selectedGroupCoverage(editor, reporter);
+    if (coverage?.ok) {
+      targetSectionCount = Math.max(contract.previous_target_section_count,
+        requestedCount - coverage.explicitly_demoted_group_count - coverage.hard_blocked_group_count);
+    }
+  }
   const lockedSectionCount = Number(contract.locked_section_count);
-  const replacementRequiredCount = Number(contract.replacement_required_count);
+  const replacementRequiredCount = Math.max(0, targetSectionCount - lockedSectionCount);
   const lockedSignatureStrings = ensureArray(contract.locked_section_signatures)
     .map(signature => JSON.stringify(signature));
   const outputSignatureStrings = sections.map(section =>

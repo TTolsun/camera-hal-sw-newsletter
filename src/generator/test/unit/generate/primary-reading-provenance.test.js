@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { bindPrimaryReadingNotes } = require('../../../reporter/primary-reading-provenance');
+const { bindPrimaryReadingNotes, primaryReadingReceipt } = require('../../../reporter/primary-reading-provenance');
 const section = { source_verification_notes: ['Verified against primary commit message.', 'Evidence ID source-body:sample used.'] };
 const candidate = { url: 'https://example.com/change', article_source_reading: { status: 'read', documents: [
   { evidence_id: 'source-body:sample', url: 'https://example.com/change', text: 'Patch content', truncated: false }
@@ -68,5 +68,42 @@ test('the unchanged linked-evidence gate still blocks blanket confirmation after
     const state = { deductions: [] };
     addLinkedEvidenceQualityDeductions(state, article, source, 'Synthetic article');
     assert.equal(state.deductions.some(item => item.category === 'linked-evidence-overclaim'), blanket);
+  }
+});
+
+test('a primary reading receipt binds the exact complete revision and never attests to its linked documents', () => {
+  const url = 'https://android-review.googlesource.com/c/platform/test/+/123';
+  const revision = 'a'.repeat(40);
+  const meta = { project: 'platform/test', change_number: 123, revision, status: 'MERGED' };
+  const first = { url, revision, part: 1, parts: 2, truncated: false, evidence_id: 'source-body:a',
+    text: 'Official Gerrit metadata (UTC timestamps):\n' + JSON.stringify(meta, null, 2) + '\n\nComplete revision patch' };
+  const second = { ...first, part: 2, evidence_id: 'source-body:b', text: 'remaining diff' };
+  const source = { url, gerrit_commit_sha: revision, linked_evidence_summary: { has_unresolved_evidence: true },
+    article_source_reading: { status: 'read', documents: [second, first] } };
+  const receipt = primaryReadingReceipt(source);
+  assert.equal(receipt.revision, revision);
+  assert.deepEqual(receipt.labels.slice(0, 3), ['Source URL: ' + url, 'Evidence ID: source-body:a', 'Evidence ID: source-body:b']);
+  assert.match(receipt.labels[3], /^Linked evidence: unresolved/);
+  const patch = '\ndiff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n';
+  const full = { ...source, article_source_reading: { status: 'read', documents: [first, { ...second, text: patch }] } };
+  const detail = 'Primary source: 원문 Gerrit 변경 123의 커밋 메시지, 메타데이터(status=MERGED), 전체 코드 diff(+1/-1)를 직접 확인 완료함.';
+  const bindDetail = (note, labels = receipt.labels, candidate = full) => bindPrimaryReadingNotes({
+    sources: [{ url }], source_verification_notes: [...labels, note]
+  }, candidate).at(-1);
+  assert.match(bindDetail(detail), /status=MERGED를 확인함\. 커밋 메시지와 패치 전문\(\+1\/-1\)을 열람함/);
+  for (const invalid of [detail.replace('+1', '+9'), detail.replace('MERGED', 'NEW'),
+    detail.replace('123', '456'), detail + ' All linked Gerrit changes were verified.']) {
+    assert.equal(bindDetail(invalid), invalid);
+  }
+  assert.equal(bindDetail(detail, receipt.labels.slice(1)), detail);
+  const note = 'Primary source: Gerrit Change 123 패치 및 커밋 메시지 확인 완료 (status=MERGED).';
+  const draft = { sources: [{ url }], source_verification_notes: [note] };
+  assert.deepEqual(bindPrimaryReadingNotes(draft, source), [note, ...receipt.labels]);
+  for (const bad of [note.replace('123', '124'), note.replace('MERGED', 'NEW'), 'All linked Gerrit changes were verified.']) {
+    assert.deepEqual(bindPrimaryReadingNotes({ ...draft, source_verification_notes: [bad] }, source), [bad]);
+  }
+  for (const docs of [[first], [first, first], [first, { ...second, revision: 'b'.repeat(40) }],
+    [first, { ...second, truncated: true }], [first, { ...second, url: url + '4' }]]) {
+    assert.equal(primaryReadingReceipt({ ...source, article_source_reading: { status: 'read', documents: docs } }), null);
   }
 });
