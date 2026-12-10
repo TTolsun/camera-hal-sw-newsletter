@@ -840,6 +840,9 @@ test('fetched primary Gerrit merge metadata never confirms unresolved linked evi
   const article = section({ url, what_changed: claim, evidence_summary: summary });
   const blocked = (a, c = candidate) => linkedDeductions(reportWithTargetSection(a, c), 'linked-evidence-overclaim').some(d => d.blocking);
   assert.equal(blocked(article), false);
+  const finalMerge = 'Gerrit Change 123로 최종 병합(MERGED)됨.';
+  assert.equal(blocked({ ...article, what_changed: finalMerge }), false);
+  assert.equal(blocked({ ...article, what_changed: finalMerge.replace('123', '456') }), true);
   const revision = 'a'.repeat(40);
   const exact = { ...document, revision, text: document.text.replace(JSON.stringify(metadata, null, 2),
     JSON.stringify({ ...metadata, revision }, null, 2)) };

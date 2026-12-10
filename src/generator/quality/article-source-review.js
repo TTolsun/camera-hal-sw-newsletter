@@ -187,4 +187,15 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request) {
   return { ...factCheck, article_quality: merged };
 }
 
-module.exports = { sourceReviewInput, reviewArticleSources, BRIEFING_CHECKS };
+// 한 품질 시도 안에서 동일한 원문·공개 문단·검토 계약의 응답만 보존한다.
+// 파싱 이후의 판정은 현재 fact-check 결과와 매번 다시 결합한다.
+function reuseIdenticalSourceReview(request) {
+  const responses = new Map();
+  return async (...args) => {
+    const key = JSON.stringify(args);
+    if (!responses.has(key)) responses.set(key, JSON.stringify(await request(...args)));
+    return JSON.parse(responses.get(key));
+  };
+}
+
+module.exports = { sourceReviewInput, reviewArticleSources, reuseIdenticalSourceReview, BRIEFING_CHECKS };

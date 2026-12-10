@@ -722,6 +722,37 @@ test('semantic repair deterministically backfills fact claims for uncovered veri
   assert.notEqual(claims[1].claim_id, existingClaim.claim_id);
 });
 
+test('repair fills a missing article field and binds its facts before requesting another draft', async () => {
+  const source = section(1);
+  source.article_sections.action_items = [];
+  source.claims = [];
+  const result = await repairEditorOutputContract({
+    value: editor({ sections: [source] }), date: DATE, reporter: reporterForClaimTests(),
+    strictClaims: true, normalizeSection, repairFn: assert.fail
+  });
+  assert.equal(result.deterministicRepair, true);
+  assert.ok(result.editor.sections[0].article_sections.action_items.length);
+  assert.equal(result.editor.sections[0].claims[0].text, source.article_sections.verified_facts[0]);
+  assert.deepEqual(result.editor.sections[0].sources, source.sources);
+});
+
+test('automatic fact binding distinguishes API rows sharing the same release-note URL', async () => {
+  const url = 'https://example.com/source-1';
+  const reporter = reporterForClaimTests(url);
+  const fact = 'FocusMeteringAction.Builder.setLockingMode(int)에서 잠금 모드를 설정한다.';
+  reporter.candidates[0].source_extraction = { evidence_blocks: [
+    { evidence_id: 'row-a', url, text: 'NightModeIndicator reports low-light conditions.' },
+    { evidence_id: 'row-z', url, text: 'FocusMeteringAction.Builder.setLockingMode(int) selects the locking mode.' }
+  ] };
+  const source = section(1, { confirmed_facts: [fact], claims: [] });
+  source.article_sections.verified_facts = [fact];
+  const result = await repairEditorOutputContract({
+    value: editor({ sections: [source] }), date: DATE, reporter,
+    strictClaims: true, normalizeSection, repairFn: assert.fail
+  });
+  assert.deepEqual(result.editor.sections[0].claims[0].evidence_ids, ['row-z']);
+});
+
 test('partial-coverage backfill generates non-colliding claim ids next to editor-authored ids', async () => {
   const newsroomDir = tempNewsroomDir();
   const uncoveredFact = '센서 출력 데이터 전송은 별도의 직렬 인터페이스를 통해 이루어집니다.';

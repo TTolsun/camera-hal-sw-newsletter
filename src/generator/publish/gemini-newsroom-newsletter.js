@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readArticleSources } = require('../reporter/article-source-reader');
-const { reviewArticleSources } = require('../quality/article-source-review');
+const { reviewArticleSources, reuseIdenticalSourceReview } = require('../quality/article-source-review');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const {
   kstDate,
@@ -475,6 +475,9 @@ async function main() {
   // 루프 밖에서 잡아 둬야 attempt 시작 초기화가 직전 attempt 값이 아닌 결정론 값으로 되돌린다.
   const deterministicCatchUpUsedCount = shortlistReport.catch_up_used_count;
   const deterministicCatchUpArticles = shortlistReport.catch_up_articles;
+  // 후보와 원문은 실행 시작 시 한 번 읽는다. 같은 호의 품질 재시도에는
+  // 승인된 편집 계획을 재사용하고, 새 발행 실행에서 새 계획을 작성한다.
+  let editorialPlanReport;
 
   for (let attempt = 1; attempt <= totalAttempts; attempt += 1) {
     generationRunState.currentQualityAttempt = attempt;
@@ -494,7 +497,7 @@ async function main() {
     shortlistReport.catch_up_articles = deterministicCatchUpArticles;
     // reserve 목록도 attempt 단위 사실이다. 아래에서 이번 attempt의 최종 main 집합에 든 후보를
     // 빼는데, 그 뺀 결과를 그대로 두면 다음 attempt가 직전 attempt의 승급을 물려받는다. 승급이
-    // attempt마다 달라지므로(편집 계획이 매 attempt 새로 나온다) 그때 사라진 후보는 selected에도
+    // 달라질 수 있으므로 그때 사라진 후보는 selected에도
     // reserve에도 없게 되고, editor는 결정론 선정이 만든 reserve capsule 하나를 잃는다.
     // pristine 스냅샷으로 되돌려 eviction이 언제나 이번 attempt의 승급만 반영하게 한다 — 위
     // 스냅샷 주석이 말하는 "reserve 풀은 pristine이 앵커한다"를 판정 입력만이 아니라 산출물에도
@@ -546,7 +549,7 @@ async function main() {
     // #700: editorial plan(전용 LLM 호출, 필수 단계). 실패/빈 결과면 throw해서 editor 등 뒤 단계
     // 비용을 들이기 전에 파이프라인을 멈춘다. 성공하면 항상 유효한 plan이라 artifact를 기록하고
     // editor 작성을 안내한다.
-    const editorialPlanReport = await buildEditorialPlanReport({
+    editorialPlanReport ??= await buildEditorialPlanReport({
       date,
       issuePlanning: runtimeConfig.issuePlanning,
       articleCapsuleReport,
@@ -677,13 +680,6 @@ async function main() {
     const rejectedReporterDuplicates = removeDisallowedSelections(reporter, lockedSections, excludedSections);
     writeReporterArtifactsForAttempt(newsroomDir, reporter, attempt);
 
-    const editorRetryContract = lockedSections.length > 0
-      ? buildEditorRetryContract({
-        lastKnownValidEditor: generationRunState.lastKnownValidEditor,
-        currentEditor: editor,
-        lockedSections
-      })
-      : null;
     const publishMode = currentPublishMode();
     // editor 단계(생성→검증/repair→결정론적 후처리)는 orchestrator-editor-stage.js로 분리했다(#655).
     // 이 블록만 reviewable repair-failure로 main()을 early return 하던 지점을 품고 있어, plain
@@ -697,7 +693,6 @@ async function main() {
       reporter,
       attempt,
       editorStage,
-      editorRetryContract,
       publishMode,
       commonContext,
       lockedContext,
@@ -741,10 +736,10 @@ async function main() {
     factCheck = pruneCatchUpFramingFactCheckItems(factCheck, editor);
     // Source omissions must reach the repair plan, not appear only after its
     // budget is spent. The final review below still checks newly repaired prose.
-    factCheck = await reviewArticleSources(
-      editor, articleCapsuleReport, factCheck,
+    const requestSourceReview = reuseIdenticalSourceReview(
       (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args)
     );
+    factCheck = await reviewArticleSources(editor, articleCapsuleReport, factCheck, requestSourceReview);
     generationRunState.factCheck = factCheck;
     writeJson(path.join(newsroomDir, `fact-check-report-attempt-${attempt}.json`), factCheck);
     fs.writeFileSync(path.join(newsroomDir, `fact-check-report-attempt-${attempt}.md`), buildFactCheckMarkdown(date, factCheck), 'utf8');
@@ -823,10 +818,7 @@ async function main() {
       skippedRepairPlan
     } = passResult);
 
-    factCheck = await reviewArticleSources(
-      editor, articleCapsuleReport, factCheck,
-      (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args)
-    );
+    factCheck = await reviewArticleSources(editor, articleCapsuleReport, factCheck, requestSourceReview);
     generationRunState.factCheck = factCheck;
     ({ editor, qualityReport } = runQualityGateAndPersist(editor, factCheck, attempt, 'attempt', qualityGateContext));
 

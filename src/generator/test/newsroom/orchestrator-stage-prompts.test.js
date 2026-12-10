@@ -95,7 +95,8 @@ test('weekly editor uses mined Gerrit test evidence for up to two articles', () 
   assert.match(reporterSystemPrompt(), /status가 MERGED이고 리비전의 전체 diff가 제공된 경우/);
   assert.match(reporterSystemPrompt(), /테스트 입력·상태.*테스트 이름과 evidence_id/);
   assert.match(editor, /Gerrit 메인 기사 최대 2건/);
-  assert.match(editor, /후보가 한 건이면 한 건만 보강하고, 없으면 생략/);
+  assert.match(editor, /선택된 기사를 모두 작성한 뒤.*최대 2건에 심층 설명을 덧붙이세요/);
+  assert.match(editor, /구현과 테스트 근거를 함께 확인할 수 있는 기사만 보강하세요. 나머지 기사도 본문에 실으세요/);
   assert.match(editor, /그대로 유지하는 기사에 이미 들어간 심층 설명도 이 범위에 포함/);
   assert.match(editor, /테스트의 기대값을 실행 결과나 단말 검증으로 쓰지 마세요/);
   assert.match(editor, /API·테스트 식별자는 원문대로/);

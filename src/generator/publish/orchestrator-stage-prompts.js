@@ -74,7 +74,7 @@ function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLocked
     'AOSP Camera, Camera HAL, Camera Driver, SoC platform engineer가 10분 안에 읽을 수 있는 한국어 technical newsletter draft를 작성하세요.',
     dateFramingGuardrail(),
     'docs/EDITORIAL_POLICY.md와 docs/NEWSLETTER_TEMPLATE.md를 정확히 따르세요.',
-    `중복되지 않는 source material이 충분하면 Newsletter Policy range (${articleCountRangeText()}) 안에서 main articles를 작성하세요.`,
+    '이번 호의 기사 목록은 Primary selected article capsule에서 정합니다. 선택된 그룹마다 한 건을 작성하고 실제 제외·차단 근거가 있으면 그 그룹에 처분을 기록하세요.',
     // 2026-10-26 실측: 발행 조건 전체(보조 main 최대 1건 포함)를 editor가 만족시킬 기준으로 주자, editor가
     // 보조 기사 1건뿐인 구성에서 "상한 때문"이라며 selected group을 보류했다. 구성 상한은 선정 단계가
     // 이미 지켰고 quality gate가 다시 검사하며, editor가 기사를 빼서 상한을 넘을 수는 없다. 그래서 editor에는
@@ -95,7 +95,7 @@ function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLocked
     sourceExtractionPromptGuardrails(),
     articleSectionContractPrompt(),
     publicArticleContractPrompt(),
-    '한 호에서 독자의 리뷰나 브링업 판단에 가장 큰 차이를 만드는 Gerrit 메인 기사 최대 2건을 심층으로 다루세요. 병합 상태가 확인되고, 같은 리비전의 전체 diff에서 구현과 테스트 근거를 함께 확인할 수 있는 기사만 대상으로 삼으세요. 후보가 한 건이면 한 건만 보강하고, 없으면 생략하세요. 재시도에서는 그대로 유지하는 기사에 이미 들어간 심층 설명도 이 범위에 포함하세요.',
+    '선택된 기사를 모두 작성한 뒤, 독자의 리뷰나 브링업 판단에 가장 큰 차이를 만드는 Gerrit 메인 기사 최대 2건에 심층 설명을 덧붙이세요. 병합 상태가 확인되고, 같은 리비전의 전체 diff에서 구현과 테스트 근거를 함께 확인할 수 있는 기사만 보강하세요. 나머지 기사도 본문에 실으세요. 재시도에서는 그대로 유지하는 기사에 이미 들어간 심층 설명도 이 범위에 포함하세요.',
     '해당 기사에서는 독자가 놓치기 쉬운 조건이나 예외 하나를 고르세요. 어떤 입력이나 상태에서 결과가 달라지거나 같아지는지 설명하고, 근거가 된 함수와 테스트를 명명한 뒤 다음 리뷰나 브링업에서 무엇을 확인할지 기존 본문에 자연스럽게 이어 쓰세요. 반복 요약이나 일반적인 테스트 권고를 이 설명으로 바꾸고, 전용 절이나 문단 수를 강제하지 마세요. 테스트의 기대값을 실행 결과나 단말 검증으로 쓰지 마세요.',
     cameraHalEditorialVoiceWithPlanPrompt(),
     publicationBoundaryPrompt(),
@@ -104,8 +104,9 @@ function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLocked
     `우선순위: ${articlePolicy.editorialPriority.join(', ')}. 독립 메인 기사: ${articlePolicy.independentMainBuckets.join(', ')}. 금지 bucket은 briefing/watchlist로만 남깁니다: ${articlePolicy.forbiddenMainBuckets.join(', ')}.`,
     'SoC/platform article은 낮은 우선순위 fallback이지만, final-selected 상태이고 Camera framework, HAL, driver, image pipeline 또는 platform performance 관점에서 설명할 수 있으면 공개 CPU/GPU/NPU/ISP/power/thermal/performance 정보를 제외하지 마세요.',
     'AI/C++ articles는 final-selected inputs가 구체적인 native camera, driver, SoC, build/test, debugging, performance, workflow value를 포함할 때만 optional fallback item입니다. generic AI article을 만들거나 억지로 넣지 마세요.',
-    editorRetryContract ? `Editor retry output contract: sections가 정확히 ${editorRetryContract.target_section_count}개인 complete editor JSON을 반환하세요.` : '',
-    editorRetryContract ? `최종 sections array에는 locked section ${editorRetryContract.locked_section_count}개를 변경 없이 포함하고, replacement/new section ${editorRetryContract.replacement_required_count}개를 포함해야 합니다.` : '',
+    editorRetryContract?.previous_target_section_count !== undefined
+      ? `Editor retry output contract: 잠금 기사 ${editorRetryContract.locked_section_count}건을 보존하고 선택된 ${editorRetryContract.replacement_required_count}건을 추가해 총 ${editorRetryContract.target_section_count}건을 작성하세요. 제외·차단 근거가 확인된 그룹은 사유와 함께 기록하세요.`
+      : editorRetryContract ? `Editor retry output contract: sections가 정확히 ${editorRetryContract.target_section_count}개인 complete editor JSON을 반환하세요. 최종 sections array에는 locked section ${editorRetryContract.locked_section_count}개를 변경 없이 포함하고, replacement/new section ${editorRetryContract.replacement_required_count}개를 포함해야 합니다.` : '',
     editorRetryContract ? 'locked section만 반환하면 invalid입니다. sections array는 partial handoff가 아니라 전체 target draft여야 합니다.' : '',
     hasLockedSections ? 'Previous attempt에서 quality-passing 상태였던 locked article은 그대로 유지하세요. Complete final sections array 안에는 missing replacement article만 새로 생성하세요.' : '',
     hasLockedSections ? 'locked article URLs, titles/headlines, source names, 또는 같은 source + published date + similar title 조합을 중복하지 마세요.' : '',
