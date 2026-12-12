@@ -205,6 +205,7 @@ async function runEditorStage({
         `작성 날짜: ${date}. 각 그룹의 주 출처 URL을 sources[0].url에 그대로 사용하세요. 검증한 원문에 근거해 각 그룹의 기사를 한 건씩 작성하세요. primary_reading_receipt의 labels는 기계가 원문을 읽고 확인한 범위입니다. source_verification_notes에 각각 그대로 복사하고 같은 내용을 다시 풀어 쓰지 마세요. 버전별 릴리스 노트는 읽은 발췌의 URL과 사용한 근거 ID만 각각 별도 항목에 기록하세요.\n${JSON.stringify(targets)}`,
         editorCompletionSchema
       ));
+    generationRunState.proseTrace?.record(attempt, 'draft', completeDraft);
     editor = await validateOrRepairEditor(completeDraft, {
       date,
       reporter,

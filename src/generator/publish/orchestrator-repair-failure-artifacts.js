@@ -30,6 +30,7 @@ const {
   buildNewsletterQualityReport,
   buildQualityReportMarkdown
 } = require('../quality/newsletter-quality');
+const { measureProseStyle } = require('../quality/prose-style-metrics');
 const { sectionLabel, cloneJson } = require('./orchestrator-shared-helpers');
 const { finalArticleSlotDistribution } = require('./orchestrator-repair-plan');
 const {
@@ -101,6 +102,14 @@ function writeReviewableRepairFailureArtifacts({
       strictClaimValidation: true,
       seedEvidencePack: readSeedEvidencePackForDate(date, rootDir)
     });
+  // 실패한 시도의 보고서와 복원된 원고가 다를 수 있다. 문체 지표만 복원본에 맞춘다.
+  if (generationRunState.proseTrace) {
+    generationRunState.proseTrace.record(attempt, 'fallback', fallbackEditor);
+    fallbackQualityReport.metrics.prose_style = {
+      ...measureProseStyle(fallbackEditor.sections),
+      stages: generationRunState.proseTrace.stages.slice()
+    };
+  }
   const serializedError = serializeEditorValidationError(error, {
     stage,
     attempt,

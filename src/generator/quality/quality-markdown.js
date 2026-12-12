@@ -12,6 +12,7 @@ const {
 } = require('../reporter/article-structure-summary');
 const { text } = require('./quality-text');
 const { proseStyleMarkdown } = require('./prose-style-metrics');
+const { proseStyleTraceMarkdown } = require('./prose-style-trace');
 const {
   blockingDeductions,
   softDeductions
@@ -265,7 +266,7 @@ ${candidateExclusionSummary}
 ## Prose Style (reference only)
 
 ${proseStyleMarkdown(metrics.prose_style)}
-
+${proseStyleTraceMarkdown(metrics.prose_style?.stages)}
 ## Deductions
 
 ${deductions.length === 0 ? '- none' : deductions.map(item => `- ${item.points} pt [${item.category}] ${item.location ? `${item.location}: ` : ''}${item.reason}`).join('\n')}

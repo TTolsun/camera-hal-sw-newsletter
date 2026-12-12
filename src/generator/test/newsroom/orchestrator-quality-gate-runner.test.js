@@ -57,6 +57,9 @@ test('한 attempt의 게이트 세 경로가 서로 다른 행으로 남는다',
   const newsroomDir = tempNewsroomDir();
   const draft = editor();
   const context = baseContext(newsroomDir, (ed) => ed);
+  const recorded = [];
+  const originalTrace = generationRunState.proseTrace;
+  generationRunState.proseTrace = { record: (...args) => recorded.push(args) };
   const originalTracker = generationRunState.stageTracker;
   const tracker = createStageStatusTracker();
   generationRunState.stageTracker = tracker;
@@ -65,9 +68,11 @@ test('한 attempt의 게이트 세 경로가 서로 다른 행으로 남는다',
     runQualityGateAndPersist(draft, { status: 'PASS', must_fix: [] }, 1, 'repair', context);
     runQualityGateAndPersist(draft, { status: 'PASS', must_fix: [] }, 1, 'completion', context);
   } finally {
+    generationRunState.proseTrace = originalTrace;
     generationRunState.stageTracker = originalTracker;
   }
   const log = tracker.toLog();
+  assert.deepEqual(recorded, [[1, 'repair', draft], [1, 'completion', draft]]);
   assert.deepEqual(log.map(entry => entry.stage_id), [
     'quality_gate',
     'quality_gate.repair',

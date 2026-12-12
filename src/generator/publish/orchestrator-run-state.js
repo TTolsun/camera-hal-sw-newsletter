@@ -9,6 +9,7 @@ const { createStageStatusTracker } = require('../select/stage-status-tracker');
 const generationRunState = {
   date: '',
   retryHistory: [],
+  proseTrace: null,
   currentQualityAttempt: 0,
   qualityReport: null,
   factCheck: null,

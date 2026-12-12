@@ -47,6 +47,9 @@ function runQualityGateAndPersist(currentEditor, currentFactCheck, attempt, atte
     strictClaimValidation: true,
     seedEvidencePack
   });
+  if (attemptType === 'repair' || attemptType === 'completion') {
+    generationRunState.proseTrace?.record(attempt, attemptType, currentEditor);
+  }
   generationRunState.qualityReport = qualityReport;
   const persistedEditor = recordLastKnownValidEditor(currentEditor, {
     date,

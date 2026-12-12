@@ -173,6 +173,7 @@ const {
 } = require('./orchestrator-artifact-writers');
 const { generationRunState } = require('./orchestrator-run-state');
 const { runQualityGateAndPersist } = require('./orchestrator-quality-gate-runner');
+const { createProseStyleTrace } = require('../quality/prose-style-trace');
 const {
   validatePublicArticleJudgeOrRepair
 } = require('./orchestrator-public-article-judge');
@@ -379,6 +380,7 @@ async function main() {
   initializePublicationRun();
   const date = runtimeConfig.newsletterDate || kstDate();
   generationRunState.date = date;
+  generationRunState.proseTrace = createProseStyleTrace();
   writeNewsletterDate(date);
 
   const candidateInput = resolveCandidateInputArtifact({
@@ -721,6 +723,7 @@ async function main() {
     });
     if (editorStageResult.reviewableReturn) return;
     ({ editor, attemptedSections, rejectedGeneratedSections } = editorStageResult);
+    generationRunState.proseTrace.record(attempt, 'editor', editor);
 
     factCheck = validateFactCheck(await callLlmJson(
       factCheckStage,
@@ -919,6 +922,9 @@ async function main() {
     attemptedSections
   }));
 
+  // 판정과 복구가 끝난 뒤에만 참고 지표를 붙인다. 재시도 입력에는 포함하지 않는다.
+  generationRunState.proseTrace.record(generationRunState.currentQualityAttempt, 'final', editor);
+  qualityReport.metrics.prose_style.stages = generationRunState.proseTrace.stages.slice();
   writeJson(path.join(newsroomDir, 'reporter-candidates.json'), reporter);
   writeEditorDraftJson(path.join(newsroomDir, 'editor-draft.json'), editor, date);
   fs.writeFileSync(path.join(newsroomDir, 'editor-draft.md'), buildMarkdown(editor), 'utf8');
