@@ -79,3 +79,29 @@ test('상태 검증기는 모양이 어긋난 항목과 근거 없는 Exynos 표
   }
   assert.equal(validateQuirkLedgerStateText('{not json').ok, false);
 });
+
+test('병합은 조회를 마친 창을 기록하고, 같은 창은 한 번만 두며, 보존 기간을 넘긴 창은 버린다', () => {
+  const first = mergeQuirkLedgerState([], reportOf('2026-11-10', '2026-11-16', []));
+  assert.deepEqual(first.queried_windows, [{ start_date: '2026-11-10', end_date: '2026-11-16' }]);
+  const again = mergeQuirkLedgerState(first.entries, reportOf('2026-11-10', '2026-11-16', []), first.queried_windows);
+  assert.deepEqual(again.queried_windows, first.queried_windows);
+  const old = [{ start_date: '2026-08-18', end_date: '2026-08-24' }, { start_date: '2026-08-19', end_date: '2026-08-25' }];
+  const later = mergeQuirkLedgerState([], reportOf('2026-11-17', '2026-11-23', []), [...old, ...first.queried_windows]);
+  // 컷오프(2026-08-31) 이전에 끝난 창은 버린다.
+  assert.deepEqual(later.queried_windows, [
+    { start_date: '2026-11-10', end_date: '2026-11-16' },
+    { start_date: '2026-11-17', end_date: '2026-11-23' }
+  ]);
+  assert.deepEqual(validateQuirkLedgerStateText(JSON.stringify(later)), { ok: true, errors: [] });
+});
+
+test('상태 검증기는 queried_windows가 없는 예전 상태를 받고, 모양이 어긋난 창은 잡는다', () => {
+  const valid = mergeQuirkLedgerState([], reportOf('2026-11-10', '2026-11-16', []));
+  const { queried_windows: _omitted, ...legacy } = valid;
+  assert.equal(validateQuirkLedgerStateText(JSON.stringify(legacy)).ok, true);
+  for (const windows of [{}, [{ start_date: '2026-11-16', end_date: '2026-11-10' }], [{ start_date: '11/10', end_date: '2026-11-16' }]]) {
+    const result = validateQuirkLedgerStateText(JSON.stringify({ ...valid, queried_windows: windows }));
+    assert.equal(result.ok, false, JSON.stringify(windows));
+    assert.ok(result.errors.some(message => message.includes('queried_windows')), result.errors.join(' | '));
+  }
+});

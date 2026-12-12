@@ -11,7 +11,7 @@ const {
 } = require('../../publish/review-artifact-inventory');
 const { tempRoot, writeJson, writeText } = require('../../../shared/test/helpers/fs');
 
-// 기기 우회 장부가 워크플로와 보존 목록에 "발행을 막지 않는 shadow 산출물"로만 연결됐는지 고정한다.
+// 기기 우회 장부가 워크플로와 보존 목록에 "발행을 막지 않는 산출물"로 연결됐는지 고정한다.
 
 const WORKFLOW = fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '.github', 'workflows', 'newsletters-03-editor-pr.yml'), 'utf8');
 const DATE = '2026-11-16';
@@ -23,12 +23,14 @@ function stepBlock(name) {
   return WORKFLOW.slice(start, next === -1 ? undefined : next);
 }
 
-test('워크플로 03의 장부 스텝은 always + continue-on-error이고 PR 커밋 목록 계산보다 앞이다', () => {
+test('워크플로 03의 장부 스텝은 always + continue-on-error이고 생성 단계보다 앞이다', () => {
   const step = stepBlock('Generate quirk ledger report');
-  assert.match(step, /if: always\(\) && steps\.meta\.outputs\.date != ''/);
+  assert.match(step, /if: always\(\) && steps\.resolve-newsletter-date\.outputs\.date != ''/);
   assert.match(step, /continue-on-error:\s*true/);
-  assert.match(step, /npm run report:quirk-ledger -- --date "\$\{\{ steps\.meta\.outputs\.date \}\}"/);
-  assert.ok(WORKFLOW.indexOf('- name: Generate quirk ledger report') < WORKFLOW.indexOf('- name: Resolve PR commit allowlist'));
+  assert.match(step, /npm run report:quirk-ledger -- --date "\$\{\{ steps\.resolve-newsletter-date\.outputs\.date \}\}"/);
+  // 생성 단계가 state/quirk-ledger.json으로 주간 페이지의 기기 우회 표를 만든다(#1387). 장부가 늦으면 지난 상태로 그린다.
+  assert.ok(WORKFLOW.indexOf('- name: Generate quirk ledger report') < WORKFLOW.indexOf('- name: Generate newsletter with approved candidate artifact'));
+  assert.ok(WORKFLOW.indexOf('- name: Resolve newsletter date') < WORKFLOW.indexOf('- name: Generate quirk ledger report'));
 });
 
 test('장부 산출물은 공개 출력이 아니라 선정 진단 묶음의 소형 리뷰 산출물로 분류된다', () => {

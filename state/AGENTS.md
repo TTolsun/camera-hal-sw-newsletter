@@ -25,7 +25,8 @@
 
 ## Quirk Ledger (기기 우회 장부)
 
-- `state/quirk-ledger.json`은 AndroidX Gerrit의 쿼크 변경(`/quirk/*Quirk.(kt|java)`)을 최근 12주 동안 누적한 shadow state입니다. 공개 renderer 입력이 아니고, 쓰는 곳은 `npm run report:quirk-ledger`(`src/generator/publish/build-quirk-ledger-report.js`) 하나뿐입니다. 사람이 손으로 고치지 마세요.
+- `state/quirk-ledger.json`은 AndroidX Gerrit의 쿼크 변경(`/quirk/*Quirk.(kt|java)`)을 최근 12주 동안 누적한 state입니다. 쓰는 곳은 `npm run report:quirk-ledger`(`src/generator/publish/build-quirk-ledger-report.js`) 하나뿐이고, 사람이 손으로 고치지 마세요. 주간 출력(`src/generator/render/weekly-newsletter-output.js`)이 이 파일을 읽어 공개 기기 우회 표를 만들지만, 표에는 `diff_code` 기기만 들어갑니다(`src/generator/render/device-workarounds.js`).
+- `queried_windows`는 조회를 마친 창 목록이며 12주 보존 기간 안의 창만 남습니다. 이 필드가 생기기 전 상태에는 없을 수 있고, 추측으로 채우지 마세요. 빠진 주는 `--since`/`--until` 실행으로 채웁니다.
 - 병합 규칙: 이번 실행의 조회 창 안 항목은 그 실행 결과로 통째로 바뀌고(창이 정본), 창 밖 항목은 12주 안에서 유지됩니다. 목록을 못 읽은 실행(`status: failed`)은 이 파일을 건드리지 않습니다. 읽기 실패가 누적 상태를 지우면 안 되기 때문입니다.
 - 항목의 기기 식별자는 커밋 메시지와 쿼크 파일 diff 추가 줄에 적힌 문자열뿐입니다. 외부 기기 DB 매핑이나 제조사·SoC 추측을 넣지 마세요. `exynos` 표시는 근거 문자열(`exynos_evidence`)이 있을 때만 켜지며, 검증기(`validate:config`)가 이를 확인합니다.
 - 어떤 실패도 발행을 막지 않아야 합니다. 이 파일의 검증 실패는 `validate:config`에서 드러나지만, 생성 단계(워크플로 03의 해당 스텝)는 `continue-on-error`입니다.

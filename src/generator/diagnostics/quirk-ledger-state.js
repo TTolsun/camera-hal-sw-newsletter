@@ -4,6 +4,10 @@
 // 결과로 바꾼다(같은 창을 다시 돌려도 결과가 같고, 규칙 변경으로 빠진 항목이 남지 않는다). 창 밖 항목은
 // 그대로 두되, 보존 기간(12주)을 넘긴 것은 버린다. 목록을 못 읽은 실행은 이 함수를 부르지 않는다 -
 // 읽기 실패가 누적 상태를 지우면 안 된다.
+//
+// queried_windows는 실제로 조회를 마친 창의 목록이다. 항목이 없는 날이 "조회했는데 우회가 없었다"인지
+// "조회하지 않았다"인지는 항목만으로 구분되지 않으므로, 여러 주를 묶어 세는 쪽(공개 표의 최근 4주 요약)은
+// 이 목록으로 기간 전체가 조회되었는지 먼저 확인한다. 이 필드가 생기기 전 상태에는 목록이 없고, 추측해 채우지 않는다.
 
 const fs = require('fs');
 const path = require('path');
@@ -19,9 +23,12 @@ function statePath(root = process.cwd()) {
 
 function readQuirkLedgerState(root) {
   const filePath = statePath(root);
-  if (!fs.existsSync(filePath)) return { entries: [] };
+  if (!fs.existsSync(filePath)) return { entries: [], queried_windows: [] };
   const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  return { entries: Array.isArray(parsed.entries) ? parsed.entries : [] };
+  return {
+    entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+    queried_windows: Array.isArray(parsed.queried_windows) ? parsed.queried_windows : []
+  };
 }
 
 function retentionCutoffDate(windowEndDate) {
@@ -29,7 +36,17 @@ function retentionCutoffDate(windowEndDate) {
   return new Date(endMs - RETENTION_WEEKS * 7 * DAY_MS).toISOString().slice(0, 10);
 }
 
-function mergeQuirkLedgerState(previousEntries, report) {
+// 보존 기간 안에 걸친 창만 남기고, 같은 창은 한 번만 둔다.
+function mergeQueriedWindows(previousWindows, window, cutoff) {
+  const byKey = new Map();
+  for (const item of [...previousWindows, window]) {
+    if (item.end_date > cutoff) byKey.set(`${item.start_date}..${item.end_date}`, { start_date: item.start_date, end_date: item.end_date });
+  }
+  return [...byKey.values()].sort((left, right) =>
+    left.start_date.localeCompare(right.start_date) || left.end_date.localeCompare(right.end_date));
+}
+
+function mergeQuirkLedgerState(previousEntries, report, previousWindows = []) {
   const { start_date: startDate, end_date: endDate } = report.window;
   const cutoff = retentionCutoffDate(endDate);
   const kept = previousEntries.filter(entry =>
@@ -40,6 +57,7 @@ function mergeQuirkLedgerState(previousEntries, report) {
     schemaVersion: SUPPORTED_SCHEMA_VERSION,
     retention_weeks: RETENTION_WEEKS,
     last_window_end_date: endDate,
+    queried_windows: mergeQueriedWindows(previousWindows, { start_date: startDate, end_date: endDate }, cutoff),
     entries
   };
 }

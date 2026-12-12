@@ -259,6 +259,14 @@ jobs:
         continue-on-error: true
         run: npm run newsroom:shadow
 
+      # 기기 우회 장부(quirk ledger). AndroidX Gerrit를 직접 조회해 보고서와 state/quirk-ledger.json만 쓴다.
+      # 생성 단계가 이 state로 주간 페이지의 기기 우회 표(#1387)를 만들므로 생성보다 먼저 돈다. 조회가 실패해도
+      # 종료 코드 0으로 진단만 남기고 스텝도 continue-on-error라, 어떤 실패도 발행을 막지 않는다(표만 빠진다).
+      - name: Generate quirk ledger report
+        if: always() && steps.resolve-newsletter-date.outputs.date != ''
+        continue-on-error: true
+        run: npm run report:quirk-ledger -- --date "${{ steps.resolve-newsletter-date.outputs.date }}"
+
       - name: Generate newsletter with approved candidate artifact
         id: generate
         continue-on-error: true
@@ -347,14 +355,6 @@ jobs:
         if: always() && steps.meta.outputs.date != ''
         continue-on-error: true
         run: npm run report:evidence-pack -- --date "${{ steps.meta.outputs.date }}"
-
-      # 기기 우회 장부(quirk ledger) shadow 보고서. AndroidX Gerrit를 직접 조회해 보고서와 state/quirk-ledger.json만
-      # 쓰며 공개 렌더링에는 아무것도 넣지 않는다. 조회가 실패해도 이 스텝은 종료 코드 0으로 진단만 남기고,
-      # 스텝 자체도 continue-on-error라 어떤 실패도 발행을 막지 않는다.
-      - name: Generate quirk ledger report
-        if: always() && steps.meta.outputs.date != ''
-        continue-on-error: true
-        run: npm run report:quirk-ledger -- --date "${{ steps.meta.outputs.date }}"
 
       - name: Audit newsletter image lineage
         id: audit-images

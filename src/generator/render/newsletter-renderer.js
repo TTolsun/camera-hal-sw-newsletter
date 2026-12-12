@@ -28,6 +28,7 @@ const {
   DEFAULT_OG_IMAGE
 } = require('./seo-metadata');
 
+const { renderableDeviceWorkarounds } = require('./device-workarounds');
 const locales = { ko: require('./locale/ko'), en: require('./locale/en') };
 
 function createRenderer(locale = 'ko', archive = null) {
@@ -749,6 +750,72 @@ function watchPointsHtml(issue) {
       </section>\n`;
 }
 
+// 기기 우회 표(#1387). 표의 값은 issue.device_workarounds(장부에서 결정론적으로 고른 데이터)에서만 나오고,
+// 문장은 locale 고정 문구에 숫자와 이름만 채운다. 블록이 없거나 모양이 어긋나면 아무것도 그리지 않는다.
+function fillTemplate(template, values) {
+  return template.replace(/\{(\w+)\}/g, (match, key) => (Object.hasOwn(values, key) ? String(values[key]) : match));
+}
+
+function monthDay(date) {
+  return String(date).slice(5).replace('-', '.');
+}
+
+function deviceWorkaroundClassText(quirk) {
+  const change = t.deviceWorkaroundsChange[quirk.change];
+  return change ? `${quirk.name} (${change})` : quirk.name;
+}
+
+function deviceWorkaroundsSummary(block) {
+  if (!block.recent) return '';
+  const recent = block.recent;
+  const repeated = ensureArray(recent.repeated_quirk_classes);
+  const repeatedText = repeated.length
+    ? fillTemplate(t.deviceWorkaroundsRepeated, { list: repeated.map(item => fillTemplate(t.deviceWorkaroundsRepeatedItem, item)).join(', ') })
+    : t.deviceWorkaroundsNoRepeat;
+  return `${fillTemplate(t.deviceWorkaroundsRecent, { weeks: recent.weeks, start: monthDay(recent.start_date), end: monthDay(recent.end_date), count: recent.change_count })} ${repeatedText}`;
+}
+
+function deviceWorkaroundsMarkdown(issue) {
+  const block = renderableDeviceWorkarounds(issue);
+  if (!block) return '';
+  const rows = block.rows.map(row => `| ${[
+    markdownTableCell(row.devices.join(', ')),
+    markdownTableCell(row.quirk_classes.map(deviceWorkaroundClassText).join(', ')),
+    `[${markdownTableCell(escapeMarkdownLinkText(row.subject))}](<${row.url}>)`,
+    markdownTableCell(row.submitted_date)
+  ].join(' | ')} |`);
+  const summary = deviceWorkaroundsSummary(block);
+  return `## ${t.deviceWorkarounds}
+
+${t.deviceWorkaroundsIntro}
+
+| ${t.deviceWorkaroundsColumns.join(' | ')} |
+| --- | --- | --- | --- |
+${rows.join('\n')}
+
+${summary ? `${summary}\n\n` : ''}${t.deviceWorkaroundsScope}
+
+`;
+}
+
+function deviceWorkaroundsHtml(issue) {
+  const block = renderableDeviceWorkarounds(issue);
+  if (!block) return '';
+  const rows = block.rows.map(row => `<tr><td>${escapeHtml(row.devices.join(', '))}</td><td>${escapeHtml(row.quirk_classes.map(deviceWorkaroundClassText).join(', '))}</td><td><a href="${escapeHtml(row.url)}">${escapeHtml(row.subject)}</a></td><td>${escapeHtml(row.submitted_date)}</td></tr>`).join('');
+  const summary = deviceWorkaroundsSummary(block);
+  return `\n      <section class="section issue-device-workarounds" aria-labelledby="issue-device-workarounds-title">
+        <h2 id="issue-device-workarounds-title">${escapeHtml(t.deviceWorkarounds)}</h2>
+        <p>${escapeHtml(t.deviceWorkaroundsIntro)}</p>
+        <div class="device-workarounds-table-wrap" tabindex="0" role="region" aria-labelledby="issue-device-workarounds-title">
+          <table class="device-workarounds-table">
+            <thead><tr>${t.deviceWorkaroundsColumns.map(column => `<th scope="col">${escapeHtml(column)}</th>`).join('')}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+${summary ? `        <p>${escapeHtml(summary)}</p>\n` : ''}        <p class="device-workarounds-scope">${escapeHtml(t.deviceWorkaroundsScope)}</p>
+      </section>\n`;
+}
+
 const REFERENCE_ARTICLES_HEADING = t.reading;
 
 function escapeMarkdownLinkText(value) {
@@ -824,7 +891,7 @@ ${brief ? '' : `## 1. ${briefingHeading(issue)}\n\n${bulletsMarkdown(issue.brief
 ${contextLensLabelMarkdown(issue)}
 ${sectionsMarkdownWithCatchUpDivider(issue, brief)}
 
-${watchPointsMarkdown(issue)}${referenceArticlesMarkdown(issue)}## ${t.references}
+${deviceWorkaroundsMarkdown(issue)}${watchPointsMarkdown(issue)}${referenceArticlesMarkdown(issue)}## ${t.references}
 
 ${sourceListMarkdown(issue.references, archive?.sourceLists?.references)}
 `;
@@ -1069,7 +1136,7 @@ ${articleSeoHead(issue)}
 ${publicationNoticeBlock}      ${issueBriefingHtml(issue, brief)}
 ${contextLensLabelHtml(issue)}
 ${sectionsHtmlWithCatchUpDivider(issue, brief)}
-${watchPointsHtml(issue)}${referenceArticlesHtml(issue)}
+${deviceWorkaroundsHtml(issue)}${watchPointsHtml(issue)}${referenceArticlesHtml(issue)}
       <section class="section issue-references" aria-labelledby="issue-references-title">
         <h2 id="issue-references-title">${t.references}</h2>
         <div class="reference-list"><ul>${sourceListHtml(issue.references, archive?.sourceLists?.references)}</ul></div>
