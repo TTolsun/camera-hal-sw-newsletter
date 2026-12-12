@@ -7,6 +7,7 @@ const {
 } = require('../../quality/prose-style-metrics');
 const { buildNewsletterQualityReport } = require('../../quality/newsletter-quality');
 const { buildQualityReportMarkdown } = require('../../quality/quality-markdown');
+const { createProseStyleTrace } = require('../../quality/prose-style-trace');
 const { koreanProseStylePrompt, koreanProseStyleExamplePrompt } = require('../../reporter/korean-prose-style-prompt');
 const { editorSystemPrompt, editorCompletionSystemPrompt, editorRepairPatchSystemPrompt, factCheckSystemPrompt } = require('../../publish/orchestrator-stage-prompts');
 
@@ -17,6 +18,15 @@ function section(publicArticle) {
 test('문장 분리는 소제목·코드 스팬·링크 주소를 길이에서 뺀다', () => {
   const sentences = splitSentences('### 왜 그랬나요?\n\n`EncoderBase.java`를 고쳤습니다. 자세한 내용은 https://example.com/a 에 있습니다.');
   assert.deepEqual(sentences, ['를 고쳤습니다.', '자세한 내용은 에 있습니다.']);
+});
+
+test('식별자 표기만 바뀌면 인라인 코드 포함 평균은 유지되고 기존 지표는 코드 스팬을 제외한다', () => {
+  const measure = name => measureProseStyle([section({ body_markdown: '### 제목\n' + name + '을 확인합니다.\n```\n제외할 블록\n```' })]);
+  const plain = measure('maxImages');
+  const code = measure('`maxImages`');
+  assert.equal(code.avg_sentence_length_with_inline_code, 'maxImages을 확인합니다.'.length);
+  assert.equal(code.avg_sentence_length_with_inline_code, plain.avg_sentence_length);
+  assert.equal(code.avg_sentence_length, '을 확인합니다.'.length);
 });
 
 test('평균 문장 길이와 120자 초과 비율을 센다', () => {
@@ -86,6 +96,37 @@ test('품질 보고서는 문체 지표를 싣되 문체 때문에 판정이 달
   assert.match(buildQualityReportMarkdown(heavy), /## Prose Style \(reference only\)/);
 });
 
+test('편집 이력은 주 출처로 재시도를 연결하고 변경 전 지표와 기사 교체를 구분한다', () => {
+  const article = url => ({ sources: [{ url }], public_article: { lead: '긴 문장입니다.' } });
+  const a = article('https://example.com/a');
+  const b = article('https://example.com/b');
+  const trace = createProseStyleTrace();
+  trace.record(1, 'draft', { sections: [a, b] });
+  a.public_article.lead = '변경했습니다. 이유가 있습니다.';
+  trace.record(1, 'repair', { sections: [b, a] });
+  trace.record(2, 'editor', { sections: [a, article('https://example.com/c')] });
+  assert.deepEqual(trace.stages.map(s => s.articles.map(item => item.article_id)), [[1, 2], [2, 1], [1, 3]]);
+  assert.equal(trace.stages[0].articles[0].lead_sentences, 1);
+  assert.equal(trace.stages[1].articles[1].lead_sentences, 2);
+  assert.equal(trace.stages[1].articles[1].section_index, 1);
+  assert.doesNotMatch(JSON.stringify(trace.stages), /example\.com|긴 문장|변경했습니다/);
+
+  const report = buildNewsletterQualityReport('2026-11-17', { sections: [a, b] }, {}, {});
+  assert.doesNotMatch(buildQualityReportMarkdown(report), /편집 단계별/);
+  report.metrics.prose_style.stages = trace.stages;
+  assert.match(buildQualityReportMarkdown(report), /\| 1 \| repair \| 1 \| 1 \| 2 \|/);
+});
+
+test('검증 전 빈 본문, 출처 누락과 중복은 동일 기사로 추정하지 않는다', () => {
+  const trace = createProseStyleTrace();
+  const item = { sources: [{ url: 'https://example.com/a' }], public_article: { lead: '본문입니다.' } };
+  trace.record(1, 'draft', { sections: [null, item, item, { sources: [{ url: 'other' }] }, section({ lead: '글입니다.' })] });
+  assert.deepEqual(trace.stages[0].articles, []);
+  assert.equal(trace.stages[0].skipped, 5);
+  trace.record(2, 'draft', { sections: [item] });
+  assert.equal(trace.stages[1].articles[0].article_id, 1);
+});
+
 test('한국어 말투 지침과 예시는 쓰기 단계에만 들어가고 판정 프롬프트에는 들어가지 않는다', () => {
   for (const build of [editorSystemPrompt, editorCompletionSystemPrompt, editorRepairPatchSystemPrompt]) {
     assert.ok(build().includes(koreanProseStylePrompt()));
@@ -95,6 +136,9 @@ test('한국어 말투 지침과 예시는 쓰기 단계에만 들어가고 판�
   assert.ok(!factCheckSystemPrompt().includes(koreanProseStyleExamplePrompt()));
   assert.match(koreanProseStyleExamplePrompt(), /다른 기사에 가져다 쓰면 안 됩니다/);
   assert.match(koreanProseStylePrompt(), /확정형으로 바꾸지 마세요/);
+  assert.match(koreanProseStylePrompt(), /동시에 필요한 조건은 함께 묶고/);
+  assert.match(koreanProseStylePrompt(), /변경과 이유가 겹치면 두 문장/);
+  assert.match(koreanProseStylePrompt(), /다른 기사에 사실이나 이름을 옮기지 마세요/);
   assert.match(koreanProseStylePrompt(), /humanizer:/);
   assert.match(koreanProseStylePrompt(), /인과관계 방향/);
   assert.doesNotMatch(koreanProseStylePrompt(), /AskUserQuestion|✓ 의미 보존 검증/);

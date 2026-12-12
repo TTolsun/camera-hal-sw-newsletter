@@ -27,18 +27,18 @@ function toText(value) {
 }
 
 // 소제목, 코드 블록, 코드 스팬, 링크 주소는 문장 길이를 왜곡하므로 먼저 걷어냅니다.
-function stripNonProse(markdown) {
+function stripNonProse(markdown, includeInlineCode) {
   return toText(markdown)
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`[^`\n]*`/g, ' ')
+    .replace(/`([^`\n]*)`/g, includeInlineCode ? '$1' : ' ')
     .replace(/^\s{0,3}#{1,6}\s.*$/gm, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '');
 }
 
-function splitSentences(markdown) {
-  return stripNonProse(markdown)
+function splitSentences(markdown, includeInlineCode = false) {
+  return stripNonProse(markdown, includeInlineCode)
     .split(/\n+/)
     .flatMap(line => line.split(/(?<=[.!?。])\s+/))
     .map(sentence => sentence.replace(/\s+/g, ' ').trim())
@@ -77,12 +77,18 @@ function articleProseFields(section) {
   };
 }
 
+function averageLength(sentences) {
+  const total = sentences.reduce((sum, sentence) => sum + sentence.length, 0);
+  return sentences.length ? round(total / sentences.length) : 0;
+}
+
 // sections: 각 기사에 public_article.{lead, body_markdown, camera_hal_takeaway}가 있는 배열.
 function measureProseStyle(sections) {
   const articles = (Array.isArray(sections) ? sections : []).map(articleProseFields);
   const sentences = articles.flatMap(article => splitSentences(article.prose));
   const proseText = sentences.join('\n');
-  const totalLength = sentences.reduce((sum, sentence) => sum + sentence.length, 0);
+  // 식별자에 백틱만 씌워도 기존 평균이 줄어든다. 표기 방식에 덜 민감한 비교값을 함께 남긴다.
+  const withInlineCode = articles.flatMap(article => splitSentences(article.prose, true));
   const longCount = sentences.filter(sentence => sentence.length > LONG_SENTENCE_LENGTH).length;
   const leads = articles.filter(article => article.lead.trim());
   const purposeLeadCount = leads.filter(article => startsWithPurposeClause(article.lead)).length;
@@ -97,7 +103,8 @@ function measureProseStyle(sections) {
     long_sentence_threshold: LONG_SENTENCE_LENGTH,
     article_count: articles.length,
     sentence_count: sentences.length,
-    avg_sentence_length: sentences.length ? round(totalLength / sentences.length) : 0,
+    avg_sentence_length: averageLength(sentences),
+    avg_sentence_length_with_inline_code: averageLength(withInlineCode),
     long_sentence_count: longCount,
     long_sentence_ratio: sentences.length ? round(longCount / sentences.length, 3) : 0,
     lead_count: leads.length,
@@ -114,6 +121,9 @@ function proseStyleMarkdown(metrics) {
     .join(', ');
   return [
     `- 평균 문장 길이: ${metrics.avg_sentence_length}자 (문장 ${metrics.sentence_count}개)`,
+    ...(metrics.avg_sentence_length_with_inline_code == null ? [] : [
+      `- 인라인 코드를 포함한 평균 문장 길이: ${metrics.avg_sentence_length_with_inline_code}자`
+    ]),
     `- ${metrics.long_sentence_threshold}자 초과 문장: ${metrics.long_sentence_count}개 (${round(metrics.long_sentence_ratio * 100)}%)`,
     `- 목적절로 시작한 lead: ${metrics.purpose_clause_lead_count}/${metrics.lead_count}`,
     `- 번역투 후보: ${translationese}`,

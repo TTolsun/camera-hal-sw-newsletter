@@ -1008,7 +1008,12 @@ test('targeted repair rejects reordered locked sections around a middle replacem
   }
 });
 
-test('invalid repair output writes reviewable fallback without replacing last valid editor draft', () => {
+test('invalid repair output writes reviewable fallback without replacing last valid editor draft', t => {
+  const { generationRunState } = require('../../publish/orchestrator-run-state');
+  const { createProseStyleTrace } = require('../../quality/prose-style-trace');
+  const originalTrace = generationRunState.proseTrace;
+  t.after(() => { generationRunState.proseTrace = originalTrace; });
+  generationRunState.proseTrace = createProseStyleTrace();
   const root = tempRoot();
   const newsroomDir = path.join(root, 'articles', 'content', 'newsroom', DATE);
   const sections = [
@@ -1049,6 +1054,7 @@ test('invalid repair output writes reviewable fallback without replacing last va
   const qualityReport = { status: 'NEEDS_FIX', score: 79, threshold: 85, deductions: [] };
   recordLastKnownValidEditor(validEditor, { date: DATE, reporter, factCheck, qualityReport, attempt: 1 });
   const invalidTwoSectionEditor = editorWithSections(sections.slice(0, 2));
+  generationRunState.proseTrace.record(1, 'draft', invalidTwoSectionEditor);
   fs.mkdirSync(newsroomDir, { recursive: true });
   fs.writeFileSync(
     path.join(newsroomDir, 'editor-invalid-attempt-2.json'),
@@ -1097,6 +1103,10 @@ test('invalid repair output writes reviewable fallback without replacing last va
   });
 
   const fallbackEditor = readJson(path.join(newsroomDir, 'editor-draft.json'));
+  const style = readJson(path.join(newsroomDir, 'quality-report.json')).metrics.prose_style;
+  assert.equal(style.article_count, 3);
+  assert.deepEqual(style.stages.map(s => [s.stage, s.articles.length]), [['draft', 2], ['fallback', 3]]);
+  assert.match(fs.readFileSync(path.join(newsroomDir, 'quality-report.md'), 'utf8'), /\| 1 \| fallback \|/);
   const invalidDiagnostic = readJson(path.join(newsroomDir, 'editor-invalid-attempt-2.json'));
   const repairFailure = readJson(path.join(newsroomDir, 'repair-failure.json'));
   const status = readJson(path.join(root, '.tmp', 'newsletter-generation-status.json'));
