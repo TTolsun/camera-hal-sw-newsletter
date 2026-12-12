@@ -173,7 +173,17 @@ test('렌더러는 한국어·영문 모두 표·요약·범위 문구를 그리
 
 test('블록이 없거나 계약 버전이 다르면 아무것도 그리지 않는다', () => {
   const base = { title: 'W22', summary: '요약', briefing: [], sections: [], references: [] };
-  for (const issue of [base, { ...base, device_workarounds: { schema_version: 2, rows: [{}] } }, { ...base, device_workarounds: { schema_version: 1, rows: [] } }]) {
+  const good = buildDeviceWorkarounds({ entries: [entry(1, '2026-05-26', [code('SM-F971')])], queried_windows: FOUR_WEEKS }, WEEK);
+  const broken = [
+    { schema_version: 2, rows: [{}] },
+    { schema_version: 1, rows: [] },
+    // 행 하나라도 모양이 어긋나면(예외로 페이지 전체가 깨지는 대신) 블록 전체를 그리지 않는다.
+    { ...good, rows: [...good.rows, {}] },
+    { ...good, rows: [{ ...good.rows[0], devices: [] }] },
+    { ...good, rows: [{ ...good.rows[0], quirk_classes: undefined }] },
+    { ...good, recent: { ...good.recent, repeated_quirk_classes: undefined } }
+  ];
+  for (const issue of [base, ...broken.map(block => ({ ...base, device_workarounds: block }))]) {
     assert.doesNotMatch(buildHtml(issue), /issue-device-workarounds/);
     assert.doesNotMatch(buildMarkdown(issue), /기기 우회/);
   }

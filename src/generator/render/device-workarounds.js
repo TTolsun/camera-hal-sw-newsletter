@@ -90,10 +90,27 @@ function buildDeviceWorkarounds(ledger, { coverageStartDate, coverageEndDate }) 
   return block;
 }
 
-// 렌더러가 issue.json의 블록을 그릴지 정한다. 모양이 어긋난 블록은 그리지 않는다(발행은 막지 않는다).
+const nonEmptyString = value => typeof value === 'string' && value.length > 0;
+
+function renderableRow(row) {
+  return Boolean(row) && Number.isInteger(row.change_number) && nonEmptyString(row.url) &&
+    nonEmptyString(row.subject) && nonEmptyString(row.submitted_date) &&
+    Array.isArray(row.devices) && row.devices.length > 0 && row.devices.every(nonEmptyString) &&
+    Array.isArray(row.quirk_classes) && row.quirk_classes.every(quirk => quirk && nonEmptyString(quirk.name));
+}
+
+function renderableRecent(recent) {
+  return recent === undefined || (Boolean(recent) && Number.isInteger(recent.weeks) && Number.isInteger(recent.change_count) &&
+    nonEmptyString(recent.start_date) && nonEmptyString(recent.end_date) && Array.isArray(recent.repeated_quirk_classes) &&
+    recent.repeated_quirk_classes.every(item => item && nonEmptyString(item.name) && Number.isInteger(item.count)));
+}
+
+// 렌더러가 issue.json의 블록을 그릴지 정한다. 행이나 요약 하나라도 모양이 어긋나면 블록 전체를 그리지 않는다.
+// 렌더링 중 예외가 나면 페이지 전체가 실패하므로, 그리기 전에 여기서 모양을 모두 확인한다(발행은 막지 않는다).
 function renderableDeviceWorkarounds(issue) {
   const block = issue && issue.device_workarounds;
   if (!block || block.schema_version !== DEVICE_WORKAROUNDS_SCHEMA_VERSION || !Array.isArray(block.rows) || !block.rows.length) return null;
+  if (!block.rows.every(renderableRow) || !renderableRecent(block.recent)) return null;
   return block;
 }
 
