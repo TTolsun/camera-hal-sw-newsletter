@@ -1,10 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-// 이 테스트는 god-file에서 분리한 generationRunState 싱글톤을 입력→출력으로 고정한다.
-// 추출 전 gemini-newsroom-newsletter.js 안의 const generationRunState = {...}와
-// 동일한 초기 필드/초기값을 가져야 하고(동작 불변), require 캐시로 같은 인스턴스를
-// 공유해야 한다(분리해도 모든 모듈이 같은 run state를 보는 CommonJS 싱글톤 의미 보존).
+// generationRunState의 초기 필드와 값, CommonJS 모듈 간 인스턴스 공유를 검증한다.
 
 const MODULE_PATH = require.resolve('../../publish/orchestrator-run-state');
 
@@ -13,10 +10,11 @@ function freshRunState() {
   return require(MODULE_PATH).generationRunState;
 }
 
-test('초기 generationRunState는 추출 전과 동일한 초기값을 가진다', () => {
+test('generationRunState는 실행 전 이전 시도의 기록을 갖지 않는다', () => {
   const state = freshRunState();
   assert.equal(state.date, '');
   assert.deepEqual(state.retryHistory, []);
+  assert.equal(state.proseTrace, null);
   assert.equal(state.currentQualityAttempt, 0);
   assert.equal(state.qualityReport, null);
   assert.equal(state.factCheck, null);
@@ -50,6 +48,7 @@ test('정확히 이 키들만 가진다(필드 누락/추가 방지)', () => {
     'lastKnownValidFactCheck',
     'lastKnownValidQualityReport',
     'lastKnownValidReporter',
+    'proseTrace',
     'qualityReport',
     'repairAttempted',
     'repairSucceeded',
