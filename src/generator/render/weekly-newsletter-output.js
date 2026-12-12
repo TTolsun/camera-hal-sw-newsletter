@@ -35,6 +35,8 @@ const {
   storyContractVersionFromPublicContractVersion
 } = require('../../shared/common/story-contract-version');
 const { coverageForAnchorDate } = require('../../shared/common/coverage-week');
+const { readQuirkLedgerState } = require('../diagnostics/quirk-ledger-state');
+const { buildDeviceWorkarounds } = require('./device-workarounds');
 
 // Presentation is derived from the final accumulated set when a publication mode
 // was supplied. This does not grant AI/quality readiness before the later gates.
@@ -274,6 +276,16 @@ function syncWeeklyArticleImages({ root = process.cwd(), date, sections } = {}) 
   return result;
 }
 
+function resolveDeviceWorkarounds(root, { coverage_start_date: coverageStartDate, coverage_end_date: coverageEndDate }) {
+  if (!coverageStartDate || !coverageEndDate) return null;
+  try {
+    return buildDeviceWorkarounds(readQuirkLedgerState(root), { coverageStartDate, coverageEndDate });
+  } catch (error) {
+    console.warn(`weekly device workarounds skipped: ${error.message}`);
+    return null;
+  }
+}
+
 async function writeWeeklyNewsletterArtifacts({
   root = process.cwd(),
   date,
@@ -395,6 +407,11 @@ async function writeWeeklyNewsletterArtifacts({
     delete mergedDraft.intro_letter;
     delete mergedDraft.intro_letter_source_hash;
   }
+  // 기기 우회 표(#1387)는 이번 대상 주의 장부 state에서 매번 다시 만든다. editor draft가 같은 키를 들고 와도
+  // 덮고, 장부를 못 읽거나 공개 항목이 없으면 키를 지워 블록만 빠지게 한다(발행은 막지 않는다).
+  const deviceWorkarounds = resolveDeviceWorkarounds(root, coverageCarryFields);
+  if (deviceWorkarounds) mergedDraft.device_workarounds = deviceWorkarounds;
+  else delete mergedDraft.device_workarounds;
   const page = buildWeeklyNewsletterPage(mergedDraft, { date });
 
   // 홈·아카이브가 fetch하는 정본은 이 weekly 인덱스다. daily 인덱스와 같은 판정을 써서

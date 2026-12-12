@@ -62,6 +62,18 @@ function validateQuirkLedgerStateText(text, { filePath = 'state/quirk-ledger.jso
   if (state.schemaVersion !== SUPPORTED_SCHEMA_VERSION) errors.push(`schemaVersion must be ${SUPPORTED_SCHEMA_VERSION}.`);
   if (state.retention_weeks !== RETENTION_WEEKS) errors.push(`retention_weeks must be ${RETENTION_WEEKS}.`);
   if (!DATE_PATTERN.test(String(state.last_window_end_date || ''))) errors.push('last_window_end_date must be YYYY-MM-DD.');
+  // queried_windows는 이 필드가 생기기 전 상태에는 없을 수 있다. 있으면 날짜 모양과 순서를 본다.
+  if (state.queried_windows !== undefined) {
+    if (!Array.isArray(state.queried_windows)) {
+      errors.push('queried_windows must be an array.');
+    } else {
+      state.queried_windows.forEach((window, index) => {
+        const valid = window && DATE_PATTERN.test(String(window.start_date || '')) &&
+          DATE_PATTERN.test(String(window.end_date || '')) && window.start_date <= window.end_date;
+        if (!valid) errors.push(`queried_windows[${index}] needs start_date <= end_date as YYYY-MM-DD.`);
+      });
+    }
+  }
   if (!Array.isArray(state.entries)) {
     errors.push('entries must be an array.');
   } else {

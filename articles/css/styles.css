@@ -1909,6 +1909,55 @@ pre code {
   font-size: 0.8125rem;
 }
 
+/* 기기 우회 표(#1387): 참고 기사와 같은 hairline 평문 섹션. 좁은 화면에서는 표만 가로로 스크롤한다. */
+.newsletter-issue-page .issue-device-workarounds {
+  margin-top: 60px;
+  padding-top: 38px;
+  border-top: 1px solid var(--line);
+}
+
+.device-workarounds-table-wrap {
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+.device-workarounds-table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.device-workarounds-table th,
+.device-workarounds-table td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.device-workarounds-table th {
+  color: var(--text-tertiary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.device-workarounds-table td:first-child,
+.device-workarounds-table td:last-child {
+  white-space: nowrap;
+}
+
+.device-workarounds-table a {
+  color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+.newsletter-issue-page .device-workarounds-scope {
+  color: var(--text-tertiary);
+  font-size: 0.8125rem;
+}
+
 /* mockup 하단 내비: "← 뉴스룸으로 · 아카이브 전체 보기 →". */
 .issue-footer-navigation {
   display: flex;

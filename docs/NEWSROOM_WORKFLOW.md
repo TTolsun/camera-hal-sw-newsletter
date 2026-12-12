@@ -674,14 +674,22 @@ newsroom pipeline이 생성하는 artifact는 4가지 retention grade로 분류�
 
 `articles/content/collected-news/YYYY-MM-DD/`에 있는 파이프라인 입력 파일들(`candidates.json`, `manual-candidates.json`, `raw-candidate-manifest.json`, `merged-candidates.json`, `merged-candidate-manifest.json`, `collection-intent.json`, `seed-candidates.json`, `seed-evidence-pack.json`)은 workflow 01 → 02 → 03 사이를 넘겨주는 핸드오프 상태이므로 `review_required_compact` 등급입니다. 이 중 `seed-candidates.json`과 `seed-evidence-pack.json`은 seed_used=true 런에서 workflow 02가 만들며, `validateMergedManifestSchema`가 hash 일치를 strict-check하므로 반드시 커밋해야 합니다. `gemini-candidates.json`은 #1186이 제안 단계를 제거해 더는 만들지 않으므로 등급 목록과 `.gitignore`에서도 뺐습니다.
 
-## 기기 우회 장부 (shadow)
+## 기기 우회 장부
 
-워크플로 03은 `npm run report:quirk-ledger`로 AndroidX Gerrit(`platform/frameworks/support`, `status:merged dir:camera`)를 직접 조회해 `articles/content/newsroom/YYYY-MM-DD/quirk-ledger-report.json`·`.md`와 누적 상태 `state/quirk-ledger.json`(최근 12주)을 씁니다. 후보 풀이나 선정 규칙을 거치지 않고, 공개 렌더링에는 아무것도 넣지 않습니다.
+워크플로 03은 생성 단계보다 먼저 `npm run report:quirk-ledger`로 AndroidX Gerrit(`platform/frameworks/support`, `status:merged dir:camera`)를 직접 조회해 `articles/content/newsroom/YYYY-MM-DD/quirk-ledger-report.json`·`.md`와 누적 상태 `state/quirk-ledger.json`(최근 12주)을 씁니다. 후보 풀이나 선정 규칙은 거치지 않습니다. 생성 단계는 이 state로 주간 페이지의 "이번 주 기기 우회" 표를 만듭니다(아래 공개 표).
 
 - 조회 창은 실행일 기준 직전 완결 ISO 주이며 `COVERAGE_WEEK_KEY`가 우선합니다. 수동 실행은 `--since YYYY-MM-DD --until YYYY-MM-DD`(UTC 제출일, 양끝 포함)로 창을 줍니다.
 - 쿼크 파일 경로 필터는 서버가 정규식 질의를 지원하지 않아 클라이언트에서 적용합니다. 제외 규칙은 제출일이 창 밖, 제목의 `Merge empty history`·`Snap for`·`ktfmt`·`Format all code`·`JSpecify`, 쿼크 파일 12개 이상 동시 변경(기계적 리팩터링)입니다.
 - 기기 식별자는 커밋 메시지와 쿼크 파일 diff 추가 줄에 적힌 문자열만 씁니다. 못 뽑으면 빈 값이고, Exynos 표시는 텍스트에 `exynos` 또는 `s5ed+`가 있을 때만 붙습니다(걸린 문자열을 `exynos_evidence`에 남깁니다).
 - 어떤 실패도 발행을 막지 않습니다. 조회·해석 실패는 보고서의 `status: failed`와 `diagnostics`로만 남고 종료 코드는 0이며, 그때 `state/quirk-ledger.json`은 바뀌지 않습니다. 워크플로 스텝도 `continue-on-error`입니다.
+- state의 `queried_windows`는 조회를 마친 창 목록입니다. 항목이 없는 날이 "우회가 없었다"인지 "조회하지 않았다"인지 가리는 데 씁니다.
+
+공개 표(#1387, `src/generator/render/device-workarounds.js`)는 다음 규칙을 따릅니다.
+
+- 기기는 쿼크 코드 diff가 직접 적은 식별자(`source: diff_code`)만 싣습니다. 커밋 메시지·주석에만 나온 기기는 영향 판정이 아니라서 싣지 않고, 그런 기기만 있는 항목(`no_device` 포함)은 표에서 뺍니다. 제조사·Exynos 표시도 싣지 않습니다.
+- 이번 대상 주에 공개 항목이 1건 이상일 때만 기사 목록 뒤에 표를 넣습니다. 데이터는 `issue.json`의 `device_workarounds`에 남아 재렌더가 같은 페이지를 만듭니다.
+- 최근 4주 요약(공개 항목 수, 두 번 이상 나온 우회 클래스)은 `queried_windows`가 그 4주를 빠짐없이 덮을 때만 싣습니다. 정기 실행을 거치지 않은 주가 있으면 `--since`/`--until`로 그 주를 다시 조회해 채웁니다.
+- 문장은 `locale/ko.js`·`en.js`의 고정 문구에 숫자와 이름만 채우므로 번역 overlay가 필요 없습니다. state가 없거나 깨지면 표만 빠지고 발행은 계속됩니다. 과거 호는 다시 렌더하지 않습니다.
 
 ## 공개 사이트의 영문 로케일
 

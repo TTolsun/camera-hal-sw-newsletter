@@ -159,7 +159,7 @@ const KEYBOARD_SCROLLABLE = [
 ];
 
 // 면제는 사유를 문자열로 적지 않는다. 사유가 참인지를 이 테스트가 직접 확인한다.
-const EXEMPT_SCROLL_SELECTORS = ['.learning-nav-inner', 'pre'];
+const EXEMPT_SCROLL_SELECTORS = ['.device-workarounds-table-wrap', '.learning-nav-inner', 'pre'];
 
 test('learning page classifies every scroll container as keyboard-reachable or exempt', () => {
   const sheets = [readLearningStylesheet(), readSiteStylesheet()];
@@ -198,6 +198,9 @@ test('learning page still earns each scroll container exemption', () => {
   assert.match(nav[1], /<a\s+href=/, '.learning-nav-inner 면제 근거는 초점 가능한 자식이다');
   // pre: 이 페이지에 없다. 생기면 KEYBOARD_SCROLLABLE 로 옮겨야 한다.
   assert.doesNotMatch(html, /<pre[\s>]/, 'pre 면제 근거는 이 페이지에 <pre> 가 없다는 것이다');
+  // .device-workarounds-table-wrap: 주간호 페이지 전용이라 이 페이지에 없다. 탭 정거장과 이름은
+  // 렌더러 테스트(device-workarounds.test.js)가 잡는다.
+  assert.doesNotMatch(html, /device-workarounds-table-wrap/, '.device-workarounds-table-wrap 면제 근거는 이 페이지에 없다는 것이다');
 });
 
 test('learning page names each scoreboard region it exposes as a landmark', () => {

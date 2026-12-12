@@ -15,8 +15,9 @@ const {
   writeQuirkLedgerState
 } = require('../diagnostics/quirk-ledger-state');
 
-// 기기 우회 장부 shadow 보고서 CLI. 공개 렌더링에는 아무것도 넣지 않고, 어떤 조회 실패도 진단으로만 남긴다
-// (목록을 못 읽어도 보고서는 status failed로 쓰고 종료 코드 0). 발행 흐름이 이 단계에 기대지 않는다.
+// 기기 우회 장부 보고서 CLI. 보고서와 state/quirk-ledger.json만 쓰고, 어떤 조회 실패도 진단으로만 남긴다
+// (목록을 못 읽어도 보고서는 status failed로 쓰고 종료 코드 0). 주간 페이지의 기기 우회 표(#1387)는 생성 단계가
+// 이 state를 읽어 만들므로 workflow는 이 CLI를 생성보다 먼저 돌린다. 표는 state가 없거나 비어도 빠지기만 한다.
 
 function usage() {
   return [
@@ -74,7 +75,8 @@ async function main(argv = process.argv.slice(2), env = process.env, root = proc
   console.log(`Wrote quirk-ledger-report for ${date} (window ${window.start_date}..${window.end_date}, status ${report.status}, entries ${report.counts.entries}).`);
 
   if (report.status === 'ok') {
-    const state = mergeQuirkLedgerState(readQuirkLedgerState(root).entries, report);
+    const previous = readQuirkLedgerState(root);
+    const state = mergeQuirkLedgerState(previous.entries, report, previous.queried_windows);
     writeQuirkLedgerState(root, state);
     console.log(`Updated state/quirk-ledger.json (${state.entries.length} entries).`);
   } else {
