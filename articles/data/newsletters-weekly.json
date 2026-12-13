@@ -103,7 +103,95 @@
     "coverage_start_date": "2026-12-07",
     "coverage_end_date": "2026-12-13",
     "coverage_mode": "iso_week",
-    "generation_anchor_date": "2026-12-14"
+    "generation_anchor_date": "2026-12-14",
+    "en": {
+      "title": "2026 W51",
+      "summary": "Realme C53 skips abortCaptures on session stop to prevent deadlocks\nSamsung devices force surface handling when 10-bit HDR video and ImageAnalysis aspect ratios mismatch\nNon-10-bit surface dynamic range normalized to SDR in Ultra HDR sessions\nCameraX adds color space propagation path across session and surface requests\nSamsung December security bulletin patches camera service and image codec memory flaws",
+      "reader_brief": {
+        "schema_version": 1,
+        "locale": "en",
+        "intro": "This week, we cover a case on Realme C53 where the screen froze when reopening the camera, and an issue on Samsung devices where requests failed if image analysis was enabled during HDR recording. Both changes bypass problematic paths in CameraX. We also outline how to verify Ultra HDR capture and color space propagation. Samsung's December security bulletin details fixes across SCameraService and image decoders.",
+        "items": [
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+            "href": "en/newsletters/2026-W51/index.html#article-realme-c53-skips-abortcaptures-on-session-stop-to-prevent-deadlocks",
+            "headline": "Realme C53 skips abortCaptures on session stop to prevent deadlocks",
+            "lead": "If the screen freezes when closing and reopening a camera viewfinder, session stop callbacks might be delayed. CameraX merged a quirk to skip calling abortCaptures on Realme C53.",
+            "takeaway": "If a deadlock occurs when reopening the camera on Realme C53 (RMX3762), check the session teardown logs for onClosed delivery and verify whether the quirk skipping abortCaptures is applied.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+            "href": "en/newsletters/2026-W51/index.html#article-samsung-devices-force-surface-handling-when-10-bit-hdr-video-and-imageanalysis-a",
+            "headline": "Samsung devices force surface handling when 10-bit HDR video and ImageAnalysis aspect ratios mismatch",
+            "lead": "If the camera shuts down when turning on screen analysis while recording 10-bit HDR video on a Samsung smartphone, it may be due to an aspect ratio conflict. CameraX has expanded its logic to force intermediate buffer handling even when ImageAnalysis is combined.",
+            "takeaway": "If a ChiX Invalid ROI error occurs when binding 10-bit HDR video and 4:3 ImageAnalysis concurrently on a Samsung device, check first whether CameraX enters the forced SurfaceTexture branch.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+            "href": "en/newsletters/2026-W51/index.html#article-non-10-bit-surface-dynamic-range-normalized-to-sdr-in-ultra-hdr-sessions",
+            "headline": "Non-10-bit surface dynamic range normalized to SDR in Ultra HDR sessions",
+            "lead": "If session creation fails when binding an HLG10 preview with Ultra HDR capture, check the dynamic range configuration across individual surfaces. CameraX merged a patch that normalizes non-10-bit surfaces in 10-bit sessions to standard SDR.",
+            "takeaway": "When combining Ultra HDR (JPEG_R) and HLG10 streams, verify that each surface's dynamicRangeProfile separates properly to STANDARD per specifications.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+            "href": "en/newsletters/2026-W51/index.html#article-camerax-adds-color-space-propagation-path-across-session-and-surface-requests",
+            "headline": "CameraX adds color space propagation path across session and surface requests",
+            "lead": "Missing color space metadata during surface configuration can cause rendering color shifts when handling wide gamuts or HDR screens. CameraX merged an internal path to propagate color space metadata across surface requests and use case sessions.",
+            "takeaway": "When working with Display P3 or BT2020 streams, configure the color space in StreamSpec and inspect logs to confirm that getColorSpace on the surface request returns the expected enum value.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+            "href": "en/newsletters/2026-W51/index.html#article-samsung-december-security-bulletin-patches-camera-service-and-image-codec-memory",
+            "headline": "Samsung December security bulletin patches camera service and image codec memory flaws",
+            "lead": "Processing malformed inputs inside camera system services or codec libraries can lead to memory corruption. Samsung Electronics patched vulnerabilities across SCameraService and image decoders in its December security update.",
+            "takeaway": "Check the patch status of camera frameworks and codec libraries on Samsung devices, and verify whether builds include the December Security Maintenance Release.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          }
+        ]
+      },
+      "html": "en/newsletters/2026-W51/index.html",
+      "md": "en/newsletters/2026-W51/newsletter.md"
+    }
   },
   {
     "weeklyKey": "2026-W50",
