@@ -8,17 +8,17 @@
   <link rel="alternate" hreflang="en" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W51/index.html" />
   <link rel="alternate" hreflang="x-default" href="https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/2026-W51/index.html" />
   <meta property="og:locale" content="en_US" />
-  <meta name="description" content="This week, we cover a case on Realme C53 where the screen froze when reopening the camera, and an issue on Samsung devices where requests failed if image analysis was enabled during HDR recording. Both changes bypass problematic paths in CameraX. We also outline how to verify Ultra HDR capture and color space propagation. Samsung&#39;s December security bulletin details fixes across SCameraService and image decoders." />
+  <meta name="description" content="This week, we look at two CameraX workarounds. One addresses a freeze when reopening the camera on the Realme C53. The other handles failed requests when recording HDR video with image analysis enabled on Samsung devices. We also cover how to check Ultra HDR capture and trace color space metadata. Samsung’s December security bulletin details fixes for SCameraService and image decoders." />
   <link rel="canonical" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W51/index.html" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Camera SW Newsletter" />
   <meta property="og:title" content="2026 W50 Camera SW Newsletter (Published W51)" />
-  <meta property="og:description" content="This week, we cover a case on Realme C53 where the screen froze when reopening the camera, and an issue on Samsung devices where requests failed if image analysis was enabled during HDR recording. Both changes bypass problematic paths in CameraX. We also outline how to verify Ultra HDR capture and color space propagation. Samsung&#39;s December security bulletin details fixes across SCameraService and image decoders." />
+  <meta property="og:description" content="This week, we look at two CameraX workarounds. One addresses a freeze when reopening the camera on the Realme C53. The other handles failed requests when recording HDR video with image analysis enabled on Samsung devices. We also cover how to check Ultra HDR capture and trace color space metadata. Samsung’s December security bulletin details fixes for SCameraService and image decoders." />
   <meta property="og:url" content="https://ttolsun.github.io/camera-hal-sw-newsletter/en/newsletters/2026-W51/index.html" />
   <meta property="og:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="2026 W50 Camera SW Newsletter (Published W51)" />
-  <meta name="twitter:description" content="This week, we cover a case on Realme C53 where the screen froze when reopening the camera, and an issue on Samsung devices where requests failed if image analysis was enabled during HDR recording. Both changes bypass problematic paths in CameraX. We also outline how to verify Ultra HDR capture and color space propagation. Samsung&#39;s December security bulletin details fixes across SCameraService and image decoders." />
+  <meta name="twitter:description" content="This week, we look at two CameraX workarounds. One addresses a freeze when reopening the camera on the Realme C53. The other handles failed requests when recording HDR video with image analysis enabled on Samsung devices. We also cover how to check Ultra HDR capture and trace color space metadata. Samsung’s December security bulletin details fixes for SCameraService and image decoders." />
   <meta name="twitter:image" content="https://ttolsun.github.io/camera-hal-sw-newsletter/assets/images/brand/HALley.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
@@ -58,157 +58,157 @@
         <div class="issue-briefing-card">
           <h2 id="issue-briefing-title">What the HAL team should check first this week</h2>
           <div class="brief-columns" aria-hidden="true"><span>Affected workflow</span><span>What to check</span></div><ol class="reader-brief-items"><li>
-            <a href="#article-realme-c53-skips-abortcaptures-on-session-stop-to-prevent-deadlocks">Realme C53 skips abortCaptures on session stop to prevent deadlocks</a> <span class="issue-story-category">CameraX · AndroidX</span>
-            <p class="reader-brief-takeaway">If a deadlock occurs when reopening the camera on Realme C53 (RMX3762), check the session teardown logs for onClosed delivery and verify whether the quirk skipping abortCaptures is applied.</p>
+            <a href="#article-camerax-skips-abortcaptures-on-the-realme-c53-to-prevent-a-deadlock">CameraX skips abortCaptures on the Realme C53 to prevent a deadlock</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">On the Realme C53 (RMX3762), check the session logs for onClosed. If the camera hangs when you reopen it, verify that CameraX skipped abortCaptures.</p>
           </li><li>
-            <a href="#article-samsung-devices-force-surface-handling-when-10-bit-hdr-video-and-imageanalysis-a">Samsung devices force surface handling when 10-bit HDR video and ImageAnalysis aspect ratios mismatch</a> <span class="issue-story-category">CameraX · AndroidX</span>
-            <p class="reader-brief-takeaway">If a ChiX Invalid ROI error occurs when binding 10-bit HDR video and 4:3 ImageAnalysis concurrently on a Samsung device, check first whether CameraX enters the forced SurfaceTexture branch.</p>
+            <a href="#article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices">CameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">If you see ChiX Invalid ROI with 10-bit HDR video and 4:3 ImageAnalysis on a Samsung device, check whether CameraX routes the video through a SurfaceTexture.</p>
           </li><li>
-            <a href="#article-non-10-bit-surface-dynamic-range-normalized-to-sdr-in-ultra-hdr-sessions">Non-10-bit surface dynamic range normalized to SDR in Ultra HDR sessions</a> <span class="issue-story-category">CameraX · AndroidX</span>
-            <p class="reader-brief-takeaway">When combining Ultra HDR (JPEG_R) and HLG10 streams, verify that each surface&#39;s dynamicRangeProfile separates properly to STANDARD per specifications.</p>
+            <a href="#article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions">CameraX uses SDR for non-10-bit outputs in Ultra HDR sessions</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">When combining Ultra HDR (JPEG_R) with an HLG10 stream, check the dynamicRangeProfile of each surface. The JPEG_R output should use STANDARD even when the preview uses HLG10.</p>
           </li><li>
-            <a href="#article-camerax-adds-color-space-propagation-path-across-session-and-surface-requests">CameraX adds color space propagation path across session and surface requests</a> <span class="issue-story-category">CameraX · AndroidX</span>
-            <p class="reader-brief-takeaway">When working with Display P3 or BT2020 streams, configure the color space in StreamSpec and inspect logs to confirm that getColorSpace on the surface request returns the expected enum value.</p>
+            <a href="#article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests">CameraX passes color space metadata to sessions and surface requests</a> <span class="issue-story-category">CameraX · AndroidX</span>
+            <p class="reader-brief-takeaway">When testing Display P3 or BT2020 inside CameraX, set the color space in StreamSpec and check the logs to see whether getColorSpace returns the expected value on the surface request.</p>
           </li><li>
-            <a href="#article-samsung-december-security-bulletin-patches-camera-service-and-image-codec-memory">Samsung December security bulletin patches camera service and image codec memory flaws</a>
-            <p class="reader-brief-takeaway">Check the patch status of camera frameworks and codec libraries on Samsung devices, and verify whether builds include the December Security Maintenance Release.</p>
-          </li></ol><details class="reader-brief-context"><summary>About this issue</summary><p class="reader-brief-intro">This week, we cover a case on Realme C53 where the screen froze when reopening the camera, and an issue on Samsung devices where requests failed if image analysis was enabled during HDR recording. Both changes bypass problematic paths in CameraX. We also outline how to verify Ultra HDR capture and color space propagation. Samsung&#39;s December security bulletin details fixes across SCameraService and image decoders.</p></details>
+            <a href="#article-samsung-s-december-security-update-fixes-six-camera-and-imaging-flaws">Samsung’s December security update fixes six camera and imaging flaws</a>
+            <p class="reader-brief-takeaway">Check the camera framework and codec libraries on each Samsung device build against the December Security Maintenance Release. The affected Android versions vary by component.</p>
+          </li></ol><details class="reader-brief-context"><summary>About this issue</summary><p class="reader-brief-intro">This week, we look at two CameraX workarounds. One addresses a freeze when reopening the camera on the Realme C53. The other handles failed requests when recording HDR video with image analysis enabled on Samsung devices. We also cover how to check Ultra HDR capture and trace color space metadata. Samsung’s December security bulletin details fixes for SCameraService and image decoders.</p></details>
         </div>
         
       </section>
 
-      <section class="section issue-story issue-section article-card story-article has-image" id="article-realme-c53-skips-abortcaptures-on-session-stop-to-prevent-deadlocks" tabindex="-1" aria-labelledby="article-realme-c53-skips-abortcaptures-on-session-stop-to-prevent-deadlocks-title">
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-camerax-skips-abortcaptures-on-the-realme-c53-to-prevent-a-deadlock" tabindex="-1" aria-labelledby="article-camerax-skips-abortcaptures-on-the-realme-c53-to-prevent-a-deadlock-title">
         <div class="issue-story-eyebrow">
           <span class="issue-story-number" aria-label="Article 1">01</span>
           <span class="issue-story-category">CameraX · AndroidX</span>
         </div>
-        <h2 id="article-realme-c53-skips-abortcaptures-on-session-stop-to-prevent-deadlocks-title" class="article-title">Realme C53 skips abortCaptures on session stop to prevent deadlocks</h2>
+        <h2 id="article-camerax-skips-abortcaptures-on-the-realme-c53-to-prevent-a-deadlock-title" class="article-title">CameraX skips abortCaptures on the Realme C53 to prevent a deadlock</h2>
         <p class="article-source-subtitle">AndroidX Gerrit Camera (Change 4504813)</p>
-        <p class="article-lead">If the screen freezes when closing and reopening a camera viewfinder, session stop callbacks might be delayed. CameraX merged a quirk to skip calling abortCaptures on Realme C53.</p>
-        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>If a deadlock occurs when reopening the camera on Realme C53 (RMX3762), check the session teardown logs for onClosed delivery and verify whether the quirk skipping abortCaptures is applied.</p></div>
+        <p class="article-lead">When the viewfinder freezes as you close and reopen the camera, the previous session may still be waiting for callbacks. CameraX now skips abortCaptures when stopping a session on the Realme C53.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>On the Realme C53 (RMX3762), check the session logs for onClosed. If the camera hangs when you reopen it, verify that CameraX skipped abortCaptures.</p></div>
         <figure class="article-media article-media-decoration" aria-hidden="true">
-        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Realme C53 skips abortCaptures on session stop to prevent deadlocks image" loading="lazy" decoding="async">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="CameraX skips abortCaptures on the Realme C53 to prevent a deadlock image" loading="lazy" decoding="async">
         </figure>
-        <p>A freeze was confirmed on Realme C53 devices when stopping an active camera session and opening a new one. The affected device model is RMX3762, running Android API 34 on a Unisoc T612 chipset.</p>
-        <p>While closing a session, CameraX calls abortCaptures, which invokes the flush path in the vendor HAL layer. According to the original commit analysis, CaptureFailure callbacks for flushed frames never reached the framework on this device. Because the frame number tracker kept waiting indefinitely for these callbacks, the onClosed invocation for CameraCaptureSession remained blocked. The existing session never released its Surface hold, resulting in a deadlock when creating the next viewfinder.</p>
-        <h3 class="article-subheading">Why the patch waits for in-flight requests to complete</h3>
-        <p>This change adds the RMX3762 model string to the DisableAbortCapturesOnStopQuirk matching condition. On this device, CameraX now avoids sending a forced abort signal on session stop and instead waits for in-flight requests to complete normally. This allows the onClosed callback to be delivered without missing frame callbacks.</p>
-        <p>A case-insensitive RMX3762 mapping was added to the DisableAbortCapturesOnStopQuirkTest unit test, and the commit logs 19 passing verification items on physical hardware.</p>
-        <p>During testing on an RMX3762 device, verify repeated cycles of stopping a camera session and opening a new viewfinder. Check whether the CameraCaptureSession onClosed callback arrives normally and releases the Surface hold without FrameNumberTracker stalls. If callbacks stall or the screen freezes at session teardown, first check whether the quirk skipping abortCaptures is active.</p>
-        <p>This change adds RMX3762 to the bypass list in CameraX. It does not automatically apply to other models using the same chipset. In addition, only the source merge into androidx-main on December 11, 2026, is confirmed. Inclusion in a published library release or commercial device product build remains unconfirmed.</p>
+        <p>The freeze occurred when one camera session stopped and another started on a Realme C53 (RMX3762) running Android API level 34 on a Unisoc T612 chipset.</p>
+        <p>During shutdown, CameraX calls abortCaptures, which triggers a flush in the vendor HAL. According to the commit, the framework never received CaptureFailure callbacks for the flushed frames. FrameNumberTracker kept waiting, so CameraCaptureSession never delivered onClosed. The old session held on to its Surface, blocking the next viewfinder.</p>
+        <h3 class="article-subheading">Why CameraX waits for pending requests</h3>
+        <p>The patch adds RMX3762 to DisableAbortCapturesOnStopQuirk. CameraX lets pending requests finish on this model so the framework can account for each frame and deliver onClosed.</p>
+        <p>DisableAbortCapturesOnStopQuirkTest now checks that the model name matches regardless of case. The commit reports that all 19 checks passed on a physical device.</p>
+        <p>On an RMX3762, repeatedly stop the session and open a new viewfinder. Check that FrameNumberTracker continues to advance, that onClosed arrives, and that the session releases its Surface. If the callback stalls or the screen freezes, first verify that the workaround is active.</p>
+        <p>The new rule matches RMX3762. Other models with the same chipset do not automatically qualify. The patch merged into androidx-main on December 11, 2026. The commit does not establish which library releases or device builds include it.</p>
         <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813">Disable abortCaptures on stop for Realme C53 - platform/frameworks/support</a></li></ul></div>
         <nav class="article-navigation" aria-label="Article navigation">
           
           <a href="#issue-briefing">Back to this week’s HAL checks</a>
-          <a href="#article-samsung-devices-force-surface-handling-when-10-bit-hdr-video-and-imageanalysis-a" aria-label="Next article: Samsung devices force surface handling when 10-bit HDR video and ImageAnalysis aspect ratios mismatch">Next article →</a>
+          <a href="#article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices" aria-label="Next article: CameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices">Next article →</a>
         </nav>
       </section>
 
-      <section class="section issue-story issue-section article-card story-article has-image" id="article-samsung-devices-force-surface-handling-when-10-bit-hdr-video-and-imageanalysis-a" tabindex="-1" aria-labelledby="article-samsung-devices-force-surface-handling-when-10-bit-hdr-video-and-imageanalysis-a-title">
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices" tabindex="-1" aria-labelledby="article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices-title">
         <div class="issue-story-eyebrow">
           <span class="issue-story-number" aria-label="Article 2">02</span>
           <span class="issue-story-category">CameraX · AndroidX</span>
         </div>
-        <h2 id="article-samsung-devices-force-surface-handling-when-10-bit-hdr-video-and-imageanalysis-a-title" class="article-title">Samsung devices force surface handling when 10-bit HDR video and ImageAnalysis aspect ratios mismatch</h2>
+        <h2 id="article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices-title" class="article-title">CameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices</h2>
         <p class="article-source-subtitle">AndroidX Gerrit Camera (Change 4493501)</p>
-        <p class="article-lead">If the camera shuts down when turning on screen analysis while recording 10-bit HDR video on a Samsung smartphone, it may be due to an aspect ratio conflict. CameraX has expanded its logic to force intermediate buffer handling even when ImageAnalysis is combined.</p>
-        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>If a ChiX Invalid ROI error occurs when binding 10-bit HDR video and 4:3 ImageAnalysis concurrently on a Samsung device, check first whether CameraX enters the forced SurfaceTexture branch.</p></div>
+        <p class="article-lead">On some Samsung devices, enabling image analysis during 10-bit HDR recording could cause the camera to stop. CameraX now routes video through an intermediate buffer when ImageAnalysis and the video stream have different aspect ratios.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>If you see ChiX Invalid ROI with 10-bit HDR video and 4:3 ImageAnalysis on a Samsung device, check whether CameraX routes the video through a SurfaceTexture.</p></div>
         <figure class="article-media article-media-decoration" aria-hidden="true">
-        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Samsung devices force surface handling when 10-bit HDR video and ImageAnalysis aspect ratios mismatch image" loading="lazy" decoding="async">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="CameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices image" loading="lazy" decoding="async">
         </figure>
-        <p>On Samsung devices, an issue was investigated where camera HAL request failures occurred when binding a 16:9 UHD 10-bit HDR VideoCapture, a 16:9 Preview, and a 4:3 ImageAnalysis together. Errors related to ChiX Invalid ROI and consecutive recovery aborts were recorded in the logs.</p>
-        <p>Even when the aspect ratios of the preview and the recording video match, the analysis stream aspect ratio can differ. Because ImageAnalysis also continuously receives frames, it is included in repeating requests. What the source confirmed is HAL request failures in this combination. The logs alone cannot identify internal driver computation processes.</p>
-        <h3 class="article-subheading">Preventing conflicts via a SurfaceTexture intermediate path</h3>
-        <p>The previous workaround only inspected the ratio difference between Preview and video. The change merged this time expands inspection targets to include ImageAnalysis. When a 10-bit HDR video is bound and an ImageAnalysis with a differing aspect ratio is found, camera output is routed through a SurfaceTexture rather than being sent directly to the encoder surface.</p>
-        <p>However, ImageCapture, as a one-shot capture, is not a repeating stream and is therefore not subject to this forced routing. Furthermore, when video is included as a child of StreamSharing, it already uses a shared SurfaceTexture, so there is no additional impact.</p>
-        <h3 class="article-subheading">Verification conditions and integration scope</h3>
-        <p>Fix the 16:9 preview and 16:9 HLG10 recording configuration, and compare behavior before and after adding a 4:3 ImageAnalysis. If the ChiX Invalid ROI error reappears only when analysis is turned on, first verify the actual chosen analysis resolution and aspect ratio. Next, distinguish whether the recording stream already goes through StreamSharing or selects an independent SurfaceTexture path.</p>
-        <p>The confirmed fact is that the source code was merged into the androidx-main branch. The official published library release version and inclusion in commercial device product builds were not confirmed in this source, so separate verification is needed when adopting it in your project.</p>
+        <p>Camera HAL requests failed on Samsung devices when an app bound a 16:9 UHD 10-bit HDR VideoCapture, a 16:9 Preview and a 4:3 ImageAnalysis together. The logs showed ChiX Invalid ROI errors and repeated recovery attempts that ended in an abort.</p>
+        <p>Preview and video can match even when the analysis stream has a different aspect ratio. ImageAnalysis receives frames continuously, so it participates in repeating requests. The logs confirm that requests failed with this combination. They do not reveal how the driver calculated the region of interest.</p>
+        <h3 class="article-subheading">When CameraX routes video through a SurfaceTexture</h3>
+        <p>The original workaround compared Preview with the video stream. CameraX now checks ImageAnalysis as well. If its aspect ratio differs from that of the 10-bit HDR video, CameraX routes camera output through a SurfaceTexture before it reaches the encoder surface.</p>
+        <p>ImageCapture takes individual shots and does not participate in these repeating requests. It does not trigger this workaround. Video running as a child of StreamSharing already uses a shared SurfaceTexture, so it needs no extra processing step.</p>
+        <h3 class="article-subheading">How to isolate the failing combination</h3>
+        <p>Keep the 16:9 preview and 16:9 HLG10 recording settings fixed. Compare recording with and without 4:3 ImageAnalysis. If ChiX Invalid ROI returns only with analysis enabled, check the resolution and aspect ratio that CameraX actually selected. Then check whether video already uses StreamSharing or goes through a separate SurfaceTexture.</p>
+        <p>The change merged into androidx-main. The source does not confirm which library releases or device builds include it.</p>
         <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501">Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support</a></li></ul></div>
         <nav class="article-navigation" aria-label="Article navigation">
-          <a href="#article-realme-c53-skips-abortcaptures-on-session-stop-to-prevent-deadlocks" aria-label="Previous article: Realme C53 skips abortCaptures on session stop to prevent deadlocks">← Previous article</a>
+          <a href="#article-camerax-skips-abortcaptures-on-the-realme-c53-to-prevent-a-deadlock" aria-label="Previous article: CameraX skips abortCaptures on the Realme C53 to prevent a deadlock">← Previous article</a>
           <a href="#issue-briefing">Back to this week’s HAL checks</a>
-          <a href="#article-non-10-bit-surface-dynamic-range-normalized-to-sdr-in-ultra-hdr-sessions" aria-label="Next article: Non-10-bit surface dynamic range normalized to SDR in Ultra HDR sessions">Next article →</a>
+          <a href="#article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions" aria-label="Next article: CameraX uses SDR for non-10-bit outputs in Ultra HDR sessions">Next article →</a>
         </nav>
       </section>
 
-      <section class="section issue-story issue-section article-card story-article has-image" id="article-non-10-bit-surface-dynamic-range-normalized-to-sdr-in-ultra-hdr-sessions" tabindex="-1" aria-labelledby="article-non-10-bit-surface-dynamic-range-normalized-to-sdr-in-ultra-hdr-sessions-title">
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions" tabindex="-1" aria-labelledby="article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions-title">
         <div class="issue-story-eyebrow">
           <span class="issue-story-number" aria-label="Article 3">03</span>
           <span class="issue-story-category">CameraX · AndroidX</span>
         </div>
-        <h2 id="article-non-10-bit-surface-dynamic-range-normalized-to-sdr-in-ultra-hdr-sessions-title" class="article-title">Non-10-bit surface dynamic range normalized to SDR in Ultra HDR sessions</h2>
+        <h2 id="article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions-title" class="article-title">CameraX uses SDR for non-10-bit outputs in Ultra HDR sessions</h2>
         <p class="article-source-subtitle">AndroidX Gerrit Camera (Change 4459368)</p>
-        <p class="article-lead">If session creation fails when binding an HLG10 preview with Ultra HDR capture, check the dynamic range configuration across individual surfaces. CameraX merged a patch that normalizes non-10-bit surfaces in 10-bit sessions to standard SDR.</p>
-        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>When combining Ultra HDR (JPEG_R) and HLG10 streams, verify that each surface&#39;s dynamicRangeProfile separates properly to STANDARD per specifications.</p></div>
+        <p class="article-lead">If an HLG10 preview and Ultra HDR capture fail to bind together, check the dynamic range assigned to each output. CameraX now maps non-10-bit surfaces in a 10-bit session to SDR.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>When combining Ultra HDR (JPEG_R) with an HLG10 stream, check the dynamicRangeProfile of each surface. The JPEG_R output should use STANDARD even when the preview uses HLG10.</p></div>
         <figure class="article-media article-media-decoration" aria-hidden="true">
-        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Non-10-bit surface dynamic range normalized to SDR in Ultra HDR sessions image" loading="lazy" decoding="async">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="CameraX uses SDR for non-10-bit outputs in Ultra HDR sessions image" loading="lazy" decoding="async">
         </figure>
-        <p>According to Android CTS and VINTF specifications, 10-bit dynamic range profiles are permitted only on PRIVATE and YCBCR_P010 surfaces. Hardware native JPEG_R and emulated sensors are defined to reject any profile other than STANDARD for BLOB or non-10-bit formats.</p>
-        <p>In the previous CameraX pipeline, combining an HLG10 preview with an Ultra HDR ImageCapture propagated the session&#39;s HLG_10_BIT setting directly to the JPEG_R surface. This caused feature combination queries and video stabilization checks on Galaxy S26 devices to flag the configuration as invalid, rejecting session creation.</p>
-        <h3 class="article-subheading">Centralizing surface profile resolution by format</h3>
-        <p>The newly introduced DynamicRanges.resolveSurfaceDynamicRange utility separates surface dynamic ranges based on format. Only PRIVATE, UNKNOWN, and (on Android 12 and above) YCBCR_P010 surfaces retain their original dynamic range. In contrast, JPEG, JPEG_R, RAW_SENSOR, and YUV_420_888 surfaces are always normalized to the SDR STANDARD profile, regardless of session settings.</p>
-        <p>The default path in CameraGraphConfigProvider, FeatureCombinationQuery, and Hlg10UhdVideoStabilizationValidator all use this same function. If dynamicRangeProfile is set directly via Camera2Interop, that explicit setting is preserved.</p>
-        <h3 class="article-subheading">Session validation and rollout limits</h3>
-        <p>Configure an HLG10 preview alongside an Ultra HDR ImageCapture, then compare the return value of CameraInfo.isSessionConfigSupported with actual binding results. If STANDARD is not applied to the JPEG_R output, check whether an explicit value was passed via Camera2Interop. If STANDARD is confirmed but configuration is still rejected, inspect device-specific stream combination limits separately. Checking support alone cannot confirm capture success.</p>
-        <p>This patch was merged into the AndroidX main branch on December 11, 2026 (Change 4459368). However, inclusion in a formal library release or device product builds is unconfirmed in the source text and must be verified independently for commercial builds.</p>
+        <p>Android CTS and VINTF allow 10-bit dynamic range profiles only on PRIVATE and YCBCR_P010 surfaces. HAL implementations with native JPEG_R support and the emulated sensor reject profiles other than STANDARD for BLOB or other non-10-bit formats.</p>
+        <p>Previously, when an app combined an HLG10 preview with Ultra HDR ImageCapture, CameraX passed the session’s HLG_10_BIT setting to the JPEG_R surface. This could cause a feature combination query or the Galaxy S26 video stabilization check to reject a valid configuration.</p>
+        <h3 class="article-subheading">How CameraX chooses a profile for each format</h3>
+        <p>DynamicRanges.resolveSurfaceDynamicRange keeps the original dynamic range for PRIVATE and UNKNOWN surfaces and, on Android 12 or later, YCBCR_P010. It maps JPEG, JPEG_R, RAW_SENSOR and YUV_420_888 outputs to SDR using the STANDARD profile.</p>
+        <p>CameraGraphConfigProvider uses this function in its default path. FeatureCombinationQuery and Hlg10UhdVideoStabilizationValidator use it too. An explicit dynamicRangeProfile set through Camera2Interop still takes precedence.</p>
+        <h3 class="article-subheading">Compare the support query with actual binding</h3>
+        <p>Configure an HLG10 preview with Ultra HDR ImageCapture. Compare the result of CameraInfo.isSessionConfigSupported with what happens when you bind the use cases. If JPEG_R does not use STANDARD, check for an explicit Camera2Interop override. If it does and binding still fails, check which stream combinations the device supports. A positive query result alone does not guarantee a successful capture.</p>
+        <p>Change 4459368 merged into the AndroidX main branch on December 11, 2026. The source does not confirm which library releases or device builds include it.</p>
         <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368">Normalize non-10-bit surface dynamic range - platform/frameworks/support</a></li></ul></div>
         <nav class="article-navigation" aria-label="Article navigation">
-          <a href="#article-samsung-devices-force-surface-handling-when-10-bit-hdr-video-and-imageanalysis-a" aria-label="Previous article: Samsung devices force surface handling when 10-bit HDR video and ImageAnalysis aspect ratios mismatch">← Previous article</a>
+          <a href="#article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices" aria-label="Previous article: CameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices">← Previous article</a>
           <a href="#issue-briefing">Back to this week’s HAL checks</a>
-          <a href="#article-camerax-adds-color-space-propagation-path-across-session-and-surface-requests" aria-label="Next article: CameraX adds color space propagation path across session and surface requests">Next article →</a>
+          <a href="#article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests" aria-label="Next article: CameraX passes color space metadata to sessions and surface requests">Next article →</a>
         </nav>
       </section>
 
-      <section class="section issue-story issue-section article-card story-article has-image" id="article-camerax-adds-color-space-propagation-path-across-session-and-surface-requests" tabindex="-1" aria-labelledby="article-camerax-adds-color-space-propagation-path-across-session-and-surface-requests-title">
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests" tabindex="-1" aria-labelledby="article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests-title">
         <div class="issue-story-eyebrow">
           <span class="issue-story-number" aria-label="Article 4">04</span>
           <span class="issue-story-category">CameraX · AndroidX</span>
         </div>
-        <h2 id="article-camerax-adds-color-space-propagation-path-across-session-and-surface-requests-title" class="article-title">CameraX adds color space propagation path across session and surface requests</h2>
+        <h2 id="article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests-title" class="article-title">CameraX passes color space metadata to sessions and surface requests</h2>
         <p class="article-source-subtitle">AndroidX Gerrit Camera (Change 4456732)</p>
-        <p class="article-lead">Missing color space metadata during surface configuration can cause rendering color shifts when handling wide gamuts or HDR screens. CameraX merged an internal path to propagate color space metadata across surface requests and use case sessions.</p>
-        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>When working with Display P3 or BT2020 streams, configure the color space in StreamSpec and inspect logs to confirm that getColorSpace on the surface request returns the expected enum value.</p></div>
+        <p class="article-lead">Missing color space metadata can shift colors on wide-gamut or HDR displays. CameraX now passes that metadata to surface requests and use case sessions through an internal API.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>When testing Display P3 or BT2020 inside CameraX, set the color space in StreamSpec and check the logs to see whether getColorSpace returns the expected value on the surface request.</p></div>
         <figure class="article-media article-media-decoration" aria-hidden="true">
-        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="CameraX adds color space propagation path across session and surface requests image" loading="lazy" decoding="async">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="CameraX passes color space metadata to sessions and surface requests image" loading="lazy" decoding="async">
         </figure>
-        <p>Camera applications handling Display P3 wide color gamuts or BT2020 HDR must pass accurate color space information to viewfinder renderers and video encoders. Previously, even if downstream stream specifications contained a color space, the CameraX pipeline could not fully pass it to surface requests or session configurations.</p>
-        <p>This change adds a color space field and a getColorSpace method to the SurfaceRequest object. This value is read from StreamSpec, the edge stream specification in the camera pipeline, and returns UNSPECIFIED when called on instances from default constructors. This method is restricted to library-internal usage and cannot be called directly by standard application code.</p>
-        <h3 class="article-subheading">Metadata pipeline for renderers and video encoders</h3>
-        <p>Session configurations for Preview, StreamSharing, and VideoCapture now receive the color space from StreamSpec. The scope of this change is limited to the metadata delivery path required for rendering.</p>
-        <p>SurfaceRequestColorSpaceTest and VideoCaptureTest verify the propagation of this color space value. Whether shaders output the intended colors must be verified separately.</p>
-        <p>To inspect in the field, assign Display P3 or BT2020 HLG color space in the StreamSpec builder and check the return value of getColorSpace on the bound SurfaceRequest. If UNSPECIFIED returns instead of the expected color space, check whether stream specifications were omitted during SurfaceEdge creation or fell back to the default constructor path.</p>
-        <p>This change merged into androidx-main on December 13 at 15:57 UTC (00:57 on December 14, KST). Inclusion in a release library or product build remains unconfirmed.</p>
+        <p>For Display P3 or BT2020 HDR streams, camera apps need to pass the correct color space to the viewfinder renderer and video encoder. Previously, that information could be lost between the stream specification and the surface request or session configuration.</p>
+        <p>SurfaceRequest now has a color space field and a getColorSpace method. The value comes from StreamSpec at the corresponding edge of the camera pipeline. With the default constructor, the method returns UNSPECIFIED. Only code within the library group can call this method directly.</p>
+        <h3 class="article-subheading">What the tests cover</h3>
+        <p>Session configurations for Preview, StreamSharing and VideoCapture now receive the color space from StreamSpec. This change covers the metadata path used for rendering.</p>
+        <p>SurfaceRequestColorSpaceTest and VideoCaptureTest check whether the value reaches its destination. You still need to verify the colors the shader produces.</p>
+        <p>In a library test, set Display P3 or BT2020 HLG in the StreamSpec builder and call getColorSpace on the bound SurfaceRequest. If it returns UNSPECIFIED, check whether the code that created SurfaceEdge omitted the stream specification or used the default constructor.</p>
+        <p>The change merged into androidx-main at 15:57 UTC on December 13 (00:57 KST on December 14). The source does not confirm which library releases or device builds include it.</p>
         <div class="source-list"><strong>Sources</strong><ul><li><a href="https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732">Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support</a></li></ul></div>
         <nav class="article-navigation" aria-label="Article navigation">
-          <a href="#article-non-10-bit-surface-dynamic-range-normalized-to-sdr-in-ultra-hdr-sessions" aria-label="Previous article: Non-10-bit surface dynamic range normalized to SDR in Ultra HDR sessions">← Previous article</a>
+          <a href="#article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions" aria-label="Previous article: CameraX uses SDR for non-10-bit outputs in Ultra HDR sessions">← Previous article</a>
           <a href="#issue-briefing">Back to this week’s HAL checks</a>
-          <a href="#article-samsung-december-security-bulletin-patches-camera-service-and-image-codec-memory" aria-label="Next article: Samsung December security bulletin patches camera service and image codec memory flaws">Next article →</a>
+          <a href="#article-samsung-s-december-security-update-fixes-six-camera-and-imaging-flaws" aria-label="Next article: Samsung’s December security update fixes six camera and imaging flaws">Next article →</a>
         </nav>
       </section>
 
-      <section class="section issue-story issue-section article-card story-article has-image" id="article-samsung-december-security-bulletin-patches-camera-service-and-image-codec-memory" tabindex="-1" aria-labelledby="article-samsung-december-security-bulletin-patches-camera-service-and-image-codec-memory-title">
+      <section class="section issue-story issue-section article-card story-article has-image" id="article-samsung-s-december-security-update-fixes-six-camera-and-imaging-flaws" tabindex="-1" aria-labelledby="article-samsung-s-december-security-update-fixes-six-camera-and-imaging-flaws-title">
         <div class="issue-story-eyebrow">
           <span class="issue-story-number" aria-label="Article 5">05</span>
           <span class="issue-story-category">Android Platform</span>
         </div>
-        <h2 id="article-samsung-december-security-bulletin-patches-camera-service-and-image-codec-memory-title" class="article-title">Samsung December security bulletin patches camera service and image codec memory flaws</h2>
+        <h2 id="article-samsung-s-december-security-update-fixes-six-camera-and-imaging-flaws-title" class="article-title">Samsung’s December security update fixes six camera and imaging flaws</h2>
         <p class="article-source-subtitle">Samsung Mobile Security Updates (SMR-DEC-2026)</p>
-        <p class="article-lead">Processing malformed inputs inside camera system services or codec libraries can lead to memory corruption. Samsung Electronics patched vulnerabilities across SCameraService and image decoders in its December security update.</p>
-        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>Check the patch status of camera frameworks and codec libraries on Samsung devices, and verify whether builds include the December Security Maintenance Release.</p></div>
+        <p class="article-lead">Malformed input can corrupt memory in camera services and codec libraries. Samsung’s December update addresses vulnerabilities in SCameraService and image decoders.</p>
+        <div class="article-block camera-hal-takeaway"><strong class="article-block-title">Camera HAL · Driver perspective</strong><p>Check the camera framework and codec libraries on each Samsung device build against the December Security Maintenance Release. The affected Android versions vary by component.</p></div>
         <figure class="article-media article-media-decoration" aria-hidden="true">
-        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Samsung December security bulletin patches camera service and image codec memory flaws image" loading="lazy" decoding="async">
+        <img class="article-image" src="../../../assets/images/fallback/android.svg" alt="Samsung’s December security update fixes six camera and imaging flaws image" loading="lazy" decoding="async">
         </figure>
-        <p>In SMR Dec-2026 Release 1 published on December 8, Samsung Electronics detailed six fixes involving camera services and image processing components. The scope of affected components depends on your target product&#39;s Android version.</p>
-        <h3 class="article-subheading">Differing impact across camera services</h3>
-        <p>An array index validation flaw in CameraXService (CVE-2026-21202) affects Android 14–16. This service is a proprietary Samsung system component and should not be confused with the AndroidX CameraX library.</p>
-        <p>A buffer handling flaw in SCameraService (CVE-2026-21198) affects Android 14–17. As a result, Android 17 devices must also be checked for this service fix.</p>
-        <h3 class="article-subheading">Items to check in image processing paths</h3>
-        <p>On Android 14–17, two vulnerabilities in libimagecodec.quram.so (CVE-2026-21190, CVE-2026-21184), input validation in the HEIF decoder adapter libsheifdecadapter.so (CVE-2026-21186), and array index validation in FilterProvider (CVE-2026-21189) are also addressed.</p>
-        <p>This bulletin details Samsung&#39;s applied fixes. Compare specific model build records to verify update delivery. This bulletin alone does not provide evidence of Camera HAL interface changes or specific chipset defects.</p>
+        <p>Samsung published SMR Dec-2026 Release 1 on December 8. Six fixes in the bulletin concern camera services and image processing. The Android version on your target device determines which fixes to check.</p>
+        <h3 class="article-subheading">Which camera services are affected?</h3>
+        <p>The array index validation flaw in CameraXService (CVE-2026-21202) affects Android 14–16. CameraXService is a Samsung system component, separate from the AndroidX CameraX library.</p>
+        <p>The buffer handling flaw in SCameraService (CVE-2026-21198) affects Android 14–17. Teams working on Android 17 devices should check for this fix too.</p>
+        <h3 class="article-subheading">Four image processing fixes for Android 14–17</h3>
+        <p>Samsung also addressed two flaws in libimagecodec.quram.so (CVE-2026-21190 and CVE-2026-21184), an input validation issue in the HEIF decoder adapter libsheifdecadapter.so (CVE-2026-21186) and an array index validation issue in FilterProvider (CVE-2026-21189).</p>
+        <p>Check the build records for each model to confirm whether it received the update. The bulletin provides no evidence of a Camera HAL interface change or a chipset defect.</p>
         <div class="source-list"><strong>Sources</strong><ul><li><a href="https://security.samsungmobile.com/securityUpdate.smsb?month=12&amp;year=2026">Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider</a></li></ul></div>
         <nav class="article-navigation" aria-label="Article navigation">
-          <a href="#article-camerax-adds-color-space-propagation-path-across-session-and-surface-requests" aria-label="Previous article: CameraX adds color space propagation path across session and surface requests">← Previous article</a>
+          <a href="#article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests" aria-label="Previous article: CameraX passes color space metadata to sessions and surface requests">← Previous article</a>
           <a href="#issue-briefing">Back to this week’s HAL checks</a>
           
         </nav>
