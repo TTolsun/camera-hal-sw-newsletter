@@ -294,14 +294,15 @@ test('#1435: patch 수리 프롬프트에는 대상 기사의 근거와 지적�
       factCheck: { must_fix: [
         { location: 'sections[0].public_article', problem: 'target_required_fix' },
         { location: 'sections[1].public_article', problem: 'unrelated_fact_check' },
-        { location: 'issue', source_url: 'https://example.com/a', problem: 'target_source_fix' }
+        { location: 'editor.sections[0].lead', problem: 'prefixed_target_fix' },
+        { location: 'issue', source_url: 'https://example.com/a/#lead', problem: 'target_source_fix' }
       ] },
       qualityReport: { status: 'NEEDS_FIX', score: 40, threshold: 60, metrics: {},
         deductions: [{ reason: 'unrelated_issue_deduction' }] }
     }));
     const prompt = [...state.prompts.entries()].find(([label]) => /repair/.test(label))?.[1] || '';
     for (const expected of ['captured_source_0', 'captured_source_1', 'captured_source_2', 'captured_source_3',
-      'target_lacks_observable_signal', 'target_required_fix', 'target_source_fix']) {
+      'target_lacks_observable_signal', 'target_required_fix', 'prefixed_target_fix', 'target_source_fix']) {
       assert.match(prompt, new RegExp(expected));
     }
     assert.doesNotMatch(prompt, /captured_source_4|unrelated_fact_check|unrelated_issue_deduction|Preserved article/);
