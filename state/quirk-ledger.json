@@ -1,11 +1,15 @@
 {
   "schemaVersion": 1,
   "retention_weeks": 12,
-  "last_window_end_date": "2026-12-06",
+  "last_window_end_date": "2026-12-13",
   "queried_windows": [
     {
       "start_date": "2026-11-16",
       "end_date": "2026-12-06"
+    },
+    {
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-13"
     }
   ],
   "entries": [
@@ -359,6 +363,87 @@
       ],
       "devices": [],
       "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4497636,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4497636",
+      "submitted_date": "2026-12-09",
+      "subject": "Use limited range for SDR OpenGL video recording",
+      "quirk_classes": [
+        {
+          "name": "MediaCodecDefaultDataSpaceQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4492057,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4492057",
+      "submitted_date": "2026-12-11",
+      "subject": "[Cleanup] Wire extensionMode across CameraX",
+      "quirk_classes": [
+        {
+          "name": "SurfaceViewNotSupportedInExtensionSessionQuirk",
+          "change": "modified"
+        },
+        {
+          "name": "SurfaceViewNotSupportedInExtensionSessionQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4492059,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4492059",
+      "submitted_date": "2026-12-11",
+      "subject": "[Cleanup] Remove SessionProcessor & config store",
+      "quirk_classes": [
+        {
+          "name": "DisableAbortCapturesOnStopWithSessionProcessorQuirk",
+          "change": "modified"
+        },
+        {
+          "name": "SurfaceViewNotSupportedInExtensionSessionQuirk",
+          "change": "modified"
+        },
+        {
+          "name": "SurfaceViewNotSupportedInExtensionSessionQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [],
+      "no_device": true,
+      "exynos": false,
+      "exynos_evidence": []
+    },
+    {
+      "change_number": 4504813,
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+      "submitted_date": "2026-12-11",
+      "subject": "Disable abortCaptures on stop for Realme C53",
+      "quirk_classes": [
+        {
+          "name": "DisableAbortCapturesOnStopQuirk",
+          "change": "modified"
+        }
+      ],
+      "devices": [
+        {
+          "identifier": "RMX3762",
+          "source": "diff_code"
+        }
+      ],
+      "no_device": false,
       "exynos": false,
       "exynos_evidence": []
     }

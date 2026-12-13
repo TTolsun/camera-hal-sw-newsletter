@@ -1,0 +1,562 @@
+{
+  "status": "PASS",
+  "must_fix": [],
+  "recommended_fixes": [
+    "섹션 2(Gerrit 4493501): body_markdown 4문단('점검 조건과 반영 한계')의 점검 안내와 6문단의 점검 권고 내용이 거의 동일하게 중복 기술되어 있습니다. 6문단의 중복 서술을 제거하거나 4문단과 통합하여 산문의 흐름을 간결하게 정리하는 것을 권장합니다.",
+    "섹션 3(Gerrit 4459368): body_markdown 4문단('세션 지원 여부 진단과 적용 한계')과 6문단에서 HLG10 프리뷰와 울트라 HDR ImageCapture 바인딩 시 CameraInfo.isSessionConfigSupported 확인 절차가 중복 서술되었습니다. 중복된 6문단을 정리하는 것이 좋습니다.",
+    "섹션 4(Gerrit 4456732): body_markdown 4문단의 점검 절차 설명과 6문단의 점검 권고가 동일한 내용을 반복하고 있으므로 문단을 하나로 합치거나 불필요한 반복 문장을 축소할 것을 권장합니다."
+  ],
+  "source_gaps": [],
+  "source_gap_count": 0,
+  "article_quality": [
+    {
+      "section_index": 0,
+      "headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "Realme C53(RMX3762) 단말에서 세션 정지 시 abortCaptures() 호출로 인한 flush 콜백 누락 및 onClosed 차단 데드락을 방지하기 위해 DisableAbortCapturesOnStopQuirk에 해당 모델을 추가함.",
+        "article_explanation": "적용 조건으로 Realme C53(RMX3762, Unisoc T612, API 34)을 명시했고, 변경 전 콜백 누락에 따른 onClosed 차단 및 Surface 재사용 데드락과 변경 후 abortCaptures 생략을 통한 자연 프레임 소진 기전을 설명함. 관찰 대상으로는 세션 반복 종료/재개 시 onClosed 전달 및 Surface 점유 해제를 제시했으며, 배포 한계로 벤더 HAL 수정이 아닌 상위 계층 우회 조치라는 점과 androidx-main 소스 병합 외 라이브러리 릴리스 및 상용 기기 제품 빌드 미반영 범위를 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:0",
+              "0:body_markdown:1",
+              "0:body_markdown:3"
+            ],
+            "reason": "Realme C53(RMX3762) 대상 범위와 abortCaptures 호출 시 flush 콜백 누락 및 데드락, 쿼크 적용을 통한 프레임 자연 소진 동작 변경이 구체적으로 설명되었습니다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:0",
+                "text": "Realme C53 기기에서 카메라 세션을 정지하고 새 세션을 시작할 때 화면이 멈추는 현상이 확인되었습니다. 대상은 모델명이 RMX3762이고 Unisoc T612 칩셋과 안드로이드 API 34를 탑재한 단말입니다."
+              },
+              {
+                "id": "0:body_markdown:1",
+                "text": "세션을 닫는 과정에서 CameraX가 호출하는 abortCaptures는 벤더 HAL 계층의 flush 경로를 호출합니다. 원문 커밋 분석에 따르면 이 기기에서는 플러시된 프레임에 대해 CaptureFailure 콜백이 프레임워크로 올라오지 않았습니다. 프레임 번호 추적기가 콜백을 계속 기다리면서 CameraCaptureSession의 onClosed 호출이 차단되었고, 기존 세션이 Surface 점유를 풀지 않아 다음 뷰파인더 생성 시 데드락이 발생했습니다."
+              },
+              {
+                "id": "0:body_markdown:3",
+                "text": "이번 변경은 DisableAbortCapturesOnStopQuirk 조건에 모델명 RMX3762 일치 여부를 추가했습니다. 이제 해당 기기에서는 세션을 정지할 때 강제 중단 신호를 보내지 않고 처리 중인 요청이 자연스럽게 끝날 때까지 기다립니다. 이를 통해 콜백 누락 없이 onClosed 콜백이 정상 전달되도록 유도합니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:4"
+            ],
+            "reason": "세션 정지와 새 뷰파인더 생성 반복이라는 입력 조건, onClosed 전달 및 Surface 점유 해제 관찰 신호, 지연 발생 시 쿼크 적용 상태 점검이라는 후속 조치가 공개 본문에 모두 포함되어 있습니다.",
+            "condition_passage": "0:body_markdown:4",
+            "signal_passage": "0:body_markdown:4",
+            "interpretation_passage": "0:body_markdown:4",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:4",
+                "text": "단위 테스트인 DisableAbortCapturesOnStopQuirkTest에 대소문자를 구분하지 않는 RMX3762 매핑이 추가되었으며, 실기기 환경에서 19건의 검증 항목이 통과된 기록이 커밋에 명시되었습니다. 현장 점검 시에는 RMX3762 기기에서 카메라 세션을 정지하고 새 뷰파인더를 여는 과정을 반복하며, FrameNumberTracker 정체 없이 CameraCaptureSession의 onClosed 콜백이 정상 전달되고 Surface 점유가 즉시 풀리는지 관찰할 수 있습니다. 만약 세션 종료 시점에 콜백이 지연되거나 화면이 멈춘다면 abortCaptures 생략 쿼크가 제대로 적용되었는지 먼저 확인해야 합니다. 다만 이번 조치는 벤더 HAL 라이브러리 자체의 결함 수정이 아닌 CameraX 상위 계층의 우회 조치이므로 다른 모델에는 적용되지 않습니다. 아울러 2026년 12월 11일 androidx-main 소스 병합 사실만 확인되었으며, 실제 배포 라이브러리 버전 출시나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:4"
+            ],
+            "reason": "2026년 12월 11일 androidx-main 소스 병합 사실과 별개로 실제 배포 라이브러리 버전 출시나 상용 제품 빌드 반영 여부는 확인되지 않았음을 구분하여 명시했습니다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:4",
+                "text": "단위 테스트인 DisableAbortCapturesOnStopQuirkTest에 대소문자를 구분하지 않는 RMX3762 매핑이 추가되었으며, 실기기 환경에서 19건의 검증 항목이 통과된 기록이 커밋에 명시되었습니다. 현장 점검 시에는 RMX3762 기기에서 카메라 세션을 정지하고 새 뷰파인더를 여는 과정을 반복하며, FrameNumberTracker 정체 없이 CameraCaptureSession의 onClosed 콜백이 정상 전달되고 Surface 점유가 즉시 풀리는지 관찰할 수 있습니다. 만약 세션 종료 시점에 콜백이 지연되거나 화면이 멈춘다면 abortCaptures 생략 쿼크가 제대로 적용되었는지 먼저 확인해야 합니다. 다만 이번 조치는 벤더 HAL 라이브러리 자체의 결함 수정이 아닌 CameraX 상위 계층의 우회 조치이므로 다른 모델에는 적용되지 않습니다. 아울러 2026년 12월 11일 androidx-main 소스 병합 사실만 확인되었으며, 실제 배포 라이브러리 버전 출시나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:4"
+            ],
+            "reason": "벤더 HAL 라이브러리 자체 수정이 아닌 CameraX 상위 계층의 우회 조치임을 밝혀 효과 범위를 정확히 한정했습니다.",
+            "source_behavior": "Realme C53(RMX3762) 기기에서 세션 정지 시 abortCaptures() 호출을 생략하도록 쿼크 조건을 추가하여 강제 플러시 대신 인플라이트 프레임 자연 소진을 유도함.",
+            "article_behavior": "벤더 HAL 자체 결함 수정이 아닌 CameraX 상위 계층의 우회 조치이며 타 모델에는 적용되지 않음을 명시함.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:4",
+                "text": "단위 테스트인 DisableAbortCapturesOnStopQuirkTest에 대소문자를 구분하지 않는 RMX3762 매핑이 추가되었으며, 실기기 환경에서 19건의 검증 항목이 통과된 기록이 커밋에 명시되었습니다. 현장 점검 시에는 RMX3762 기기에서 카메라 세션을 정지하고 새 뷰파인더를 여는 과정을 반복하며, FrameNumberTracker 정체 없이 CameraCaptureSession의 onClosed 콜백이 정상 전달되고 Surface 점유가 즉시 풀리는지 관찰할 수 있습니다. 만약 세션 종료 시점에 콜백이 지연되거나 화면이 멈춘다면 abortCaptures 생략 쿼크가 제대로 적용되었는지 먼저 확인해야 합니다. 다만 이번 조치는 벤더 HAL 라이브러리 자체의 결함 수정이 아닌 CameraX 상위 계층의 우회 조치이므로 다른 모델에는 적용되지 않습니다. 아울러 2026년 12월 11일 androidx-main 소스 병합 사실만 확인되었으며, 실제 배포 라이브러리 버전 출시나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:4"
+            ],
+            "reason": "커밋에 명시된 단위 테스트 및 실기기 테스트 통과 기록과 독자가 현장에서 수행해 볼 수 있는 점검 제안을 명확히 구분하여 서술했습니다.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:4",
+                "text": "단위 테스트인 DisableAbortCapturesOnStopQuirkTest에 대소문자를 구분하지 않는 RMX3762 매핑이 추가되었으며, 실기기 환경에서 19건의 검증 항목이 통과된 기록이 커밋에 명시되었습니다. 현장 점검 시에는 RMX3762 기기에서 카메라 세션을 정지하고 새 뷰파인더를 여는 과정을 반복하며, FrameNumberTracker 정체 없이 CameraCaptureSession의 onClosed 콜백이 정상 전달되고 Surface 점유가 즉시 풀리는지 관찰할 수 있습니다. 만약 세션 종료 시점에 콜백이 지연되거나 화면이 멈춘다면 abortCaptures 생략 쿼크가 제대로 적용되었는지 먼저 확인해야 합니다. 다만 이번 조치는 벤더 HAL 라이브러리 자체의 결함 수정이 아닌 CameraX 상위 계층의 우회 조치이므로 다른 모델에는 적용되지 않습니다. 아울러 2026년 12월 11일 androidx-main 소스 병합 사실만 확인되었으며, 실제 배포 라이브러리 버전 출시나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:d9927e5c0148e0fa307e"
+        ]
+      },
+      "reason": "하위 벤더 HAL 플러시 콜백 누락 결함과 상위 프레임워크 세션 종료 데드락의 인과관계, 타깃 모델 및 칩셋 사양, 검증 범위를 충실히 기술하여 HAL 및 프레임워크 엔지니어에게 실질적인 가치를 제공함. / 원문의 적용 대상, 버그 발생 기전, 쿼크 우회 동작, 현장 점검 조건 및 배포 한계가 왜곡 없이 충실히 설명되었습니다. / 원문의 적용 대상, 버그 발생 기전, 쿼크 우회 동작, 현장 점검 조건 및 배포 한계가 왜곡 없이 충실히 설명되었습니다."
+    },
+    {
+      "section_index": 1,
+      "headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "삼성 2026년 12월 보안 공지(SMR-DEC-2026)에서 SCameraService의 스택 버퍼 오버플로우(SVE-2026-3598), CameraXService의 배열 인덱스 검증 미흡(SVE-2026-5732), libimagecodec.quram.so의 힙 오버플로우 2건, libsheifdecadapter.so의 입력 검증 누락 등에 대해 적절한 입력 검증 및 검증 로직을 추가함.",
+        "article_explanation": "공개 기사는 SMR-DEC-2026에 포함된 SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so의 취약점과 입력 검증 강화 수정을 소개함. 영향 받는 안드로이드 버전 범위를 명시하고 안드로이드 공식 CameraX 라이브러리와의 차이를 설명했으나, 보안 공지 기반 브리핑으로서 독자가 보안 패치 적용 여부(빌드 번호/보안 패치 수준 날짜)를 확인하는 조건과 관찰 신호가 구체적으로 제시되지 않고 점검 제안에 그침.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:1",
+              "1:body_markdown:3",
+              "1:body_markdown:4"
+            ],
+            "reason": "SCameraService(Android 14~17), CameraXService, 이미지 코덱 등 영향 범위와 기존 결함(버퍼 오버플로우, 인덱스 검증 미흡), 패치 내용(입력 검증 추가)을 충실히 설명함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:1",
+                "text": "가장 중요한 항목은 벤더 고유 카메라서비스인 SCameraService의 스택 기반 버퍼 오버플로우 결함입니다. 식별 번호 SVE-2026-3598(CVE-2026-21198)로 분류된 이 취약점은 안드로이드 14부터 17까지 영향을 미치며, 로컬 공격자가 임의 코드를 실행할 위험이 있었습니다. 패치는 서비스 경계에서 입력 파라미터 유효성을 올바르게 검증하도록 변경되었습니다."
+              },
+              {
+                "id": "1:body_markdown:3",
+                "text": "또한 삼성 기기의 독자 서비스인 CameraXService에서도 배열 인덱스 검증 미흡으로 인한 메모리 쓰기 결함(SVE-2026-5732)이 수정되었습니다. 여기서 CameraXService는 안드로이드 오픈소스 프로젝트의 AndroidX CameraX 라이브러리와는 다른 삼성 자체 시스템 컴포넌트입니다."
+              },
+              {
+                "id": "1:body_markdown:4",
+                "text": "미디어 파이프라인 하류의 네이티브 라이브러리도 수정 대상입니다. 이미지 코덱인 libimagecodec.quram.so에서 발견된 힙 버퍼 오버플로우 2건과 HEIF 디코더 어댑터(libsheifdecadapter.so)의 입력 검증 누락이 함께 보완되었습니다. 이번 조치는 HAL3 하드웨어 규격 변경이 아니며, 이미지 버퍼 파싱 및 서비스 통신 과정의 안전성을 높이기 위한 제조사 보안 조치입니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": false,
+            "satisfied": true,
+            "evidence_passage_ids": [],
+            "reason": "비공개 제보된 보안 취약점 패치 공지이므로 임의 코드 실행이나 메모리 손상을 현장에서 재현 진단하는 것은 비권장되며 독자 검증 절차 강제 대상이 아닙니다.",
+            "condition_passage": "",
+            "signal_passage": "",
+            "interpretation_passage": ""
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:0",
+              "1:camera_hal_takeaway:0"
+            ],
+            "reason": "2026년 12월 보안 유지보수 릴리스(SMR-DEC-2026) 공지임을 밝히고 개별 기기 빌드 반영 여부 점검이 필요함을 안내함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:0",
+                "text": "삼성전자가 2026년 12월 8일 공개한 보안 유지보수 릴리스(SMR-DEC-2026)에는 카메라 미들웨어 및 이미지 코덱의 메모리 취약점을 보완하는 패치가 대거 포함되었습니다."
+              },
+              {
+                "id": "1:camera_hal_takeaway:0",
+                "text": "삼성 기기용 카메라 프레임워크 및 코덱 라이브러리의 보안 패치 상태를 확인하고, 12월 보안 유지보수 릴리스 빌드 반영 여부를 점검하세요."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:4"
+            ],
+            "reason": "이번 패치가 HAL3 하드웨어 규격 변경이 아니며 미들웨어 서비스 및 이미지 코덱 라이브러리의 보안 조치임을 명확히 한정함.",
+            "source_behavior": "SCameraService 및 이미지 코덱 라이브러리에 입력 검증 로직을 추가하여 로컬 공격자의 임의 코드 실행 및 범위를 벗어난 메모리 쓰기를 차단함.",
+            "article_behavior": "HAL 규격 변경이 아니며 이미지 버퍼 파싱 및 서비스 통신 과정의 안전성을 높이기 위한 보안 조치로 한정하여 설명함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:4",
+                "text": "미디어 파이프라인 하류의 네이티브 라이브러리도 수정 대상입니다. 이미지 코덱인 libimagecodec.quram.so에서 발견된 힙 버퍼 오버플로우 2건과 HEIF 디코더 어댑터(libsheifdecadapter.so)의 입력 검증 누락이 함께 보완되었습니다. 이번 조치는 HAL3 하드웨어 규격 변경이 아니며, 이미지 버퍼 파싱 및 서비스 통신 과정의 안전성을 높이기 위한 제조사 보안 조치입니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": false,
+            "satisfied": true,
+            "evidence_passage_ids": [],
+            "reason": "보안 패치 공지 기사로 독자에게 악성 입력을 이용한 장애 유발 등 현장 진단을 제안하지 않으므로 비적용 대상임."
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:6f7862c922ea0a9fcb55"
+        ]
+      },
+      "reason": "삼성 플랫폼의 카메라 시스템 서비스 및 미디어 파이프라인 네이티브 코덱 라이브러리 보안 패치 내역을 구체적인 식별자 및 영향 버전과 함께 전달하여 플랫폼 엔지니어의 보안 유지보수에 유용함. / 원문 보안 공지의 컴포넌트별 취약점 분류와 입력 검증 패치 내용을 사실 왜곡 없이 정확하게 전달하고 있습니다. / 원문 보안 공지의 컴포넌트별 취약점 분류와 입력 검증 패치 내용을 사실 왜곡 없이 정확하게 전달하고 있습니다."
+    },
+    {
+      "section_index": 2,
+      "headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "삼성 기기에서 10비트 HDR VideoCapture에 종횡비가 다른 ImageAnalysis가 함께 바인딩될 때 ChiX Invalid ROI 오류로 인한 HAL 크래시를 방지하기 위해, Preview뿐만 아니라 ImageAnalysis도 종횡비 불일치 검사 대상에 포함하여 SurfaceTexture 경유 표면 처리를 강제 활성화하도록 수정함.",
+        "article_explanation": "적용 조건(삼성 단말에서 16:9 UHD 10비트 HDR VideoCapture와 4:3 ImageAnalysis 바인딩 시)과 변경 전후 동작(SurfaceTexture 경유 강제 여부), 점검 시 관찰할 신호(ChiX Invalid ROI 에러 및 중단 발생 여부, 콜백 수신), 그리고 반영 한계(androidx-main 브랜치 병합 확인, 정식 라이브러리 릴리스 및 기기 상용 빌드 탑재 미확인)를 모두 공개 본문에서 명확히 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:lead:0",
+              "2:body_markdown:0",
+              "2:body_markdown:1",
+              "2:body_markdown:3",
+              "2:body_markdown:4"
+            ],
+            "reason": "삼성 단말의 10비트 HDR 비디오와 반복 스트림인 ImageAnalysis의 종횡비 충돌 조건 및 SurfaceTexture 강제 전환 전후 동작을 정확히 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "2:lead:0",
+                "text": "삼성 스마트폰에서 10비트 HDR 동영상을 녹화하면서 화면 분석을 켤 때 카메라가 종료되었다면 종횡비 충돌 때문일 수 있습니다. CameraX는 ImageAnalysis 결합 시에도 중간 버퍼 처리를 강제하도록 로직을 넓혔습니다."
+              },
+              {
+                "id": "2:body_markdown:0",
+                "text": "삼성 기기에서 16:9 UHD 10비트 HDR VideoCapture와 16:9 Preview, 그리고 4:3 ImageAnalysis를 함께 바인딩할 때 카메라 HAL 요청 실패가 발생하던 현상이 조사되었습니다. 로그에는 ChiX Invalid ROI 관련 오류와 연속 복구 중단이 기록되었습니다."
+              },
+              {
+                "id": "2:body_markdown:1",
+                "text": "원인은 반복 스트림 간의 화면 비율 차이였습니다. ImageAnalysis 역시 프레임을 지속해서 받는 반복 스트림입니다. 16:9 비율의 비디오 인코더 표면과 4:3 비율의 분석 표면이 하드웨어 파이프라인에 직접 맞물리면서 드라이버가 관심 영역 ROI 계산에 실패했습니다."
+              },
+              {
+                "id": "2:body_markdown:3",
+                "text": "기존 워크어라운드는 Preview와 비디오 간의 비율 차이만 검사했습니다. 이번에 병합된 변경은 검사 대상을 ImageAnalysis까지 확대했습니다. 10비트 HDR 비디오가 바인딩된 상태에서 다른 종횡비의 ImageAnalysis가 발견되면 카메라 출력을 인코더 표면으로 바로 보내지 않고 SurfaceTexture를 거치도록 강제합니다."
+              },
+              {
+                "id": "2:body_markdown:4",
+                "text": "다만 단발성 캡처인 ImageCapture는 반복 스트림이 아니므로 이 강제 전환 대상에 들어가지 않습니다. 또한 StreamSharing의 자식으로 비디오가 포함된 경우 이미 공유 SurfaceTexture를 사용하므로 추가 영향이 없습니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:6"
+            ],
+            "reason": "점검 시 바인딩할 조건, 관찰할 로그캣 신호(ChiX Invalid ROI 및 서비스 중단 여부), 결과가 다를 때 점검할 분기(StreamSharing 여부)를 구체적으로 제시했습니다.",
+            "condition_passage": "2:body_markdown:6",
+            "signal_passage": "2:body_markdown:6",
+            "interpretation_passage": "2:body_markdown:6",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:6",
+                "text": "삼성 기기에서 이 동작을 점검할 때는 16:9 HLG 10비트 비디오와 4:3 ImageAnalysis를 함께 바인딩해 녹화를 시작합니다. 로그캣에서 ChiX Invalid ROI 에러나 카메라 서비스 중단 없이 녹화 프레임 콜백이 정상 수신되는지 확인합니다. 만약 여전히 요청 실패가 반복된다면 해당 비디오 유스케이스가 StreamSharing 하위로 묶여 우회 분기를 타지 못했는지 점검해야 합니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:7"
+            ],
+            "reason": "androidx-main 브랜치 소스 병합 사실만 확인되었으며 정식 배포 라이브러리 릴리스 버전 및 상용 단말 빌드 탑재 여부는 미확인 상태임을 분명히 구분했습니다.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:7",
+                "text": "확인된 사실은 androidx-main 브랜치에 소스 코드가 병합되었다는 점입니다. 정식 배포 라이브러리 릴리스 버전과 상용 단말 제품 빌드 탑재 여부는 이번 원문에서 확인되지 않았으므로 프로젝트 도입 시 별도 확인이 필요합니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:3",
+              "2:body_markdown:4"
+            ],
+            "reason": "HAL 자체를 수정한 것이 아니라 CameraX에서 SurfaceTexture를 경유하도록 강제하는 우회책임을 명확히 서술하고 ImageCapture 제외 및 StreamSharing 예외를 정확히 규정했습니다.",
+            "source_behavior": "10비트 HDR VideoCapture와 다른 종횡비의 ImageAnalysis가 바인딩되면 shouldForceEnableSurfaceProcessing이 true를 반환하여 인코더 대신 SurfaceTexture로 출력하도록 강제함. ImageCapture나 StreamSharing 하위는 제외됨.",
+            "article_behavior": "ImageAnalysis가 다른 종횡비일 때 SurfaceTexture를 거치도록 강제하여 ChiX Invalid ROI 크래시를 우회하며, ImageCapture나 StreamSharing은 적용 대상이 아니라고 기술함.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:3",
+                "text": "기존 워크어라운드는 Preview와 비디오 간의 비율 차이만 검사했습니다. 이번에 병합된 변경은 검사 대상을 ImageAnalysis까지 확대했습니다. 10비트 HDR 비디오가 바인딩된 상태에서 다른 종횡비의 ImageAnalysis가 발견되면 카메라 출력을 인코더 표면으로 바로 보내지 않고 SurfaceTexture를 거치도록 강제합니다."
+              },
+              {
+                "id": "2:body_markdown:4",
+                "text": "다만 단발성 캡처인 ImageCapture는 반복 스트림이 아니므로 이 강제 전환 대상에 들어가지 않습니다. 또한 StreamSharing의 자식으로 비디오가 포함된 경우 이미 공유 SurfaceTexture를 사용하므로 추가 영향이 없습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:6"
+            ],
+            "reason": "독자가 수행할 수 있는 조건부 점검 절차를 제시하면서 원문의 크래시 관찰 사실과 구분하여 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:6",
+                "text": "삼성 기기에서 이 동작을 점검할 때는 16:9 HLG 10비트 비디오와 4:3 ImageAnalysis를 함께 바인딩해 녹화를 시작합니다. 로그캣에서 ChiX Invalid ROI 에러나 카메라 서비스 중단 없이 녹화 프레임 콜백이 정상 수신되는지 확인합니다. 만약 여전히 요청 실패가 반복된다면 해당 비디오 유스케이스가 StreamSharing 하위로 묶여 우회 분기를 타지 못했는지 점검해야 합니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:6a84450981bf73c67c2f"
+        ]
+      },
+      "reason": "다중 반복 스트림 종횡비 불일치로 인한 벤더 HAL 크래시 원인과 프레임워크 중간 버퍼 라우팅 우회 기전을 구체적으로 설명하여 복합 유스케이스 검증 엔지니어에게 유용함. / 원문의 수정 원리(ImageAnalysis 종횡비 불일치 시 SurfaceTexture 표면 처리 강제)와 예외 조건, 현장 점검 절차 및 라이브러리 릴리스 미확인 한계를 과장 없이 충실히 전달했습니다. / 원문의 수정 원리(ImageAnalysis 종횡비 불일치 시 SurfaceTexture 표면 처리 강제)와 예외 조건, 현장 점검 절차 및 라이브러리 릴리스 미확인 한계를 과장 없이 충실히 전달했습니다."
+    },
+    {
+      "section_index": 3,
+      "headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "DynamicRanges.resolveSurfaceDynamicRange를 도입하여 10비트 세션에 포함된 비10비트 표면(JPEG, JPEG_R, RAW_SENSOR, YUV_420_888)의 동적 범위를 STANDARD(SDR)로 정규화하고, CameraGraphConfigProvider, FeatureCombinationQuery, Hlg10UhdVideoStabilizationValidator에 적용하여 오탐으로 인한 세션 거부를 방지함.",
+        "article_explanation": "적용 조건(HLG10 프리뷰와 울트라 HDR ImageCapture 결합 등 비10비트 표면 혼용), 변경 전후(세션 동적 범위의 직접 전파로 인한 오탐 거부에서 STANDARD 정규화로 수정), 관찰 대상(CameraInfo.isSessionConfigSupported 반환값 및 세션 로그의 dynamicRangeProfile), 반영 한계(2026년 12월 11일 AndroidX main 병합 확인, 정식 배포 라이브러리 및 제품 빌드 탑재 미확인)를 모두 공개 본문에 명시했습니다.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:1",
+              "3:body_markdown:3",
+              "3:body_markdown:4"
+            ],
+            "reason": "기존 파이프라인의 전파 문제로 인한 유효하지 않은 구성 오탐과 resolveSurfaceDynamicRange를 통한 포맷별 STANDARD 정규화 동작, 수동 Camera2Interop 오버라이드 보존 예외를 구체적으로 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:1",
+                "text": "기존 CameraX 파이프라인에서는 HLG10 프리뷰와 울트라 HDR ImageCapture를 결합할 때 세션의 HLG_10_BIT 설정이 JPEG_R 표면에 그대로 전파되었습니다. 이로 인해 기능 조합 검사나 갤럭시 S26 기기의 비디오 안정화 검사에서 유효하지 않은 구성으로 오탐되어 세션 생성이 거부되는 문제가 있었습니다."
+              },
+              {
+                "id": "3:body_markdown:3",
+                "text": "새로 도입된 DynamicRanges.resolveSurfaceDynamicRange 유틸리티는 포맷에 따라 표면 동적 범위를 명확히 분리합니다. PRIVATE, UNKNOWN, 그리고 안드로이드 12 이상에서의 YCBCR_P010 표면만 원래 동적 범위를 유지합니다. 반면 JPEG, JPEG_R, RAW_SENSOR, YUV_420_888 표면은 세션 설정과 무관하게 항상 SDR인 STANDARD 프로파일로 정규화됩니다."
+              },
+              {
+                "id": "3:body_markdown:4",
+                "text": "이 기준은 CameraGraphConfigProvider와 FeatureCombinationQuery, Hlg10UhdVideoStabilizationValidator 전반에 단일 진실 공급원으로 적용되었습니다. 단 개발자가 Camera2Interop을 통해 수동으로 dynamicRangeProfile을 지정한 경우에는 정규화가 무시되고 사용자 설정이 그대로 보존됩니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:6",
+              "3:body_markdown:8"
+            ],
+            "reason": "HLG10 프리뷰와 울트라 HDR 구성이라는 조건, CameraInfo.isSessionConfigSupported 반환값과 세션 로그 신호, 거부 시 확인해야 할 후속 점검 지점을 명시했습니다.",
+            "condition_passage": "3:body_markdown:8",
+            "signal_passage": "3:body_markdown:8",
+            "interpretation_passage": "3:body_markdown:8",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:6",
+                "text": "현장 진단에서는 HLG10 프리뷰와 울트라 HDR ImageCapture를 함께 구성한 뒤 CameraInfo.isSessionConfigSupported 반환값을 관찰할 수 있습니다. 정상 동작이라면 세션이 지원 대상으로 판정되지만, 여전히 거부 콜백이 발생한다면 Camera2Interop을 통한 오버라이드 누락이나 HAL 차원의 다른 제약을 먼저 점검해야 합니다. 이는 원문 테스트 케이스를 기반으로 제안하는 점검 절차이며 기기별 실측 결과는 아닙니다."
+              },
+              {
+                "id": "3:body_markdown:8",
+                "text": "HLG10 프리뷰와 울트라 HDR ImageCapture를 결합한 세션을 구성하고 CameraInfo.isSessionConfigSupported를 호출해 지원 여부가 올바르게 반환되는지 확인합니다. 세션 구성 로그에서 JPEG_R 표면의 dynamicRangeProfile이 STANDARD로 기록되는지 관찰하고, 만약 false가 반환되거나 구성이 실패하면 Camera2Interop 설정 충돌이나 벤더 HAL의 스트림 조합 제약 분기를 먼저 점검하세요."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:7"
+            ],
+            "reason": "AndroidX main 브랜치 병합 사실을 명시하면서도 정식 배포 라이브러리 버전 및 제조사 단말 제품 빌드 반영은 확인되지 않았음을 명확히 분리했습니다.",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:7",
+                "text": "이번 패치는 2026년 12월 11일 AndroidX main 브랜치에 병합(Change 4459368)되었습니다. 다만 정식 배포 라이브러리 버전 포함 여부와 각 제조사 단말 제품 빌드 탑재 여부는 원문에서 확인되지 않았으므로 상용 빌드 적용 시에는 별도 확인이 필요합니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:4",
+              "3:body_markdown:6"
+            ],
+            "reason": "정규화가 무조건적인 촬영 성공을 보장하는 것이 아니며 Camera2Interop 수동 오버라이드나 HAL 자체의 스트림 조합 제약이 존재할 수 있음을 한계로 제시했습니다.",
+            "source_behavior": "비10비트 표면의 동적 범위를 STANDARD로 정규화하여 쿼리와 검증 validator의 오탐을 수정하지만, Camera2Interop 명시 설정은 보존하며 실제 HAL 하드웨어 스트림 제약은 우회하지 않음.",
+            "article_behavior": "표면 동적 범위 정규화 원리와 Camera2Interop 오버라이드 보존을 설명하고, HAL 차원의 스트림 조합 제약이나 false 반환 가능성을 명시함.",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:4",
+                "text": "이 기준은 CameraGraphConfigProvider와 FeatureCombinationQuery, Hlg10UhdVideoStabilizationValidator 전반에 단일 진실 공급원으로 적용되었습니다. 단 개발자가 Camera2Interop을 통해 수동으로 dynamicRangeProfile을 지정한 경우에는 정규화가 무시되고 사용자 설정이 그대로 보존됩니다."
+              },
+              {
+                "id": "3:body_markdown:6",
+                "text": "현장 진단에서는 HLG10 프리뷰와 울트라 HDR ImageCapture를 함께 구성한 뒤 CameraInfo.isSessionConfigSupported 반환값을 관찰할 수 있습니다. 정상 동작이라면 세션이 지원 대상으로 판정되지만, 여전히 거부 콜백이 발생한다면 Camera2Interop을 통한 오버라이드 누락이나 HAL 차원의 다른 제약을 먼저 점검해야 합니다. 이는 원문 테스트 케이스를 기반으로 제안하는 점검 절차이며 기기별 실측 결과는 아닙니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:6",
+              "3:body_markdown:8"
+            ],
+            "reason": "현장 진단 제안이 원문 단위/통합 테스트 케이스에 기반한 제안 절차이며 실제 단말 실측 결과가 아님을 분명히 밝혔습니다.",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:6",
+                "text": "현장 진단에서는 HLG10 프리뷰와 울트라 HDR ImageCapture를 함께 구성한 뒤 CameraInfo.isSessionConfigSupported 반환값을 관찰할 수 있습니다. 정상 동작이라면 세션이 지원 대상으로 판정되지만, 여전히 거부 콜백이 발생한다면 Camera2Interop을 통한 오버라이드 누락이나 HAL 차원의 다른 제약을 먼저 점검해야 합니다. 이는 원문 테스트 케이스를 기반으로 제안하는 점검 절차이며 기기별 실측 결과는 아닙니다."
+              },
+              {
+                "id": "3:body_markdown:8",
+                "text": "HLG10 프리뷰와 울트라 HDR ImageCapture를 결합한 세션을 구성하고 CameraInfo.isSessionConfigSupported를 호출해 지원 여부가 올바르게 반환되는지 확인합니다. 세션 구성 로그에서 JPEG_R 표면의 dynamicRangeProfile이 STANDARD로 기록되는지 관찰하고, 만약 false가 반환되거나 구성이 실패하면 Camera2Interop 설정 충돌이나 벤더 HAL의 스트림 조합 제약 분기를 먼저 점검하세요."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:415d9407fc610cd24c64",
+          "source-body:6ba6aee2be72923153c3",
+          "source-body:695a5781315b4751b37d",
+          "source-body:aaa9023baecb2667b5aa"
+        ]
+      },
+      "reason": "Ultra HDR과 10비트 프리뷰 복합 세션 구성 시 OutputConfiguration 동적 범위 매핑 규격 정합성을 다루어 프레임워크 및 HAL3 호환성 분석에 높은 기술적 깊이와 실무 가치를 제공함. / HLG10 프리뷰와 울트라 HDR 표면 조합 시 비10비트 표면의 SDR 정규화 동작, 진단 절차 및 릴리스 한계를 원문 근거에 부합하게 설명했습니다. / HLG10 프리뷰와 울트라 HDR 표면 조합 시 비10비트 표면의 SDR 정규화 동작, 진단 절차 및 릴리스 한계를 원문 근거에 부합하게 설명했습니다."
+    },
+    {
+      "section_index": 4,
+      "headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "CameraX의 SurfaceRequest 및 Preview, StreamSharing, VideoCapture의 SessionConfig에 StreamSpec의 ColorSpace 메타데이터를 전파하고 SurfaceRequest.getColorSpace()를 내부 전용으로 추가함",
+        "article_explanation": "기존 파이프라인에서 누락되던 색공간 메타데이터가 SurfaceRequest와 SessionConfig에 전파되는 구조를 설명하고, StreamSpec 설정 후 getColorSpace 반환값을 확인하는 진단 방법과 배포 라이브러리 및 기기 빌드 미확인 한계를 명시함",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:0",
+              "4:body_markdown:1",
+              "4:body_markdown:3"
+            ],
+            "reason": "색공간 전달 누락이라는 기존 동작과 SurfaceRequest 및 SessionConfig 빌더에 색공간이 추가된 변경 전후가 공개 본문에 명확히 서술됨.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:0",
+                "text": "Display P3 광색역이나 BT2020 HDR 화면을 다루는 카메라 앱은 뷰파인더 렌더러와 비디오 인코더에 정확한 색공간 정보를 넘겨야 합니다. 기존 CameraX 파이프라인에서는 하위 스트림 사양에 색공간이 지정되어 있어도 이를 표면 요청 단계나 상위 세션 설정으로 온전히 넘겨받지 못했습니다."
+              },
+              {
+                "id": "4:body_markdown:1",
+                "text": "이번 변경은 SurfaceRequest 객체에 색공간 필드와 getColorSpace 메서드를 새로 추가했습니다. 이 값은 카메라 파이프라인의 에지 스트림 규격인 StreamSpec에서 읽어오며, 지정되지 않은 기본 생성자 호출 시에는 UNSPECIFIED를 반환합니다. 해당 메서드는 현재 라이브러리 그룹 내부 전용으로 제한되어 있어 일반 앱 코드가 직접 호출할 수는 없습니다."
+              },
+              {
+                "id": "4:body_markdown:3",
+                "text": "Preview와 StreamSharing, VideoCapture의 세션 구성 빌더에도 스트림 규격의 색공간을 전달하는 코드가 추가되었습니다. 커스텀 OpenGL이나 Vulkan 렌더러는 전달받은 표면 요청의 색공간이 Display P3일 때 EGL 패스스루 속성을 설정하는 방식으로 렌더링 파이프라인을 맞출 수 있습니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:7"
+            ],
+            "reason": "StreamSpec에 색공간을 지정하는 조건, getColorSpace 반환값을 대조하는 신호, UNSPECIFIED 반환 시 SurfaceEdge 생성 및 폴백 확인이라는 해석이 공개 본문에 구체적으로 제시됨.",
+            "condition_passage": "4:body_markdown:7",
+            "signal_passage": "4:body_markdown:7",
+            "interpretation_passage": "4:body_markdown:7",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:7",
+                "text": "현장 점검 시에는 StreamSpec 빌더에 Display P3 또는 BT2020 HLG 색공간을 지정한 뒤 바인딩된 SurfaceRequest의 getColorSpace 반환값을 확인하면 됩니다. 기대한 색공간 대신 UNSPECIFIED가 반환된다면 SurfaceEdge 생성 단계에서 스트림 규격이 누락되었거나 기본 생성자 경로로 폴백되었는지 확인해야 합니다. 이는 메타데이터 파이프라인의 연결 상태를 점검하는 방법이며 렌더러의 실제 화면 출력 성공을 보장하지는 않습니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:6"
+            ],
+            "reason": "androidx-main 브랜치에 소스가 병합된 상태와 공식 라이브러리 릴리스 및 제품 빌드 반영 미확인 범위가 명시됨.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:6",
+                "text": "현재 확인된 내용은 androidx-main 브랜치에 소스 코드가 병합되었다는 사실뿐입니다. 공식 배포 라이브러리 버전 포함 여부와 완제품 기기 빌드 반영 여부는 별도로 확인해야 합니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:4",
+              "4:body_markdown:7"
+            ],
+            "reason": "메타데이터 전달 경로 연결에 국한되며 렌더러의 셰이더 변환 알고리즘이나 실제 화면 출력 성공 자체를 보장하지 않는다는 한계가 공개 본문에 정확히 서술됨.",
+            "source_behavior": "StreamSpec의 ColorSpace를 SurfaceRequest와 SessionConfig 빌더에 연결하고 기본 생성 시 UNSPECIFIED를 반환함",
+            "article_behavior": "메타데이터 파이프라인의 연결 상태를 점검하는 것이며 렌더러 내부 셰이더 변경이나 최종 화면 렌더링 성공을 보장하지 않는다고 설명함",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:4",
+                "text": "검증은 모의 카메라 환경에서 진행되었습니다. 단위 테스트인 SurfaceRequestColorSpaceTest와 VideoCaptureTest에서 Display P3 및 BT2020 HLG 설정이 세션 구성과 표면 요청 객체에 정확히 전파되는 조건을 검증했습니다. 이 수정은 렌더러 내부의 셰이더 변환 알고리즘 자체를 바꾸는 작업이 아니라 색공간 메타데이터 전달 경로를 연결하는 작업입니다."
+              },
+              {
+                "id": "4:body_markdown:7",
+                "text": "현장 점검 시에는 StreamSpec 빌더에 Display P3 또는 BT2020 HLG 색공간을 지정한 뒤 바인딩된 SurfaceRequest의 getColorSpace 반환값을 확인하면 됩니다. 기대한 색공간 대신 UNSPECIFIED가 반환된다면 SurfaceEdge 생성 단계에서 스트림 규격이 누락되었거나 기본 생성자 경로로 폴백되었는지 확인해야 합니다. 이는 메타데이터 파이프라인의 연결 상태를 점검하는 방법이며 렌더러의 실제 화면 출력 성공을 보장하지는 않습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:4",
+              "4:body_markdown:7"
+            ],
+            "reason": "모의 환경 단위 테스트 검증 결과와 독자가 수행할 수 있는 getColorSpace 반환값 점검 제안을 명확히 구분하여 기술함.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:4",
+                "text": "검증은 모의 카메라 환경에서 진행되었습니다. 단위 테스트인 SurfaceRequestColorSpaceTest와 VideoCaptureTest에서 Display P3 및 BT2020 HLG 설정이 세션 구성과 표면 요청 객체에 정확히 전파되는 조건을 검증했습니다. 이 수정은 렌더러 내부의 셰이더 변환 알고리즘 자체를 바꾸는 작업이 아니라 색공간 메타데이터 전달 경로를 연결하는 작업입니다."
+              },
+              {
+                "id": "4:body_markdown:7",
+                "text": "현장 점검 시에는 StreamSpec 빌더에 Display P3 또는 BT2020 HLG 색공간을 지정한 뒤 바인딩된 SurfaceRequest의 getColorSpace 반환값을 확인하면 됩니다. 기대한 색공간 대신 UNSPECIFIED가 반환된다면 SurfaceEdge 생성 단계에서 스트림 규격이 누락되었거나 기본 생성자 경로로 폴백되었는지 확인해야 합니다. 이는 메타데이터 파이프라인의 연결 상태를 점검하는 방법이며 렌더러의 실제 화면 출력 성공을 보장하지는 않습니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:f0bfa7d4f5fed21c3039",
+          "source-body:a0d0c8b2f5a4f20c7957"
+        ]
+      },
+      "reason": "광색역(Display P3) 및 HDR(BT.2020) 스트림 처리 시 프레임워크 에지에서 Surface 렌더러로 색공간 메타데이터가 전달되는 구조를 구체적으로 다루어 렌더링 파이프라인 엔지니어에게 실질적 가치를 제공함. / 원문의 StreamSpec 및 SurfaceRequest 색공간 메타데이터 전파 변경 사항을 왜곡 없이 다루고, 점검 절차의 신호 판정과 배포 한계를 정확히 기술함. / 원문의 StreamSpec 및 SurfaceRequest 색공간 메타데이터 전파 변경 사항을 왜곡 없이 다루고, 점검 절차의 신호 판정과 배포 한계를 정확히 기술함."
+    }
+  ],
+  "final_comment": "모든 기사가 원문 패치와 커밋 메시지, 공식 보안 공지의 사실에 정확히 결속되어 있으며 허위 주장이나 과장 없이 기술적 한계와 미확인 상태를 균형 있게 기술했습니다. Story v2 Markdown 포맷 규격(금지 특수문자 부재, 평문 문단 및 h3 소제목)도 준수되었습니다. 섹션 2, 3, 4 본문 말미의 중복된 테스트 점검 문단만 다듬으면 발행에 완벽한 품질입니다."
+}

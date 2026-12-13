@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "generated_at": "2026-12-13T16:32:49.012Z",
+  "cache_root": "cache/news-summary",
+  "totals": {
+    "candidate_count": 12,
+    "hit_count": 8,
+    "miss_count": 4,
+    "by_url_hit_count": 7,
+    "by_content_hit_count": 1,
+    "legacy_hit_count": 0
+  },
+  "reasons": [
+    {
+      "reason": "url-hit",
+      "count": 7
+    },
+    {
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "count": 4
+    },
+    {
+      "reason": "content-hash-hit",
+      "count": 1
+    }
+  ],
+  "entries": [
+    {
+      "title": "Add FrameGraph.Session.reset3AOnClose property - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4491880",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-09",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4491880",
+        "url_hash": "fe4a16f00e8378eebf7cfa427edaebec4ce0b91fd116d3a3b912ae8ae97dfb8c",
+        "published_date": "2026-12-09",
+        "content_hash": "4b4913995a758dfb2bae7009f94a29080b0f92049d932a6de12a7ed014419bdb"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Apply session ColorSpace to CameraGraph - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456731",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-13",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456731",
+        "url_hash": "0ae39363623b8b0545eccdf66aa9d8f379383c2f1acd80e086457ba7ea616fea",
+        "published_date": "2026-12-13",
+        "content_hash": "f4124ef109716858adaece8a73fda6c1c5de7e2d9c7bec0131505ce22d496f9c"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Disable abortCaptures on stop for Realme C53 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-11",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+        "url_hash": "e30b3b44d9643978e345bc33daf05fc760ebe9f23c676664bd6a1adf14d8e3e1",
+        "published_date": "2026-12-11",
+        "content_hash": "5d50b5359d80a2a27ec4689823a42b40fb2a4c4f5cd6b98712c65f14d6fe7597"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-07",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+        "url_hash": "65e15e98f9d8878e2311fac56c3eac6ca5eebc56cb3c23ae4d7a6e8c2f59ff34",
+        "published_date": "2026-12-07",
+        "content_hash": "974c5bf8985ef07cc2c117c9e87570f700d72528e53f14433f91fc252fae5db1"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Normalize non-10-bit surface dynamic range - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-11",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+        "url_hash": "f0e3743ff7562e27aaa8f65bc1ddb1bb37d2a941a8715f191b6159f2eb38d52c",
+        "published_date": "2026-12-11",
+        "content_hash": "f1da553bcf65790afd8fae9e61cfb43d69aa08df1fdfa62fedd54e2f62df6b46"
+      },
+      "hit": true,
+      "reason": "content-hash-hit",
+      "lookup_source": "by-content",
+      "cache_record_path": "cache/news-summary/by-content/f1da553bcf65790afd8fae9e61cfb43d69aa08df1fdfa62fedd54e2f62df6b46.json"
+    },
+    {
+      "title": "Sanitize unsupported 3A modes per-field in Controller3A - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4501941",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-11",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4501941",
+        "url_hash": "54a2d5e70abd645030219663efb92f61c91183c1fcd510b57292fce05435959b",
+        "published_date": "2026-12-11",
+        "content_hash": "2b21e2cd845750eed651a984aa9746f76b2b3acf95de73982cf70c4cf67ea383"
+      },
+      "hit": true,
+      "reason": "url-hit",
+      "lookup_source": "by-url",
+      "cache_record_path": "cache/news-summary/by-url/54a2d5e70abd645030219663efb92f61c91183c1fcd510b57292fce05435959b.json"
+    },
+    {
+      "title": "Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-13",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+        "url_hash": "25d1600fec93ba2933744ea39216af8ce4a07769ad3e596cb7a1c0ecbebddf30",
+        "published_date": "2026-12-13",
+        "content_hash": "edba0744f3fc21434a9d12a60e4bfbf40d0fcb5d206dd36aaa003801dcb01f33"
+      },
+      "hit": true,
+      "reason": "url-hit",
+      "lookup_source": "by-url",
+      "cache_record_path": "cache/news-summary/by-url/25d1600fec93ba2933744ea39216af8ce4a07769ad3e596cb7a1c0ecbebddf30.json"
+    },
+    {
+      "title": "Opinionated Build Guidance for Large Projects",
+      "url": "https://developer.android.com/blog/posts/opinionated-build-guidance-for-large-projects",
+      "source": "Android Developers Blog",
+      "published_date": "2026-12-09",
+      "cache_key": {
+        "normalized_url": "https://developer.android.com/blog/posts/opinionated-build-guidance-for-large-projects",
+        "url_hash": "9c518a90fde487e63e575e113738a22b6eee46c27f0c710c9ff9f84feffcf7bf",
+        "published_date": "2026-12-09",
+        "content_hash": "c5d94b30745a7bce6390a2227bdfe2be0f5f4aaa2e8eadbdda5a15538d1e914c"
+      },
+      "hit": true,
+      "reason": "url-hit",
+      "lookup_source": "by-url",
+      "cache_record_path": "cache/news-summary/by-url/9c518a90fde487e63e575e113738a22b6eee46c27f0c710c9ff9f84feffcf7bf.json"
+    },
+    {
+      "title": "Start building audio experiences for intelligent eyewear today",
+      "url": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+      "source": "Android Developers Blog",
+      "published_date": "2026-12-10",
+      "cache_key": {
+        "normalized_url": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+        "url_hash": "b1ea52dbf5b1d4f6c032c59f2238325e88ed6e7c3bb282142881ee464c0c6ab3",
+        "published_date": "2026-12-10",
+        "content_hash": "dd15b7bb73298f5efa3c893ab7821e2788b832babea9941f1be89dd3e33d43e0"
+      },
+      "hit": true,
+      "reason": "url-hit",
+      "lookup_source": "by-url",
+      "cache_record_path": "cache/news-summary/by-url/b1ea52dbf5b1d4f6c032c59f2238325e88ed6e7c3bb282142881ee464c0c6ab3.json"
+    },
+    {
+      "title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
+      "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+      "source": "Samsung Mobile Security Updates",
+      "published_date": "2026-12-08",
+      "cache_key": {
+        "normalized_url": "https://security.samsungmobile.com/securityupdate.smsb",
+        "url_hash": "049447beb348daf07969445800977149c558e314acc6d634594758ca69c2d98d",
+        "published_date": "2026-12-08",
+        "content_hash": "d193b90c21bfe7904308b518d27377e2e7dde97ca663e72304631b71079bff2f"
+      },
+      "hit": true,
+      "reason": "url-hit",
+      "lookup_source": "by-url",
+      "cache_record_path": "cache/news-summary/by-url/049447beb348daf07969445800977149c558e314acc6d634594758ca69c2d98d.json"
+    },
+    {
+      "title": "[BUG] intel_skl_int3472 / ov8856: Rear camera probe fails with -5 (-EIO) on Dell Latitude 7350 Detachable",
+      "url": "https://lore.kernel.org/linux-media/CAKMwXoShbVKxomuFx_g0A6trik60qTSUy2t4G3=AhYFtKo4eCA@mail.gmail.com/",
+      "source": "lore.kernel.org linux-media list",
+      "published_date": "2026-12-07T10:00:20Z",
+      "cache_key": {
+        "normalized_url": "https://lore.kernel.org/linux-media/cakmwxoshbvkxomufx_g0a6trik60qtsuy2t4g3=ahyftko4eca@mail.gmail.com",
+        "url_hash": "8e7bb8cf37f93fb7816ef43ea84e5eb2f5bd8d0ea7b3a4bf314424b79a8c70c8",
+        "published_date": "2026-12-07T10:00:20Z",
+        "content_hash": "5f05c5a74c8596887098b1e8abb20513ab3e2b3845cfc5dd4fbe6568dda7c4e5"
+      },
+      "hit": true,
+      "reason": "url-hit",
+      "lookup_source": "by-url",
+      "cache_record_path": "cache/news-summary/by-url/8e7bb8cf37f93fb7816ef43ea84e5eb2f5bd8d0ea7b3a4bf314424b79a8c70c8.json"
+    },
+    {
+      "title": "Use limited range for HDR video recording - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-08",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+        "url_hash": "e5e1f0669af49a1d474d75c8a89c98fef3ec6a933681eb9ecc68fe1b38b4b6c5",
+        "published_date": "2026-12-08",
+        "content_hash": "0f9815685144f9b23e2abf6e782d17ce7883d2647a00188d5254d8b65e83a01b"
+      },
+      "hit": true,
+      "reason": "url-hit",
+      "lookup_source": "by-url",
+      "cache_record_path": "cache/news-summary/by-url/e5e1f0669af49a1d474d75c8a89c98fef3ec6a933681eb9ecc68fe1b38b4b6c5.json"
+    }
+  ]
+}

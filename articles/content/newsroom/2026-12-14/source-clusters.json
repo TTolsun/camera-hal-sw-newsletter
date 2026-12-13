@@ -1,0 +1,834 @@
+{
+  "schema_version": 1,
+  "report_type": "source_clusters",
+  "newsletter_date": "2026-12-14",
+  "clusters": [
+    {
+      "cluster_id": "70b3c986c8f906ee",
+      "cluster_key": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "canonical_url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "canonical_title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/frameworks/av",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+          "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/frameworks/av",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "ebae3f03aebd80b4",
+      "cluster_key": "https://android.googlesource.com/platform/hardware/google/camera/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "canonical_url": "https://android.googlesource.com/platform/hardware/google/camera/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "canonical_title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/google/camera",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android.googlesource.com/platform/hardware/google/camera/+log/android-17.0.0_r1..android-17.0.0_r2",
+          "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/google/camera",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "f0e3743ff7562e27",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "canonical_title": "Normalize non-10-bit surface dynamic range - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+          "title": "Normalize non-10-bit surface dynamic range - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "65e15e98f9d8878e",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+      "canonical_title": "Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+          "title": "Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "25d1600fec93ba29",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+      "canonical_title": "Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+          "title": "Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "e30b3b44d9643978",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+      "canonical_title": "Disable abortCaptures on stop for Realme C53 - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+          "title": "Disable abortCaptures on stop for Realme C53 - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "0ae39363623b8b05",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456731",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456731",
+      "canonical_title": "Apply session ColorSpace to CameraGraph - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456731",
+          "title": "Apply session ColorSpace to CameraGraph - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "e5e1f0669af49a1d",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+      "canonical_title": "Use limited range for HDR video recording - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+          "title": "Use limited range for HDR video recording - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "54a2d5e70abd6450",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4501941",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4501941",
+      "canonical_title": "Sanitize unsupported 3A modes per-field in Controller3A - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4501941",
+          "title": "Sanitize unsupported 3A modes per-field in Controller3A - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "fe4a16f00e8378ee",
+      "cluster_key": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4491880",
+      "canonical_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4491880",
+      "canonical_title": "Add FrameGraph.Session.reset3AOnClose property - platform/frameworks/support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4491880",
+          "title": "Add FrameGraph.Session.reset3AOnClose property - platform/frameworks/support",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "b1909ee14515ac99",
+      "cluster_key": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
+      "canonical_url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
+      "canonical_title": "Android 17 QPR2 is live in AOSP",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
+          "title": "Android 17 QPR2 is live in AOSP",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "0d191f8ed21a7e5c",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261210-ipu-bridge-940xfg-v1-1-ba1d13853bf7@gmail.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261210-ipu-bridge-940xfg-v1-1-ba1d13853bf7@gmail.com/",
+      "canonical_title": "[PATCH] media: ipu-bridge: Add upside-down sensor DMI quirk for Samsung 940XFG",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261210-ipu-bridge-940xfg-v1-1-ba1d13853bf7@gmail.com/",
+          "title": "[PATCH] media: ipu-bridge: Add upside-down sensor DMI quirk for Samsung 940XFG",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "60b15c6a9fcda631",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261210-vc-mipi-ctrl-v2-0-3c9b6ee2c497@linux.dev",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261210-vc-mipi-ctrl-v2-0-3c9b6ee2c497@linux.dev/",
+      "canonical_title": "[PATCH v2 0/3] Add Vision Components MIPI Camera Module support",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261210-vc-mipi-ctrl-v2-0-3c9b6ee2c497@linux.dev/",
+          "title": "[PATCH v2 0/3] Add Vision Components MIPI Camera Module support",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "8ac605dc32d8b6dc",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261212001916.12054-2-dev@ryangregg.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261212001916.12054-2-dev@ryangregg.com/",
+      "canonical_title": "[PATCH 1/2] media: ipu6: Apply IPU4P front-camera CSI-2 timing on Surface Book 3",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261212001916.12054-2-dev@ryangregg.com/",
+          "title": "[PATCH 1/2] media: ipu6: Apply IPU4P front-camera CSI-2 timing on Surface Book 3",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "95c5787787aedd0f",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29262",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29262/",
+      "canonical_title": "[1/2] ipa: libipa: camera_sensor_helper: add ov32d40",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29262/",
+          "title": "[1/2] ipa: libipa: camera_sensor_helper: add ov32d40",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "049447beb348daf0",
+      "cluster_key": "https://security.samsungmobile.com/securityupdate.smsb",
+      "canonical_url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+      "canonical_title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+          "title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "c02bb98bdd8135f4",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8905715",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8905715",
+      "canonical_title": "camera: hal: ip: Wait for IpPeripheralService on D-Bus - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8905715",
+          "title": "camera: hal: ip: Wait for IpPeripheralService on D-Bus - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "8c332e6176e243df",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8911562",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8911562",
+      "canonical_title": "camera: hal: ip: Use async D-Bus bootstrap and tear down before exit - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8911562",
+          "title": "camera: hal: ip: Use async D-Bus bootstrap and tear down before exit - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "823cb31b884db6ea",
+      "cluster_key": "https://www.mediatek.com/product-security-bulletin/december-2026",
+      "canonical_url": "https://www.mediatek.com/product-security-bulletin/december-2026#CVE_2026_68627",
+      "canonical_title": "December 2026 MediaTek Security Bulletin: CVE-2026-68627 — imgsys",
+      "candidate_count": 3,
+      "duplicate_count": 2,
+      "candidates": [
+        {
+          "url": "https://www.mediatek.com/product-security-bulletin/december-2026#CVE_2026_68627",
+          "title": "December 2026 MediaTek Security Bulletin: CVE-2026-68627 — imgsys",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        },
+        {
+          "url": "https://www.mediatek.com/product-security-bulletin/december-2026#CVE_2026_68634",
+          "title": "December 2026 MediaTek Security Bulletin: CVE-2026-68634 — imgsys",
+          "canonical": false,
+          "reliability": "official",
+          "manual_seed": false
+        },
+        {
+          "url": "https://www.mediatek.com/product-security-bulletin/december-2026#CVE_2026_68637",
+          "title": "December 2026 MediaTek Security Bulletin: CVE-2026-68637 — imgsys",
+          "canonical": false,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "1aca7ba8dd3fc8ca",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8814042",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8814042",
+      "canonical_title": "camera: Migrate SharedMemoryMapping::memory() to data() - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8814042",
+          "title": "camera: Migrate SharedMemoryMapping::memory() to data() - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "8612de799288e96e",
+      "cluster_key": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8778820",
+      "canonical_url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8778820",
+      "canonical_title": "camera: tools: mctk: include for errno/ENOSPC - chromiumos/platform2",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8778820",
+          "title": "camera: tools: mctk: include for errno/ENOSPC - chromiumos/platform2",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "b1ea52dbf5b1d4f6",
+      "cluster_key": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+      "canonical_url": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+      "canonical_title": "Start building audio experiences for intelligent eyewear today",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+          "title": "Start building audio experiences for intelligent eyewear today",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "64b35caa0cb538dd",
+      "cluster_key": "https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api",
+      "canonical_url": "https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api",
+      "canonical_title": "Fast, trusted calibrated on-device decisions with the new ML Kit Decisions API",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api",
+          "title": "Fast, trusted calibrated on-device decisions with the new ML Kit Decisions API",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "c9b21a966955b69d",
+      "cluster_key": "https://developer.android.com/blog/posts/migrate-views-ui-to-jetpack-compose",
+      "canonical_url": "https://developer.android.com/blog/posts/migrate-views-ui-to-jetpack-compose",
+      "canonical_title": "Migrate your Views UI to Jetpack Compose with Android Studio",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/migrate-views-ui-to-jetpack-compose",
+          "title": "Migrate your Views UI to Jetpack Compose with Android Studio",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "053d08e47e296aef",
+      "cluster_key": "https://developer.android.com/about/versions/17/features",
+      "canonical_url": "https://developer.android.com/about/versions/17/features",
+      "canonical_title": "Features and APIs | Android Developers",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/about/versions/17/features",
+          "title": "Features and APIs | Android Developers",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "9c518a90fde487e6",
+      "cluster_key": "https://developer.android.com/blog/posts/opinionated-build-guidance-for-large-projects",
+      "canonical_url": "https://developer.android.com/blog/posts/opinionated-build-guidance-for-large-projects",
+      "canonical_title": "Opinionated Build Guidance for Large Projects",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/opinionated-build-guidance-for-large-projects",
+          "title": "Opinionated Build Guidance for Large Projects",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "699d6f91c4bc20ce",
+      "cluster_key": "https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager",
+      "canonical_url": "https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager",
+      "canonical_title": "How Porter cut user-perceived ANRs by 56% and memory use by 35% with ProfilingManager",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager",
+          "title": "How Porter cut user-perceived ANRs by 56% and memory use by 35% with ProfilingManager",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "2d8520751c31f79a",
+      "cluster_key": "https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1",
+      "canonical_url": "https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1",
+      "canonical_title": "AOSP android-vts-17.2_r1 camera compatibility tests in VtsAidlHalCameraProvider_TargetTest",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1",
+          "title": "AOSP android-vts-17.2_r1 camera compatibility tests in VtsAidlHalCameraProvider_TargetTest",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "70fd63f8198bf43d",
+      "cluster_key": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
+      "canonical_url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
+      "canonical_title": "AOSP android-cts-17.2_r1 camera compatibility tests in CtsCameraTestCases",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
+          "title": "AOSP android-cts-17.2_r1 camera compatibility tests in CtsCameraTestCases",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "09a0f8e23e15a729",
+      "cluster_key": "https://android.googlesource.com/platform/hardware/interfaces/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "canonical_url": "https://android.googlesource.com/platform/hardware/interfaces/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "canonical_title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/interfaces",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://android.googlesource.com/platform/hardware/interfaces/+log/android-17.0.0_r1..android-17.0.0_r2",
+          "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/interfaces",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "49d58944bd3ca26f",
+      "cluster_key": "https://developer.android.com/jetpack/androidx/releases/camera",
+      "canonical_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
+      "canonical_title": "1.7.0",
+      "candidate_count": 3,
+      "duplicate_count": 2,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
+          "title": "1.7.0",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.3.0-beta02",
+          "title": "1.3.0-beta02",
+          "canonical": false,
+          "reliability": "official",
+          "manual_seed": false
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.4.0-alpha07",
+          "title": "1.4.0-alpha07",
+          "canonical": false,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "e437b702ddada31f",
+      "cluster_key": "https://developer.android.com/blog/posts/the-first-beta-of-android-18",
+      "canonical_url": "https://developer.android.com/blog/posts/the-first-beta-of-android-18",
+      "canonical_title": "The first beta of Android 18",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/the-first-beta-of-android-18",
+          "title": "The first beta of Android 18",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "c612335703a0e2a8",
+      "cluster_key": "https://developer.android.com/blog/posts/vulkan-high-performance-android-gaming",
+      "canonical_url": "https://developer.android.com/blog/posts/vulkan-high-performance-android-gaming",
+      "canonical_title": "Vulkan: The Essential Standard for High-Performance Android Gaming",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://developer.android.com/blog/posts/vulkan-high-performance-android-gaming",
+          "title": "Vulkan: The Essential Standard for High-Performance Android Gaming",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "93dcc7fd0761e3b7",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261213-aries-camera-v1-0-88d84cb310dc@yahoo.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261213-aries-camera-v1-0-88d84cb310dc@yahoo.com/",
+      "canonical_title": "[PATCH 0/6] Add raw camera capture for the MediaTek MT6983",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261213-aries-camera-v1-0-88d84cb310dc@yahoo.com/",
+          "title": "[PATCH 0/6] Add raw camera capture for the MediaTek MT6983",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "e02f5452459694ba",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261207124606.304453-17-sakari.ailus@linux.intel.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261207124606.304453-17-sakari.ailus@linux.intel.com/",
+      "canonical_title": "[PATCH v14 16/67] media: Documentation: Document raw mbus codes and CFA for cameras",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261207124606.304453-17-sakari.ailus@linux.intel.com/",
+          "title": "[PATCH v14 16/67] media: Documentation: Document raw mbus codes and CFA for cameras",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "8e7bb8cf37f93fb7",
+      "cluster_key": "https://lore.kernel.org/linux-media/cakmwxoshbvkxomufx_g0a6trik60qtsuy2t4g3=ahyftko4eca@mail.gmail.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/CAKMwXoShbVKxomuFx_g0A6trik60qTSUy2t4G3=AhYFtKo4eCA@mail.gmail.com/",
+      "canonical_title": "[BUG] intel_skl_int3472 / ov8856: Rear camera probe fails with -5 (-EIO) on Dell Latitude 7350 Detachable",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/CAKMwXoShbVKxomuFx_g0A6trik60qTSUy2t4G3=AhYFtKo4eCA@mail.gmail.com/",
+          "title": "[BUG] intel_skl_int3472 / ov8856: Rear camera probe fails with -5 (-EIO) on Dell Latitude 7350 Detachable",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "6cc1ed8337685b86",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261211-hawi-maili-camss-v7-2-708d817d7e59@oss.qualcomm.com",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261211-hawi-maili-camss-v7-2-708d817d7e59@oss.qualcomm.com/",
+      "canonical_title": "[PATCH v7 2/3] dt-bindings: phy: qcom,x1e80100-csi2-phy: Add Hawi and Maili compatibles",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261211-hawi-maili-camss-v7-2-708d817d7e59@oss.qualcomm.com/",
+          "title": "[PATCH v7 2/3] dt-bindings: phy: qcom,x1e80100-csi2-phy: Add Hawi and Maili compatibles",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "1ac07f4ef4ee5ab8",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29197",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29197/",
+      "canonical_title": "[v4,01/17] libcamera: software_isp: Let a single point decide about computing stats",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29197/",
+          "title": "[v4,01/17] libcamera: software_isp: Let a single point decide about computing stats",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "ad8d7b03782d1426",
+      "cluster_key": "https://lore.kernel.org/linux-media/20261208111636.2420985-1-202300460064@mail.sdu.edu.cn",
+      "canonical_url": "https://lore.kernel.org/linux-media/20261208111636.2420985-1-202300460064@mail.sdu.edu.cn/",
+      "canonical_title": "[PATCH] media: exynos4-is: Get camera clocks before populating child devices",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/linux-media/20261208111636.2420985-1-202300460064@mail.sdu.edu.cn/",
+          "title": "[PATCH] media: exynos4-is: Get camera clocks before populating child devices",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "e21443cd972ef502",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29224",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29224/",
+      "canonical_title": "[RFC,v2,01/24] libcamera: sysfs: Add a devicePath() helper",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29224/",
+          "title": "[RFC,v2,01/24] libcamera: sysfs: Add a devicePath() helper",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "51adf45a934d0674",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29252",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29252/",
+      "canonical_title": "[v3,1/7] libcamera: egl: Inline trivial goto fails",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29252/",
+          "title": "[v3,1/7] libcamera: egl: Inline trivial goto fails",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "96fc72ad8d5ad42f",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29249",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29249/",
+      "canonical_title": "[RFC,1/2] libcamera: software_isp: Denoising while debayering",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29249/",
+          "title": "[RFC,1/2] libcamera: software_isp: Denoising while debayering",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "625756eb6c6b8bda",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29215",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29215/",
+      "canonical_title": "[v5,1/4] utils: tuning: Add softisp script",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29215/",
+          "title": "[v5,1/4] utils: tuning: Add softisp script",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "cd55b424dc358a2c",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29192",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29192/",
+      "canonical_title": "[v1,1/4] ipa: rpi: Avoid IPA prepare/process methods on corrupt startup frames",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29192/",
+          "title": "[v1,1/4] ipa: rpi: Avoid IPA prepare/process methods on corrupt startup frames",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "77a4211297f5800f",
+      "cluster_key": "https://patchwork.libcamera.org/patch/29175",
+      "canonical_url": "https://patchwork.libcamera.org/patch/29175/",
+      "canonical_title": "[v2,1/9] v4l2: v4l2_camera: Avoid a level of indirection",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://patchwork.libcamera.org/patch/29175/",
+          "title": "[v2,1/9] v4l2: v4l2_camera: Avoid a level of indirection",
+          "canonical": true,
+          "reliability": "project-official",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "909d5fdfb84bb680",
+      "cluster_key": "https://isocpp.org//blog/2026/12/cpp26-ranges-parallel-algorithms-and-safer-filters-sandor-dargo",
+      "canonical_url": "https://isocpp.org//blog/2026/12/cpp26-ranges-parallel-algorithms-and-safer-filters-sandor-dargo",
+      "canonical_title": "C++26 Ranges: Parallel Algorithms and Safer Filters -- Sandor Dargo",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://isocpp.org//blog/2026/12/cpp26-ranges-parallel-algorithms-and-safer-filters-sandor-dargo",
+          "title": "C++26 Ranges: Parallel Algorithms and Safer Filters -- Sandor Dargo",
+          "canonical": true,
+          "reliability": "official-community",
+          "manual_seed": false
+        }
+      ]
+    },
+    {
+      "cluster_id": "5407491886d67494",
+      "cluster_key": "https://lore.kernel.org/all/20260728092856.gb1494774@killaraus.ideasonboard.com",
+      "canonical_url": "https://lore.kernel.org/all/20260728092856.GB1494774@killaraus.ideasonboard.com",
+      "canonical_title": "https://lore.kernel.org/all/20260728092856.GB1494774@killaraus.ideasonboard.com/",
+      "candidate_count": 1,
+      "duplicate_count": 0,
+      "candidates": [
+        {
+          "url": "https://lore.kernel.org/all/20260728092856.GB1494774@killaraus.ideasonboard.com",
+          "title": "https://lore.kernel.org/all/20260728092856.GB1494774@killaraus.ideasonboard.com/",
+          "canonical": true,
+          "reliability": "official",
+          "manual_seed": false
+        }
+      ]
+    }
+  ]
+}

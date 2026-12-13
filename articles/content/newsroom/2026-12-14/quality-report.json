@@ -1,0 +1,3216 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "score": 90,
+  "max_score": 100,
+  "threshold": 60,
+  "status": "PASS",
+  "summary": "Safety checks passed and the fact-checker found every article useful to a Camera HAL SW engineer. Editor review is ready.",
+  "deductions": [
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: action_hint.",
+      "location": "briefing 1",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: what_happened, action_hint.",
+      "location": "briefing 2",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: what_happened.",
+      "location": "briefing 3",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "linked-evidence-limitation",
+      "points": 2,
+      "reason": "Article source_verification_notes do not explain unresolved or limited linked evidence diagnostics.",
+      "location": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    }
+  ],
+  "unpublishable_articles": [],
+  "article_results": [
+    {
+      "index": 1,
+      "headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Disable abortCaptures on stop for Realme C53 - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813"
+        }
+      ],
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 1,
+        "headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+        "source_candidate_hash": "e30b3b44d9643978e345bc33daf05fc760ebe9f23c676664bd6a1adf14d8e3e1",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "cts_vts_its_cdd",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "",
+      "effective_actionability_level": "",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "category": "android",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
+          "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026"
+        }
+      ],
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 2,
+        "headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+        "source_candidate_url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+        "source_candidate_hash": "049447beb348daf07969445800977149c558e314acc6d634594758ca69c2d98d",
+        "relevance_bucket": "android",
+        "editorial_priority": 3,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": true,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "framework_adjacent",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "android counts toward supporting_main_article_count, not primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": "Supporting bucket is allowed by Newsletter Policy but is not a Primary Camera Stack topic."
+      },
+      "guardrail_impact_class": "framework_adjacent",
+      "hal_impact_axes": [
+        "security_vendor_component",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "",
+      "effective_actionability_level": "",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "linked-evidence-limitation",
+          "points": 2,
+          "reason": "Article source_verification_notes do not explain unresolved or limited linked evidence diagnostics."
+        },
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501"
+        }
+      ],
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 3,
+        "headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+        "source_candidate_hash": "65e15e98f9d8878e2311fac56c3eac6ca5eebc56cb3c23ae4d7a6e8c2f59ff34",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata"
+      ],
+      "actionability_level": "high",
+      "effective_actionability_level": "high",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Normalize non-10-bit surface dynamic range - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368"
+        }
+      ],
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 4,
+        "headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+        "source_candidate_hash": "f0e3743ff7562e27aaa8f65bc1ddb1bb37d2a941a8715f191b6159f2eb38d52c",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "cts_vts_its_cdd",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "actionable",
+      "effective_actionability_level": "actionable",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732"
+        }
+      ],
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 5,
+        "headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+        "source_candidate_hash": "25d1600fec93ba2933744ea39216af8ce4a07769ad3e596cb7a1c0ecbebddf30",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "medium",
+      "effective_actionability_level": "medium",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    }
+  ],
+  "claim_validation_summary": {
+    "status": "available",
+    "bound_claims": 21,
+    "total_claims": 21,
+    "derived_evidence_mapping_count": 0,
+    "overclaim_risk": "low",
+    "available_article_count": 5,
+    "not_available_article_count": 0
+  },
+  "claim_results": [
+    {
+      "article_index": 1,
+      "article_headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "claim_id": "c1_fact_1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "Realme C53(RMX3762, Unisoc T612, API 34) 기기에서 세션 분리 중 abortCaptures() 호출 시 플러시된 요청에 대한 CaptureFailure 콜백이 누락되는 현상이 확인되었습니다.",
+      "evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "resolved_evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "claim_id": "c1_fact_2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "이로 인해 FrameNumberTracker가 대기 상태에 빠져 onClosed() 전달이 지연되고 Surface 점유가 유지되어 뷰파인더 Surface 재사용 시 데드락이 유발되었습니다.",
+      "evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "resolved_evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "claim_id": "c1_fact_3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "DisableAbortCapturesOnStopQuirk.kt에 isRealmeC53Device 조건을 추가하여 RMX3762 기기에서 세션 정지 시 abortCaptures() 호출을 생략하도록 변경되었습니다.",
+      "evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "resolved_evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "claim_id": "c1_fact_4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "cts_vts_its_cdd",
+      "overclaim_risk": "low",
+      "text": "AndroidX main 브랜치 변경 4504813은 2026년 12월 11일 병합되었으며 단위 테스트 및 실기기 19개 항목 통과가 기록되었습니다.",
+      "evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:d9927e5c0148e0fa307e"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "resolved_evidence_id": "source-body:d9927e5c0148e0fa307e",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "claim_id": "c5_fact_1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "삼성전자는 2026년 12월 8일 SMR-DEC-2026 보안 업데이트를 발표했습니다.",
+      "evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "resolved_evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "claim_id": "c5_fact_2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "SCameraService에서 임의 코드 실행이 가능한 스택 버퍼 오버플로우(SVE-2026-3598, CVE-2026-21198)가 패치되었습니다.",
+      "evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "resolved_evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "claim_id": "c5_fact_3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "CameraXService에서 범위 밖 메모리 쓰기를 유발하는 배열 인덱스 검증 미흡(SVE-2026-5732, CVE-2026-21202)이 수정되었습니다.",
+      "evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "resolved_evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "claim_id": "c5_fact_4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "libimagecodec.quram.so의 힙 버퍼 오버플로우 2건과 libsheifdecadapter.so의 입력 검증 누락이 패치되었습니다.",
+      "evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6f7862c922ea0a9fcb55"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "resolved_evidence_id": "source-body:6f7862c922ea0a9fcb55",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "claim_id": "c2_fact_1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "stream_buffer_metadata",
+      "overclaim_risk": "low",
+      "text": "삼성 기기에서 16:9 UHD HDR VideoCapture와 16:9 Preview, 4:3 ImageAnalysis를 함께 바인딩할 때 ChiX Invalid ROI 관련 HAL 요청 실패와 연속 복구 중단이 보고되었습니다.",
+      "evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6a84450981bf73c67c2f",
+          "resolved_evidence_id": "source-body:6a84450981bf73c67c2f",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "claim_id": "c2_fact_2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "stream_buffer_metadata",
+      "overclaim_risk": "low",
+      "text": "ImageAnalysis는 반복 스트림이므로 HDR 비디오 인코더 Surface와 다른 종횡비(4:3 대 16:9)로 구성될 때 드라이버 파이프라인에서 종횡비 충돌을 일으켰습니다.",
+      "evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6a84450981bf73c67c2f",
+          "resolved_evidence_id": "source-body:6a84450981bf73c67c2f",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "claim_id": "c2_fact_3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "HdrVideoAspectRatioWorkaround.shouldForceEnableSurfaceProcessing 로직에 otherUseCase is Preview 외에 otherUseCase is ImageAnalysis 검사를 추가했습니다.",
+      "evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6a84450981bf73c67c2f",
+          "resolved_evidence_id": "source-body:6a84450981bf73c67c2f",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "claim_id": "c2_fact_4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "cts_vts_its_cdd",
+      "overclaim_risk": "low",
+      "text": "AndroidX main 브랜치 변경 4493501은 2026년 12월 7일 병합되었으며, sm-s938u1 및 sm-f966u 기기 대상 테스트가 커밋에 명시되었습니다.",
+      "evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:6a84450981bf73c67c2f"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:6a84450981bf73c67c2f",
+          "resolved_evidence_id": "source-body:6a84450981bf73c67c2f",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "claim_id": "c3_fact_1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "cts_vts_its_cdd",
+      "overclaim_risk": "low",
+      "text": "Android CTS 및 VINTF 규격은 10비트 프로파일을 PRIVATE 및 YCBCR_P010 포맷에만 규정하며, JPEG_R 등 비10비트 포맷은 STANDARD 프로파일을 요구합니다.",
+      "evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:415d9407fc610cd24c64",
+          "resolved_evidence_id": "source-body:415d9407fc610cd24c64",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "claim_id": "c3_fact_2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "기존 세션 HLG_10_BIT 설정이 JPEG_R 표면으로 전달되어 FeatureCombinationQuery 및 S26 검사에서 오탐 거부가 발생했습니다.",
+      "evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:415d9407fc610cd24c64",
+          "resolved_evidence_id": "source-body:415d9407fc610cd24c64",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "claim_id": "c3_fact_3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "DynamicRanges.resolveSurfaceDynamicRange 함수가 추가되어 JPEG, JPEG_R, RAW_SENSOR, YUV_420_888 표면을 SDR로 정규화합니다.",
+      "evidence_ids": [
+        "source-body:415d9407fc610cd24c64",
+        "source-body:695a5781315b4751b37d"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:415d9407fc610cd24c64",
+        "source-body:695a5781315b4751b37d"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:415d9407fc610cd24c64",
+          "resolved_evidence_id": "source-body:415d9407fc610cd24c64",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:695a5781315b4751b37d",
+          "resolved_evidence_id": "source-body:695a5781315b4751b37d",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "claim_id": "c3_fact_4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "CameraGraphConfigProvider, FeatureCombinationQuery, Hlg10UhdVideoStabilizationValidator에 공통 적용되었으며 명시적 Camera2Interop 오버라이드는 유지됩니다.",
+      "evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:415d9407fc610cd24c64",
+          "resolved_evidence_id": "source-body:415d9407fc610cd24c64",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "claim_id": "c3_fact_5",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "cts_vts_its_cdd",
+      "overclaim_risk": "low",
+      "text": "AndroidX main 브랜치 변경 4459368은 2026년 12월 11일 병합되었습니다.",
+      "evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:415d9407fc610cd24c64"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:415d9407fc610cd24c64",
+          "resolved_evidence_id": "source-body:415d9407fc610cd24c64",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "claim_id": "c4_fact_1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "CameraX 내부의 SurfaceRequest에 ColorSpace 필드 및 getColorSpace() 메서드가 추가되었습니다(현재 LIBRARY_GROUP 범위로 제한됨).",
+      "evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "resolved_evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "claim_id": "c4_fact_2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "StreamSpec에 지정된 ColorSpace 메타데이터가 Preview, StreamSharing, VideoCapture의 SessionConfig 빌더에 전파되도록 수정되었습니다.",
+      "evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039",
+        "source-body:a0d0c8b2f5a4f20c7957"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039",
+        "source-body:a0d0c8b2f5a4f20c7957"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "resolved_evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:a0d0c8b2f5a4f20c7957",
+          "resolved_evidence_id": "source-body:a0d0c8b2f5a4f20c7957",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "claim_id": "c4_fact_3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "기본 생성자로 만든 SurfaceRequest의 색공간 기본값은 ColorSpace.UNSPECIFIED로 설정됩니다.",
+      "evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "resolved_evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "claim_id": "c4_fact_4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "AndroidX Gerrit 변경 4456732는 2026년 12월 13일 androidx-main 브랜치에 병합되었습니다.",
+      "evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:f0bfa7d4f5fed21c3039"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "resolved_evidence_id": "source-body:f0bfa7d4f5fed21c3039",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    }
+  ],
+  "uncovered_facts": [],
+  "hal_signal_quality_summary": {
+    "schema_version": 1,
+    "main_article_count": 5,
+    "strong_signal_count": 5,
+    "usable_signal_count": 0,
+    "weak_signal_count": 0,
+    "watchlist_only_count": 0,
+    "blocked_source_gap_count": 0,
+    "article_count_with_hal_signal_capsule": 5,
+    "article_count_without_hal_signal_capsule": 0,
+    "main_articles_with_owner_metric_log": 0,
+    "main_articles_with_concrete_action": 5,
+    "fallback_main_article_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "generic_signal_hard_blocker_count": 0,
+    "hal_signal_hard_blocker_count": 0,
+    "hard_blocker_reason_code_counts": {},
+    "hal_impact_axis_counts": {
+      "framework_hal_contract": 4,
+      "stream_buffer_metadata": 4,
+      "cts_vts_its_cdd": 2,
+      "camerax_app_compatibility": 4,
+      "security_vendor_component": 1
+    },
+    "actionability_level_counts": {
+      "measurable_test": 5
+    },
+    "effective_actionability_level_counts": {
+      "measurable_test": 5
+    },
+    "signal_quality_status_counts": {
+      "strong_signal": 5
+    }
+  },
+  "main_article_signal_checks": [
+    {
+      "index": 1,
+      "title": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "cts_vts_its_cdd",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner",
+        "camera_test_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "모든 Realme 단말이나 전체 Unisoc 칩셋 기기에 적용되는 패치로 일반화하지 마세요.",
+        "벤더 카메라 드라이버의 Cam3HWI 라이브러리 내부 결함 자체가 수정된 것으로 단정하지 마세요."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 2,
+      "title": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+      "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+      "relevance_bucket": "android",
+      "hal_impact_axes": [
+        "security_vendor_component",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "security_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "Samsung Mobile Security Updates (official, medium, score 73): android (Android platform evidence with a camera-impact path: compatibility, graphics buffer, Surface, media framework, power, thermal, scheduler, memory pressure, or security; Android camera-output and multimedia signals such as APV, Ultra HDR, HDR video, MediaCodec, Media3, MediaRecorder, MediaProvider, MediaStore, Photo Picker, preview output, gallery/media access, video call camera path, camera/audio sync, or captured image/video result behavior; and public SoC platform evidence with concrete ISP, image pipeline, camera performance, sensor, media pipeline, video capture, camera thermal, latency, or power impact. Matched 3 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "HAL3 인터페이스 규격 변경이나 새로운 기능 확장이 아니며 메모리 손상 방지를 위한 보안 패치입니다.",
+        "Samsung 외 타 제조사 칩셋이나 순수 AOSP 컴포넌트에는 적용되지 않는 제조사 독자 라이브러리 수정입니다."
+      ],
+      "soc_signal_type": "resource_budget",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 3,
+      "title": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "비반복 스트림인 ImageCapture나 StreamSharing 하위 비디오까지 일괄 적용되는 것으로 확장 해석하지 마세요.",
+        "삼성 외 타 제조사 기기의 10비트 HDR 파이프라인 동작까지 변경하는 것으로 단정하지 마세요."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "CameraX SurfaceProcessing -> SurfaceTexture -> Camera HAL repeating stream configuration",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 4,
+      "title": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "cts_vts_its_cdd",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner",
+        "camera_test_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 3,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "Camera2Interop을 통해 명시적으로 지정한 사용자 dynamicRangeProfile 오버라이드까지 강제로 덮어쓰는 것은 아닙니다.",
+        "드라이버 계층에서 비10비트 버퍼의 색역 변환 방식을 직접 수정한 것으로 왜곡하지 마세요."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "CameraX CameraGraphConfigProvider 및 FeatureCombinationQuery를 통한 HAL3 OutputConfiguration 동적 범위 매핑",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 5,
+      "title": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner",
+        "performance_thermal_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "일반 공개 앱 API로 즉시 공개된 것으로 단정하지 마세요(현재 LIBRARY_GROUP 제한).",
+        "렌더러 내부의 셰이더 색상 변환 알고리즘 전체가 교체된 것으로 과장하지 마세요."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    }
+  ],
+  "metrics": {
+    "article_count": 5,
+    "briefing_count": 3,
+    "camera_article_count": 4,
+    "legacy_regex_camera_article_count": 5,
+    "expanded_scope_article_count": 5,
+    "direct_aosp_camera_count": 4,
+    "camera_driver_image_pipeline_count": 0,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 1,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 0,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_count": 4,
+    "supporting_main_article_count": 1,
+    "forbidden_main_article_count": 0,
+    "fallback_relevance_count": 1,
+    "publishable_scope_count": 5,
+    "composition_mode": "FALLBACK_COMPOSITION",
+    "section_count_details": [
+      {
+        "index": 1,
+        "headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+        "source_candidate_hash": "e30b3b44d9643978e345bc33daf05fc760ebe9f23c676664bd6a1adf14d8e3e1",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 2,
+        "headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+        "source_candidate_url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+        "source_candidate_hash": "049447beb348daf07969445800977149c558e314acc6d634594758ca69c2d98d",
+        "relevance_bucket": "android",
+        "editorial_priority": 3,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": true,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "framework_adjacent",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "android counts toward supporting_main_article_count, not primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": "Supporting bucket is allowed by Newsletter Policy but is not a Primary Camera Stack topic."
+      },
+      {
+        "index": 3,
+        "headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+        "source_candidate_hash": "65e15e98f9d8878e2311fac56c3eac6ca5eebc56cb3c23ae4d7a6e8c2f59ff34",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 4,
+        "headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+        "source_candidate_hash": "f0e3743ff7562e27aaa8f65bc1ddb1bb37d2a941a8715f191b6159f2eb38d52c",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 5,
+        "headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+        "source_candidate_hash": "25d1600fec93ba2933744ea39216af8ce4a07769ad3e596cb7a1c0ecbebddf30",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      }
+    ],
+    "relevance_bucket_counts": {
+      "direct_aosp_camera": 4,
+      "camera_driver_image_pipeline": 0,
+      "android": 0,
+      "android_supporting": 1,
+      "cpp_ai_tooling_fallback": 0,
+      "generic_tech_watchlist": 0
+    },
+    "topic_tier_distribution": {
+      "direct_camera": 4,
+      "supporting": 1,
+      "fallback": 0,
+      "watchlist": 0
+    },
+    "topic_tier_distribution_source": "relevance_bucket",
+    "topic_tier_bucket_map": {
+      "direct_camera": [
+        "direct_aosp_camera",
+        "camera_driver_image_pipeline",
+        "android"
+      ],
+      "supporting": [
+        "android_supporting"
+      ],
+      "fallback": [
+        "cpp_ai_tooling_fallback"
+      ],
+      "watchlist": [
+        "generic_tech_watchlist"
+      ]
+    },
+    "ai_article_count": 1,
+    "fact_check_status": "PASS",
+    "must_fix_count": 0,
+    "source_gap_count": 0,
+    "stale_claim_status": "PASS",
+    "stale_claim_removed_count": 0,
+    "stale_claim_hard_failure_count": 0,
+    "source_integrity_violation_count": 0,
+    "blocking_deduction_count": 0,
+    "blocking_deduction_categories": [],
+    "hard_fail_count": 0,
+    "soft_deduction_count": 9,
+    "article_gate_counts": {
+      "PASS": 5,
+      "DEMOTE": 0,
+      "FAIL": 0
+    },
+    "article_section_contract": {
+      "complete_count": 5,
+      "incomplete_count": 0,
+      "missing_key_counts": {
+        "verified_facts": 0,
+        "background_context": 0,
+        "hal_driver_impact": 0,
+        "action_items": 0,
+        "team_share_points": 0
+      },
+      "optional_key_counts": {},
+      "limitation_visibility_counts": {
+        "none": 5
+      },
+      "summaries": [
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        }
+      ]
+    },
+    "claim_validation_summary": {
+      "status": "available",
+      "bound_claims": 21,
+      "total_claims": 21,
+      "derived_evidence_mapping_count": 0,
+      "overclaim_risk": "low",
+      "available_article_count": 5,
+      "not_available_article_count": 0
+    },
+    "derived_evidence_mapping_count": 0,
+    "uncovered_fact_count": 0,
+    "hal_signal_quality_summary": {
+      "schema_version": 1,
+      "main_article_count": 5,
+      "strong_signal_count": 5,
+      "usable_signal_count": 0,
+      "weak_signal_count": 0,
+      "watchlist_only_count": 0,
+      "blocked_source_gap_count": 0,
+      "article_count_with_hal_signal_capsule": 5,
+      "article_count_without_hal_signal_capsule": 0,
+      "main_articles_with_owner_metric_log": 0,
+      "main_articles_with_concrete_action": 5,
+      "fallback_main_article_count": 0,
+      "android_multimedia_camera_output_count": 0,
+      "soc_platform_signal_count": 0,
+      "generic_signal_hard_blocker_count": 0,
+      "hal_signal_hard_blocker_count": 0,
+      "hard_blocker_reason_code_counts": {},
+      "hal_impact_axis_counts": {
+        "framework_hal_contract": 4,
+        "stream_buffer_metadata": 4,
+        "cts_vts_its_cdd": 2,
+        "camerax_app_compatibility": 4,
+        "security_vendor_component": 1
+      },
+      "actionability_level_counts": {
+        "measurable_test": 5
+      },
+      "effective_actionability_level_counts": {
+        "measurable_test": 5
+      },
+      "signal_quality_status_counts": {
+        "strong_signal": 5
+      }
+    },
+    "main_article_signal_checks": [
+      {
+        "index": 1,
+        "title": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "cts_vts_its_cdd",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner",
+          "camera_test_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "모든 Realme 단말이나 전체 Unisoc 칩셋 기기에 적용되는 패치로 일반화하지 마세요.",
+          "벤더 카메라 드라이버의 Cam3HWI 라이브러리 내부 결함 자체가 수정된 것으로 단정하지 마세요."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 2,
+        "title": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+        "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+        "relevance_bucket": "android",
+        "hal_impact_axes": [
+          "security_vendor_component",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "security_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "Samsung Mobile Security Updates (official, medium, score 73): android (Android platform evidence with a camera-impact path: compatibility, graphics buffer, Surface, media framework, power, thermal, scheduler, memory pressure, or security; Android camera-output and multimedia signals such as APV, Ultra HDR, HDR video, MediaCodec, Media3, MediaRecorder, MediaProvider, MediaStore, Photo Picker, preview output, gallery/media access, video call camera path, camera/audio sync, or captured image/video result behavior; and public SoC platform evidence with concrete ISP, image pipeline, camera performance, sensor, media pipeline, video capture, camera thermal, latency, or power impact. Matched 3 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "HAL3 인터페이스 규격 변경이나 새로운 기능 확장이 아니며 메모리 손상 방지를 위한 보안 패치입니다.",
+          "Samsung 외 타 제조사 칩셋이나 순수 AOSP 컴포넌트에는 적용되지 않는 제조사 독자 라이브러리 수정입니다."
+        ],
+        "soc_signal_type": "resource_budget",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 3,
+        "title": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "비반복 스트림인 ImageCapture나 StreamSharing 하위 비디오까지 일괄 적용되는 것으로 확장 해석하지 마세요.",
+          "삼성 외 타 제조사 기기의 10비트 HDR 파이프라인 동작까지 변경하는 것으로 단정하지 마세요."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "CameraX SurfaceProcessing -> SurfaceTexture -> Camera HAL repeating stream configuration",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 4,
+        "title": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "cts_vts_its_cdd",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner",
+          "camera_test_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 3,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "Camera2Interop을 통해 명시적으로 지정한 사용자 dynamicRangeProfile 오버라이드까지 강제로 덮어쓰는 것은 아닙니다.",
+          "드라이버 계층에서 비10비트 버퍼의 색역 변환 방식을 직접 수정한 것으로 왜곡하지 마세요."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "CameraX CameraGraphConfigProvider 및 FeatureCombinationQuery를 통한 HAL3 OutputConfiguration 동적 범위 매핑",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 5,
+        "title": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner",
+          "performance_thermal_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "일반 공개 앱 API로 즉시 공개된 것으로 단정하지 마세요(현재 LIBRARY_GROUP 제한).",
+          "렌더러 내부의 셰이더 색상 변환 알고리즘 전체가 교체된 것으로 과장하지 마세요."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      }
+    ],
+    "top_deduction_categories": [
+      {
+        "category": "image-fallback",
+        "count": 5
+      },
+      {
+        "category": "editorial-story",
+        "count": 3
+      },
+      {
+        "category": "linked-evidence-limitation",
+        "count": 1
+      }
+    ],
+    "candidate_exclusion_summary": [],
+    "prose_style": {
+      "reference_only": true,
+      "long_sentence_threshold": 120,
+      "article_count": 5,
+      "sentence_count": 87,
+      "avg_sentence_length": 79.1,
+      "avg_sentence_length_with_inline_code": 79.1,
+      "long_sentence_count": 6,
+      "long_sentence_ratio": 0.069,
+      "lead_count": 5,
+      "purpose_clause_lead_count": 0,
+      "purpose_clause_lead_ratio": 0,
+      "translationese_counts": {
+        "about": 2,
+        "through": 4,
+        "in_terms_of": 0,
+        "double_passive": 0,
+        "for_purpose": 0,
+        "comma_after_connective": 6
+      },
+      "stages": [
+        {
+          "attempt": 1,
+          "stage": "draft",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.1,
+              "avg_sentence_length_with_inline_code": 75.1,
+              "long_sentence_count": 0,
+              "sentence_count": 14
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 67.4,
+              "avg_sentence_length_with_inline_code": 67.4,
+              "long_sentence_count": 0,
+              "sentence_count": 14
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 81.2,
+              "avg_sentence_length_with_inline_code": 81.2,
+              "long_sentence_count": 0,
+              "sentence_count": 13
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 73.8,
+              "avg_sentence_length_with_inline_code": 73.8,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 74.1,
+              "avg_sentence_length_with_inline_code": 74.1,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 1,
+          "stage": "editor",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.1,
+              "avg_sentence_length_with_inline_code": 75.1,
+              "long_sentence_count": 0,
+              "sentence_count": 14
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 67.4,
+              "avg_sentence_length_with_inline_code": 67.4,
+              "long_sentence_count": 0,
+              "sentence_count": 14
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 81.2,
+              "avg_sentence_length_with_inline_code": 81.2,
+              "long_sentence_count": 0,
+              "sentence_count": 13
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 73.8,
+              "avg_sentence_length_with_inline_code": 73.8,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 74.1,
+              "avg_sentence_length_with_inline_code": 74.1,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 1,
+          "stage": "repair",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 81.3,
+              "avg_sentence_length_with_inline_code": 81.3,
+              "long_sentence_count": 1,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 67.4,
+              "avg_sentence_length_with_inline_code": 67.4,
+              "long_sentence_count": 0,
+              "sentence_count": 14
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 81.2,
+              "avg_sentence_length_with_inline_code": 81.2,
+              "long_sentence_count": 0,
+              "sentence_count": 13
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 73.8,
+              "avg_sentence_length_with_inline_code": 73.8,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 74.1,
+              "avg_sentence_length_with_inline_code": 74.1,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 2,
+          "stage": "draft",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 81.3,
+              "avg_sentence_length_with_inline_code": 81.3,
+              "long_sentence_count": 1,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.9,
+              "avg_sentence_length_with_inline_code": 75.9,
+              "long_sentence_count": 3,
+              "sentence_count": 20
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 87.8,
+              "avg_sentence_length_with_inline_code": 87.8,
+              "long_sentence_count": 1,
+              "sentence_count": 19
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.5,
+              "avg_sentence_length_with_inline_code": 75.5,
+              "long_sentence_count": 1,
+              "sentence_count": 20
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 74.1,
+              "avg_sentence_length_with_inline_code": 74.1,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 2,
+          "stage": "editor",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 81.3,
+              "avg_sentence_length_with_inline_code": 81.3,
+              "long_sentence_count": 1,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 5,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 74.1,
+              "avg_sentence_length_with_inline_code": 74.1,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            },
+            {
+              "article_id": 2,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.9,
+              "avg_sentence_length_with_inline_code": 75.9,
+              "long_sentence_count": 3,
+              "sentence_count": 20
+            },
+            {
+              "article_id": 3,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 87.8,
+              "avg_sentence_length_with_inline_code": 87.8,
+              "long_sentence_count": 1,
+              "sentence_count": 19
+            },
+            {
+              "article_id": 4,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.5,
+              "avg_sentence_length_with_inline_code": 75.5,
+              "long_sentence_count": 1,
+              "sentence_count": 20
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 2,
+          "stage": "final",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 81.3,
+              "avg_sentence_length_with_inline_code": 81.3,
+              "long_sentence_count": 1,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 5,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 74.1,
+              "avg_sentence_length_with_inline_code": 74.1,
+              "long_sentence_count": 0,
+              "sentence_count": 12
+            },
+            {
+              "article_id": 2,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.9,
+              "avg_sentence_length_with_inline_code": 75.9,
+              "long_sentence_count": 3,
+              "sentence_count": 20
+            },
+            {
+              "article_id": 3,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 87.8,
+              "avg_sentence_length_with_inline_code": 87.8,
+              "long_sentence_count": 1,
+              "sentence_count": 19
+            },
+            {
+              "article_id": 4,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.5,
+              "avg_sentence_length_with_inline_code": 75.5,
+              "long_sentence_count": 1,
+              "sentence_count": 20
+            }
+          ],
+          "skipped": 0
+        }
+      ]
+    }
+  },
+  "editorial_evidence": {
+    "version": 1,
+    "advisory": true,
+    "articles": [
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+        "headline_chars": 49,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+        "headline_chars": 41,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "not_applicable",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "not_applicable"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+        "headline_chars": 52,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+        "headline_chars": 38,
+        "reviewed_sources": 4,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+        "headline_chars": 37,
+        "reviewed_sources": 2,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      }
+    ],
+    "sources": [
+      {
+        "source_id": "android-developers-blog",
+        "collected": 8,
+        "retained": 8,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "already_covered": 1,
+          "not_selected": 2,
+          "evidence_insufficient": 4,
+          "filtered_out": 1
+        }
+      },
+      {
+        "source_id": "android-developers-latest-updates",
+        "collected": 3,
+        "retained": 3,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "evidence_insufficient": 3
+        }
+      },
+      {
+        "source_id": "android-developers-blog-camera",
+        "collected": 17,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 17
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "camerax-release-notes",
+        "collected": 101,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 2,
+          "outside_window": 99
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-camera-documentation",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-camera-compatibility",
+        "collected": 2,
+        "retained": 2,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "filtered_out": 1,
+          "already_covered": 1
+        }
+      },
+      {
+        "source_id": "aosp-release-camera-changes",
+        "collected": 3,
+        "retained": 3,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "filtered_out": 3
+        }
+      },
+      {
+        "source_id": "aosp-gerrit-camera-changes",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "androidx-gerrit-camera-changes",
+        "collected": 93,
+        "retained": 8,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 45,
+          "triage": 40
+        },
+        "outcomes": {
+          "selected": 4,
+          "not_selected": 4
+        }
+      },
+      {
+        "source_id": "androidx-gerrit-heifwriter-changes",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-whats-new-release-notes",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-site-updates",
+        "collected": 5,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 5
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-compatibility-definition-document",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-security-bulletin",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "libcamera-blog",
+        "collected": 10,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 10
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "libcamera-release-announcements",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "libcamera-upstream-releases",
+        "collected": 20,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 20
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "raspberrypi-libcamera-releases",
+        "collected": 6,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 6
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "iso-cpp-blog",
+        "collected": 50,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 25,
+          "source_cap": 17,
+          "triage": 7
+        },
+        "outcomes": {
+          "evidence_insufficient": 1
+        }
+      },
+      {
+        "source_id": "lore-linux-media-list",
+        "collected": 96,
+        "retained": 8,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "series_collapsed": 64,
+          "source_cap": 24
+        },
+        "outcomes": {
+          "filtered_out": 3,
+          "evidence_insufficient": 4,
+          "not_selected": 1
+        }
+      },
+      {
+        "source_id": "patchwork-libcamera-patches",
+        "collected": 500,
+        "retained": 8,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 128,
+          "series_collapsed": 309,
+          "source_cap": 55
+        },
+        "outcomes": {
+          "evidence_insufficient": 6,
+          "filtered_out": 2
+        }
+      },
+      {
+        "source_id": "androidx-media3-release-notes",
+        "collected": 12,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 10,
+          "triage": 2
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-mediarecorder-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-supported-formats-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-photo-picker-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "samsung-mobile-security-updates",
+        "collected": 5,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 4
+        },
+        "outcomes": {
+          "selected": 1
+        }
+      },
+      {
+        "source_id": "gki-android16-6-12",
+        "collected": 6,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 5,
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "gki-android17-6-18",
+        "collected": 3,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 2,
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "qualcomm-security-bulletins",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "mediatek-security-bulletin",
+        "collected": 8,
+        "retained": 3,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 5
+        },
+        "outcomes": {
+          "evidence_insufficient": 3
+        }
+      },
+      {
+        "source_id": "libcamera-documentation",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "lwn-camera-media-articles",
+        "collected": 15,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 7,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "phoronix-linux-camera-media",
+        "collected": 32,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 24,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "collabora-blog",
+        "collected": 755,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 751,
+          "triage": 4
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "kernelnewbies-linuxchanges",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "cppcon-news",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "llvm-project-blog",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "llvm-release-notes",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-ndk-releases",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-weekly",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-developer-newsletter",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "tldr",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "infoq",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-open-source-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "the-register",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "the-new-stack",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ieee-spectrum-embedded-systems",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ieee-spectrum-embedded-ai",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ee-times-embedded",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ee-times-semiconductors",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "arm-community-blogs",
+        "collected": 18,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 8,
+          "source_cap": 2,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "embedded-com",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-research-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-deepmind-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "openai-news",
+        "collected": 1459,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 6,
+          "outside_window": 1367,
+          "source_cap": 78,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "anthropic-news",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "claude-blog",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "claude-code-changelog",
+        "collected": 20,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 12,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "codex-releases",
+        "collected": 3,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 3
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-cloud-ai-ml-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "zdnet-korea",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "chromeos-gerrit-camera-changes",
+        "collected": 7,
+        "retained": 4,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 3
+        },
+        "outcomes": {
+          "filtered_out": 3,
+          "evidence_insufficient": 1
+        }
+      },
+      {
+        "source_id": "kernel-org-releases",
+        "collected": 9,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 8,
+          "triage": 1
+        },
+        "outcomes": {
+          "evidence_insufficient": 1
+        }
+      },
+      {
+        "source_id": "raspberry-pi-blog",
+        "collected": 10,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 2,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-mediastore-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-mediacodec-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-security-blog",
+        "collected": 25,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 25
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "microsoft-cpp-team-blog",
+        "collected": 10,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 5,
+          "triage": 5
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "hacker-news",
+        "collected": 30,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 22,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "edge-ai-vision-alliance",
+        "collected": 50,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 42,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "huggingface-blog",
+        "collected": 937,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 898,
+          "source_cap": 31,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "tomshardware-ai",
+        "collected": 50,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 42,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "yozm-it",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "samsung-newsroom-korea",
+        "collected": 20,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 12,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-androiddev-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-android-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-artificial-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-cpp-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-linux-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-camera-community",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "microisp-neural-isp",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "pynet-learned-isp",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "mobile-ai-learned-isp-challenge",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-version-features",
+        "collected": 1,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "evidence_insufficient": 1
+        }
+      }
+    ]
+  }
+}
