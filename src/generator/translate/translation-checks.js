@@ -2,6 +2,7 @@
 
 const { applyTranslation } = require('../render/apply-translation');
 const { translationInput } = require('./translation-schema');
+const { factDifferences, hasMixedProfiles, overgeneralizesProfile } = require('./translation-facts');
 const { hasKoreanText } = require('../../shared/common/korean-text');
 const { validatePublicArticle } = require('../reporter/public-article-contract');
 const { KOREAN_COUNTERPARTS, leakedTerm, isFaithfulTechnicalTerm } = require('../reporter/translated-technical-terms');
@@ -106,7 +107,7 @@ function translationProblems(issue, overlay, sourceText) {
   function add(unit, message, hint, fieldPath = '') {
     if (seen.has(`${unit}|${message}`)) return;
     seen.add(`${unit}|${message}`);
-    const sectionField = /^translation\.sections\[\d+\]\.([a-z_]+)/.exec(fieldPath)?.[1];
+    const sectionField = /^translation\.(?:sections\[\d+\]\.)?([a-z_]+)/.exec(fieldPath)?.[1];
     problems.push({ unit, message, hint, ...(sectionField ? { sectionField } : {}) });
   }
   function compare(source, target, field) {
@@ -121,6 +122,13 @@ function translationProblems(issue, overlay, sourceText) {
       }
       if (JSON.stringify(urls(source)) !== JSON.stringify(urls(target))) {
         add(unitOf(field), `Translation URL mismatch: ${field}`, `Keep the URLs in ${shortField(field)} exactly as in the source.`, field);
+      }
+      if (source !== target) {
+        const differences = factDifferences(withoutUrls(source), withoutUrls(target));
+        if (differences.length) {
+          add(unitOf(field), 'Technical values differ in ' + field + ': ' + differences.join(' '),
+            'In ' + shortField(field) + ', check the source values. ' + differences.join(' '), field);
+        }
       }
       for (const token of protectedTokens(source)) {
         const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -138,6 +146,15 @@ function translationProblems(issue, overlay, sourceText) {
     }
   }
   compare(original, overlay, 'translation');
+  original.sections.forEach((section, index) => {
+    if (!hasMixedProfiles(section)) return;
+    for (const key of ['headline', 'lead', 'why_it_matters', 'body_markdown']) {
+      if (!overgeneralizesProfile(overlay.sections[index][key])) continue;
+      const field = 'translation.sections[' + index + '].' + key;
+      add(index, 'Overbroad STANDARD profile in ' + field,
+        'In ' + key + ', identify the JPEG_R output as the one using STANDARD. Keep the HLG10 preview distinct. Do not assign STANDARD to each surface.', field);
+    }
+  });
   // Optional extra prose must not provide a way around the Korean detector.
   compare(overlay, overlay, 'translation');
   for (const problem of newContractProblems(issue, english)) add(problem.unit, problem.message, problem.hint);

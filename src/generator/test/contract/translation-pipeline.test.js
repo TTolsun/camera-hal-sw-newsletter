@@ -18,6 +18,11 @@ const { readRuntimeConfig } = require('../../../shared/common/runtime-config');
 const { configuredModelsForGroup } = require('../../../shared/llm/model-policy');
 const { retentionCommitPlan } = require('../../publish/review-artifact-inventory');
 
+async function cleanReview(run, system, prompt) {
+  const { pairs } = JSON.parse(prompt);
+  return { reviews: pairs.map(pair => ({ id: pair.id, findings: [] })) };
+}
+
 function sample(t) {
   const root = tempRoot('translation-pipeline-');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -162,7 +167,7 @@ test('title IDs are scoped to each article and resolve only to its original URLs
     [url]: 'CTS downloads', [url + '/host']: 'Host requirements'
   } });
   let calls = 0;
-  const result = await translateIssue(target, { call: async (_, system, prompt, schema) => {
+  const result = await translateIssue(target, { reviewCall: cleanReview, call: async (_, system, prompt, schema) => {
     const { display_text: input, previous_check_error: error } = JSON.parse(prompt);
     const field = schema.properties.sections.items.properties.source_titles;
     assert.equal(field.type, 'ARRAY');
@@ -200,7 +205,7 @@ test('model responses cannot bypass title IDs with URL maps, null or omitted fie
     const response = structuredClone(overlay);
     if (value === undefined) delete response.sections[0].source_titles;
     else response.sections[0].source_titles = value;
-    await assert.rejects(translateIssue(target, { call: async () => response }), /two attempts: Invalid source_titles/);
+    await assert.rejects(translateIssue(target, { reviewCall: cleanReview, call: async () => response }), /two attempts: Invalid source_titles/);
   }
   assert.doesNotThrow(() => translationChecks(target.issue, overlay, target.sourceText));
 });
@@ -208,7 +213,7 @@ test('model responses cannot bypass title IDs with URL maps, null or omitted fie
 test('one failed response is retried once with check feedback and stage telemetry identity', async t => {
   const { target, overlay } = sample(t);
   let calls = 0;
-  const result = await translateIssue(target, { call: async (run, system, prompt) => {
+  const result = await translateIssue(target, { reviewCall: cleanReview, call: async (run, system, prompt) => {
     assert.equal(run.definition.modelGroup, 'translate');
     assert.match(system, /unmerged/);
     assert.match(system, /plain English in headline, lead, and camera_hal_takeaway/);
@@ -232,7 +237,7 @@ test('two invalid responses write no public artifacts or index changes', async t
   const { root, target, overlay } = sample(t);
   const before = fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8');
   let calls = 0;
-  await assert.rejects(translateNewsletter(root, target, { call: async () => { calls++; return modelTranslationInput({ ...overlay, title: '오류' }); } }), /two attempts/);
+  await assert.rejects(translateNewsletter(root, target, { reviewCall: cleanReview, call: async () => { calls++; return modelTranslationInput({ ...overlay, title: '오류' }); } }), /two attempts/);
   assert.equal(calls, 2);
   assert.equal(fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8'), before);
   assert.equal(fs.existsSync(path.join(target.dir, 'translation.en.json')), false);
@@ -243,7 +248,7 @@ test('CLI writes both matching English entries and parity passes without touchin
   const korean = buildHtml(target.issue);
   writeText(path.join(target.dir, 'index.html'), korean);
   writeText(path.join(target.dir, 'newsletter.md'), buildMarkdown(target.issue));
-  const result = await translateNewsletter(root, target, { call: async () => modelTranslationInput(overlay) });
+  const result = await translateNewsletter(root, target, { reviewCall: cleanReview, call: async () => modelTranslationInput(overlay) });
   assert.match(result.body, /IPU6 패치 제안.*Proposed IPU6 patch/);
   const weekly = readJson(path.join(root, 'articles/data/newsletters-weekly.json'))[0];
   const dated = readJson(path.join(root, 'articles/data/newsletters.json'))[0];
@@ -269,7 +274,7 @@ test('CLI writes both matching English entries and parity passes without touchin
 
 test('Korean corrections invalidate stale indexes, backing files and sitemap before retranslation', async t => {
   const { root, key, target, overlay } = sample(t);
-  await translateNewsletter(root, target, { call: async () => modelTranslationInput(overlay) });
+  await translateNewsletter(root, target, { reviewCall: cleanReview, call: async () => modelTranslationInput(overlay) });
   assert.deepEqual(invalidateTranslation(root, key, target.sourceText), []);
   const corrected = target.sourceText + '\n';
   fs.writeFileSync(target.sourcePath, corrected);
@@ -300,7 +305,7 @@ test('auto never backfills older untranslated issues and explicit missing input 
 
 test('Korean publication allowlist carries tracked translation deletions but diagnostics-only excludes them', async t => {
   const { root, key, target, overlay } = sample(t);
-  await translateNewsletter(root, target, { call: async () => modelTranslationInput(overlay) });
+  await translateNewsletter(root, target, { reviewCall: cleanReview, call: async () => modelTranslationInput(overlay) });
   execFileSync('git', ['init', '--quiet'], { cwd: root });
   execFileSync('git', ['add', 'articles'], { cwd: root, stdio: 'pipe' });
   invalidateTranslation(root, key, target.sourceText + '\n');
@@ -358,6 +363,115 @@ function withBacktickedBody(overlay) {
   return { ...overlay, sections };
 }
 
+test('bilingual review retries the affected field, preserving other articles and accepted fields', async t => {
+  const { target, overlay } = storySample(t);
+  const wrong = structuredClone(overlay);
+  wrong.sections[1].headline = 'HM1246 submits its own v10 patch';
+  const requests = [];
+  const result = await translateIssue(target, {
+    call: async (run, system, prompt) => {
+      const request = JSON.parse(prompt);
+      requests.push(request);
+      assert.match(system, /library-only APIs/);
+      if (requests.length === 1) return modelTranslationInput(wrong);
+      assert.match(request.previous_check_error, /headline.*HM1246 submits.*component/);
+      assert.deepEqual(request.display_text.sections.map(s => s.id), [overlay.sections[1].id]);
+      const retry = structuredClone(overlay);
+      retry.sections[1].lead = 'Do not replace this lead.';
+      retry.sections = retry.sections.slice(1);
+      return modelTranslationInput(retry);
+    },
+    reviewCall: async (run, system, prompt) => {
+      const { pairs } = JSON.parse(prompt);
+      assert.match(system, /overbroad scope/);
+      assert.deepEqual(pairs.map(p => p.id), run.qualityAttempt === 1 ? ['issue', '0', '1'] : ['1']);
+      const response = await cleanReview(run, system, prompt);
+      if (run.qualityAttempt === 1) {
+        response.reviews[2].findings.push({ category: 'actor', field: 'headline', quote: 'HM1246 submits' });
+      } else {
+        assert.equal(pairs[0].english.lead, overlay.sections[1].lead);
+      }
+      return response;
+    }
+  });
+  assert.equal(requests.length, 2);
+  assert.deepEqual(result.overlay, overlay);
+});
+
+test('persistent meaning errors block publication even when every identifier matches', async t => {
+  const { root, target, overlay } = sample(t);
+  let calls = 0;
+  await assert.rejects(translateNewsletter(root, target, {
+    call: async () => { calls++; return modelTranslationInput(overlay); },
+    reviewCall: async (...args) => {
+      const response = await cleanReview(...args);
+      response.reviews.at(-1).findings.push({ field: 'lead', category: 'status', quote: 'proposed' });
+      return response;
+    }
+  }), /two attempts.*status in 0.lead/);
+  assert.equal(calls, 2);
+  assert.equal(fs.existsSync(path.join(target.dir, 'translation.en.json')), false);
+});
+
+test('mixed profiles trigger a scoped retry even if the reviewer misses the overclaim', async t => {
+  const { target, overlay } = sample(t);
+  const article = target.issue.sections[0].public_article;
+  article.body_markdown = 'PRIVATE는 HLG10을 유지합니다. JPEG_R에는 STANDARD를 적용합니다.';
+  article.camera_hal_takeaway = 'JPEG_R의 dynamicRangeProfile이 STANDARD인지 확인하세요.';
+  target.sourceText = JSON.stringify(target.issue);
+  overlay.source_hash = translationSourceHash(target.sourceText);
+  overlay.sections[0].body_markdown = 'PRIVATE retains HLG10. JPEG_R uses STANDARD.';
+  overlay.sections[0].why_it_matters = 'Check that the dynamicRangeProfile for JPEG_R uses STANDARD.';
+  const first = structuredClone(overlay);
+  first.sections[0].why_it_matters = 'With JPEG_R, verify that the dynamicRangeProfile for each surface is set to STANDARD.';
+  const result = await translateIssue(target, {
+    reviewCall: cleanReview,
+    call: async (run, system, prompt) => {
+      const request = JSON.parse(prompt);
+      assert.match(request.immutable_metadata_and_glossary[0].scope_note, /JPEG_R/);
+      if (run.qualityAttempt === 1) return modelTranslationInput(first);
+      assert.match(request.previous_check_error, /why_it_matters.*JPEG_R.*HLG10/);
+      return modelTranslationInput(overlay);
+    }
+  });
+  assert.deepEqual(result.reviews.map(r => r.deterministic), [1, 0]);
+  assert.deepEqual(result.overlay, overlay);
+});
+
+test('fluency feedback is visible in PR after one retry but cannot change unrelated fields', async t => {
+  const { root, target, overlay } = sample(t);
+  const result = await translateNewsletter(root, target, {
+    call: async run => modelTranslationInput(run.qualityAttempt === 1 ? overlay :
+      { ...overlay, sections: [], title: 'Unrequested title' }),
+    reviewCall: async (...args) => {
+      const response = await cleanReview(...args);
+      response.reviews[0].findings.push({ category: 'fluency', field: 'summary', quote: 'Camera changes' });
+      return response;
+    }
+  });
+  assert.equal(result.overlay.title, overlay.title);
+  assert.match(result.body, /2차 한영 대조.*summary \(fluency\)/);
+});
+
+test('bilingual review rejects missing verdicts, invalid categories, wrong IDs and ungrounded quotes', async t => {
+  const { target, overlay } = sample(t);
+  for (const change of [
+    rows => rows.pop(),
+    rows => { rows[0].id = '0'; },
+    rows => rows[0].findings.push({ field: 'title', category: 'unknown', quote: 'Weekly' }),
+    rows => rows[0].findings.push({ field: 'summary', category: 'scope', quote: 'Weekly' })
+  ]) {
+    await assert.rejects(translateIssue(target, {
+      call: async () => modelTranslationInput(overlay),
+      reviewCall: async (...args) => {
+        const response = await cleanReview(...args);
+        change(response.reviews);
+        return response;
+      }
+    }), /bilingual/i);
+  }
+});
+
 // 백틱은 정규화가 걷어 내므로 재시도 경로는 정규화가 못 고치는 위반(인용 블록)으로 시험한다.
 function withBlockquoteBody(overlay) {
   const sections = overlay.sections.map(section => ({ ...section, body_markdown: `> ${section.body_markdown}` }));
@@ -375,7 +489,7 @@ test('checks reject public article contract violations that the translation adde
 test('a contract violation is retried with its feedback before anything is written', async t => {
   const { target, overlay } = storySample(t);
   let calls = 0;
-  const result = await translateIssue(target, { call: async (run, system, prompt) => {
+  const result = await translateIssue(target, { reviewCall: cleanReview, call: async (run, system, prompt) => {
     calls++;
     if (calls === 1) return modelTranslationInput(withBlockquoteBody(overlay));
     // 재시도는 한 번뿐이라 위반한 기사 전부가 코드명 없는 문장으로 피드백에 실려야 한다.
@@ -403,7 +517,7 @@ test('backticks the model added to a source without backticks are stripped befor
   assert.equal(normalized.sections[1].headline, 'Why HM1246 reached v10');
   assert.equal(response.sections[1].body_markdown.includes('`'), true, 'input response is not mutated');
   let calls = 0;
-  const result = await translateIssue(target, { call: async () => { calls++; return modelTranslationInput(response); } });
+  const result = await translateIssue(target, { reviewCall: cleanReview, call: async () => { calls++; return modelTranslationInput(response); } });
   assert.equal(calls, 1);
   assert.equal(result.overlay.sections[1].headline, 'Why HM1246 reached v10');
 });
@@ -423,7 +537,7 @@ test('stripping backticks never hides a missing protected token', async t => {
   const { target, overlay } = storySample(t);
   const response = withBacktickedBody(overlay);
   response.sections[0].body_markdown = response.sections[0].body_markdown.replace('v4l2_subdev_format', 'format');
-  await assert.rejects(translateIssue(target, { call: async () => modelTranslationInput(response) }), /Missing protected token v4l2_subdev_format: translation\.sections\[0\]\.body_markdown/);
+  await assert.rejects(translateIssue(target, { reviewCall: cleanReview, call: async () => modelTranslationInput(response) }), /Missing protected token v4l2_subdev_format: translation\.sections\[0\]\.body_markdown/);
 });
 
 // 아래 시험은 한국어 원문을 일부 바꿔 쓴다. 번역문은 storySample의 영어 문장에 덧붙인다.
@@ -474,7 +588,7 @@ test('a failed article alone is retranslated and the passing article stays as tr
   const first = structuredClone(overlay);
   first.sections[1].body_markdown = first.sections[1].body_markdown.replace('v4l2_subdev_format', 'format');
   const prompts = [];
-  const result = await translateIssue(target, { call: async (run, system, prompt) => {
+  const result = await translateIssue(target, { reviewCall: cleanReview, call: async (run, system, prompt) => {
     prompts.push(JSON.parse(prompt));
     if (prompts.length === 1) return modelTranslationInput(first);
     // 모델이 통과한 기사까지 돌려줘도 1회차 번역이 고정되어야 한다.
@@ -500,7 +614,7 @@ test('articles that fail for different reasons are all retried with each error i
   first.sections[0].lead = '남은 한글입니다.';
   first.sections[1].body_markdown = first.sections[1].body_markdown.replace('v4l2_subdev_format', 'format');
   const prompts = [];
-  const result = await translateIssue(target, { call: async (run, system, prompt) => {
+  const result = await translateIssue(target, { reviewCall: cleanReview, call: async (run, system, prompt) => {
     prompts.push(JSON.parse(prompt));
     return modelTranslationInput(prompts.length === 1 ? first : overlay);
   } });
@@ -517,7 +631,7 @@ test('articles that fail for different reasons are all retried with each error i
 test('structural errors retranslate the whole issue, and a still-failing article throws after the retry', async t => {
   const { target, overlay } = storySample(t);
   const prompts = [];
-  await translateIssue(target, { call: async (run, system, prompt) => {
+  await translateIssue(target, { reviewCall: cleanReview, call: async (run, system, prompt) => {
     prompts.push(JSON.parse(prompt));
     const response = modelTranslationInput(overlay);
     if (prompts.length === 1) response.sections.reverse();
@@ -529,7 +643,7 @@ test('structural errors retranslate the whole issue, and a still-failing article
   const broken = structuredClone(overlay);
   broken.sections[1].body_markdown = broken.sections[1].body_markdown.replace('v4l2_subdev_format', 'format');
   const retried = [];
-  await assert.rejects(translateIssue(target, { call: async (run, system, prompt) => {
+  await assert.rejects(translateIssue(target, { reviewCall: cleanReview, call: async (run, system, prompt) => {
     retried.push(JSON.parse(prompt));
     return retried.length === 1 ? modelTranslationInput(broken) : retryResponse(broken);
   } }), /two attempts: Missing protected token v4l2_subdev_format: translation\.sections\[1\]\.body_markdown/);
