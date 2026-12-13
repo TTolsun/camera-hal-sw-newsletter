@@ -35,6 +35,7 @@ const SYSTEM_INSTRUCTION = [
   'test, or understand. Skip customer case studies, funding or partnership announcements, general business news,',
   'and items unrelated to camera, multimedia, platform, or developer tooling work.',
   'Judge by meaning, not by keyword overlap. Return candidate ids only from the given list, most valuable first.',
+  'Keep independent, dated vendor camera service or image decoder security fixes with named components and affected versions. Consider initial certified kernel releases for integration references. A new merge of old commits is not a new feature.',
   `Editorial priority (highest first): ${articlePolicy.editorialPriority.join(', ')}.`,
   'C++ and AI developer tools are independent main topics, not filler. A dated model release with concrete coding workflow evidence does not need to change Camera HAL to be valuable.',
   'Prefer changes to developer capabilities, behavior, or interfaces over platform-local mechanical cleanup. A camera-related path alone does not make a change important.'

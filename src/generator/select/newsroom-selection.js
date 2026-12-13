@@ -645,6 +645,20 @@ function evidenceUncheckedMainBlocked(candidates) {
   );
 }
 
+// Rank official camera service fixes with main stories ahead of short items.
+// The input has passed main eligibility. Preserve policy order within tiers.
+function prioritizeConfirmedFixes(eligible) {
+  const serviceFix = item => item.reliability === 'official' && item.hasDatedEvidence === true &&
+    item.evidence_signal_kind === 'dated-release-evidence' && item.datePrecision === 'day' &&
+    item.impact_classification?.impact_type === 'security_component_camera_related' &&
+    item.source_extraction?.bullets?.some(line =>
+      /\b(?:S?CameraService|CameraXService)\b/i.test(line) && /\bCVE-\d{4}-\d+\b/.test(line) &&
+      /\b(?:fix(?:ed|es)?|patch(?:ed)?)\b/i.test(line));
+  if (!eligible.some(serviceFix)) return eligible;
+  const primary = item => item.finalSelectionEligibility !== 'short' || serviceFix(item);
+  return [...eligible.filter(primary), ...eligible.filter(item => !primary(item))];
+}
+
 function selectFinalArticlesFromPool(shortlist, options = {}) {
   const maxArticles = options.maxArticles ?? MAX_FINAL_ARTICLES;
   const candidates = ensureArray(shortlist).map(candidate =>
@@ -663,7 +677,7 @@ function selectFinalArticlesFromPool(shortlist, options = {}) {
   // 소스 정책 차단을 여기서 거르므로 선정이 차단 후보를 main에 넣어 생기던 selected > rendered는
   // 사라진다. editor hard block에는 capsule 시점에만 계산되는 다른 사유가 남아 있다.
   const mainEligible = candidates.filter(isMainSlotEligible).sort(deterministicCandidateSort);
-  for (const candidate of options.issuePlanning ? orderEvents(mainEligible) : mainEligible) {
+  for (const candidate of options.issuePlanning ? orderEvents(mainEligible) : prioritizeConfirmedFixes(mainEligible)) {
     if (selected.length >= maxArticles) break;
     // Android native tooling roundup의 관련 항목은 한 메인 기사로 묶는다.
     if (candidateGroupKey(candidate) === ANDROID_NATIVE_TOOLING_GROUP_KEY &&

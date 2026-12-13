@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { readArticleSources } = require('../reporter/article-source-reader');
 const { reviewArticleSources, reuseIdenticalSourceReview } = require('../quality/article-source-review');
+const { editorialEvidence } = require('../diagnostics/editorial-evidence');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const {
   kstDate,
@@ -458,6 +459,7 @@ async function main() {
   const maxQualityRetries = runtimeConfig.newsroomMaxQualityRetries;
   const totalAttempts = 1 + maxQualityRetries;
   const retryHistory = [];
+  const sourceReviewCache = new Map();
   generationRunState.retryHistory = retryHistory;
   let lockedSections = [];
   let reporter = null;
@@ -514,7 +516,7 @@ async function main() {
     reporter = validateReporter(await callLlmJson(
       reporterStage,
       reporterSystemPrompt({ hasLockedSections: lockedSections.length > 0 }),
-      `${reporterContext}\n\n${lockedContext}\n\nArticle capsule shortlist JSON:\n${JSON.stringify(capsuleInputFromReport(articleCapsuleReport, 'shortlisted'), null, 2)}\n\nCompact selection context JSON:\n${JSON.stringify(compactSelectionContext(shortlistReport), null, 2)}`,
+      `${reporterContext}\n\n${lockedContext}\n\nArticle capsule shortlist JSON:\n${JSON.stringify(capsuleInputFromReport(articleCapsuleReport, 'shortlisted'))}\n\nCompact selection context JSON:\n${JSON.stringify(compactSelectionContext(shortlistReport))}`,
       reporterSchema
     ), date, reporterInput.candidates);
     reporter = enforceDeterministicReporterSelection(reporter, shortlistReport);
@@ -728,7 +730,7 @@ async function main() {
     factCheck = validateFactCheck(await callLlmJson(
       factCheckStage,
       factCheckSystemPrompt(),
-      `${commonContext}\n\nCurrent draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(reviewReporterCapsules(date, reporter, articleCapsuleReport, editor, { seedEvidencePack }), null, 2)}\n\nBackground context JSON:\n${JSON.stringify(backgroundContextReport, null, 2)}\n\nEditor draft JSON:\n${JSON.stringify(editor, null, 2)}`,
+      `${commonContext}\n\nCurrent draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(reviewReporterCapsules(date, reporter, articleCapsuleReport, editor, { seedEvidencePack }))}\n\nBackground context JSON:\n${JSON.stringify(backgroundContextReport)}\n\nEditor draft JSON:\n${JSON.stringify(editor)}`,
       factCheckSchema
     ));
     let eligibilityFindings = reporterEligibilityFindings(editor, reporter, lockedSections);
@@ -740,7 +742,8 @@ async function main() {
     // Source omissions must reach the repair plan, not appear only after its
     // budget is spent. The final review below still checks newly repaired prose.
     const requestSourceReview = reuseIdenticalSourceReview(
-      (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args)
+      (...args) => callLlmJson(stageRun(LLM_STAGES.ARTICLE_SOURCE_REVIEW, { qualityAttempt: attempt, totalAttempts }), ...args),
+      sourceReviewCache
     );
     factCheck = await reviewArticleSources(editor, articleCapsuleReport, factCheck, requestSourceReview);
     generationRunState.factCheck = factCheck;
@@ -925,6 +928,7 @@ async function main() {
   // 판정과 복구가 끝난 뒤에만 참고 지표를 붙인다. 재시도 입력에는 포함하지 않는다.
   generationRunState.proseTrace.record(generationRunState.currentQualityAttempt, 'final', editor);
   qualityReport.metrics.prose_style.stages = generationRunState.proseTrace.stages.slice();
+  qualityReport.editorial_evidence = editorialEvidence(candidates, shortlistReport, editor, factCheck);
   writeJson(path.join(newsroomDir, 'reporter-candidates.json'), reporter);
   writeEditorDraftJson(path.join(newsroomDir, 'editor-draft.json'), editor, date);
   fs.writeFileSync(path.join(newsroomDir, 'editor-draft.md'), buildMarkdown(editor), 'utf8');

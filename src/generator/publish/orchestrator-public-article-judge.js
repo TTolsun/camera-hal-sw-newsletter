@@ -73,9 +73,9 @@ async function repairEditorSemanticWithLlm({
       commonContext,
       lockedContext,
       `Current draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(reviewReporterCapsules(date, reporter || { candidates: [] }, articleCapsuleReport, invalidEditor, { seedEvidencePack }), null, 2)}`,
-      `Editor semantic validation error JSON:\n${JSON.stringify(validationError, null, 2)}`,
-      `Invalid editor draft JSON:\n${JSON.stringify(invalidEditor, null, 2)}`,
-      `Section-bound source documents for repair (review suggestions are not evidence) JSON:\n${JSON.stringify(sourceReviewInput(invalidEditor, articleCapsuleReport).map(({ section_index, source_documents }) => ({ section_index, source_documents })), null, 2)}`
+      `Editor semantic validation error JSON:\n${JSON.stringify(validationError)}`,
+      `Invalid editor draft JSON:\n${JSON.stringify(invalidEditor)}`,
+      `Section-bound source documents for repair (review suggestions are not evidence) JSON:\n${JSON.stringify(sourceReviewInput(invalidEditor, articleCapsuleReport).map(({ section_index, source_documents }) => ({ section_index, source_documents })))}`
     ].filter(Boolean).join('\n\n'),
     editorSchema
   );
@@ -102,7 +102,7 @@ async function runPublicArticleJudge({ date, editor, reporter, stage, attempt, n
   const rawReport = await callLlmJson(
     stage,
     publicArticleJudgePrompt(),
-    `Public article judge input JSON:\n${JSON.stringify(publicArticleJudgeInput(date, editor, reporter), null, 2)}`,
+    `Public article judge input JSON:\n${JSON.stringify(publicArticleJudgeInput(date, editor, reporter))}`,
     publicArticleJudgeSchema
   );
   const report = normalizePublicArticleJudgeReport(rawReport, editor, date);

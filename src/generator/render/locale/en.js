@@ -1,6 +1,8 @@
 module.exports = {
   "skipToContent": "Skip to content",
   "aboutIssue": "About this issue",
+  "briefScope": "Affected workflow",
+  "briefDecision": "What to check",
   "weeklyCore": "This week’s highlights",
   "halPriorities": "What the HAL team should check first this week",
   "backToHalPriorities": "Back to this week’s HAL checks",

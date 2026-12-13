@@ -46,6 +46,7 @@ collector는 schema v5 후보 metadata를 기록해 reporter/editor 단계가 �
 - Android Security Bulletin (`release-note-watch`): https://source.android.com/docs/security/bulletin
 - Google Security Blog (`rss-source`, 공식 RSS: https://security.googleblog.com/feeds/posts/default?alt=rss, CVE는 Security Bulletin으로 교차 확인): https://security.googleblog.com/
 - Samsung Mobile Security Updates (`release-note-watch`): https://security.samsungmobile.com/securityUpdate.smsb
+- Android GKI 16·17 월별 정식 빌드(참고용) [6.12](https://source.android.com/docs/core/architecture/kernel/gki-android16-6_12-release-builds?hl=en) · [6.18](https://source.android.com/docs/core/architecture/kernel/gki-android17-6_18-release-builds?hl=en)
 - Qualcomm Security Bulletins (`release-note-watch`): https://docs.qualcomm.com/product/publicresources/securitybulletin
 - MediaTek Security Bulletin (`release-note-watch`): https://www.mediatek.com/product-security-bulletin
 - Android Developer Newsletter (`documentation-watch`, `reference_only`): https://developer.android.com/newsletter

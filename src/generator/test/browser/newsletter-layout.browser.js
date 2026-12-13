@@ -130,6 +130,18 @@ test('published weekly and historical daily pages preserve full-size images and 
           const response = await page.goto(new URL(file, baseUrl).href);
           assert.equal(response.status(), 200);
           await page.locator('.language-button').waitFor();
+          const columns = page.locator('.brief-columns');
+          if (await columns.count()) {
+            assert.equal(await columns.isVisible(), width >= 840);
+            const rows = await page.locator('.brief-columns + .reader-brief-items li').evaluateAll(items =>
+              items.map(item => ({
+                fits: item.scrollWidth <= item.clientWidth + 1,
+                linked: Boolean(document.getElementById(item.querySelector('a').hash.slice(1))),
+                grid: getComputedStyle(item).display === 'grid'
+              })));
+            assert.ok(rows.length > 1);
+            for (const row of rows) assert.deepEqual(row, { fits: true, linked: true, grid: width >= 840 });
+          }
           // Force lazy images to load without changing their sizing or scrolling the header away.
           await page.locator('.article-image').evaluateAll(elements => Promise.all(elements.map(async img => {
             img.loading = 'eager';

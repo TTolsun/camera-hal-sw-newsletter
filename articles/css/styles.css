@@ -2352,6 +2352,46 @@ pre code {
   color: var(--muted);
 }
 
+.brief-columns {
+  display: none;
+}
+
+@media (min-width: 840px) {
+  .newsletter-issue-page .brief-columns,
+  .newsletter-issue-page .brief-columns + .reader-brief-items li {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .newsletter-issue-page .brief-columns {
+    margin-top: 1rem;
+    font-weight: 600;
+    font-size: .875rem;
+  }
+
+  .newsletter-issue-page .brief-columns + .reader-brief-items {
+    padding-left: 0;
+  }
+
+  .newsletter-issue-page .brief-columns + .reader-brief-items li {
+    border-top: 1px solid var(--line, #ddd);
+    margin-top: .75rem;
+    padding: .75rem 0 0;
+  }
+
+  .brief-columns + .reader-brief-items .issue-story-category {
+    grid-column: 1;
+  }
+
+  .newsletter-issue-page .brief-columns + .reader-brief-items p {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+}
+
 .newsletter-issue-page .reader-brief-intro {
   margin: 4px 0 0;
   line-height: 1.75;

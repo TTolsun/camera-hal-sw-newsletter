@@ -5,6 +5,34 @@ const GERRIT_HOSTS = new Set(['android-review.googlesource.com', 'chromium-revie
 const MAX_GERRIT_CHARS = 64000;
 const SHA = /^[a-f0-9]{40}$/;
 
+// Only whole file diffs from the pinned patch, never prefixes of a hunk.
+// Do not accept a diff-looking example in the commit message as another file.
+function selectFileDiffs(patch, files, budget) {
+  const parts = patch.split(/^(?=diff --git )/m).slice(1);
+  if (parts.length !== files.length || files.length < 2) return [];
+  const remaining = new Set(files);
+  const choices = [];
+  for (const part of parts) {
+    const file = part.match(/^diff --git a\/(.+) b\/\1\r?\n/)?.[1];
+    if (!file || !remaining.delete(file)) return [];
+    if (!/^@@ /m.test(part) || /(?:^|\/)(?:generated|build|docs?|res)\//i.test(file) ||
+        !/\.(?:kt|java|cpp|cc|c|h|hpp|aidl|rs)$/i.test(file)) continue;
+    const test = /test/i.test(file);
+    const core = /(?:session|device|stream|config|buffer|request|capture|error|callback|\.aidl)/i.test(file);
+    choices.push({ file, part, test, core });
+  }
+  choices.sort((a, b) => Number(b.core) - Number(a.core) || a.file.localeCompare(b.file, 'en'));
+  const chosen = [];
+  for (const test of [false, true, false, false]) {
+    const hit = choices.find(c => c.test === test && c.part.length <= budget && !chosen.includes(c));
+    if (hit) {
+      chosen.push(hit);
+      budget -= hit.part.length;
+    }
+  }
+  return chosen;
+}
+
 function gerritTarget(url) {
   const parsed = new URL(url);
   if (!GERRIT_HOSTS.has(parsed.hostname)) return null;
@@ -65,6 +93,13 @@ async function readGerritSource(target, candidate, client) {
       `\nDiff omitted: the complete patch (${patch.length} chars) exceeds the ${MAX_GERRIT_CHARS}-char document budget. ` +
       'Only the commit message and file list above are source evidence; do not infer code behavior from omitted diff lines.\n';
     if (body.length > MAX_GERRIT_CHARS) return unavailable('gerrit_source_exceeds_document_budget');
+    const prefix = header + '\n\nRevision commit message (full diff omitted):\n' + message +
+      '\nSelected file diffs only. No conclusions about omitted files or test execution.\n';
+    const selected = selectFileDiffs(patch, metadata.files, Math.min(16000, MAX_GERRIT_CHARS - prefix.length));
+    if (selected.length) {
+      return { status: 'read', error: '', body: prefix + selected.map(c => c.part).join(''),
+        fetched_from: [detailUrl, patchUrl], revision, diffOmitted, selectedFiles: selected.map(c => c.file) };
+    }
   }
   return { status: 'read', error: '', body, fetched_from: [detailUrl, patchUrl], revision, diffOmitted };
 }

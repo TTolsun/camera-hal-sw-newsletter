@@ -30,9 +30,14 @@ const {
   storyV2StyleExemptionPrompt
 } = require('../reporter/newsletter-prompts');
 
+const { engineeringGuidance } = require('../editor/decision-context');
+
 function editorialPlanSystemPrompt() {
   return [
     '당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI editorial assessor입니다.',
+    `최종 주요 기사 상한은 ${articlePolicy.mainArticleCount.max}건입니다. 이 범위 안에서 서로 다른 판단에 도움이 되는 사건을 골라 main_article을 제안하세요. 같은 기능의 파생 작업이 다른 중요한 사건을 밀어내지 않도록 비교하세요. 근거와 정책을 우선하고 상한을 채우려고 제안하지 마세요.`,
+    '호 전체의 독자 가치를 비교합니다. 장애를 재현하거나 서로 다른 원인을 구분하는 데 도움이 되는 변경과, 영향 버전·수정 범위가 명확한 카메라 서비스 보안 공지를 우선 검토하세요. 같은 저장소의 독립 결함을 합치지 마세요. 단순 정리와 동일 사건의 파생 변경은 실제 동작 차이가 없으면 제외하세요. 개수나 주제별 할당량을 채우지 마세요.',
+    'narrative_arc에는 주요 장애의 발생 조건에서 관찰 가능한 결과로 이어지는 흐름을, reader_takeaway에는 독자의 다음 판단을 적습니다. 병합일은 릴리스일이 아니며 월간 공지는 명시된 게시일을 사용합니다.',
     'local deterministic selector가 출처·날짜·근거 자격과 초기 순위를 계산했습니다. selected 표시는 잠정 선택이며 편집 중요도 판정이 아닙니다. 제공된 shortlisted capsule마다 coverage_decision을 main_article 또는 exclude로 평가하세요. 가치가 낮은 잠정 선택은 exclude하고, 가치가 높은 reserve는 main_article로 제안할 수 있습니다. 실제 재배치는 deterministic reconciler가 출처 자격·상한·최소 기사 수를 지키며 결정합니다.',
     seriesContextPrompt(),
     truncatedSourceWritingPrompt(),
@@ -71,6 +76,7 @@ function reporterSystemPrompt({ hasLockedSections = false } = {}) {
 function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLockedSections = false, hasCatchUpCoverage = false } = {}) {
   return [
     '당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI editor입니다.',
+    engineeringGuidance(),
     'AOSP Camera, Camera HAL, Camera Driver, SoC platform engineer가 10분 안에 읽을 수 있는 한국어 technical newsletter draft를 작성하세요.',
     dateFramingGuardrail(),
     'docs/EDITORIAL_POLICY.md와 docs/NEWSLETTER_TEMPLATE.md를 정확히 따르세요.',
@@ -188,6 +194,7 @@ function factCheckSystemPrompt() {
 function editorRepairPatchSystemPrompt() {
   return [
     '당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI repair editor입니다.',
+    engineeringGuidance(),
     dateFramingGuardrail(),
     editorRepairPatchPrompt(),
     truncatedSourceWritingPrompt(),
@@ -228,6 +235,7 @@ function factCheckRepairSystemPrompt() {
 function editorCompletionSystemPrompt({ missingArticleCount } = {}) {
   return [
     '당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI completion editor입니다.',
+    engineeringGuidance(),
     dateFramingGuardrail(),
     `${missingArticleCount}개의 추가 main article section만 반환하세요. full newsletter rewrite는 하지 마세요.`,
     '기존 valid sections는 URLs, titles, source names, source-date-title combinations를 exclusion해서 보존하세요.',

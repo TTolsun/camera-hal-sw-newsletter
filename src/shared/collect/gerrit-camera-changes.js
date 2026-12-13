@@ -132,6 +132,8 @@ function effectiveDate(change) {
 // 사후에 고쳐 쓸 필요가 없다 - 여기서는 "지금 기사로 낼 수 있는가"만 본다.
 function hasEligibleState(change) {
   if (!change || change.work_in_progress === true) return false;
+  // A merge date does not date the changes from its second parent.
+  if (currentRevision(change)?.info?.commit?.parents?.length > 1) return false;
   const status = String(change.status || '').toUpperCase();
   return status === 'MERGED' || status === 'NEW';
 }
@@ -535,6 +537,7 @@ async function resolveGerritCameraChangeItems(text = '', source = {}, options = 
     // 변경이 병합되거나 WIP로 바뀔 수 있다. 목록의 값을 그대로 쓰면 병합된 변경의 요약이 created
     // 날짜를 "submitted"라고 말하고(날짜 필드는 created인 채로) main 승격까지 열린다.
     const detailDate = effectiveDate(detail);
+    if (currentRevision(detail)?.info?.commit?.parents?.length > 1) continue;
     if (!hasEligibleState(detail) || !detailDate) {
       console.warn(`gerrit-camera-changes: change ${change._number} moved from ${change.status} to `
         + `${detail.status}${detail.work_in_progress === true ? '/WIP' : ''} between the list and detail reads; skipping.`);

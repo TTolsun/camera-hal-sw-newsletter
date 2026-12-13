@@ -248,6 +248,8 @@ const DIRECT_CAMERA_RUNTIME_CONTEXT_PATTERNS = [
 ];
 
 const MULTIMEDIA_CAMERA_OUTPUT_STRONG_PATTERNS = [
+  // Vendor service names in an SMR do not denote the AndroidX CameraX API.
+  /\b(?:SCameraService|CameraXService|lib\w*(?:heif|imagecodec|jpeg)[\w.]*\.so)\s+prior to SMR\b/i,
   // AndroidX's still-image output encoder is downstream of Camera HAL. Scope
   // this to the repository path rather than treating arbitrary HEIF news as HAL.
   /\bframeworks\/support\/heifwriter\//i,

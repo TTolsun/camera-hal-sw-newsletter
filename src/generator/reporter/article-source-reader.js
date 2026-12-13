@@ -4,6 +4,7 @@ const { decodeHtml } = require('../../shared/common/common');
 const { createHash } = require('crypto');
 const { researchTargets, researchIndex } = require('./event-research');
 const { GERRIT_REVISION, gerritTarget, readGerritSource } = require('./gerrit-source-reader');
+const { parseSourceSpecificItems } = require('../../shared/collect/source-item-parsers');
 
 const MAX_SOURCE_READS = 24;
 const MAX_DOCUMENT_CHARS = 16000;
@@ -108,6 +109,7 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
             url, text: content, truncated: false, revision: source.revision,
             fetched_from: source.fetched_from,
             ...(source.diffOmitted ? { diff_omitted: true } : {}),
+            ...(source.selectedFiles ? { selected_diff_files: source.selectedFiles } : {}),
             part: result.blocks.length + 1, parts: Math.ceil(source.body.length / MAX_DOCUMENT_CHARS)
           });
         }
@@ -118,7 +120,14 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
     const englishPage = /^https:\/\/(?:developer\.android\.com\/blog\/posts\/[^?#]+|source\.android\.com\/docs\/whatsnew\/android-\d+-release)$/.test(url);
     const fetchUrl = englishPage ? url + '?hl=en' : url;
     const response = await client.fetchBounded(fetchUrl);
-    const extracted = response.ok ? sourceBody(response.body) : '';
+    let extracted = response.ok ? sourceBody(response.body) : '';
+    if (response.ok && candidate.source_id === 'samsung-mobile-security-updates') {
+      // The page contains multiple monthly panels. Bind only this month's
+      // entries, including fixes below the generic excerpt cutoff.
+      const item = parseSourceSpecificItems(response.body, { id: candidate.source_id, url, name: candidate.source })
+        .find(row => row.url === url && row.publishedAt === (candidate.publishedAt || candidate.published_date));
+      extracted = item ? [item.version_or_release, item.publishedAt, item.summary].join('\n') : '';
+    }
     const shell = /To use PolyGerrit, please enable JavaScript/i.test(extracted);
     const body = shell ? '' : extracted;
     const result = { status: body ? 'read' : 'unavailable', error: response.error || (shell ? 'polygerrit_shell' : !body ? 'empty_source_body' : ''), truncated: body.length > MAX_DOCUMENT_CHARS, blocks: [], related: response.ok ? relatedPatchUrls(response.body, url) : [] };
