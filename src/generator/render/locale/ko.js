@@ -1,6 +1,8 @@
 module.exports = {
   "skipToContent": "본문 바로가기",
   "aboutIssue": "이번 호 소개",
+  "briefScope": "관련 업무와 증상",
+  "briefDecision": "확인할 조건과 판단 기준",
   "weeklyCore": "이번 주 핵심",
   "halPriorities": "HAL 팀이 이번 주 먼저 점검할 일",
   "backToHalPriorities": "HAL 팀이 이번 주 먼저 점검할 일로 돌아가기",

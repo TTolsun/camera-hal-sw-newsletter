@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source_id": "aosp-camera-its-release-notes",
-  "updated_at": "2026-12-07T00:00:00.000Z",
+  "updated_at": "2026-12-14T00:00:00.000Z",
   "pages": [
     {
       "source_identity_key": "aosp-camera-its-release-notes:a67cc111aac23254e453759a5bae82dc",
@@ -9,12 +9,12 @@
       "canonical_url": "https://source.android.com/docs/compatibility/cts/camera-its",
       "title": "Camera ITS overview | Android Open Source Project",
       "visible_date": "",
-      "visible_last_updated": "2026-12-01",
+      "visible_last_updated": "2026-12-10",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-12-01",
-      "content_hash": "6d8e025f617b2f63ce2ff10b613e7c486266915cb05334aeed23d30e05796224",
+      "http_last_modified": "2026-12-10",
+      "content_hash": "412c439576bfe6fde5bbf9486bcb6919f962f18d3f0274d6183a2ecff166282c",
       "normalized_content_hash": "f06d70903c34d341099c1bcb4ff73fb9e8fca47223fb3a345fae8b960f35fb53",
       "release_note_sections": [],
       "anchors": [
@@ -28,8 +28,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-03T00:00:00.000Z",
-      "last_seen_at": "2026-12-07T00:00:00.000Z",
-      "seen_count": 32,
+      "last_seen_at": "2026-12-14T00:00:00.000Z",
+      "seen_count": 33,
       "status": 200
     },
     {
@@ -38,12 +38,12 @@
       "canonical_url": "https://source.android.com/docs/compatibility/cts/its-release-notes-17",
       "title": "Android 17 Camera Image Test Suite release notes | Android Open Source Project",
       "visible_date": "",
-      "visible_last_updated": "2026-12-01",
+      "visible_last_updated": "2026-12-10",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-12-01",
-      "content_hash": "fbe47742f79b73fae171ae877c54c67bb05e530fc0ba96ef7ead91e529a1a78b",
+      "http_last_modified": "2026-12-10",
+      "content_hash": "fcbd7300e77c0d8a4a0265da3b4a876071814a38b95ab7089dc61a82067ce11a",
       "normalized_content_hash": "2520441c8626ffb8f0b199a2aed7572b3cc9a7fcd3e6aa9508571f13cc928f59",
       "release_note_sections": [
         {
@@ -98,8 +98,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-03T00:00:00.000Z",
-      "last_seen_at": "2026-12-07T00:00:00.000Z",
-      "seen_count": 32,
+      "last_seen_at": "2026-12-14T00:00:00.000Z",
+      "seen_count": 33,
       "status": 200
     }
   ],
@@ -113,7 +113,9 @@
     "source-event-d49655b8b45bba0c8786d7958540bc18",
     "source-event-063bd66226c13cf7ea7f64c1d82476d5",
     "source-event-6e9cf8e238018a29acd5e4986e5376d6",
-    "source-event-eb0b5ec6d2c8925d092d761b5a503f94"
+    "source-event-eb0b5ec6d2c8925d092d761b5a503f94",
+    "source-event-f778c1e9bbb8225c842d787b6ce00326",
+    "source-event-919bd260ed10156cce29c9cb1ebfdf25"
   ],
   "processed_evidence_ids": [
     "evidence-e3e8f17f3e26e490f5c7766bd371bcae",

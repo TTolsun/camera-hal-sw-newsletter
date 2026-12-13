@@ -1019,7 +1019,10 @@ function summaryProse(headline, lead, takeaway) {
 }
 
 function readerBriefHtml(brief) {
-  return `<ol class="reader-brief-items">${brief.items.map(item => {
+  const headings = !archive && brief.items.length > 1
+    ? `<div class="brief-columns" aria-hidden="true"><span>${t.briefScope}</span><span>${t.briefDecision}</span></div>`
+    : '';
+  return `${headings}<ol class="reader-brief-items">${brief.items.map(item => {
     const [lead, meaning] = summaryProse(item.headline, item.lead, item.takeaway);
     return `<li>
             <a href="#${escapeHtml(item.href.split('#')[1])}">${escapeHtml(item.headline)}</a>${item.layer ? ` <span class="issue-story-category">${escapeHtml(item.layer)}</span>` : ''}

@@ -1,0 +1,931 @@
+{
+  "schema_version": 1,
+  "report_type": "source_quality",
+  "newsletter_date": "2026-12-14",
+  "candidates": [
+    {
+      "candidate_id": "485d4ebe7567b49a",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/frameworks/av",
+      "source_quality_score": 0.902,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 1,
+        "android_hal_relevance": 1,
+        "technical_depth": 0.55,
+        "recency_score": 0.8,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "1d9ac5b64dabb040",
+      "url": "https://android.googlesource.com/platform/hardware/google/camera/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/google/camera",
+      "source_quality_score": 0.948,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 1,
+        "android_hal_relevance": 1,
+        "technical_depth": 0.85,
+        "recency_score": 0.8,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "b5bd77682ed6232a",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "title": "Normalize non-10-bit surface dynamic range - platform/frameworks/support",
+      "source_quality_score": 0.968,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 1,
+        "android_hal_relevance": 1,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "ee2f9a7817d88efd",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+      "title": "Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support",
+      "source_quality_score": 0.968,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 1,
+        "android_hal_relevance": 1,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "f0f3ecda1fa0ed95",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+      "title": "Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support",
+      "source_quality_score": 0.927,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.9,
+        "android_hal_relevance": 0.9,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "44763e456d4327d7",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+      "title": "Disable abortCaptures on stop for Realme C53 - platform/frameworks/support",
+      "source_quality_score": 0.882,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.9,
+        "android_hal_relevance": 0.9,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "cb8363c5bd2ed143",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456731",
+      "title": "Apply session ColorSpace to CameraGraph - platform/frameworks/support",
+      "source_quality_score": 0.835,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.78,
+        "android_hal_relevance": 0.78,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "a3bb6827ad46ed82",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+      "title": "Use limited range for HDR video recording - platform/frameworks/support",
+      "source_quality_score": 0.879,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.78,
+        "android_hal_relevance": 0.78,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "b234ba2cf66f4afd",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4501941",
+      "title": "Sanitize unsupported 3A modes per-field in Controller3A - platform/frameworks/support",
+      "source_quality_score": 0.855,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.72,
+        "android_hal_relevance": 0.72,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "535d8840c7c13bce",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4491880",
+      "title": "Add FrameGraph.Session.reset3AOnClose property - platform/frameworks/support",
+      "source_quality_score": 0.81,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.72,
+        "android_hal_relevance": 0.72,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "3aa5c015687a174c",
+      "url": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp",
+      "title": "Android 17 QPR2 is live in AOSP",
+      "source_quality_score": 0.791,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.72,
+        "android_hal_relevance": 0.72,
+        "technical_depth": 0.55,
+        "recency_score": 0.8,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "4a8b3bb5129e8b34",
+      "url": "https://lore.kernel.org/linux-media/20261210-ipu-bridge-940xfg-v1-1-ba1d13853bf7@gmail.com/",
+      "title": "[PATCH] media: ipu-bridge: Add upside-down sensor DMI quirk for Samsung 940XFG",
+      "source_quality_score": 0.902,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.93,
+        "android_hal_relevance": 0.93,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "5ff075be57ae94e4",
+      "url": "https://lore.kernel.org/linux-media/20261210-vc-mipi-ctrl-v2-0-3c9b6ee2c497@linux.dev/",
+      "title": "[PATCH v2 0/3] Add Vision Components MIPI Camera Module support",
+      "source_quality_score": 0.854,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.81,
+        "android_hal_relevance": 0.81,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "16eb6043039ffc0f",
+      "url": "https://lore.kernel.org/linux-media/20261212001916.12054-2-dev@ryangregg.com/",
+      "title": "[PATCH 1/2] media: ipu6: Apply IPU4P front-camera CSI-2 timing on Surface Book 3",
+      "source_quality_score": 0.758,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.57,
+        "android_hal_relevance": 0.57,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "e726574197e63648",
+      "url": "https://patchwork.libcamera.org/patch/29262/",
+      "title": "[1/2] ipa: libipa: camera_sensor_helper: add ov32d40",
+      "source_quality_score": 0.575,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.45,
+        "android_hal_relevance": 0.45,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "77e16639086eb35f",
+      "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+      "title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
+      "source_quality_score": 0.859,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.73,
+        "android_hal_relevance": 0.73,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "37d08dddbf5e4d39",
+      "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8905715",
+      "title": "camera: hal: ip: Wait for IpPeripheralService on D-Bus - chromiumos/platform2",
+      "source_quality_score": 0.767,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.5,
+        "android_hal_relevance": 0.5,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "f6195ce201579001",
+      "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8911562",
+      "title": "camera: hal: ip: Use async D-Bus bootstrap and tear down before exit - chromiumos/platform2",
+      "source_quality_score": 0.653,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.44,
+        "android_hal_relevance": 0.44,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "fefcf84025f99545",
+      "url": "https://www.mediatek.com/product-security-bulletin/december-2026#CVE_2026_68627",
+      "title": "December 2026 MediaTek Security Bulletin: CVE-2026-68627 — imgsys",
+      "source_quality_score": 0.515,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.32,
+        "android_hal_relevance": 0.32,
+        "technical_depth": 0.25,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "f76e4523bd7d81d4",
+      "url": "https://www.mediatek.com/product-security-bulletin/december-2026#CVE_2026_68634",
+      "title": "December 2026 MediaTek Security Bulletin: CVE-2026-68634 — imgsys",
+      "source_quality_score": 0.515,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.32,
+        "android_hal_relevance": 0.32,
+        "technical_depth": 0.25,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "4869ed30e5a2aba7",
+      "url": "https://www.mediatek.com/product-security-bulletin/december-2026#CVE_2026_68637",
+      "title": "December 2026 MediaTek Security Bulletin: CVE-2026-68637 — imgsys",
+      "source_quality_score": 0.515,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.32,
+        "android_hal_relevance": 0.32,
+        "technical_depth": 0.25,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "559ca03475e78310",
+      "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8814042",
+      "title": "camera: Migrate SharedMemoryMapping::memory() to data() - chromiumos/platform2",
+      "source_quality_score": 0.718,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.5,
+        "android_hal_relevance": 0.5,
+        "technical_depth": 0.85,
+        "recency_score": 0.5,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "25658c5edc4497db",
+      "url": "https://chromium-review.googlesource.com/c/chromiumos/platform2/+/8778820",
+      "title": "camera: tools: mctk: include for errno/ENOSPC - chromiumos/platform2",
+      "source_quality_score": 0.718,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.5,
+        "android_hal_relevance": 0.5,
+        "technical_depth": 0.85,
+        "recency_score": 0.5,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "755f82896d0f62a1",
+      "url": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+      "title": "Start building audio experiences for intelligent eyewear today",
+      "source_quality_score": 0.741,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.66,
+        "android_hal_relevance": 0.66,
+        "technical_depth": 0.25,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "a437395677e3f592",
+      "url": "https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api",
+      "title": "Fast, trusted calibrated on-device decisions with the new ML Kit Decisions API",
+      "source_quality_score": 0.477,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.6,
+        "android_hal_relevance": 0.6,
+        "technical_depth": 0.25,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0.15
+      }
+    },
+    {
+      "candidate_id": "3b91380993155afa",
+      "url": "https://developer.android.com/blog/posts/migrate-views-ui-to-jetpack-compose",
+      "title": "Migrate your Views UI to Jetpack Compose with Android Studio",
+      "source_quality_score": 0.58,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.48,
+        "android_hal_relevance": 0.48,
+        "technical_depth": 0.25,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "e44af2428cad6d79",
+      "url": "https://developer.android.com/about/versions/17/features",
+      "title": "Features and APIs | Android Developers",
+      "source_quality_score": 0.515,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.45,
+        "android_hal_relevance": 0.6,
+        "technical_depth": 0.25,
+        "recency_score": 0.25,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "a34de616b4f8c66c",
+      "url": "https://developer.android.com/blog/posts/opinionated-build-guidance-for-large-projects",
+      "title": "Opinionated Build Guidance for Large Projects",
+      "source_quality_score": 0.735,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.42,
+        "android_hal_relevance": 0.42,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "b8752bb456a3806a",
+      "url": "https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager",
+      "title": "How Porter cut user-perceived ANRs by 56% and memory use by 35% with ProfilingManager",
+      "source_quality_score": 0.577,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.36,
+        "android_hal_relevance": 0.36,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "44d7b9507ae9c05a",
+      "url": "https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1",
+      "title": "AOSP android-vts-17.2_r1 camera compatibility tests in VtsAidlHalCameraProvider_TargetTest",
+      "source_quality_score": 0.928,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.95,
+        "android_hal_relevance": 0.95,
+        "technical_depth": 0.85,
+        "recency_score": 0.8,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "cfdf709ade4d8a3c",
+      "url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
+      "title": "AOSP android-cts-17.2_r1 camera compatibility tests in CtsCameraTestCases",
+      "source_quality_score": 0.834,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.83,
+        "android_hal_relevance": 0.83,
+        "technical_depth": 0.55,
+        "recency_score": 0.8,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "b1330586fecb63f3",
+      "url": "https://android.googlesource.com/platform/hardware/interfaces/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "title": "AOSP android-17.0.0_r2 source release — camera path changes in platform/hardware/interfaces",
+      "source_quality_score": 0.787,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.71,
+        "android_hal_relevance": 0.71,
+        "technical_depth": 0.55,
+        "recency_score": 0.8,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "c17c92ac00974830",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
+      "title": "1.7.0",
+      "source_quality_score": 0.552,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.6,
+        "android_hal_relevance": 0.6,
+        "technical_depth": 0.25,
+        "recency_score": 0.25,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "f2f7a4ce6187ee89",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.3.0-beta02",
+      "title": "1.3.0-beta02",
+      "source_quality_score": 0.552,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.6,
+        "android_hal_relevance": 0.6,
+        "technical_depth": 0.25,
+        "recency_score": 0.25,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "126b8a669e4375b9",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.4.0-alpha07",
+      "title": "1.4.0-alpha07",
+      "source_quality_score": 0.552,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.6,
+        "android_hal_relevance": 0.6,
+        "technical_depth": 0.25,
+        "recency_score": 0.25,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "c91f9bef9da0112c",
+      "url": "https://developer.android.com/blog/posts/the-first-beta-of-android-18",
+      "title": "The first beta of Android 18",
+      "source_quality_score": 0.719,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.54,
+        "android_hal_relevance": 0.54,
+        "technical_depth": 0.55,
+        "recency_score": 0.8,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "e8bd52d2c0fc8d3e",
+      "url": "https://developer.android.com/blog/posts/vulkan-high-performance-android-gaming",
+      "title": "Vulkan: The Essential Standard for High-Performance Android Gaming",
+      "source_quality_score": 0.649,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0.48,
+        "android_hal_relevance": 0.48,
+        "technical_depth": 0.85,
+        "recency_score": 0.8,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "bc169916177ad513",
+      "url": "https://lore.kernel.org/linux-media/20261213-aries-camera-v1-0-88d84cb310dc@yahoo.com/",
+      "title": "[PATCH 0/6] Add raw camera capture for the MediaTek MT6983",
+      "source_quality_score": 0.791,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.99,
+        "android_hal_relevance": 0.99,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "24dd84a2cd3644f8",
+      "url": "https://lore.kernel.org/linux-media/20261207124606.304453-17-sakari.ailus@linux.intel.com/",
+      "title": "[PATCH v14 16/67] media: Documentation: Document raw mbus codes and CFA for cameras",
+      "source_quality_score": 0.668,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.57,
+        "android_hal_relevance": 0.57,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "7e3b6a5a9dfd5d93",
+      "url": "https://lore.kernel.org/linux-media/CAKMwXoShbVKxomuFx_g0A6trik60qTSUy2t4G3=AhYFtKo4eCA@mail.gmail.com/",
+      "title": "[BUG] intel_skl_int3472 / ov8856: Rear camera probe fails with -5 (-EIO) on Dell Latitude 7350 Detachable",
+      "source_quality_score": 0.83,
+      "source_quality_bucket": "strong_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.75,
+        "android_hal_relevance": 0.75,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "60c04a00639e2135",
+      "url": "https://lore.kernel.org/linux-media/20261211-hawi-maili-camss-v7-2-708d817d7e59@oss.qualcomm.com/",
+      "title": "[PATCH v7 2/3] dt-bindings: phy: qcom,x1e80100-csi2-phy: Add Hawi and Maili compatibles",
+      "source_quality_score": 0.572,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.33,
+        "android_hal_relevance": 0.33,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "4515f5f4d7a5f42f",
+      "url": "https://patchwork.libcamera.org/patch/29197/",
+      "title": "[v4,01/17] libcamera: software_isp: Let a single point decide about computing stats",
+      "source_quality_score": 0.758,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.57,
+        "android_hal_relevance": 0.57,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "8fb7a72361daec34",
+      "url": "https://lore.kernel.org/linux-media/20261208111636.2420985-1-202300460064@mail.sdu.edu.cn/",
+      "title": "[PATCH] media: exynos4-is: Get camera clocks before populating child devices",
+      "source_quality_score": 0.647,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.63,
+        "android_hal_relevance": 0.63,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "03a2a579e5a9b763",
+      "url": "https://patchwork.libcamera.org/patch/29224/",
+      "title": "[RFC,v2,01/24] libcamera: sysfs: Add a devicePath() helper",
+      "source_quality_score": 0.575,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.45,
+        "android_hal_relevance": 0.45,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "b5b87d4cbd55c8e2",
+      "url": "https://patchwork.libcamera.org/patch/29252/",
+      "title": "[v3,1/7] libcamera: egl: Inline trivial goto fails",
+      "source_quality_score": 0.575,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.45,
+        "android_hal_relevance": 0.45,
+        "technical_depth": 0.55,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "e43b3a23903f09dc",
+      "url": "https://patchwork.libcamera.org/patch/29249/",
+      "title": "[RFC,1/2] libcamera: software_isp: Denoising while debayering",
+      "source_quality_score": 0.758,
+      "source_quality_bucket": "review_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.57,
+        "android_hal_relevance": 0.57,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0.9,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "d34820815694286e",
+      "url": "https://patchwork.libcamera.org/patch/29215/",
+      "title": "[v5,1/4] utils: tuning: Add softisp script",
+      "source_quality_score": 0.572,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.33,
+        "android_hal_relevance": 0.33,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "94f7fcbdde287060",
+      "url": "https://patchwork.libcamera.org/patch/29192/",
+      "title": "[v1,1/4] ipa: rpi: Avoid IPA prepare/process methods on corrupt startup frames",
+      "source_quality_score": 0.434,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.21,
+        "android_hal_relevance": 0.21,
+        "technical_depth": 0.25,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "4df64bff72f8bd28",
+      "url": "https://patchwork.libcamera.org/patch/29175/",
+      "title": "[v2,1/9] v4l2: v4l2_camera: Avoid a level of indirection",
+      "source_quality_score": 0.62,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.45,
+        "android_hal_relevance": 0.45,
+        "technical_depth": 0.85,
+        "recency_score": 1,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "857fd5d5ea8fd332",
+      "url": "https://isocpp.org//blog/2026/12/cpp26-ranges-parallel-algorithms-and-safer-filters-sandor-dargo",
+      "title": "C++26 Ranges: Parallel Algorithms and Safer Filters -- Sandor Dargo",
+      "source_quality_score": 0.383,
+      "source_quality_bucket": "blocked_candidate",
+      "breakdown": {
+        "reliability_score": 0.85,
+        "camera_relevance": 0.27,
+        "android_hal_relevance": 0.27,
+        "technical_depth": 0.25,
+        "recency_score": 0.25,
+        "evidence_strength": 0,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    },
+    {
+      "candidate_id": "gemini-linked-5407491886d67494",
+      "url": "https://lore.kernel.org/all/20260728092856.GB1494774@killaraus.ideasonboard.com",
+      "title": "https://lore.kernel.org/all/20260728092856.GB1494774@killaraus.ideasonboard.com/",
+      "source_quality_score": 0.458,
+      "source_quality_bucket": "weak_candidate",
+      "breakdown": {
+        "reliability_score": 1,
+        "camera_relevance": 0,
+        "android_hal_relevance": 0,
+        "technical_depth": 0.85,
+        "recency_score": 0.25,
+        "evidence_strength": 0.55,
+        "duplicate_penalty": 0,
+        "stale_claim_penalty": 0,
+        "marketing_only_penalty": 0
+      }
+    }
+  ],
+  "counts": {
+    "strong_candidate": 16,
+    "review_candidate": 11,
+    "blocked_candidate": 23,
+    "weak_candidate": 1
+  }
+}

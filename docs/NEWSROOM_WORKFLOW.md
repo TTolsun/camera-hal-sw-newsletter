@@ -261,6 +261,14 @@ editor는 deterministic final article input과 locked/retry context만 받습니
 - `NEEDS_FIX`와 `must_fix`가 있으면 workflow의 최종 gate가 실패해야 합니다.
 - 출력: `articles/content/newsroom/YYYY-MM-DD/fact-check-report.json`, `articles/content/newsroom/YYYY-MM-DD/fact-check-report.md`.
 
+### 편집 검토에서 놓친 근거 찾기
+
+최종 `quality-report.json`의 `editorial_evidence`에서 기사별 점검 근거와 출처별 탈락 단계를 확인합니다. `briefing`의 `cited`는 검토자가 공개 문단을 지정했다는 뜻입니다. 인과관계의 정확성은 연결된 원문과 다시 대조합니다. `review_flags`는 성능 효과, 하드웨어 원인 귀속, 내부 처리 정보 노출, 번역투를 다시 읽어 볼 단서입니다. 이 지표는 발행 점수와 재시도 판정을 바꾸지 않습니다.
+
+출처별로 `fetch_failed`, `extraction_issues`, `filter_counts`, `outcomes` 순서로 살펴봅니다. 수집 실패와 날짜 추출 실패를 먼저 확인하고, 1차 선별에서 빠진 후보와 최종 지면에서 빠진 후보를 구별합니다. 수집 건수가 0이어도 해당 주에 변경이 없었다고 단정할 수 없습니다.
+
+기본 편집 순서는 본문 자격이 있는 후보 중 공식 발표일과 카메라 서비스의 CVE 및 수정 근거를 갖춘 보안 공지를 일반 단신보다 먼저 검토합니다. 같은 등급 안의 정책 순서와 기사 수 제한은 유지합니다. 최근 주간호의 공통 용어는 중복 확인에만 쓰고 새 사건을 설명하는 근거는 해당 원문에서 찾습니다.
+
 ## Role 5. Artifact Writer
 
 - 실행일을 발행 ISO 주로 해석해 `articles/newsletters/YYYY-Wnn/{newsletter.md,index.html,issue.json}`과 `articles/data/newsletters-weekly.json`을 기록합니다. 같은 주의 서로 다른 기사는 정책상 주간 상한 안에서 누적합니다.

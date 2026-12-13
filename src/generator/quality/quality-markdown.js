@@ -46,6 +46,8 @@ function articleSectionContractMarkdownRows(report) {
   ).join('\n') || '| none | none | none | none | none | none | none |';
 }
 
+const { evidenceMarkdown } = require('../diagnostics/editorial-evidence');
+
 function buildQualityReportMarkdown(report) {
   const deductions = ensureArray(report.deductions);
   const hardItems = blockingDeductions(deductions);
@@ -152,6 +154,7 @@ function buildQualityReportMarkdown(report) {
 - camera_anchor_count: ${report.camera_anchor_count ?? 'n/a'}
 - fallback_public_ready: ${String(report.fallback_public_ready === true)}
 
+${evidenceMarkdown(report.editorial_evidence)}
 ## Composition
 
 - Main article count: ${metrics.article_count}

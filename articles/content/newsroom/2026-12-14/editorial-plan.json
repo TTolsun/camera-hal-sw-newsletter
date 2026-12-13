@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "stage": "gemini-editorial-plan",
+  "editorial_plans": [
+    {
+      "title": "Disable abortCaptures on stop for Realme C53 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+      "source_candidate_hash": "e30b3b44d9643978e345bc33daf05fc760ebe9f23c676664bd6a1adf14d8e3e1",
+      "change_assessment": "Realme C53 (RMX3762, Unisoc T612, API 34) 기기를 DisableAbortCapturesOnStopQuirk 대상에 추가하여 세션 정지 시 abortCaptures() 호출을 비활성화하고 프레임 자연 드레인을 통해 onClosed() 지연 및 Surface 재사용 데드락을 방지함",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Direct Impact",
+      "direct_hal_impact": false,
+      "target_description": "Realme C53 기기 호환성을 위한 CameraX 세션 종료 쿼크 추가",
+      "editorial_angle": "Unisoc 칩셋 기반 특정 벤더 디바이스에서 카메라 세션 정지 시 발생하는 데드락 및 Surface 누수 회피 메커니즘을 분석합니다.",
+      "why_it_matters": "특정 기기 벤더의 flush() 및 abort 버그로 인해 카메라 세션이 정상적으로 종료되지 않는 문제를 프레임워크 차원에서 우회하여 앱 안정성을 보장합니다.",
+      "reader_takeaway": "Realme C53 기기에서 카메라 재바인딩 또는 Surface 재사용 시 발생하는 데드락 이슈를 확인하고, 해당 쿼크 적용 범위를 점검하세요.",
+      "misunderstanding_risks": [
+        "모든 Realme 기기나 모든 Unisoc T612 기기에 적용되는 공통 수정이 아님.",
+        "벤더 HAL 라이브러리 내부를 직접 수정한 것이 아니라 CameraX 호환성 계층의 abort 호출 생략임."
+      ],
+      "source_limitations": [
+        "지정된 RMX3762 모델에 한정되며 타 기기 확장 여부는 원문에 명시되지 않음."
+      ],
+      "narrative_arc": "Realme C53 기기의 세션 종료 버그 분석부터 CameraX 쿼크 적용을 통한 자연스러운 프레임 드레인 구현 과정으로 전개합니다.",
+      "subheading_candidates": [
+        "Realme C53 세션 종료 데드락 원인",
+        "DisableAbortCapturesOnStopQuirk 적용 결과"
+      ],
+      "policy_review_reason": "Realme C53에 대한 DisableAbortCapturesOnStopQuirk 추가 및 데드락 방지 수정 사항으로 명확한 코드 변경 및 테스트가 포함됨."
+    },
+    {
+      "title": "Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+      "source_candidate_hash": "65e15e98f9d8878e2311fac56c3eac6ca5eebc56cb3c23ae4d7a6e8c2f59ff34",
+      "change_assessment": "HdrVideoAspectRatioWorkaround.shouldForceEnableSurfaceProcessing 검사 대상을 Preview뿐만 아니라 ImageAnalysis까지 확장하여, 10-bit HDR VideoCapture와 다른 종횡비의 ImageAnalysis 스트림이 바인딩될 때 SurfaceTexture 처리를 강제 활성화함",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Direct Impact",
+      "direct_hal_impact": false,
+      "target_description": "삼성 기기 HDR 동영상 녹화 시 ImageAnalysis 종횡비 불일치 대응 워크어라운드",
+      "editorial_angle": "다중 스트림 복합 구성에서 반복 스트림 간 종횡비 불일치로 발생하는 HAL 크래시를 방지하는 프레임워크 대응 방식을 다룹니다.",
+      "why_it_matters": "10비트 HDR 비디오 녹화와 서로 다른 종횡비의 분석 스트림을 동시 바인딩할 때 발생하는 카메라 파이프라인 비정상 종료를 방지합니다.",
+      "reader_takeaway": "HDR 비디오와 ImageAnalysis를 함께 사용하는 복합 스트림 시나리오에서 종횡비 불일치로 인한 크래시 발생 여부를 검증하세요.",
+      "misunderstanding_risks": [
+        "ImageCapture는 반복 스트림이 아니므로 대상에 포함되지 않음.",
+        "StreamSharing 자식으로 VideoCapture가 묶인 경우는 자체 SurfaceTexture를 사용하므로 제외됨."
+      ],
+      "source_limitations": [
+        "삼성 기기 및 특정 테스트 조합 중심으로 검증되었으며 모든 벤더 장치에 동일 적용되는 것은 아님."
+      ],
+      "narrative_arc": "삼성 기기에서의 HDR 비디오 및 ImageAnalysis 복합 스트림 크래시 문제와 워크어라운드 확장 방식을 설명합니다.",
+      "subheading_candidates": [
+        "반복 스트림 종횡비 불일치와 HAL 크래시",
+        "ImageAnalysis 워크어라운드 확장"
+      ],
+      "policy_review_reason": "HDR 비디오와 ImageAnalysis 종횡비 불일치로 인한 HAL 크래시를 방지하는 워크어라운드 확장 변경 사항임."
+    },
+    {
+      "title": "Normalize non-10-bit surface dynamic range - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "source_candidate_hash": "f0e3743ff7562e27aaa8f65bc1ddb1bb37d2a941a8715f191b6159f2eb38d52c",
+      "change_assessment": "DynamicRanges.resolveSurfaceDynamicRange 유틸리티를 도입하여 PRIVATE, YCBCR_P010, UNKNOWN 형식을 제외한 비10비트 포맷(JPEG, JPEG_R, RAW_SENSOR, YUV_420_888)의 표면 동적 범위를 SDR(STANDARD)로 정규화하고, 10비트 세션에서 비10비트 표면이 부적절한 프로파일로 등록되거나 유효성 검사에서 오탐 거부되지 않도록 방지함",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Direct Impact",
+      "direct_hal_impact": false,
+      "target_description": "10비트 세션 내 비10비트 포맷 표면 동적 범위 정규화 유틸리티 도입",
+      "editorial_angle": "Android CTS 및 VINTF 규격에 맞추어 울트라 HDR 및 10비트 프리뷰 혼용 시의 동적 범위 유효성 검사 오류를 해결한 구조를 살펴봅니다.",
+      "why_it_matters": "10비트 세션에 울트라 HDR(JPEG_R) 등 비10비트 표면이 포함될 때 잘못된 동적 범위 전파로 인한 오탐 거부를 방지하여 호환성을 보장합니다.",
+      "reader_takeaway": "울트라 HDR 및 10비트 프리뷰를 동시에 바인딩하는 구성에서 세션 유효성 검사 및 정규화 동작을 확인하세요.",
+      "misunderstanding_risks": [
+        "Camera2Interop을 통한 개발자 명시적 오버라이드는 정규화되지 않고 유지됨.",
+        "HAL 드라이버 자체의 8비트 버퍼 10비트 지원 개조가 아님."
+      ],
+      "source_limitations": [
+        "프레임워크 내부 설정 및 쿼리 유효성 검증 범위에 한정됨."
+      ],
+      "narrative_arc": "10비트 세션과 울트라 HDR 혼용 시 발생하는 오탐 거부 문제와 DynamicRanges 정규화 적용 과정을 설명합니다.",
+      "subheading_candidates": [
+        "10비트 세션과 비10비트 표면의 불일치",
+        "DynamicRanges 정규화 단일 진실 공급원"
+      ],
+      "policy_review_reason": "비10비트 표면 동적 범위를 SDR로 정규화하는 유틸리티 도입으로 울트라 HDR과 10비트 세션 혼용 시의 오탐 거부 문제를 해결함."
+    },
+    {
+      "title": "Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+      "source_candidate_hash": "25d1600fec93ba2933744ea39216af8ce4a07769ad3e596cb7a1c0ecbebddf30",
+      "change_assessment": "SurfaceEdge StreamSpec에서 색공간을 받아오는 SurfaceRequest.getColorSpace()(@RestrictTo LIBRARY_GROUP) 메서드를 추가하고, Preview, StreamSharing, VideoCapture의 SessionConfig에 StreamSpec ColorSpace를 전파함",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Direct Impact",
+      "direct_hal_impact": false,
+      "target_description": "Preview, StreamSharing, VideoCapture의 SessionConfig 및 SurfaceRequest 색공간 전파 지원",
+      "editorial_angle": "광색역(Display P3) 및 HDR 스트림에서 렌더러와 인코더가 올바른 색공간 메타데이터를 참조할 수 있도록 개선된 파이프라인을 분석합니다.",
+      "why_it_matters": "광색역 및 HDR 녹화 시 프리뷰 렌더러와 비디오 인코더가 정확한 색공간 메타데이터를 수신하여 색상 왜곡 없이 일관된 출력을 보장합니다.",
+      "reader_takeaway": "Display P3나 BT.2020 등 광색역/HDR 스트림 처리 시 커스텀 SurfaceProvider가 색공간 메타데이터를 올바르게 처리하는지 확인하세요.",
+      "misunderstanding_risks": [
+        "SurfaceRequest.getColorSpace()는 라이브러리 그룹 제한 API이며 일반 앱 공개 API가 아님.",
+        "색공간 태그 전달 경로의 추가이며 렌더러 내부 셰이더 변환 알고리즘의 일괄 변경이 아님."
+      ],
+      "source_limitations": [
+        "라이브러리 내부 인터페이스 범위 내에서의 메타데이터 전파에 국한됨."
+      ],
+      "narrative_arc": "색공간 메타데이터 전달의 필요성부터 SurfaceRequest 및 SessionConfig 연동 구현을 통한 파이프라인 완성 과정을 다룹니다.",
+      "subheading_candidates": [
+        "SurfaceRequest 색공간 메타데이터 전파",
+        "광색역 및 HDR 스트림 렌더링 지원"
+      ],
+      "policy_review_reason": "SurfaceRequest 및 주요 UseCase의 SessionConfig에 색공간(ColorSpace) 메타데이터 전파를 지원하는 구현 변경 사항임."
+    },
+    {
+      "title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
+      "url": "https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+      "source_candidate_hash": "049447beb348daf07969445800977149c558e314acc6d634594758ca69c2d98d",
+      "change_assessment": "SCameraService의 스택 버퍼 오버플로우, CameraXService의 배열 인덱스 검증 미흡, 이미지 코덱 라이브러리(libimagecodec.quram.so) 및 HEIF 디코더 어댑터(libsheifdecadapter.so)의 힙 오버플로우 등 카메라/이미지 처리 컴포넌트의 취약점을 보정하는 입력 검증 패치 적용",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Direct Impact",
+      "direct_hal_impact": false,
+      "target_description": "삼성 모바일 보안 업데이트(SMR-DEC-2026) 카메라 및 이미지 코덱 취약점 패치",
+      "editorial_angle": "카메라 서비스와 이미지 코덱 구성요소의 메모리 취약점 패치를 통해 시스템 안정성과 보안을 강화한 변경 사항을 검토합니다.",
+      "why_it_matters": "SCameraService 및 코덱 라이브러리의 버퍼 오버플로우 취약점을 수정하여 미디어 파이프라인의 잠재적 메모리 손상 위험을 제거합니다.",
+      "reader_takeaway": "제조사 보안 공지에서 카메라 서비스 및 코덱 모듈의 입력 검증 패치 내역과 영향 버전을 확인하세요.",
+      "misunderstanding_risks": [
+        "HAL3 인터페이스 규격 변경이나 새로운 기능 확장이 아님.",
+        "Samsung 외 타 벤더 칩셋이나 순수 AOSP 컴포넌트에는 직접 적용되지 않는 제조사 독자 라이브러리 패치임."
+      ],
+      "source_limitations": [
+        "삼성 모바일 기기 및 지정된 벤더 바이너리 범위에 한정됨."
+      ],
+      "narrative_arc": "SMR-DEC-2026 보안 공지 중 카메라 서비스 및 이미지 코덱 관련 취약점 수정 내역과 입력 검증 패치를 설명합니다.",
+      "subheading_candidates": [
+        "SCameraService 및 CameraXService 보안 패치",
+        "이미지 코덱 라이브러리 메모리 오버플로우 수정"
+      ],
+      "policy_review_reason": "SCameraService 및 이미지 코덱 컴포넌트의 버퍼 오버플로우 취약점을 해결하는 공식 보안 패치 내용임."
+    }
+  ]
+}

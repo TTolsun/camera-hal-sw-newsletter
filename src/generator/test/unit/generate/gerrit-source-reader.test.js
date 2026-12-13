@@ -121,6 +121,21 @@ function omittedDiffText(detail, revisionKey, patchLength) {
     'Only the commit message and file list above are source evidence; do not infer code behavior from omitted diff lines.\n';
 }
 
+test('large changes include whole implementation and test diffs without attesting to a complete patch', async () => {
+  const { input, detail, fetchImpl } = setup();
+  const files = ['camera/Session.kt', 'camera/SessionTest.kt', 'camera/Big.kt'];
+  detail.revisions[revision].files = Object.fromEntries(files.map(f => [f, {}]));
+  const body = patch.split('diff --git')[0] + files.map((f, i) =>
+    'diff --git a/' + f + ' b/' + f + '\n@@ -1 +1 @@\n-old\n+' + (i === 2 ? 'x'.repeat(70000) : 'new') + '\n').join('');
+  await readArticleSources(input, { fetchImpl: (url, init) => url.endsWith('/patch')
+    ? response(Buffer.from(body).toString('base64')) : fetchImpl(url, init) });
+  const [doc] = input.selected_articles[0].article_source_reading.documents;
+  assert.deepEqual(doc.selected_diff_files, files.slice(0, 2));
+  assert.equal(doc.diff_omitted, true);
+  assert.match(doc.text, /SessionTest.kt\n@@ -1 \+1 @@\n-old\n\+new/);
+  assert.doesNotMatch(doc.text, /diff --git a\/camera\/Big/);
+});
+
 for (const [name, message] of [
   ['plain', 'Type platform handles\n\nKeep the ownership condition.\n'],
   ['a line starting with diff --git', 'Type platform handles\n\ndiff --git a/quoted b/quoted\nKeep the ownership condition.\n']

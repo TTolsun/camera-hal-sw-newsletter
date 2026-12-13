@@ -34,6 +34,17 @@ const {
   validatePublicArticleJudgeOrRepair
 } = require('./orchestrator-public-article-judge');
 
+// Optional conceptual background only. The reporter, editor, fact checker
+// and per-article source reviewer still receive the full bound evidence.
+function backgroundInput(report) {
+  const input = capsuleInputFromReport(report, 'selected');
+  const fields = ['title', 'url', 'source_candidate_hash', 'candidate_id', 'url_hash', 'source', 'category', 'what_changed',
+    'api_or_component', 'version_or_release', 'published_date', 'relevance_bucket',
+    'source_quality', 'summary_truncated', 'do_not_claim'];
+  return { ...input, candidates: input.candidates.map(c =>
+    Object.fromEntries(fields.filter(k => Object.hasOwn(c, k)).map(k => [k, c[k]]))) };
+}
+
 async function buildBackgroundContextReport({ date, articleCapsuleReport, commonContext, stage }) {
   const fallbackReport = buildStaticBackgroundContextReport(date, articleCapsuleReport);
   if (!backgroundContextStageEnabled()) return fallbackReport;
@@ -52,7 +63,7 @@ async function buildBackgroundContextReport({ date, articleCapsuleReport, common
         'Jetpack Compose, Jetpack Navigation 3, CameraX-adjacent, Android adaptive UI capsule은 Android UI/platform 개념 배경을 간단히 설명하고 camera preview/capture UX 검증과 연결하세요. direct HAL change로 승격하지 마세요.',
         'schema와 일치하는 JSON만 반환하세요.'
       ].join('\n'),
-      `${commonContext}\n\nArticle capsule context JSON:\n${JSON.stringify(capsuleInputFromReport(articleCapsuleReport, 'selected'), null, 2)}\n\nStatic fallback background context JSON:\n${JSON.stringify(fallbackReport, null, 2)}`,
+      `${commonContext}\n\nArticle capsule context JSON:\n${JSON.stringify(backgroundInput(articleCapsuleReport))}\n\nStatic fallback background context JSON:\n${JSON.stringify(fallbackReport)}`,
       backgroundContextSchema
     );
     const normalized = normalizeBackgroundContextReport(result, date, fallbackReport);
@@ -188,6 +199,7 @@ async function validateOrRepairEditor(value, {
 }
 
 module.exports = {
+  backgroundInput,
   buildBackgroundContextReport,
   currentPublishMode,
   validateEditor,

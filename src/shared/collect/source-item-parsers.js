@@ -1059,7 +1059,69 @@ function parseClaudeCodeChangelog(html, source) {
     .filter(item => item.publishedAt && item.version_or_release && item.api_or_component && item.behavior_change);
 }
 
-function parseSamsungMobileSecurityUpdates(html, source) {
+function datedRelease(source, url, date, version, component, behavior) {
+  const extraction = versionedReleaseRowExtraction({
+    source, heading: version, releaseUrl: url, date, version, component, behavior, links: []
+  });
+  return {
+    source, url, title: [source.name, version, component].join(' - '),
+    publishedAt: date, datePrecision: 'day', summary: behavior,
+    sourceKind: 'release_note_item', version_or_release: version,
+    api_or_component: component, behavior_change: behavior,
+    source_extraction: extraction, extraction_quality: extraction.extraction_quality
+  };
+}
+
+function calendarDay(date) {
+  const value = new Date(date + 'T00:00:00Z');
+  return Number.isFinite(value.getTime()) && value.toISOString().startsWith(date);
+}
+
+// One dated candidate per bulletin. Keep each SVE's versions and fix together,
+// including when several components share the same monthly URL.
+function samsungBulletins(html, source, report) {
+  const results = [];
+  const blocks = html.split(/<div\b[^>]*\bclass=["']acc_title["'][^>]*>/i).slice(1);
+  for (const block of blocks) {
+    const label = clean(block.split('</div>')[0]).match(/^SMR-([a-z]{3})-(20\d\d)$/i);
+    if (!label) continue;
+    const month = MONTH_NUMBER[label[1].toLowerCase()];
+    const rows = [...block.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
+    const published = rows.map(row => clean(row[1])).find(row => /Bulletin published/i.test(row));
+    const day = published?.match(/\b([a-z]+)\s+(\d{1,2}),\s+(20\d\d)\s+Bulletin published\b/i);
+    const date = day && formatExactMonthDate(day[3], day[1], day[2]);
+    const entries = [];
+    for (const [, raw] of block.matchAll(/<div\b[^>]*>\s*<strong\b[^>]*>([\s\S]*?)<\/div>/gi)) {
+      const item = clean(raw);
+      if (!/^SVE-\d+-\d+/.test(item) || !/Affected versions:/i.test(item)) continue;
+      const suspect = item.split(/\s+prior to SMR\b/i)[0];
+      const component = suspect.match(/\bin\s+([\w.]*?(?:camera|heif|jpeg|imagecodec|filterprovider|\bisp\b)[\w.]*)$/i)?.[1];
+      if (component && /\bThe patch\b/i.test(item)) entries.push({ component, item });
+    }
+    if (!entries.length) {
+      if (/CameraX?Service|lib\w*(?:heif|jpeg)|FilterProvider/i.test(block)) report?.('parser_gap', label[0]);
+      continue;
+    }
+    if (!month || !date || !calendarDay(date) || !date.startsWith(label[2] + '-' + month + '-')) {
+      report?.('date_unresolved', label[0]);
+      continue;
+    }
+    const url = new URL(source.url);
+    url.searchParams.set('month', month);
+    url.searchParams.set('year', label[2]);
+    entries.sort((a, b) => Number(/camera/i.test(b.component)) - Number(/camera/i.test(a.component)));
+    results.push(datedRelease(source, url.href, date, label[0],
+      [...new Set(entries.map(e => e.component))].join(', '), entries.map(e => e.item).join('\n')));
+  }
+  return results;
+}
+
+function parseSamsungMobileSecurityUpdates(html, source, report) {
+  if (/class=["']acc_title["']/i.test(html)) return samsungBulletins(html, source, report);
+  if (/\bSVE-\d+-\d+/.test(html)) {
+    report?.('parser_gap', source.id);
+    return [];
+  }
   return headingBlocks(html, source.url)
     .filter(block => /SMR|Security Maintenance Release|security bulletin|vulnerabilit|CVE/i.test(`${block.title} ${block.body}`))
     .map(block => {
@@ -1072,6 +1134,7 @@ function parseSamsungMobileSecurityUpdates(html, source) {
         title: `${source.name} - ${version || block.title}`,
         url: block.url,
         publishedAt: date,
+        datePrecision: MONTH_DATE_PATTERN.test(evidenceText) || ISO_DATE_PATTERN.test(evidenceText) ? 'day' : 'month',
         summary: behavior || clean(block.body).slice(0, 500),
         sourceKind: 'release_note_item',
         version_or_release: version,
@@ -1083,7 +1146,33 @@ function parseSamsungMobileSecurityUpdates(html, source) {
     .slice(0, 12);
 }
 
+// Bind a certified build to its own branch, table and tag. Dates in debug
+// tables, respin policy text and the page footer are not release dates.
+function parseGkiReleases(html, source, report) {
+  const results = [];
+  const family = source.id.replace('gki-', '').replace(/-(\d+)$/, '.$1');
+  for (const block of html.split(/<h3\b/i).slice(1)) {
+    const branch = clean(block.split(/<h4\b/i)[0]).match(/Branch:\s*(android\d+-\d+\.\d+-\d{4}-\d\d)\b.*?Version:\s*(\d+\.\d+\.\d+)\b/i);
+    if (!branch || !branch[1].startsWith(family + '-') || !family.endsWith('-' + branch[2].split('.').slice(0, 2).join('.'))) continue;
+    const table = block.split(/<h4\b/i).find(part => /^Release build\b/i.test(clean('<h4' + part)));
+    if (!table) continue;
+    for (const [, row] of table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const date = clean(row).match(/^(\d{4}-\d\d-\d\d)\b/)?.[1];
+      const tag = row.match(/href="https:\/\/android\.googlesource\.com\/kernel\/common\/\+\/refs\/tags\/(android\d+-\d+\.\d+-\d{4}-\d\d_r1)"/)?.[1];
+      if (!date || !calendarDay(date) || tag !== branch[1] + '_r1') continue;
+      const url = new URL(source.url);
+      url.hash = block.match(/\bid="([^"]+)"/)?.[1] || '';
+      results.push(datedRelease(source, url.href, date, tag, 'GKI ' + branch[2],
+        'Release build ' + tag + ' (' + branch[2] + ') released ' + date + '.'));
+    }
+  }
+  if (!results.length) report?.('parser_gap', family);
+  return results.slice(0, 12);
+}
+
 const PARSERS = {
+  'gki-android16-6-12': parseGkiReleases,
+  'gki-android17-6-18': parseGkiReleases,
   'android-developers-latest-updates': parseAndroidLatestUpdates,
   'camerax-release-notes': parseCameraXReleaseNotes,
   'androidx-media3-release-notes': parseMedia3ReleaseNotes,
@@ -1097,9 +1186,9 @@ const PARSERS = {
   'samsung-mobile-security-updates': parseSamsungMobileSecurityUpdates
 };
 
-function parseSourceSpecificItems(html, source) {
+function parseSourceSpecificItems(html, source, report) {
   const parser = PARSERS[source.id] || (trustedAndroidLatestUpdatesSource(source) ? parseAndroidLatestUpdates : null);
-  return parser ? parser(html, source) : [];
+  return parser ? parser(html, source, report) : [];
 }
 
 module.exports = {

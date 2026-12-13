@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source_id": "android-version-features",
-  "updated_at": "2026-12-07T00:00:00.000Z",
+  "updated_at": "2026-12-14T00:00:00.000Z",
   "pages": [
     {
       "source_identity_key": "android-version-features:053d08e47e296aef3b799286d58855ac",
@@ -9,13 +9,13 @@
       "canonical_url": "https://developer.android.com/about/versions/17/features",
       "title": "Features and APIs | Android Developers",
       "visible_date": "",
-      "visible_last_updated": "2026-12-04",
+      "visible_last_updated": "2026-12-09",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-12-04",
-      "content_hash": "31ef9b5f62e075563216b7794d590a3db863554409581ed6f97357d32b7b8ab8",
-      "normalized_content_hash": "ef68ed621926ba865df9307e209a057e1e2e91fa7a74b28e45800489d403183a",
+      "http_last_modified": "2026-12-09",
+      "content_hash": "1cc7bfc3a6d2850eb9fefc3e5cdde9a6682e76df288d5238f1e8f24162ef8ff5",
+      "normalized_content_hash": "3f3761a6e08d89b805c57dbdda54f461560bff0807211487825001f211438f3a",
       "release_note_sections": [],
       "anchors": [],
       "release_row_date": "",
@@ -24,8 +24,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-17T00:00:00.000Z",
-      "last_seen_at": "2026-12-07T00:00:00.000Z",
-      "seen_count": 30,
+      "last_seen_at": "2026-12-14T00:00:00.000Z",
+      "seen_count": 31,
       "status": 200
     },
     {
@@ -76,8 +76,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-17T00:00:00.000Z",
-      "last_seen_at": "2026-12-07T00:00:00.000Z",
-      "seen_count": 30,
+      "last_seen_at": "2026-12-14T00:00:00.000Z",
+      "seen_count": 31,
       "status": 200
     }
   ],
@@ -96,9 +96,11 @@
     "source-event-eda010d94dd611eacb52dc6d1c2c5616",
     "source-event-55aba85f7229a83542a1ef1f8ac2ee0a",
     "source-event-0704d1db27fce25002c04b5b001e11b1",
-    "source-event-c6609d6b145d83260e4b6e625cbc5da6"
+    "source-event-c6609d6b145d83260e4b6e625cbc5da6",
+    "source-event-a2da7c0a869146b87a58fadcd9a21d1d"
   ],
   "processed_evidence_ids": [
-    "evidence-479bfe80d01cd17a6eea330469485698"
+    "evidence-479bfe80d01cd17a6eea330469485698",
+    "evidence-1d4cd9a9f21be455c23c5b6987e65467"
   ]
 }

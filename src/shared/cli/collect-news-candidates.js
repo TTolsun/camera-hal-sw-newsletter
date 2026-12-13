@@ -1683,7 +1683,13 @@ function urlDedupeKey(value) {
   if (!raw) return '';
   try {
     const parsed = new URL(raw);
+    const year = parsed.searchParams.get('year');
+    const month = parsed.searchParams.get('month');
     parsed.search = '';
+    if (parsed.origin === 'https://security.samsungmobile.com' && parsed.pathname === '/securityUpdate.smsb' &&
+        /^20\d\d$/.test(year) && /^(?:0?[1-9]|1[0-2])$/.test(month)) {
+      parsed.search = new URLSearchParams({ month: month.padStart(2, '0'), year }).toString();
+    }
     return parsed.toString().replace(/\/(?=#|$)/, '').toLowerCase();
   } catch {
     const [withoutHash, hash = ''] = raw.split('#');
@@ -2130,10 +2136,11 @@ async function collectFromSource(source, {
     : null;
   try {
     const text = await fetchSourceIndexText(target, fetchClient, onDiagnostic, fetchTextImpl);
+    const extractionIssues = [];
     const indexItems = source.id === 'android-developers-blog' && feed
       ? (text.match(/<item[\s\S]*?<\/item>/gi) || text.match(/<entry[\s\S]*?<\/entry>/gi) || [])
         .map(block => rssParentRawItem(block, source))
-      : parseSourceSpecificItems(text, source);
+      : parseSourceSpecificItems(text, source, (reason, scope) => extractionIssues.push({ reason, scope }));
     // 일부 공식 소스는 인덱스 페이지(월별/아카이브 링크)만 연결돼 있어 인덱스 파싱만으로는
     // dated 증거를 못 만든다(source-gap). 최신 상세 페이지를 따라가 dated 후보를 만들고,
     // 만들지 못하면 기존 인덱스 동작을 유지한다.
@@ -2193,7 +2200,8 @@ async function collectFromSource(source, {
           + 'generic fallback is suppressed for this source'
       });
     }
-    return { candidates, receivedBytes: fetchClient ? fetchClient.consumedBytes() : 0 };
+    return { candidates, receivedBytes: fetchClient ? fetchClient.consumedBytes() : 0,
+      ...(extractionIssues.length ? { extractionIssues } : {}) };
   } finally {
     // finally인 이유: 인덱스가 예산에 걸리면 fetchSourceIndexText가 throw하고 return에
     // 도달하지 못한다. 그러면 skipped_index_budget이 난 소스가 정작 received_bytes_by_source에서
@@ -2303,6 +2311,7 @@ async function main() {
   const sources = parseSources();
   const failures = [];
   const collectionDiagnostics = createSourceCollectionDiagnostics();
+  const extractionIssues = {};
   let candidates = [];
   let sourceMonitorResult = null;
 
@@ -2316,6 +2325,7 @@ async function main() {
         onArticleCapCounts: collectionDiagnostics.recordArticleCapCounts
       });
       candidates.push(...result.candidates);
+      if (result.extractionIssues) extractionIssues[source.id] = result.extractionIssues;
     } catch (error) {
       failures.push({ source_id: source.id, source: source.name, message: error.message });
     }
@@ -2441,6 +2451,7 @@ async function main() {
     candidates,
     failures,
     collection_counts_by_source: collectionCountsBySource,
+    extraction_issues_by_source: extractionIssues,
     candidate_triage: triage.report,
     dated_article_collection: summarizeDatedArticleCollection({
       events: collectionDiagnostics.events(),

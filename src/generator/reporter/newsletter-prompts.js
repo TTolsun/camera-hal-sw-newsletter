@@ -82,7 +82,7 @@ function seriesContextPrompt() {
 // `...`는 문자열 끝 표시다. 둘 다 "뒤쪽 내용을 알 수 없다"는 같은 뜻이므로 한 규칙에서 함께 다룬다.
 function truncatedSourceDefinitionLines() {
   return [
-    'Gerrit 원문 문서의 diff_omitted=true는 메타데이터와 커밋 메시지, 파일 목록만 읽었다는 뜻입니다. truncated=false여도 전체 diff를 읽은 것이 아닙니다. status=MERGED는 병합 상태만, 변경된 테스트 파일 경로는 그 파일이 변경됐다는 사실만 뒷받침합니다.',
+    'Gerrit 원문 문서의 diff_omitted=true는 메타데이터와 커밋 메시지, 파일 목록만 읽었다는 뜻입니다. 예외로 selected_diff_files가 있으면 명시한 파일의 변경분까지 확인했습니다. truncated=false여도 전체 diff를 읽은 것이 아닙니다. status=MERGED는 병합 상태만, 변경된 테스트 파일 경로는 그 파일이 변경됐다는 사실만 뒷받침합니다.',
     'capsule의 summary_truncated=true는 수집 단계에서 원문 요약을 500자에서 잘라 저장했다는 표시입니다. allowed_claim_evidence[] 항목에 붙은 summary_truncated=true는 그 항목의 text가 그렇게 잘린 요약을 담고 있다는 뜻입니다. 잘린 요약은 원문의 앞부분일 뿐이고, 그 뒤에 무엇이 이어졌는지(문제 목록, 한계, 예외, 후속 결과)는 capsule 어디에도 없습니다. summary에서 뽑은 behavior_change, what_changed, evidence의 summary 항목도 같은 잘린 요약에서 나온 것일 수 있습니다. 이 잘림에는 끝 표시가 붙지 않으므로 텍스트 끝만 보고는 알 수 없습니다.',
     '근거 텍스트가 `...`로 끝나면 capsule이나 근거를 줄이는 과정에서 잘린 것일 수 있고, 원문이 실제로 `...`로 끝난 것일 수도 있습니다. 어느 쪽인지 알 수 없으므로 그 뒤에 내용이 이어졌는지 확인할 수 없다고 다룹니다. summary_truncated 표시와 `...` 끝 표시는 잘린 이유만 다를 뿐, 잘린 뒤쪽 내용을 알 수 없다는 점은 같습니다.'
   ];
@@ -178,6 +178,7 @@ function sourceGroundedProsePrompt() {
 // These are examples of evidence boundaries, not keyword or topic gates.
 function publicInterpretationReviewPrompt() {
   return [
+    '제목·요약·점검 제안까지 검토합니다. 경로 삭제만으로 처리 시간이나 오버헤드가 줄었다는 단정, HAL 오류를 ISP 원인으로 귀속, 특정 모델 사례의 SoC 전체 일반화, 소스 병합을 제품 적용으로 표현한 문장은 해당 원문 근거가 없으면 정확한 문구와 수정 범위를 지적하세요. 보안 공지의 컴포넌트별 버전을 대조하고 단순 명칭 유사성을 근거로 다른 라이브러리에 귀속하지 마세요.',
     '공식 원문의 변경 경로와 기사 분류를 대조하세요. AndroidX Camera2 Pipe를 플랫폼 Camera2 변경으로 쓰거나 HAL이 반환한 값 때문에 생긴 증상을 HAL 구현 수정으로 썼다면 구체적인 경로와 함께 지적하세요.',
     sourceGroundedProsePrompt(),
     '공개 설명 대조: headline·lead·body_markdown(legacy body_paragraphs)·camera_hal_takeaway만 독자가 읽은 설명으로 평가하세요. claims, verified_facts, reader_checkpoints, decision_metadata, hal_signal_capsule, editorial_story에만 있는 조건이나 한계는 공개 설명의 누락을 메우지 못합니다.',

@@ -1,5 +1,111 @@
 [
   {
+    "weeklyKey": "2026-W51",
+    "weekStartDate": "2026-12-14",
+    "weekEndDate": "2026-12-20",
+    "date": "2026-12-14",
+    "title": "2026 W51",
+    "summary": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정\n삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제\n울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화\nCameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가\n삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+    "html": "newsletters/2026-W51/index.html",
+    "md": "newsletters/2026-W51/newsletter.md",
+    "tags": [
+      "Android"
+    ],
+    "article_count": 5,
+    "article_images": [
+      "assets/images/fallback/android.svg"
+    ],
+    "reader_brief": {
+      "schema_version": 1,
+      "locale": "ko",
+      "intro": "이번 주에는 카메라를 다시 열 때 화면이 멈추는 Realme C53 사례와 삼성 기기에서 HDR 녹화 중 화면 분석을 켜면 요청이 실패하는 사례를 살펴봅니다. 두 변경 모두 CameraX가 문제를 일으키는 경로를 우회합니다. 울트라 HDR 촬영과 색공간 전달을 점검하는 방법도 정리했습니다. 삼성의 12월 보안 공지에서는 SCameraService와 이미지 디코더의 수정 내용을 살펴봅니다.",
+      "items": [
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+          "href": "newsletters/2026-W51/index.html#article-realme-c53-abortcaptures",
+          "headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
+          "lead": "카메라 뷰파인더를 닫고 다시 열 때 화면이 멈췄다면 세션 정지 콜백이 지연되었을 수 있습니다. CameraX는 Realme C53에서 abortCaptures 호출을 생략하는 쿼크를 병합했습니다.",
+          "takeaway": "Realme C53(RMX3762)에서 카메라 재오픈 시 데드락이 발생한다면 세션 종료 로그에서 onClosed 전달 여부와 abortCaptures 생략 쿼크 적용 상태를 먼저 점검하세요.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+          "href": "newsletters/2026-W51/index.html#article-10-hdr-imageanalysis",
+          "headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
+          "lead": "삼성 스마트폰에서 10비트 HDR 동영상을 녹화하면서 화면 분석을 켤 때 카메라가 종료되었다면 종횡비 충돌 때문일 수 있습니다. CameraX는 ImageAnalysis 결합 시에도 중간 버퍼 처리를 강제하도록 로직을 넓혔습니다.",
+          "takeaway": "삼성 단말에서 10비트 HDR 비디오와 4:3 ImageAnalysis를 동시 바인딩할 때 ChiX Invalid ROI 에러가 발생한다면 CameraX의 SurfaceTexture 강제 분기 진입 여부를 먼저 확인하세요.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+          "href": "newsletters/2026-W51/index.html#article-hdr-10-sdr",
+          "headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
+          "lead": "HLG10 프리뷰와 울트라 HDR 촬영을 함께 묶을 때 세션 생성이 거부되었다면 표면별 동적 범위 설정을 확인해야 합니다. CameraX는 10비트 세션에 포함된 비10비트 표면의 동적 범위를 표준 SDR로 정규화하는 패치를 병합했습니다.",
+          "takeaway": "울트라 HDR(JPEG_R)과 HLG10 스트림을 함께 구성할 때 표면별 dynamicRangeProfile이 규격에 맞게 STANDARD로 분리되는지 점검하세요.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+          "href": "newsletters/2026-W51/index.html#article-camerax",
+          "headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
+          "lead": "광색역이나 HDR 화면을 처리할 때 표면 설정 단계에서 색공간이 빠지면 렌더링 색상이 왜곡될 수 있습니다. CameraX는 표면 요청 객체와 유스케이스 세션 구성에 색공간 메타데이터를 넘겨주는 내부 경로를 병합했습니다.",
+          "takeaway": "Display P3나 BT2020 스트림을 다룰 때 StreamSpec에 색공간을 지정하고 표면 요청의 getColorSpace가 올바른 열거값을 반환하는지 로그로 대조하세요.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+          "href": "newsletters/2026-W51/index.html#article-12",
+          "headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+          "lead": "카메라 시스템 서비스나 코덱 라이브러리에서 잘못된 입력을 처리하면 메모리가 손상될 수 있습니다. 삼성전자는 12월 보안 업데이트를 통해 SCameraService와 이미지 디코더 취약점을 수정했습니다.",
+          "takeaway": "삼성 기기용 카메라 프레임워크 및 코덱 라이브러리의 보안 패치 상태를 확인하고, 12월 보안 유지보수 릴리스 빌드 반영 여부를 점검하세요.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        }
+      ]
+    },
+    "lead_article_image": "assets/images/fallback/android.svg",
+    "public_contract_version": "story-v2",
+    "coverage_week_key": "2026-W50",
+    "coverage_start_date": "2026-12-07",
+    "coverage_end_date": "2026-12-13",
+    "coverage_mode": "iso_week",
+    "generation_anchor_date": "2026-12-14"
+  },
+  {
     "weeklyKey": "2026-W50",
     "weekStartDate": "2026-12-07",
     "weekEndDate": "2026-12-13",

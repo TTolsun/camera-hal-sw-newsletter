@@ -96,7 +96,7 @@ async function buildEditorialPlanReport({ date, articleCapsuleReport, commonCont
   const result = await callLlmJson(
     stage,
     editorialPlanSystemPrompt(),
-    `${commonContext}\n\nSelected article capsule JSON:\n${JSON.stringify(capsuleInputFromReport(articleCapsuleReport, 'shortlisted'), null, 2)}`,
+    `${commonContext}\n\nSelected article capsule JSON:\n${JSON.stringify(capsuleInputFromReport(articleCapsuleReport, 'shortlisted'))}`,
     editorialPlanSchema
   );
   const normalized = normalizeEditorialPlanReport(result, date, articleCapsuleReport?.shortlisted_capsules || articleCapsuleReport?.selected_capsules);

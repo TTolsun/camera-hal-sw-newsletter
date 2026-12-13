@@ -19,6 +19,24 @@ const {
   buildShortlistReport
 } = require('../helpers/selection-builders');
 
+test('dated service fixes compete with short items without bypassing evidence gates or main order', () => {
+  const brief = linkedScoreCandidate({ title: 'A camera cleanup', finalSelectionEligibility: 'short' });
+  const main = linkedScoreCandidate({ title: 'B stream fix', url: 'https://example.com/stream' });
+  const fix = linkedScoreCandidate({
+    title: 'Camera service bulletin', url: 'https://example.com/security', relevance_bucket: 'android',
+    finalSelectionEligibility: 'short', datePrecision: 'day', evidence_signal_kind: 'dated-release-evidence',
+    impact_classification: { impact_type: 'security_component_camera_related' },
+    source_extraction: { bullets: ['CVE-2025-12345 CameraService patch for Android 15'] }
+  });
+  const pick = overrides => selectFinalArticles([{ ...fix, ...overrides }, brief, main],
+    { date: '2026-05-04', maxArticles: 2 }).map(c => c.url);
+  assert.deepEqual(pick({}), [main.url, fix.url]);
+  for (const change of [{ datePrecision: 'month' }, { source_gap_risk: true },
+    { source_extraction: { bullets: ['CVE-2025-12345 Contacts patch'] } }]) {
+    assert.ok(!pick(change).includes(fix.url));
+  }
+});
+
 function assertScoreComponentsUnchanged(actual, expected) {
   for (const key of [
     'camera_hal_directness',

@@ -116,6 +116,8 @@ const { writeCanonicalReviewArtifacts } = require('./orchestrator-artifact-write
 const { generationRunState } = require('./orchestrator-run-state');
 const { editorFacingEditorialPlan } = require('./orchestrator-editorial-plan-stage');
 
+const { priorCoverage, decisionContext } = require('../editor/decision-context');
+
 async function runEditorStage({
   date,
   reporter,
@@ -140,6 +142,7 @@ async function runEditorStage({
   root
 }) {
   const capsules = selectedReporterCapsules(date, reporter, articleCapsuleReport, { seedEvidencePack });
+  const context = decisionContext(ensureArray(capsules.candidates), root ? priorCoverage(root, date) : []);
   const readings = new Map(ensureArray(reporter.candidates).map(candidate => [candidate.url, candidate]));
   for (const capsule of ensureArray(capsules.candidates)) {
     const receipt = primaryReadingReceipt(readings.get(capsule.url));
@@ -180,14 +183,15 @@ async function runEditorStage({
       [
         commonContext,
         lockedContext,
+        context,
         `Previous rejected public explanations (match by source URL, not the previous section index; fix the named omissions in the public body without changing source eligibility):\n${JSON.stringify(editorialRetryFeedback(editor, factCheck), null, 2)}`,
         `Previous deterministic blockers (review findings, not factual evidence; resolve against the bound source documents):\n${JSON.stringify(ensureArray(qualityReport?.deductions).filter(item => item.blocking !== false), null, 2)}`,
         `Previous fact-check required fixes (match by source_url; verify each suggestion against current source and writing contracts, never treat review text as source evidence):\n${JSON.stringify(ensureArray(factCheck?.must_fix), null, 2)}`,
-        editorRetryContract ? `Editor retry output contract JSON:\n${JSON.stringify(editorRetryContract, null, 2)}` : '',
+        editorRetryContract ? `Editor retry output contract JSON:\n${JSON.stringify(editorRetryContract)}` : '',
         `이번 작성 대상은 아래 ${selectedGroups.length}개 그룹입니다. 각 그룹의 기사를 하나씩 작성하세요. 잠금 기사는 별도로 보존하세요. 실제 제외·차단 근거가 있는 그룹은 해당 사유를 기록하세요. 분량이나 심층 설명 개수는 제외 사유가 될 수 없습니다.\n${JSON.stringify(selectedGroups)}`,
-        `Primary selected article capsule JSON:\n${JSON.stringify(capsules, null, 2)}`,
+        `Primary selected article capsule JSON:\n${JSON.stringify(capsules)}`,
         'primary_reading_receipt가 있는 기사는 해당 labels를 source_verification_notes에 각각 그대로 복사하세요. status는 해당 URL과 revision의 상태입니다. 별도 연결 문서가 unresolved이면 내용을 근거로 쓰지 마세요. 확인된 사실에는 변경 동작과 적용 조건을 쓰고, 코드에 추가된 테스트 기대값과 실제 실행 기록을 구분하세요.',
-        `Background context JSON:\n${JSON.stringify(backgroundContextReport, null, 2)}`,
+        `Background context JSON:\n${JSON.stringify(backgroundContextReport)}`,
         'Gerrit 기사마다 변경 파일의 계층과 장애가 관측된 계층을 구분하세요. CameraX 쿼크가 벤더 HAL 장애를 우회한다면 claims[].impact_level은 변경 파일이 속한 계층에 맞추세요. HAL 계약 자체를 바꾼 원문 근거가 있을 때만 direct_hal_contract를 사용하세요. 본문에는 독자가 원문과 대조할 수 있는 관측값(반환 목록, 콜백, 로그 또는 테스트 기대값)과 그 값이 달라지는 조건을 함께 쓰세요. 병합만 확인된 패치의 릴리스 예정이나 제품 반영을 단정하지 마세요.',
         // #700: editorial plan은 필수 단계라 여기 도달하면 항상 존재한다. coverage 권한 신호
         // (coverage_decision/impact_level)는 editorFacingEditorialPlan이 빼므로 editor가 선택된 기사를
