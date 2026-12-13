@@ -68,6 +68,7 @@ const {
 const {
   isReserveCandidate,
   reviewReporterCapsules,
+  repairReporterCapsules,
   reserveReporterCapsules,
   reporterCandidateCapsules
 } = require('./orchestrator-reporter-normalize');
@@ -351,15 +352,26 @@ async function runRepairAndCompletionPasses({
               }
               : {})
           }));
+        // #1435: 수리 모델에는 대상 기사의 근거와 지적만 준다. 기사별 감점은 repairPlan
+        // 항목(deductions)에 이미 들어 있으므로 호 전체 감점 목록은 넣지 않는다.
+        const targetIndices = new Set(patchTargets.map(target => target.section_index));
+        const targetSourceUrls = new Set(repairPlan.flatMap(item => ensureArray(item.sources)));
+        const targetMustFix = ensureArray(factCheck?.must_fix).filter(item => {
+          const match = /^sections\[(\d+)\]/.exec(item?.location || '');
+          return match ? targetIndices.has(Number(match[1])) : targetSourceUrls.has(item?.source_url);
+        });
         const patchResponse = await callLlmJson(
           repairStage,
           editorRepairPatchSystemPrompt(),
-          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nCurrent draft source capsule JSON (includes preserved articles; writing-selection flags are not source-access verdicts):\n${JSON.stringify(reviewReporterCapsules(date, reporter, articleCapsuleReport, editor, { seedEvidencePack }), null, 2)}\n\nCurrent fact-check JSON:\n${JSON.stringify(factCheck, null, 2)}\n\nCurrent quality deductions JSON:\n${JSON.stringify(ensureArray(qualityReport?.deductions), null, 2)}`,
+          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nSources bound to the repair targets JSON (writing-selection flags are not source-access verdicts):\n${JSON.stringify(repairReporterCapsules(date, reporter, articleCapsuleReport, failedSections, { seedEvidencePack }), null, 2)}\n\nRepair target fact-check must-fix items JSON:\n${JSON.stringify(targetMustFix, null, 2)}`,
           editorRepairPatchSchema
         );
         const patches = ensureArray(patchResponse && patchResponse.patches);
         writeJson(path.join(newsroomDir, `editor-repair-patches-attempt-${attempt}.json`), { patches });
-        const patchResult = applyRepairPatchesAndValidate({ editor, patches, reporter, date, seedEvidencePack });
+        const patchResult = applyRepairPatchesAndValidate({
+          editor, patches, reporter, date, seedEvidencePack,
+          allowedSectionIndices: [...targetIndices]
+        });
         if (!patchResult.ok) {
           throw targetedRepairError('Editor repair violated the article-preserving patch contract.', {
             field: 'sections.repair_patch',

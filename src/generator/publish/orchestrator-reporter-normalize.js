@@ -290,6 +290,23 @@ function reviewReporterCapsules(date, reporter, capsuleReport, editor, options =
   return capsuleInputForCandidates(date, candidates, capsuleReport, options);
 }
 
+// 수리 대상 기사가 인용한 후보와 같은 기사 그룹의 후보만 고른다. 수리 프롬프트에
+// 다른 기사의 근거를 넣으면 대상 밖 기사를 고칠 재료가 함께 주어진다(#1435).
+function repairReporterCapsules(date, reporter, capsuleReport, sections, options = {}) {
+  const candidateMap = reporterCandidateUrlMap(reporter);
+  const sourceUrls = ensureArray(sections).flatMap(section => [
+    section.source_candidate_url,
+    ...ensureArray(section.sources).map(source => source?.url),
+    ...ensureArray(section.public_article?.source_links).map(link => link?.url),
+    ...ensureArray(section.claims).flatMap(claim => ensureArray(claim?.source_urls))
+  ]).filter(Boolean);
+  const cited = new Set(sourceUrls.map(url => candidateForSourceUrl(url, candidateMap)).filter(Boolean));
+  const groups = new Set(ensureArray(sections).map(section => section.article_group_key).filter(Boolean));
+  const candidates = ensureArray(reporter?.candidates).filter(candidate => cited.has(candidate) ||
+    groups.has(candidate.article_group_key || candidateGroupKey(candidate)));
+  return capsuleInputForCandidates(date, candidates, capsuleReport, options);
+}
+
 function reserveReporterCapsules(date, reporter, capsuleReport, options = {}) {
   return capsuleInputForCandidates(date, ensureArray(reporter.candidates).filter(isReserveCandidate), capsuleReport, options);
 }
@@ -544,6 +561,7 @@ module.exports = {
   syncReporterSelectionToMain,
   selectedReporterCapsules,
   reviewReporterCapsules,
+  repairReporterCapsules,
   reserveReporterCapsules,
   reporterCandidateCapsules,
   reporterImageCandidatesForSection,

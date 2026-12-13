@@ -204,7 +204,8 @@ function validateTargetedRepairResult({
 // section_key(stableSectionKey)를 echo한다. 각 patch를 현재 editor의 실제
 // index로 다시 매핑해 applyRepairPatches가 의도한 section만 수정하게 하고,
 // 사라졌거나 범위를 벗어난 section을 가리키는 patch는 거부한다.
-function remapRepairPatchSections(sections, patches) {
+// allowedIndices가 있으면 그 밖의 section을 가리키는 patch도 거부한다(#1435).
+function remapRepairPatchSections(sections, patches, allowedIndices = null) {
   const normalized = [];
   const violations = [];
   for (const patch of ensureArray(patches)) {
@@ -221,6 +222,10 @@ function remapRepairPatchSections(sections, patches) {
       violations.push({ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'section_index_out_of_range', section_index: patch ? patch.section_index : undefined, patch });
       continue;
     }
+    if (allowedIndices && !allowedIndices.has(index)) {
+      violations.push({ reason: REPAIR_PATCH_CONTRACT_VIOLATION, detail: 'section_outside_repair_scope', section_index: index, patch });
+      continue;
+    }
     normalized.push({ ...patch, section_index: index, section_key: stableSectionKey(sections[index]) });
   }
   return { normalized, violations };
@@ -231,9 +236,12 @@ function remapRepairPatchSections(sections, patches) {
 // 어떤 기사가 존재하는지는 구조적으로 바뀔 수 없다. 보호 필드나 사라진 section을
 // 가리키는 patch면 { ok:false, violations }(호출부는 직전 editor를 유지하고
 // reviewable 실패로 보고), 정상이면 가드를 통과한 patched editor를 반환한다.
+// allowedSectionIndices를 주면 그 밖의 section을 고치는 patch가 하나라도 있을 때
+// 묶음 전체를 거부한다. 수리 대상이 아닌 기사(잠금 후보 포함)는 바뀌지 않는다(#1435).
 function applyRepairPatchesAndValidate({
   editor,
   patches = [],
+  allowedSectionIndices,
   reporter = { candidates: [] },
   date,
   seedEvidencePack = null,
@@ -241,7 +249,8 @@ function applyRepairPatchesAndValidate({
 } = {}) {
   const baseEditor = cloneJson(editor);
   const beforeSections = ensureArray(baseEditor.sections);
-  const { normalized, violations: remapViolations } = remapRepairPatchSections(beforeSections, patches);
+  const allowedIndices = allowedSectionIndices ? new Set(allowedSectionIndices) : null;
+  const { normalized, violations: remapViolations } = remapRepairPatchSections(beforeSections, patches, allowedIndices);
   if (remapViolations.length > 0) {
     return { ok: false, editor: baseEditor, violations: remapViolations };
   }
