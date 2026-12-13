@@ -6,6 +6,8 @@ const { translationSourceHash } = require('../render/apply-translation');
 const { writeEnglishEditions } = require('../render/english-edition');
 const { translationInput, modelTranslationInput, translationSchema, normalizeTranslationResponse } = require('./translation-schema');
 const { translationChecks } = require('./translation-checks');
+const { translationGuidance, reviewPairs, reviewTranslation } = require('./translation-review');
+const { hasMixedProfiles } = require('./translation-facts');
 const { LLM_STAGES, stageRun } = require('../../shared/llm/stage-catalog');
 const { readableProsePrompt } = require('../reporter/readable-prose-prompt');
 
@@ -17,6 +19,7 @@ const SYSTEM = 'Translate the supplied newsletter display text into precise Engl
   'Do not add claims or infer completion: a proposed or unmerged patch must remain proposed/unmerged, never shipped or released. ' +
   'Use plain English in headline, lead, and camera_hal_takeaway so each works on the homepage without reading the article first. Preserve explanations of unfamiliar terms, support conditions, exceptions, uncertainty, and the distinction between verified results and suggested checks. Do not replace these with jargon or invent business benefits. ' +
   readableProsePrompt() + '\n' +
+  translationGuidance + '\n' +
   'Apply these clarity rules to the full English body as well as homepage text. Preserve the Korean article\'s explanation order, short paragraphs, concrete subheadings, and term explanations. Use natural English sentence structure rather than literal Korean syntax or compressed jargon. You may split a sentence for clarity, but must not summarize away details, add explanations unsupported by the input, or change the article structure. ' +
   'Use original source titles as a terminology glossary. Translate Korean image descriptions and source titles. ' +
   'Preserve existing markdown links and code verbatim. Do not add markdown formatting absent from the input: in body_markdown, keep plain paragraphs and existing subheadings, without adding backticks around identifiers, bold, lists, or links. No Korean prose may remain. ' +
@@ -72,7 +75,12 @@ function retryFeedback(problems, input) {
 // 1회차에서 통과한 기사는 고정하고, 실패한 기사와(실패했다면) 호 단위 필드만 재번역 응답으로 바꾼다.
 // 호 단위 필드는 응답 스키마가 늘 요구하므로 재요청에도 실려 가지만, 실패하지 않았다면 1회차 값을 쓴다.
 function mergeRetry(first, retry, input, problems, issueFailed) {
-  const header = issueFailed && retry ? retry : first;
+  const header = { ...first };
+  if (issueFailed && retry) {
+    for (const { unit, sectionField } of problems) {
+      if (unit === 'issue' && sectionField) header[sectionField] = retry[sectionField];
+    }
+  }
   return {
     schemaVersion: first.schemaVersion, weekly_key: first.weekly_key, source_hash: first.source_hash,
     title: header.title, summary: header.summary, watch_points: header.watch_points, reference_articles: header.reference_articles,
@@ -90,10 +98,13 @@ function mergeRetry(first, retry, input, problems, issueFailed) {
   };
 }
 
-async function translateIssue(target, { call, debugDir } = {}) {
+async function translateIssue(target, { call, reviewCall, debugDir } = {}) {
   const input = translationInput(target.issue, target.sourceText);
   const immutable = target.issue.sections.map((section, index) => ({
     id: input.sections[index].id,
+    ...(hasMixedProfiles(input.sections[index]) ? {
+      scope_note: 'In why_it_matters distinguish the JPEG_R output from the HLG10 preview. Write that the JPEG_R output uses STANDARD, not that a profile separates to STANDARD. Preserve dynamicRangeProfile when present.'
+    } : {}),
     tags: section.tags, image: section.selectedImage,
     sources: (section.sources || []).map(source => ({ url: source.url, name: source.name || source.source || '', title: source.title }))
   }));
@@ -104,6 +115,7 @@ async function translateIssue(target, { call, debugDir } = {}) {
   // 식별 정보)는 오류를 기사에 귀속할 수 없어 호 전체를 다시 번역한다.
   let first = null;
   let problems = [];
+  const reviews = [];
   for (let attempt = 1; attempt <= 2; attempt++) {
     const failedSections = new Set(problems.filter(problem => problem.unit !== 'issue').map(problem => problem.unit));
     const issueFailed = problems.some(problem => problem.unit === 'issue');
@@ -135,15 +147,42 @@ async function translateIssue(target, { call, debugDir } = {}) {
       }
       overlay = normalizeTranslationResponse(scoped, requested);
       if (first) overlay = mergeRetry(first, overlay, input, problems, issueFailed);
-      // 조립한 결과도 1회차와 같은 전체 검사를 다시 통과해야 채택한다.
-      const { checks } = translationChecks(target.issue, overlay, target.sourceText);
-      return { overlay, checks };
     } catch (error) {
       message = error.message;
-      problems = error.problems || [];
-      first = problems.length > 0 ? overlay : null;
-      failure = problems.length > 0 ? retryFeedback(problems, input) : message;
+      failure = message;
+      first = null;
+      problems = [];
+      continue;
     }
+    let validation;
+    let deterministic = [];
+    try {
+      validation = translationChecks(target.issue, overlay, target.sourceText);
+    } catch (error) {
+      if (!error.problems?.length) {
+        failure = message = error.message;
+        first = null;
+        problems = [];
+        continue;
+      }
+      deterministic = error.problems;
+    }
+    // Keep the original unit numbers after a partial retry. The reviewer
+    // sees the merged article, including fields that were already accepted.
+    const scope = first ? new Set(problems.map(p => p.unit)) : null;
+    const pairs = reviewPairs(input, overlay, scope);
+    const findings = await reviewTranslation(pairs, async (system, prompt, schema) => {
+      const run = stageRun(LLM_STAGES.TRANSLATE, { qualityAttempt: attempt, totalAttempts: 2 });
+      const result = await (reviewCall || invoke)(run, system, prompt, schema);
+      if (debugDir) fs.writeFileSync(path.join(debugDir, `review-${attempt}.json`), JSON.stringify(result, null, 2), 'utf8');
+      return result;
+    });
+    reviews.push({ attempt, units: pairs.length, findings, deterministic: deterministic.length });
+    problems = [...deterministic, ...findings.filter(f => attempt === 1 || f.category !== 'fluency')];
+    if (!problems.length) return { overlay, checks: validation.checks, reviews };
+    message = problems.map(p => p.message).join('; ');
+    failure = retryFeedback(problems, input);
+    first = overlay;
   }
   throw new Error(`Translation checks failed after two attempts: ${message}`);
 }
@@ -163,9 +202,15 @@ async function translateNewsletter(root, target, options = {}) {
   fs.writeFileSync(path.join(target.dir, 'translation-cost-report.md'), cost, 'utf8');
   const models = [...new Set(report.calls.map(item => item.model))].join(', ') || 'No billed calls (injected test response)';
   const rows = result.overlay.sections.map((section, i) => `| ${tableCell(target.issue.sections[i].public_article?.headline || target.issue.sections[i].headline)} | ${tableCell(section.headline)} |`).join('\n');
+  const reviewSummary = result.reviews.map(({ attempt, units, findings, deterministic }) => {
+    const issues = findings.map(f => (f.unit === 'issue' ? '호' : '기사 ' + (f.unit + 1)) +
+      ' ' + f.sectionField + ' (' + f.category + ')');
+    return `- ${attempt}차 한영 대조 · ${units}개 단위 · 규칙 검사 ${deterministic}건 · ${issues.join(', ') || '의미·문체 지적 없음'}`;
+  }).join('\n');
   const body = `원본: [${target.key}](https://ttolsun.github.io/camera-hal-sw-newsletter/newsletters/${target.key}/index.html)\n\n` +
     `source_hash: \`${target.sourceHash}\`\n\n모델: ${models}\n\n예상 비용: ${report.totals.estimated_cost_usd} USD\n\n` +
     '결정론 검사: ID 순서 PASS · URL 집합 PASS · 한글 잔존 없음 PASS · 코드/버전 보존 PASS\n\n' +
+    reviewSummary + '\n\n마지막 대조에 fluency가 남았다면 해당 문장을 편집자가 확인하세요.\n\n' +
     `| 한국어 제목 | English title |\n| --- | --- |\n${rows}\n\n제안·미머지 패치가 완료된 변경으로 번역되지 않았는지 본문을 검토하세요. 사람이 검토한 뒤 머지합니다.\n`;
   return { ...result, body };
 }
