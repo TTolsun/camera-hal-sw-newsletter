@@ -96,5 +96,6 @@ function pruneResolvedFallbackImageFactCheckItems(factCheck = {}, issue = {}, op
 module.exports = {
   itemLooksLikeFallbackImageFalsePositive,
   pruneResolvedFallbackImageFactCheckItems,
-  sectionHasSafeResolvedFallback
+  sectionHasSafeResolvedFallback,
+  sectionIndexFromLocation
 };
