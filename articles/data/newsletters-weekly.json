@@ -103,7 +103,95 @@
     "coverage_start_date": "2026-12-07",
     "coverage_end_date": "2026-12-13",
     "coverage_mode": "iso_week",
-    "generation_anchor_date": "2026-12-14"
+    "generation_anchor_date": "2026-12-14",
+    "en": {
+      "title": "2026 W51",
+      "summary": "CameraX skips abortCaptures on the Realme C53 to prevent a deadlock\nCameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices\nCameraX uses SDR for non-10-bit outputs in Ultra HDR sessions\nCameraX passes color space metadata to sessions and surface requests\nSamsung’s December security update fixes six camera and imaging flaws",
+      "reader_brief": {
+        "schema_version": 1,
+        "locale": "en",
+        "intro": "This week, we look at two CameraX workarounds. One addresses a freeze when reopening the camera on the Realme C53. The other handles failed requests when recording HDR video with image analysis enabled on Samsung devices. We also cover how to check Ultra HDR capture and trace color space metadata. Samsung’s December security bulletin details fixes for SCameraService and image decoders.",
+        "items": [
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
+            "href": "en/newsletters/2026-W51/index.html#article-camerax-skips-abortcaptures-on-the-realme-c53-to-prevent-a-deadlock",
+            "headline": "CameraX skips abortCaptures on the Realme C53 to prevent a deadlock",
+            "lead": "When the viewfinder freezes as you close and reopen the camera, the previous session may still be waiting for callbacks. CameraX now skips abortCaptures when stopping a session on the Realme C53.",
+            "takeaway": "On the Realme C53 (RMX3762), check the session logs for onClosed. If the camera hangs when you reopen it, verify that CameraX skipped abortCaptures.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
+            "href": "en/newsletters/2026-W51/index.html#article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices",
+            "headline": "CameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices",
+            "lead": "On some Samsung devices, enabling image analysis during 10-bit HDR recording could cause the camera to stop. CameraX now routes video through an intermediate buffer when ImageAnalysis and the video stream have different aspect ratios.",
+            "takeaway": "If you see ChiX Invalid ROI with 10-bit HDR video and 4:3 ImageAnalysis on a Samsung device, check whether CameraX routes the video through a SurfaceTexture.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+            "href": "en/newsletters/2026-W51/index.html#article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions",
+            "headline": "CameraX uses SDR for non-10-bit outputs in Ultra HDR sessions",
+            "lead": "If an HLG10 preview and Ultra HDR capture fail to bind together, check the dynamic range assigned to each output. CameraX now maps non-10-bit surfaces in a 10-bit session to SDR.",
+            "takeaway": "When combining Ultra HDR (JPEG_R) with an HLG10 stream, check the dynamicRangeProfile of each surface. The JPEG_R output should use STANDARD even when the preview uses HLG10.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
+            "href": "en/newsletters/2026-W51/index.html#article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests",
+            "headline": "CameraX passes color space metadata to sessions and surface requests",
+            "lead": "Missing color space metadata can shift colors on wide-gamut or HDR displays. CameraX now passes that metadata to surface requests and use case sessions through an internal API.",
+            "takeaway": "When testing Display P3 or BT2020 inside CameraX, set the color space in StreamSpec and check the logs to see whether getColorSpace returns the expected value on the surface request.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+            "href": "en/newsletters/2026-W51/index.html#article-samsung-s-december-security-update-fixes-six-camera-and-imaging-flaws",
+            "headline": "Samsung’s December security update fixes six camera and imaging flaws",
+            "lead": "Malformed input can corrupt memory in camera services and codec libraries. Samsung’s December update addresses vulnerabilities in SCameraService and image decoders.",
+            "takeaway": "Check the camera framework and codec libraries on each Samsung device build against the December Security Maintenance Release. The affected Android versions vary by component.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          }
+        ]
+      },
+      "html": "en/newsletters/2026-W51/index.html",
+      "md": "en/newsletters/2026-W51/newsletter.md"
+    }
   },
   {
     "weeklyKey": "2026-W50",
