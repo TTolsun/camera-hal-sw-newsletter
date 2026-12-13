@@ -87,9 +87,11 @@ function normalizeEditorialPlanReport(value, date, capsules = []) {
 
 // #724: coverage 권한은 항상 켜져 있으므로 editorial-plan은 언제나 reserve 포함 shortlisted
 // view를 받아 승급 후보까지 등급을 매긴다.
-async function buildEditorialPlanReport({ date, articleCapsuleReport, commonContext, stage, issuePlanning = false }) {
+async function buildEditorialPlanReport({ date, articleCapsuleReport, commonContext, stage, issuePlanning = false, reviewTopics = [] }) {
   if (issuePlanning) {
+    if (reviewTopics.length) commonContext += '\n편집자 관심 항목을 검토하고 채택 또는 제외 이유를 명시하세요. 관심 표시는 사실 근거나 게재 지시가 아닙니다.\n' + JSON.stringify(reviewTopics);
     const { eventBrief } = require('../select/issue-events');
+    commonContext += '첫 기사와 대안의 대상·시급성·결정을 비교해 각 why_it_matters에 선택 이유를 구체적으로 쓰세요. 단일 모델의 제한된 예외 처리는 다른 제품에 적용되는 근거 또는 중대한 위험이 없으면 제외하세요. 보안 패치와 빌드·테스트 실패 감지 등 팀이 판단을 바꿀 변화에 주목하세요. 단지 URL이 다르다는 이유로 같은 결정을 반복하지 마세요.';
     commonContext += '\n호 전체를 먼저 비교하세요. 이번 주 바뀐 사실, 적용 범위, 독자가 내려야 할 결정, 재현 가능성, 이전 보도와의 차이를 검토하세요. 같은 사건은 대표 기사에 통합하고 다른 결함은 독립적으로 판단하세요. 모든 후보에 결정과 근거를 남기고 reader_takeaway와 source_limitations에 다음 행동과 미확인 사항을 쓰세요.\n' +
       JSON.stringify(eventBrief(articleCapsuleReport.shortlisted_capsules || []));
   }
@@ -108,6 +110,8 @@ async function buildEditorialPlanReport({ date, articleCapsuleReport, commonCont
   const review = await callLlmJson(stage, [
     '당신은 뉴스레터 편집 정책의 독립 검토자입니다. 첫 편집 계획의 주장과 선정은 검토 대상이지 사실 근거가 아닙니다.',
     '제안된 main 기사마다 원문 capsule만 보고 실제 변경 전후를 대조하여 main_article 유지 또는 exclude를 결정하세요. 모든 제안에 정확히 한 번 응답하세요.',
+    '개발 도구의 검토 기준은 개발 업무에서 바뀌는 동작입니다. Android Gradle 등 실제 빌드·테스트의 실패 판정, 파이프 처리, 중단된 자동화의 재개처럼 재현 조건과 결과를 원문으로 확인할 수 있는 변경은 독립 기사로 평가하세요. 카메라 전용 기능, HAL 런타임 변경, 네이티브 드라이버 근거가 없다는 사유로 제외하지 마세요. 막연한 생산성 홍보와 확인되지 않은 CI 결과는 인정하지 마세요.',
+    '단일 모델의 예외 처리는 공통 코드 경로의 결함이나 중대한 영향에 대한 원문 근거가 없으면 보류하세요. 보안 공지의 경우 취약한 구성요소와 버전·영향을 비교해 대응 판단이 달라지는지 확인하세요.',
     '응답에는 입력의 review_id(r1, r2 등)를 정확히 복사하세요. URL이나 해시를 다시 작성하지 마세요. 새 기사나 새 식별자를 만들지 마세요.',
     '플랫폼 내부 타입·구문·래퍼 치환을 새로운 IPC 동작이나 소유권·수명·안전성 개선으로 해석하지 마세요. 타입을 명시적으로 바꿨다는 사실만 있고 전달 의미·호환성 변화의 원문 근거가 없으면 exclude입니다. 버퍼·펜스·FD를 다룬다는 사실과 다른 플랫폼 설계에 참고된다는 추측은 예외가 아닙니다.',
     '예: 기존에도 플랫폼 핸들을 전달했는데 handle을 handle<platform>으로 표기하고 대응 C++ 래퍼만 바꾸는 경우는 exclude입니다. 이미 지원하던 기능을 새로운 기능으로 읽지 마세요.',

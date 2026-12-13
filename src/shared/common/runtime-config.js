@@ -114,7 +114,7 @@ const DEFAULT_RUNTIME_CONFIG = {
   // Phase 3 producer flip: 주간 coverage 대상 주(YYYY-Www)를 강제 지정하는 override.
   // 비면 producer가 현재 주를 스스로 계산한다.
   coverageWeekKeyOverride: '',
-  issuePlanning: false,
+  issuePlanning: true,
   // carry(이월) 소스 파일 경로 override. 존재 검증은 이 값을 읽는 소비자 몫이다.
   carrySourcePathOverride: ''
 };
@@ -272,7 +272,7 @@ function readRuntimeConfig(env = process.env, options = {}) {
 
   const config = {
     newsletterDate,
-    issuePlanning: env.NEWSROOM_ISSUE_PLANNING === 'true',
+    issuePlanning: parseBoolean(env.NEWSROOM_ISSUE_PLANNING, 'NEWSROOM_ISSUE_PLANNING', { defaultValue: DEFAULT_RUNTIME_CONFIG.issuePlanning }),
     lookbackDays: parseInteger(envValue(env, 'LOOKBACK_DAYS', DEFAULT_RUNTIME_CONFIG.lookbackDays), 'LOOKBACK_DAYS', { min: 1 }),
     selectionWindowPolicy: {
       primarySelectionDays: parseInteger(

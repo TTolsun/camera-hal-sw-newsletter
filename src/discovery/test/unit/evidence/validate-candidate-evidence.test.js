@@ -25,6 +25,22 @@ function candidate(index, overrides = {}) {
   };
 }
 
+test('a dated workflow release gets a fetch within the cap, never by ignoring a source gap', () => {
+  const workflow = candidate('workflow', {
+    url: 'https://github.com/anthropics/claude-code/releases/tag/v1.2.3',
+    reliability: 'official', has_dated_evidence: true, version_or_release: 'v1.2.3',
+    source_kind: 'release_note_item', source_quality_bucket: 'weak_candidate',
+    main_article_source_allowed: true, finalSelectionEligibility: 'short',
+    behavior_change: 'Added a way to resume workflows that failed or were stopped.'
+  });
+  const other = candidate('other');
+  const first = row => selectEvidenceFetchTargets([other, row], {}, { maxTargets: 1 }).map(item => item.id);
+  assert.deepEqual(first(workflow), [workflow.id]);
+  assert.deepEqual(first({ ...workflow, source_gap_risk: true }), [other.id]);
+  assert.deepEqual(first({ ...workflow, has_dated_evidence: false }), [other.id]);
+  assert.deepEqual(first({ ...workflow, finalSelectionEligibility: 'watchlist' }), [other.id]);
+});
+
 test('evidence fetch target selection is capped and skips weak watchlist candidates', () => {
   const candidates = [
     ...Array.from({ length: 20 }, (_, index) => candidate(index)),

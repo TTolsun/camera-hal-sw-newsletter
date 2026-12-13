@@ -611,7 +611,10 @@ function driverEvidenceTerms(body) {
   return [...strong, ...shared];
 }
 
+const { releaseSignal } = require('./release-signals');
+
 function classifyAospCameraStackCandidate(candidate = {}) {
+  const release = releaseSignal(candidate);
   const body = candidateArticleText(candidate);
   const sourceHint = sourceHintText(candidate);
   const directTerms = patternHits(DIRECT_AOSP_PATTERNS, body);
@@ -624,6 +627,7 @@ function classifyAospCameraStackCandidate(candidate = {}) {
   const strongSocTerms = patternHits(STRONG_SOC_PATTERNS, body);
   const socCameraImpactTerms = patternHits(SOC_CAMERA_IMPACT_PATTERNS, body);
   const nativeTerms = patternHits(NATIVE_TOOLING_PATTERNS, body);
+  if (release && release !== 'kernel_release') nativeTerms.push(release);
   const nativeAndroidTooling = detectNativeAndroidToolingWorkflow(candidate);
   const nativeAndroidToolingTerms = nativeAndroidTooling.detected
     ? [...nativeAndroidTooling.tooling_product_terms, ...nativeAndroidTooling.native_workflow_terms]
@@ -680,7 +684,11 @@ function classifyAospCameraStackCandidate(candidate = {}) {
   // 버킷은 하나로 합쳤지만 어느 근거로 합쳐졌는지는 남긴다. 아래 relevance 점수와
   // counts_as_soc_topic 이 그 구분을 계속 쓰기 때문이다.
   let androidEvidenceKind = '';
-  if (driverTerms.length > 0 && directTerms.length === 0) {
+  if (release === 'kernel_release') {
+    bucket = BUCKETS.ANDROID;
+    androidEvidenceKind = 'platform_adjacent';
+    evidenceTerms = [release];
+  } else if (driverTerms.length > 0 && directTerms.length === 0) {
     bucket = BUCKETS.CAMERA_DRIVER_IMAGE_PIPELINE;
     evidenceTerms = driverTerms;
   } else if (adaptiveUiAdjacentTerms.length > 0) {

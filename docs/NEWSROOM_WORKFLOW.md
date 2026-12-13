@@ -4,6 +4,34 @@
 
 ## 사건별 편집 평가
 
+### 매주 독자 의견 반영
+
+예약 실행은 사건별 선별을 기본으로 사용한다. 수집기는 공식 보안 공지와 검증 가능한 정식 빌드, 테스트 실패 판정·자동화 재개 같은 개발 도구 변경을 먼저 검토한다. `candidate_triage.review_trace`에서 관심 소재와 기간 내 릴리스의 최초 탈락 지점을 확인한다. 검증 순서에 우선권을 줘도 원문 확인 한도와 발행 자격 검사는 그대로 적용한다.
+
+공식 GKI 빌드는 해당 주에 공개된 정식 태그, 브랜치, 버전과 날짜가 원문 표에서 재확인될 때 참고란에만 쓸 수 있다. 주요 기사 및 과거 누락 기사 보충 대상에서는 제외한다. 단일 기기별 예외는 순위를 낮추고, 공통 코드 경로 또는 심각한 보안 영향이 확인되면 별도로 평가한다.
+
+매주 독자 의견을 직접 입력할 필요는 없다. 검토를 마친 피드백만 `src/shared/data/editorial-feedback.json` 배열에 PR로 반영한다. 한 번만 대조할 개인 원고는 저장소 밖의 JSON 배열을 사용한다. 로컬 수집과 생성에 같은 파일 경로를 `NEWSROOM_REVIEW_INPUT`으로 전달한다. 원고 전문, 개인정보, 인증 정보는 넣지 않는다.
+
+```json
+[
+  {
+    "url": "https://example.org/releases/1.2.3",
+    "version": "1.2.3",
+    "reviewed": "2026-01-05",
+    "scope": "issue",
+    "kind": "missed",
+    "reason": "test_failure"
+  }
+]
+```
+
+- `url`은 수집된 공식 원문 주소다. 같은 페이지에 여러 버전이 있으면 `version`에 수집기의 `version_or_release`를 넣는다. 주소가 일치하지 않으면 `no_source_match`로 남긴다. 원문이 없을 때는 출처 등록이나 기존 seed 검증을 먼저 거친다.
+- `reviewed`는 발행 기준일이다. `issue`는 해당 호에만, `ongoing`은 그 날짜 이후 일치하는 항목에 적용한다. 같은 범위에 여러 의견이 있으면 마지막 의견을 적용한다.
+- `kind`에는 `interest`, `missed`, `skip`을 쓴다. `reason`은 `patch_scope`, `integration`, `test_failure`, `workflow_resume`, `device_quirk`, `other` 중에서 고른다. 원고가 제시한 의견은 근거를 대신할 수 없다.
+- 생성 후 `shortlisted-candidates.json`의 `issue_decisions`에서 실제 주요 기사와 참고 항목, 보류 이유, 요청 소재별 판단을 확인한다. 편집 PR의 독자 관점 검토에는 첫 기사와 대안, 출처별 건수, 보류한 관심 소재를 표시한다.
+
+### 기존 경로와 비교
+
 03 실행은 승인된 후보 파일을 사용해 기존 선별과 사건별 선별을 비교한다. `npm.cmd run newsroom:shadow`는 모델이나 외부 사이트를 호출하지 않는다. 결과는 디버그 산출물의 `.tmp/weekly-shadow.json`에만 저장한다. 이 파일의 `main`은 선별 단계의 주요 기사 후보다. 실제 발행 여부는 별도 발행 검증에서 결정한다. 비교 실행 실패는 평가 자료 누락으로 처리한다.
 
 로컬에서는 `NEWSLETTER_DATE`와 `NEWSROOM_CANDIDATE_INPUT_MODE=artifact`를 설정하고 같은 명령을 실행한다. 날짜별 검토 JSON을 명령 끝에 추가하면 후보 수집 누락과 선별 누락을 구분한다. 각 날짜의 배열에는 사건 식별자 `id`, 중요도 `priority`(`required`, `optional`, `exclude`), 공식 주소 배열 `urls`, 판단 이유 `reason`을 기록한다. 수집본에 존재하지 않는 사건도 포함한다. 필수 사건이 없는 주의 포착률은 미평가로 남는다.

@@ -89,7 +89,7 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       }
       throw Error('source_redirect_limit');
     },
-    timeoutMs: 8000,
+    timeoutMs: report.reference_context_candidates?.some(item => item.dated_build_reference) ? 20000 : 8000,
     maxBytesPerSourceRun: 6 * 1024 * 1024
   });
   const documents = new Map();
@@ -118,8 +118,10 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       return result;
     }
     const englishPage = /^https:\/\/(?:developer\.android\.com\/blog\/posts\/[^?#]+|source\.android\.com\/docs\/whatsnew\/android-\d+-release)$/.test(url);
-    const fetchUrl = englishPage ? url + '?hl=en' : url;
-    const response = await client.fetchBounded(fetchUrl);
+    const fetchUrl = englishPage || candidate.dated_build_reference ? url + '?hl=en' : url;
+    // GKI tables contain years of builds. Read a complete page within the shared
+    // byte ceiling, then keep only the matching branch, version and release date.
+    const response = await client.fetchBounded(fetchUrl, candidate.dated_build_reference ? { maxBytes: 2304 * 1024 } : {});
     let extracted = response.ok ? sourceBody(response.body) : '';
     if (response.ok && candidate.source_id === 'samsung-mobile-security-updates') {
       // The page contains multiple monthly panels. Bind only this month's
@@ -127,6 +129,12 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       const item = parseSourceSpecificItems(response.body, { id: candidate.source_id, url, name: candidate.source })
         .find(row => row.url === url && row.publishedAt === (candidate.publishedAt || candidate.published_date));
       extracted = item ? [item.version_or_release, item.publishedAt, item.summary].join('\n') : '';
+    }
+    if (response.ok && candidate.dated_build_reference) {
+      const rows = parseSourceSpecificItems(response.body, { id: candidate.source_id, url, name: candidate.source });
+      const row = rows.find(item => item.version_or_release === candidate.version_or_release &&
+        item.publishedAt === candidate.published_date && item.behavior_change === candidate.behavior_change);
+      extracted = row ? row.behavior_change : '';
     }
     const shell = /To use PolyGerrit, please enable JavaScript/i.test(extracted);
     const body = shell ? '' : extracted;
@@ -144,7 +152,8 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
     return result;
   }
   const enriched = new Map();
-  const candidates = [...(report.selected_articles || []), ...(report.shortlisted_candidates || [])];
+  const candidates = [...(report.selected_articles || []), ...(report.shortlisted_candidates || []),
+    ...(report.reference_context_candidates || []).filter(item => item.dated_build_reference)];
   for (const candidate of candidates) {
     const url = publicSourceUrl(candidate.url || candidate.article_url || candidate.articleUrl);
     if (keepsSeedProvenance(candidate, url)) continue;

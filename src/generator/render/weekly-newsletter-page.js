@@ -8,7 +8,7 @@
 // 발행 페이지와 어긋나고, 다음 실행이 같은 기사를 LLM에 재질의한다.
 
 const { ensureArray } = require('../../shared/common/value-coercion');
-const { compareEditorialPriority } = require('../../shared/domain/aosp-camera-scope');
+const { compareIssueOrder } = require('./article-display');
 const { buildHtml, buildMarkdown } = require('./newsletter-renderer');
 const { introLetterSourceHash, lintIntroLetter } = require('../editor/intro-letter');
 const {
@@ -74,7 +74,7 @@ function weeklySummaryText(titles = []) {
 
 function orderedWeeklySections(sections) {
   return [...ensureArray(sections)].sort((a, b) =>
-    Number(a.coverage_type === 'catch_up') - Number(b.coverage_type === 'catch_up') || compareEditorialPriority(a, b));
+    Number(a.coverage_type === 'catch_up') - Number(b.coverage_type === 'catch_up') || compareIssueOrder(a, b));
 }
 
 function buildWeeklyNewsletterPage(draft = {}, { date, weeklyKey, preservePublishedProse = false } = {}) {

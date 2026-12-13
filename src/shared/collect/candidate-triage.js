@@ -15,6 +15,7 @@
 //   흔들리지 않게 한다.
 // - 프롬프트 크기를 묶기 위해 판단 풀은 MAX_TRIAGE_POOL건(키워드 순서 상위)으로 자른다.
 
+const { reserveReview } = require('./reader-review');
 const MAX_TRIAGE_POOL = 400;
 const SUMMARY_PREVIEW_LENGTH = 280;
 const { articlePolicy } = require('../config/newsletter-policy.json');
@@ -187,7 +188,7 @@ function sourceCapCounter(maxPerSource) {
  * @param {Function|null} options.callLlm (systemInstruction, prompt, schema) => Promise<json>. 없으면 폴백.
  * @returns {Promise<{candidates: object[], report: object}>}
  */
-async function triageCandidatePool(pool, { maxFinal, maxPerSource, keywordFallback, callLlm = null } = {}) {
+async function triageCandidatePool(pool, { maxFinal, maxPerSource, keywordFallback, reviewItems = new Set(), callLlm = null } = {}) {
   const usable = Array.isArray(pool) ? pool : [];
   const fallback = Array.isArray(keywordFallback) ? keywordFallback : usable.slice(0, maxFinal);
   const baseReport = { pool_size: usable.length, max_final: maxFinal };
@@ -243,7 +244,9 @@ async function triageCandidatePool(pool, { maxFinal, maxPerSource, keywordFallba
     if (underSourceCap(candidate)) filled.push(candidate);
   }
   const coverage = preserveIndependentCoverage([...picked, ...filled], triagePool, maxFinal, maxPerSource);
-  const selected = coverage.selected;
+  const reserved = reserveReview(coverage.selected, triagePool, reviewItems, maxFinal, maxPerSource);
+  const selected = reserved.selected;
+  coverage.displaced.push(...reserved.displaced);
   const selectedUrls = new Set(selected.map(candidateKey));
 
   return {
@@ -259,6 +262,7 @@ async function triageCandidatePool(pool, { maxFinal, maxPerSource, keywordFallba
       // LLM이 골랐지만 소스별 상한(maxPerSource)을 넘어 넘기지 않은 후보.
       source_cap_rejected: sourceCapRejected.map(pick => reportEntry(triagePool[pick.index], { reason: pick.reason })),
       keyword_filled: filled.map(candidate => reportEntry(candidate)),
+      review_preserved: reserved.added.map(candidate => reportEntry(candidate)),
       coverage_preserved: coverage.added.map(candidate => reportEntry(candidate, { reason: 'independent_main_bucket_coverage' })),
       coverage_displaced: coverage.displaced.map(candidate => reportEntry(candidate, { reason: 'lower_editorial_priority' })),
       not_selected_count: usable.filter(candidate => !selectedUrls.has(candidateKey(candidate))).length,

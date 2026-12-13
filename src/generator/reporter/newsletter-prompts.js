@@ -197,6 +197,9 @@ function publicInterpretationReviewPrompt() {
 
 function articleActionGuidancePrompt() {
   return [
+    '첫 문단에서 대상과 달라지는 판단을 함께 쓰세요. 연관 패치·테스트가 있으면 같은 코드 경로와 조건을 근거로 변경 전후를 설명하세요. 같은 증상만으로 공통 원인이나 다른 기종으로의 영향을 추론하지 마세요.',
+    '보안 공지는 구성요소별 CVE와 영향 버전을 원문과 하나씩 대조하고 패치 공지와 제품 배포를 구분하세요. 누락된 구성요소를 묶어서 버전 범위를 확대하지 마세요.',
+    '테스트 출력 파이프가 관련된 도구 변경이면, 의도적으로 실패하는 동일한 테스트를 직접 실행할 때와 파이프를 거칠 때 도구의 실패 판정과 셸 종료 상태를 따로 비교하도록 제안하세요. CI 성공·실패 전파는 검증 전까지 단정하지 마세요.',
     '버그 수정의 확인 사항은 원문에 나온 발생 조건과 수정 후 기대 동작을 연결하세요. 예를 들어 세션 조기 종료라는 조건이 확인되면 해당 조건에서 콜백 처리와 후속 세션 구성을 확인하는 편집 제안을 할 수 있습니다. 원문이 확인한 재현·테스트 결과와 독자에게 제안하는 확인 사항을 구분하고, 후자를 이미 검증된 결과나 필수 CTS 요구로 쓰지 마세요.',
     '함께 제공된 문서에 모든 주요 기사의 실행 항목을 일률적으로 요구하는 문구가 있더라도 아래 유형별 기준을 우선하세요. 확인 가능한 내부 QA는 유지하되, 설명·인지·참고가 적절한 기사에 공개 실행 지시를 강요하지 마세요.',
     '확인할 일이 있는 기사에서만 행동을 제안하세요. 대상(스택·구성·업무)과 확인할 결과(동작·출력·제약)를 source 범위 안에서 구체적으로 설명하세요. 구체적 action은 필요한 경우에만 test, log, metric, API/component 등의 근거 있는 대상을 명명하며, source가 없는 로그 태그·임계값·담당자를 지어내지 마세요.',
@@ -469,6 +472,7 @@ function factCheckArticleContractPrompt() {
 
 function cameraDeveloperToolingFactCheckPrompt() {
   return [
+    '테스트 실패를 올바르게 표시한다는 릴리스 문구만으로 하위 프로세스 종료 코드 추적 방식, 셸의 pipefail 동작 변경 또는 CI가 실패로 전환된다는 구현·결과를 단정하면 must_fix입니다. 비교 테스트 제안과 실제 수정 사실을 나누세요.',
     'C/C++, Android Studio, VS(Visual Studio) Code, Claude, Codex, Roo Code, OpenCode 같은 language, IDE, AI Agent, tooling news는 Camera 개발자가 실제로 사용하는 development workflow coverage로 허용될 수 있습니다.',
     '이런 tooling article을 primary Camera runtime stack article이 아니라는 이유만으로 must_fix[] 또는 source_gaps[]에 넣지 마세요. 다만 허용하려면 source, selected capsule metadata, source_extraction 중 하나가 camera driver, Camera HAL/native code, Android camera app, build/test/debug/performance workflow 연결을 뒷받침해야 합니다. derived editorial hints는 framing 보조로만 사용하고, 단독 publishability 근거로 사용하지 마세요.',
     '연결이 article text 또는 derived editorial hints에만 있고 source/capsule metadata/source_extraction이 뒷받침하지 않으면 recommended_fixes[]가 아니라 must_fix[] 또는 source_gaps[]로 분류하세요.',

@@ -1261,7 +1261,12 @@ function evidenceUncheckedMainBlockedObservation(blockedCandidates) {
 }
 
 function buildShortlistReport(date, collectedCandidates, options = {}) {
-  const rawCandidates = ensureArray(collectedCandidates?.candidates || collectedCandidates);
+  const { preference, feedbackFor } = require('../../shared/domain/editorial-feedback');
+  const feedback = feedbackFor(date, options.feedback);
+  const rawCandidates = ensureArray(collectedCandidates?.candidates || collectedCandidates).map(item => {
+    const entry = preference(item, feedback);
+    return entry ? { ...item, review_preference: entry.kind, review_reason: entry.reason } : item;
+  });
   const coverageLineage = collectedCoverageLineage(collectedCandidates);
   const cap = options.cap ?? SHORTLIST_CAP;
   const selectionWindowPolicy = options.selectionWindowPolicy || getSelectionWindowPolicy();
@@ -1578,7 +1583,11 @@ function buildShortlistReport(date, collectedCandidates, options = {}) {
     shortlisted_candidates: markedShortlist,
     selected_articles: selected,
     reserve_candidates: reserve,
-    reference_context_candidates: referenceContextCandidates,
+    // Add verified reference-only rows after all main/catch-up passes.
+    reference_context_candidates: [...referenceContextCandidates, ...excluded.filter(item =>
+      item.dated_build_reference && item.reference_only && item.freshness_window === 'primary' &&
+      item.main_article_source_allowed === false && item.source_gap_risk === false &&
+      item.exclusion_reasons.every(reason => ['reference_only=true', 'main_eligible=false'].includes(reason)))],
     demoted_candidates: [],
     excluded_candidates: excluded,
     release_class_catch_up: {

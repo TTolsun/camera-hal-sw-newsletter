@@ -279,6 +279,29 @@ function renderEditorialLegend() {
   ].join('\n');
 }
 
+function readerReview(root, date) {
+  const report = loadNewsroomReport(root, date, 'shortlisted-candidates.json')?.issue_decisions ||
+    loadNewsroomReport(root, date, 'selection-report.json')?.issue_decisions;
+  if (report?.stage !== 'render' || !Array.isArray(report.rows)) return [];
+  const mains = report.rows.filter(row => row.state === 'main');
+  const lead = mains.find(row => row.url === report.lead);
+  const other = mains.find(row => row !== lead);
+  const counts = Object.entries(Object.groupBy(mains, row => row.source_id)).map(([id, rows]) => id + ' ' + rows.length);
+  const plain = text => String(text || '').replace(/[\r\n<>@*_\x60[\]]/g, ' ').slice(0, 180);
+  const lines = ['### 독자 관점 검토', ''];
+  if (lead) lines.push('- 첫 기사 선정 이유 — ' + plain(lead.reason) + ' ' + plain(lead.action));
+  if (other) lines.push('- 비교할 기사 — ' + plain(other.reason) + ' ' + plain(other.action));
+  lines.push('- 주요 기사 출처별 건수 — ' + plain(counts.join(', ')));
+  for (const note of report.review_notes || []) lines.push('- 원문 대조 — ' + plain(note));
+  for (const row of report.rows.filter(entry => entry.signal && ['hold', 'exclude'].includes(entry.state)).slice(0, 6)) {
+    lines.push('- 보류·제외 — ' + plain([row.source_id, row.version, row.signal, row.reason].join(' ')));
+  }
+  for (const row of report.feedback || []) {
+    lines.push('- 요청 소재 — ' + plain([row.reason, row.version, row.state, row.outcome].join(' ')));
+  }
+  return [...lines, ''];
+}
+
 function renderEditorialDecisionSummary(root, date, status = {}, handoff = null) {
   const source = loadEditorialDecisionSource(root, date, status);
   const diagnosticsOnly = handoff?.diagnosticsOnly === true;
@@ -319,6 +342,7 @@ function renderEditorialDecisionSummary(root, date, status = {}, handoff = null)
     '',
     table,
     '',
+    ...readerReview(root, date),
     `## ${EDITORIAL_DECISION_HEADINGS.verdict}`,
     '',
     `- 발행 권고: ${editorialPublishRecommendation(status, handoff)}`,
