@@ -157,6 +157,13 @@ function scopedCandidate(url, bucket, overrides = {}) {
   });
 }
 
+function passingFactCheck(sections) {
+  return {
+    status: 'PASS', must_fix: [], recommended_fixes: [], source_gaps: [], source_gap_count: 0,
+    article_quality: sections.map((_, section_index) => ({ section_index, publishable: true, reason: 'Reviewed.' }))
+  };
+}
+
 function reportFor(sections, reporterCandidates, options = {}) {
   return buildNewsletterQualityReport(
     '2026-05-03',
@@ -165,7 +172,7 @@ function reportFor(sections, reporterCandidates, options = {}) {
       sections
     },
     { candidates: reporterCandidates },
-    { status: 'PASS', must_fix: [], source_gaps: [], source_gap_count: 0 },
+    passingFactCheck(sections),
     options
   );
 }
@@ -193,6 +200,7 @@ function reporterCandidatesFor(sections) {
 }
 
 module.exports = {
+  passingFactCheck,
   reporterCandidate,
   reporterCandidatesFor,
   reportFor,

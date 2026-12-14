@@ -112,28 +112,12 @@ function flattenInputStatuses(inputState = {}) {
   ].map(([name, input]) => [name, input?.status || 'input_unavailable']));
 }
 
-function normalizeUrl(value) {
-  const raw = text(value);
-  if (!raw) return '';
-  try {
-    const parsed = new URL(raw);
-    parsed.hash = '';
-    parsed.search = '';
-    parsed.hostname = parsed.hostname.toLowerCase();
-    return parsed.toString().replace(/\/$/, '').toLowerCase();
-  } catch {
-    return raw.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
-  }
-}
+const { normalizeArticleUrl: normalizeUrl } = require('../../shared/common/article-identity');
 
 function candidateUrls(candidate = {}) {
-  return [
-    candidate.url,
-    candidate.article_url,
-    candidate.articleUrl,
-    candidate.normalized_url,
-    candidate.source_candidate_url
-  ].map(normalizeUrl).filter(Boolean);
+  const url = candidate.url || candidate.article_url || candidate.articleUrl ||
+    candidate.source_candidate_url || candidate.normalized_url;
+  return url ? [normalizeUrl(url)] : [];
 }
 
 function sectionUrls(section = {}) {
@@ -180,10 +164,12 @@ function candidateIndex(shortlistReport = {}) {
 }
 
 function matchCandidate(section = {}, index) {
-  for (const url of sectionUrls(section)) {
+  const urls = sectionUrls(section);
+  for (const url of urls) {
     const candidate = index.byUrl.get(url);
     if (candidate) return candidate;
   }
+  if (urls.length) return null;
   const title = text(section.headline || section.title).toLowerCase();
   return title ? index.byTitle.get(title) || null : null;
 }

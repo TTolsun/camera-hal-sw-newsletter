@@ -62,32 +62,7 @@ function compactText(value, max = MAX_TEXT) {
   return `${raw.slice(0, max - 1).trim()}...`;
 }
 
-function normalizeUrl(value) {
-  const raw = text(value);
-  if (!raw) return '';
-  try {
-    const parsed = new URL(raw);
-    parsed.hash = '';
-    parsed.search = '';
-    parsed.hostname = parsed.hostname.toLowerCase();
-    return parsed.toString().replace(/\/$/, '').toLowerCase();
-  } catch {
-    return raw.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
-  }
-}
-
-function normalizeUrlExact(value) {
-  const raw = text(value);
-  if (!raw) return '';
-  try {
-    const parsed = new URL(raw);
-    parsed.search = '';
-    parsed.hostname = parsed.hostname.toLowerCase();
-    return parsed.toString().replace(/\/$/, '').toLowerCase();
-  } catch {
-    return raw.replace(/[?].*$/, '').replace(/\/$/, '').toLowerCase();
-  }
-}
+const { evidenceUrlKey } = require('../../shared/common/article-identity');
 
 function candidateUrl(candidate) {
   return text(candidate.url || candidate.article_url || candidate.articleUrl);
@@ -627,23 +602,27 @@ function buildArticleCapsule(candidate, contextCandidates = [], options = {}) {
 }
 
 function capsuleMap(capsules) {
-  const exact = new Map();
-  const normalized = new Map();
+  const map = new Map();
   for (const capsule of ensureArray(capsules)) {
-    const exactKey = normalizeUrlExact(capsule.url);
-    const normalizedKey = normalizeUrl(capsule.url);
-    if (exactKey && !exact.has(exactKey)) exact.set(exactKey, capsule);
-    if (normalizedKey && !normalized.has(normalizedKey)) normalized.set(normalizedKey, capsule);
+    const key = evidenceUrlKey(capsule.url);
+    if (!key) continue;
+    // The same capsule may occur in both shortlist and selected/reserve lists.
+    if (!map.has(key)) map.set(key, capsule);
+    else if (map.get(key) !== capsule && JSON.stringify(map.get(key)) !== JSON.stringify(capsule)) map.set(key, null);
   }
-  return { exact, normalized };
+  return map;
 }
 
 function capsulesForCandidates(candidates, capsules = [], options = {}) {
   const byUrl = capsuleMap(capsules);
   return ensureArray(candidates).map(candidate => {
-    const exactKey = normalizeUrlExact(candidateUrl(candidate));
-    const key = normalizeUrl(candidateUrl(candidate));
-    return byUrl.exact.get(exactKey) || byUrl.normalized.get(key) || buildArticleCapsule(candidate, [], options);
+    const cached = byUrl.get(evidenceUrlKey(candidateUrl(candidate)));
+    if (!cached) return buildArticleCapsule(candidate, [], options);
+    if (!Object.hasOwn(options, 'seedEvidencePack')) return cached;
+    // Keep shortlist context, but never reuse permissions from an earlier seed pack.
+    const { estimated_tokens, ...body } = cached;
+    const refreshed = { ...body, allowed_claim_evidence: buildAllowedClaimEvidence(candidate, {}, options) };
+    return { ...refreshed, estimated_tokens: estimatedTokens(refreshed) };
   });
 }
 
@@ -689,7 +668,7 @@ function capsuleInputFromReport(report, type = 'shortlisted') {
   };
 }
 
-function capsuleInputForCandidates(date, candidates, report = null) {
+function capsuleInputForCandidates(date, candidates, report = null, options = {}) {
   const capsules = [
     ...ensureArray(report?.shortlisted_capsules),
     ...ensureArray(report?.selected_capsules),
@@ -698,7 +677,7 @@ function capsuleInputForCandidates(date, candidates, report = null) {
   return {
     date,
     capsule_token_target: report?.capsule_token_target || CAPSULE_TOKEN_TARGET,
-    candidates: capsulesForCandidates(candidates, capsules)
+    candidates: capsulesForCandidates(candidates, capsules, options)
   };
 }
 

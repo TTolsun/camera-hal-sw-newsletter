@@ -31,19 +31,28 @@ function isSchemaFieldFactCheckViolation(item) {
   return FACT_CHECK_SCHEMA_FIELD_BLOCKLIST.some(pattern => pattern.test(location));
 }
 
+function normalizeArticleVerdict(item) {
+  const validIndex = Number.isInteger(item?.section_index) && item.section_index >= 0;
+  const review = item?.source_review;
+  const findings = [
+    ...ensureArray(review?.material_omissions),
+    ...ensureArray(review?.unaddressed_source_conflicts)
+  ].filter(value => typeof value === 'string' && value.trim());
+  const reasons = [item?.reason, ...findings];
+  if (!validIndex) reasons.push('Invalid article_quality section_index.');
+  if (typeof item?.publishable !== 'boolean') reasons.push('Missing or invalid article_quality publishable value.');
+  return {
+    section_index: validIndex ? item.section_index : -1,
+    headline: String(item?.headline || ''),
+    publishable: validIndex && item?.publishable === true && findings.length === 0,
+    // #654: the quality gate canonicalizes confidence. It never changes the verdict.
+    confidence: String(item?.confidence || ''),
+    ...(review ? { source_review: review } : {}),
+    reason: reasons.filter(Boolean).join(' / ')
+  };
+}
+
 function validateFactCheck(value) {
-  for (const item of ensureArray(value.article_quality)) {
-    const review = item?.source_review;
-    if (!review) continue; // Historical reports predate the source comparison.
-    const findings = [
-      ...ensureArray(review.material_omissions),
-      ...ensureArray(review.unaddressed_source_conflicts)
-    ].filter(item => typeof item === 'string' && item.trim());
-    if (findings.length) {
-      item.publishable = false;
-      item.reason = [item.reason, ...findings].filter(Boolean).join(' / ');
-    }
-  }
   if (!['PASS', 'NEEDS_FIX'].includes(value.status)) {
     value.status = ensureArray(value.must_fix).length > 0 ? 'NEEDS_FIX' : 'PASS';
   }
@@ -51,18 +60,7 @@ function validateFactCheck(value) {
   value.recommended_fixes = ensureArray(value.recommended_fixes).filter(item => !isSchemaFieldFactCheckViolation(item));
   value.source_gaps = ensureArray(value.source_gaps);
   value.source_gap_count = numberOrDefault(value.source_gap_count, value.source_gaps.length);
-  value.article_quality = ensureArray(value.article_quality).map(item => ({
-    section_index: numberOrDefault(item?.section_index, -1),
-    headline: String(item?.headline || ''),
-    publishable: item?.publishable !== false,
-    // #654: preserve the fact-checker's confidence self-assessment through this reshape so the
-    // quality gate can surface it. We pass the raw string here; canonicalization to
-    // high/medium/low/unspecified stays in newsletter-quality's normalizeVerdictConfidence so
-    // there is a single source of truth for the level.
-    confidence: String(item?.confidence || ''),
-    ...(item?.source_review ? { source_review: item.source_review } : {}),
-    reason: String(item?.reason || '')
-  }));
+  value.article_quality = ensureArray(value.article_quality).map(normalizeArticleVerdict);
   value.final_comment = value.final_comment || '';
   if (!['PASS', 'NEEDS_FIX'].includes(value.status)) {
     value.status = value.must_fix.length > 0 ? 'NEEDS_FIX' : 'PASS';

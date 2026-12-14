@@ -129,6 +129,19 @@ test('unsupported public state or effect verdicts block even when omission array
   }
 });
 
+test('source review only checks sections with documents and preserves the other primary verdict', async () => {
+  const other = { section_index: 1, publishable: true, reason: 'Already checked' };
+  const issue = { sections: [...editor.sections, { sources: [{ url: 'https://example.com/b' }] }] };
+  let calls = 0;
+  const result = await reviewArticleSources(issue, capsules, { article_quality: [other, verdict()] }, async () => {
+    calls++;
+    return { article_quality: [verdict()] };
+  });
+  assert.equal(calls, 1);
+  assert.deepEqual(result.article_quality.find(row => row.section_index === 1), other);
+  assert.deepEqual(result.article_quality.find(row => row.section_index === 0).source_review.reviewed_evidence_ids, ['body:1']);
+});
+
 test('source review findings can block but never override an earlier rejection', async () => {
   const fact = { article_quality: [verdict()] };
   const blocked = await reviewArticleSources(editor, capsules, fact, async () => ({ article_quality: [verdict(true, ['Condition missing'])] }));
@@ -149,6 +162,18 @@ test('public briefing omissions block a previously approved article and retain a
   assert.equal(result.article_quality[0].publishable, false);
   for (const omission of omissions) assert.ok(result.article_quality[0].reason.includes(omission));
   assert.deepEqual(result.article_quality[0].source_review.material_omissions, omissions);
+});
+
+test('source review retains a rejection and cannot supply a missing primary approval', async () => {
+  for (const publishable of [true, false]) {
+    const reviewed = { ...verdict(publishable), reason: 'Independent review' };
+    const result = await reviewArticleSources(editor, capsules, { article_quality: [] },
+      async () => ({ article_quality: [reviewed] }));
+    assert.equal(result.article_quality.length, 1);
+    assert.equal(result.article_quality[0].publishable, false);
+    assert.match(result.article_quality[0].reason, /Independent review/);
+    assert.deepEqual(result.article_quality[0].source_review.reviewed_evidence_ids, ['body:1']);
+  }
 });
 
 test('missing or duplicate source-review verdicts fail closed', async () => {

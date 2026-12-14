@@ -364,7 +364,7 @@ async function runRepairAndCompletionPasses({
         const patchResponse = await callLlmJson(
           repairStage,
           editorRepairPatchSystemPrompt(),
-          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nSources bound to the repair targets JSON (writing-selection flags are not source-access verdicts):\n${JSON.stringify(repairReporterCapsules(date, reporter, articleCapsuleReport, failedSections), null, 2)}\n\nRepair target fact-check must-fix items JSON:\n${JSON.stringify(targetMustFix, null, 2)}`,
+          `${commonContext}\n\nFailed sections to patch JSON:\n${JSON.stringify(patchTargets, null, 2)}\n\nRepair plan JSON:\n${JSON.stringify(repairPlan, null, 2)}\n\nSources bound to the repair targets JSON (writing-selection flags are not source-access verdicts):\n${JSON.stringify(repairReporterCapsules(date, reporter, articleCapsuleReport, failedSections, { seedEvidencePack }), null, 2)}\n\nRepair target fact-check must-fix items JSON:\n${JSON.stringify(targetMustFix, null, 2)}`,
           editorRepairPatchSchema
         );
         const patches = ensureArray(patchResponse && patchResponse.patches);

@@ -1,3 +1,4 @@
+const { publicationComparisonSummary } = require('./publication-comparison-summary');
 const { ensureArray, isTrue, isFalse } = require('../../shared/common/value-coercion');
 const fs = require('fs');
 const path = require('path');
@@ -490,6 +491,11 @@ function collectPublicationQualityAnnotations(options = {}) {
     const staleClaim = readJsonOptional(root, `${relBase}/stale-claim-report.json`);
     const seedEvidencePack = readJsonOptional(root, seedEvidencePackRelPath(date));
 
+    if (item.publication_week_key && quality.value) {
+      const comparison = publicationComparisonSummary(root, date, quality.value);
+      if (comparison) addAnnotation(annotations, 'notice', 'articles/newsletters/' + item.publication_week_key +
+        '/issue.json', 'Publication review coverage', comparison);
+    }
     maybeAnnotateQuality({
       annotations,
       date,

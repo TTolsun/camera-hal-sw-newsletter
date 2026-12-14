@@ -9,6 +9,7 @@ const TRACKING_PARAMS = new Set([
   'ref',
   'ref_src',
   'spm',
+  'utm',
   'utm_campaign',
   'utm_content',
   'utm_medium',
@@ -84,6 +85,13 @@ function normalizeArticleUrl(value) {
   }
 }
 
+// Capsule fragments also distinguish synthetic roundup children on the same page.
+function evidenceUrlKey(value) {
+  const normalized = normalizeArticleUrl(value);
+  const fragment = text(value).match(/#.+$/)?.[0];
+  return fragment && !normalized.includes('#') ? normalized + fragment : normalized;
+}
+
 function sourceUrl(candidate = {}) {
   return firstText([
     candidate.canonical_url,
@@ -144,6 +152,7 @@ function articleIdentityKey(candidate = {}) {
 module.exports = {
   articleIdentityKey,
   contentHash,
+  evidenceUrlKey,
   normalizeArticleUrl,
   shouldPreserveHash,
   sourceEventIdentity,

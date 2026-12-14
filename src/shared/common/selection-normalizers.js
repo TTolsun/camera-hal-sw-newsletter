@@ -1,5 +1,6 @@
 'use strict';
 
+const { normalizeArticleUrl } = require('./article-identity');
 const crypto = require('crypto');
 
 function text(value) {
@@ -25,7 +26,7 @@ function normalizeUrl(value) {
 }
 
 function normalizedUrlHash(value) {
-  return crypto.createHash('sha256').update(normalizeUrl(value)).digest('hex');
+  return crypto.createHash('sha256').update(normalizeArticleUrl(value)).digest('hex');
 }
 
 function normalizeTitle(value) {

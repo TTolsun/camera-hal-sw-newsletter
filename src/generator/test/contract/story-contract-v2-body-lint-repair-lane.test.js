@@ -33,6 +33,7 @@ const {
   validatePublicArticle
 } = require('../../reporter/public-article-contract');
 const {
+  passingFactCheck,
   scopedCandidate,
   section
 } = require('../../../shared/test/helpers/quality-builders');
@@ -111,12 +112,8 @@ function reporterFor() {
   };
 }
 
-function passingFactCheck() {
-  return { status: 'PASS', must_fix: [], source_gaps: [], source_gap_count: 0, recommended_fixes: [] };
-}
-
 function reportFor(editor) {
-  return buildNewsletterQualityReport(DATE, editor, reporterFor(), passingFactCheck(), {});
+  return buildNewsletterQualityReport(DATE, editor, reporterFor(), passingFactCheck(editor.sections), {});
 }
 
 function storyBodyDeductionsOf(report) {
@@ -196,7 +193,7 @@ test('reason_code is what keeps the lane correct, because the reason text alone 
 test('the repair plan routes the lint deduction to repair-section and carries the code to the model', () => {
   const draft = v2Draft();
   const report = reportFor(draft);
-  const plan = buildFullSectionRepairPlan(draft, report, passingFactCheck(), []);
+  const plan = buildFullSectionRepairPlan(draft, report, passingFactCheck(draft.sections), []);
 
   assert.equal(plan.length, 1);
   assert.equal(plan[0].action, 'repair-section');
@@ -255,7 +252,7 @@ test('a failed block patch keeps the base draft and demotes only the flagged art
   assert.equal(failed.editor.sections[1].public_article.body_markdown, DUPLICATE_BLOCK_BODY);
 
   // patch 실패 뒤 호출부가 타는 강등 경로. lint가 남은 기사만 떨어지고 나머지는 발행된다.
-  const salvage = salvagePublishableSubset(DATE, draft, reporterFor(), passingFactCheck(), reportFor(draft), {});
+  const salvage = salvagePublishableSubset(DATE, draft, reporterFor(), passingFactCheck(draft.sections), reportFor(draft), {});
   assert.ok(salvage, 'the clean article should still be publishable after the lint article is demoted');
   assert.equal(salvage.kept_section_count, 1);
   assert.deepEqual(salvage.editor.sections.map(item => item.headline), [CLEAN_HEADLINE]);
@@ -319,7 +316,7 @@ test('an issue without a construct keeps its reason unchanged', () => {
 
 test('the construct in the reason reaches the repair plan the model reads', () => {
   const draft = draftWithLintBody(ACTIVE_CHARACTER_BODY);
-  const plan = buildFullSectionRepairPlan(draft, reportFor(draft), passingFactCheck(), []);
+  const plan = buildFullSectionRepairPlan(draft, reportFor(draft), passingFactCheck(draft.sections), []);
 
   assert.equal(plan.length, 1);
   assert.equal(plan[0].action, 'repair-section');

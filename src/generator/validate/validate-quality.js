@@ -1,3 +1,4 @@
+const { publicationComparisonSummary } = require('../publish/publication-comparison-summary');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -194,6 +195,10 @@ function validateQualityReport(item, { requireReport = false, strictPolicy = fal
 
   const report = readJsonIfExists(reportPath);
   if (!report) return;
+  if (strictPolicy) {
+    const comparison = publicationComparisonSummary(root, item.date, report);
+    if (comparison) console.log(comparison);
+  }
   const status = readJsonIfExists(path.join(dateNewsroomDir, 'generation-status.json')) || {};
   const reviewPublicationReason = reviewPublicationExceptionReason(item, report, status);
   const strictClaimValidation = strictPolicy && !reviewPublicationReason;

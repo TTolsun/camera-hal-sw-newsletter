@@ -15,6 +15,7 @@ const {
 } = require('../../shared/common/section-identity');
 const { normalizeUrl } = require('../select/newsroom-selection');
 const { isFinalSelected } = require('../select/selection-diagnostics');
+const { articleVerdictsForSections } = require('../quality/article-quality-verdicts');
 const {
   sectionHasSourceGap,
   sectionPassesArticleGate
@@ -179,11 +180,12 @@ function selectLockedArticles(editor, qualityReport, factCheck) {
   if (blockers.length > 0) {
     return { articles: [], blockers };
   }
+  const sections = ensureArray(editor.sections);
+  const verdicts = articleVerdictsForSections(sections, factCheck?.article_quality);
   return {
-    articles: ensureArray(editor.sections)
-      .filter((section, index) => !ensureArray(factCheck?.article_quality)
-        .some(verdict => Number(verdict.section_index) === index && verdict.publishable === false) &&
-        sectionPassesArticleGate(section, qualityReport, factCheck))
+    articles: sections
+      .filter((section, index) => verdicts[index].publishable === true &&
+        sectionPassesArticleGate(section, qualityReport, factCheck, sections))
       .slice(0, articlePolicy.mainArticleCount.max),
     blockers
   };
