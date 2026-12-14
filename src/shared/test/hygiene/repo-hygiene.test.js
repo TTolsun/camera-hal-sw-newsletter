@@ -203,3 +203,11 @@ test('findRepoHygieneIssues reports non-empty root test allowlist entries as mig
     true
   );
 });
+
+test('operational subtrees cannot be nested under shared/common to bypass layer checks', () => {
+  const issues = findRepoHygieneIssues([
+    'src/shared/common/cli/run.js', 'src/shared/common/collect/feed.js',
+    'src/shared/common/model-policy.js', 'src/shared/collect/raw-item-evidence.js'
+  ]);
+  assert.deepEqual(issues.map(item => item.type), ['misplaced_common_module', 'misplaced_common_module']);
+});

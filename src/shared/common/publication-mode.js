@@ -1,7 +1,7 @@
 const { ensureArray } = require('./value-coercion');
 const {
   BUCKETS
-} = require('../domain/aosp-camera-scope');
+} = require('./camera-buckets');
 
 const PUBLICATION_MODES = Object.freeze({
   NORMAL_PUBLIC: 'normal_public',

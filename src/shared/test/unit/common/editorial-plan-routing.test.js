@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const { LLM_STAGES } = require('../../../llm/stage-catalog');
-const { LLM_STAGE_GROUPS, primaryModelForGroup } = require('../../../llm/model-policy');
+const { LLM_STAGE_GROUPS, primaryModelForGroup } = require('../../../common/model-policy');
 const { temperatureForSampling, thinkingBudgetForSampling } = require('../../../llm/providers/gemini-provider');
 
 // #700: editorial-plan은 prose 생성이 아니라 assessment/classification stage다. 자체 모델 노브

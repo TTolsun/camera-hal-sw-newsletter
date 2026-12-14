@@ -22,7 +22,7 @@
 // 다른 조합(예: editorial-plan은 전용 model group에 judge sampling, status role은 editor)은
 // 결정된 의도이며 각 definition 주석에 이유를 적는다.
 
-const { LLM_STAGE_GROUPS, assertLlmStageGroup } = require('./model-policy');
+const { LLM_STAGE_GROUPS, assertLlmStageGroup } = require('../common/model-policy');
 
 // temperature profile 어휘. provider가 자기 config field로 변환한다.
 const TEMPERATURE_PROFILES = Object.freeze({

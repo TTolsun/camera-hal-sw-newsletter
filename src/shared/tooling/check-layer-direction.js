@@ -85,6 +85,16 @@ const toRepoKey = (absolutePath) => path.relative(REPO_ROOT, absolutePath).split
 
 // 프로덕션 레이어 파일들의 역방향 간선(위반)을 모두 계산합니다.
 // 위반 키 형식: "<from> -> <to>" (둘 다 repo 기준 상대경로).
+function violatesDirection(fromKey, toKey) {
+  const from = layerOf(fromKey);
+  const to = layerOf(toKey);
+  if (!from || !to) return false;
+  if (LAYER_RANK[to] > LAYER_RANK[from]) return true;
+  if (toKey.startsWith('src/shared/cli/') && !fromKey.startsWith('src/shared/cli/')) return true;
+  return fromKey.startsWith('src/shared/common/') &&
+    !toKey.startsWith('src/shared/common/');
+}
+
 function collectViolations() {
   const allFiles = collectJavascriptFiles(SRC_ROOT);
   const violations = [];
@@ -94,8 +104,6 @@ function collectViolations() {
     if (!isProductionLayerFile(fromKey)) {
       continue;
     }
-    const fromLayer = layerOf(fromKey);
-    const fromRank = LAYER_RANK[fromLayer];
 
     const source = fs.readFileSync(file, 'utf8');
     const seen = new Set();
@@ -106,13 +114,7 @@ function collectViolations() {
       }
       const toKey = toRepoKey(resolved);
       // src 밖(node_modules/상위 경로) 이거나 JSON 등은 layerOf 가 null 입니다.
-      const toLayer = layerOf(toKey);
-      if (toLayer === null) {
-        continue;
-      }
-      const toRank = LAYER_RANK[toLayer];
-      // M > L 이면 역방향(상위 레이어를 import)입니다.
-      if (toRank > fromRank) {
+      if (violatesDirection(fromKey, toKey)) {
         const key = `${fromKey} -> ${toKey}`;
         if (!seen.has(key)) {
           seen.add(key);
@@ -190,6 +192,7 @@ module.exports = {
   collectJavascriptFiles,
   resolveRelativeRequire,
   collectViolations,
+  violatesDirection,
   readBaseline,
   evaluate,
   BASELINE_PATH

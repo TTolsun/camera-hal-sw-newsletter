@@ -1,7 +1,7 @@
 const {
   configuredModels: configuredModelList,
   isGeminiProModel
-} = require('../llm/model-policy');
+} = require('./model-policy');
 const {
   getSelectionWindowPolicy
 } = require('./newsletter-policy');
