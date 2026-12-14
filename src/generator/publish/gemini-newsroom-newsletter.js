@@ -264,6 +264,7 @@ const {
   reconcileCoverage,
   selectionSummaryFromSelected,
   candidateKey,
+  projectSelection,
   CATCH_UP_PROMOTED_AFTER_RECONCILIATION
 } = require('../select/coverage-reconciliation');
 const {
@@ -406,6 +407,7 @@ async function main() {
   const deterministicPublishReady = shortlistReport.publish_ready === true;
   // #879: catch-up 목록은 attempt 안에서 2차 pass 결과로 덮인다. 결정론 시점 값(1차 승급분)을
   // 루프 밖에서 잡아 둬야 attempt 시작 초기화가 직전 attempt 값이 아닌 결정론 값으로 되돌린다.
+  const pristineShortlisted = shortlistReport.shortlisted_candidates;
   const deterministicCatchUpUsedCount = shortlistReport.catch_up_used_count;
   const deterministicCatchUpArticles = shortlistReport.catch_up_articles;
   // 후보와 원문은 실행 시작 시 한 번 읽는다. 같은 호의 품질 재시도에는
@@ -436,6 +438,8 @@ async function main() {
     // 스냅샷 주석이 말하는 "reserve 풀은 pristine이 앵커한다"를 판정 입력만이 아니라 산출물에도
     // 성립시킨다. 아래 eviction은 filter로 새 배열을 만들므로 스냅샷은 mutate되지 않는다.
     shortlistReport.reserve_candidates = pristineReserveCandidates;
+    shortlistReport.reserve_candidate_count = pristineReserveCandidates.length;
+    shortlistReport.shortlisted_candidates = pristineShortlisted;
     const lockedContext = buildLockedArticleContext(lockedSections, excludedSections);
     const reporterStage = stageRun(LLM_STAGES.REPORTER, { qualityAttempt: attempt, totalAttempts });
     const editorStage = stageRun(LLM_STAGES.EDITOR, { qualityAttempt: attempt, totalAttempts });
@@ -532,7 +536,8 @@ async function main() {
       // 우회하게 된다. 두 단계가 같은 계획을 보게 해 그 경로 자체를 없앤다.
       editorialPlanReport
     });
-    const finalSelected = [...reconciledSelected, ...catchUpAfterReconciliation.admitted];
+    const admitted = [...reconciledSelected, ...catchUpAfterReconciliation.admitted];
+    const finalSelected = projectSelection(admitted, admitted, []);
     const finalSelectedKeys = new Set(finalSelected.map(candidateKey));
     shortlistReport.selected_articles = finalSelected;
     shortlistReport.release_class_catch_up_after_reconciliation = catchUpAfterReconciliation.observation;
@@ -555,6 +560,10 @@ async function main() {
     // 재조정 편성이 composition/publish 게이트를 못 넘으면 false로 낮춘다(결정론 편성 불변식을
     // 재조정이 우회하지 못하게). 기준을 shortlistReport.publish_ready가 아닌 결정론 스냅샷으로
     // 두어, 이전 attempt의 일시적 false가 다음 attempt를 영구 차단하지 않게 한다.
+    shortlistReport.shortlisted_candidates = projectSelection(shortlistReport.shortlisted_candidates,
+      finalSelected, shortlistReport.reserve_candidates);
+    shortlistReport.reserve_candidate_count = shortlistReport.reserve_candidates.length;
+    shortlistReport.final_selected_article_count = finalSelected.length;
     const reconciledSummary = compositionSummary(finalSelected);
     shortlistReport.composition_summary = reconciledSummary;
     // #837: main 집합에서 파생되는 요약도 같이 갱신한다. 정본(selected_articles)만
@@ -613,6 +622,7 @@ async function main() {
       writeCacheRecord(candidate, cacheDir, { stage: reporterStage.label, model: getLlmModelUsage(reporterStage) || 'unknown' });
     }
     const rejectedReporterDuplicates = removeDisallowedSelections(reporter, lockedSections, excludedSections);
+    reporter.final_selected_article_count = reporter.candidates.filter(item => item.final_selected).length;
     writeReporterArtifactsForAttempt(newsroomDir, reporter, attempt);
 
     const publishMode = currentPublishMode();

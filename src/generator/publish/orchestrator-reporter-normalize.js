@@ -28,6 +28,7 @@ const { classifyHalImpact } = require('../reporter/hal-impact-classifier');
 const { capsuleInputForCandidates } = require('../select/article-capsules');
 const { mergePublicArticleFromLlm } = require('../reporter/public-article-contract');
 const { dropVerifiedFactsClassifiedAsNonFact } = require('../editor/editor-output-contract');
+const { projectSelection } = require('../select/coverage-reconciliation');
 const { normalizeArticleUrl } = require('../../shared/common/article-identity');
 const {
   reporterCandidateId,
@@ -89,7 +90,7 @@ function reporterCandidateMainArticleBlockReason(candidate, options = {}) {
 }
 
 function isReserveCandidate(candidate = {}) {
-  return candidate.reserve_candidate === true || candidate.selection_stage === 'deterministic-reserve';
+  return candidate.reserve_candidate ?? (candidate.selection_stage === 'deterministic-reserve');
 }
 
 function isMainSupplementBucket(candidate = {}) {
@@ -318,19 +319,9 @@ function reserveReporterCapsules(date, reporter, capsuleReport, options = {}) {
 // primary_selected_articles까지 참조 map에 넣어 강등 후보가 그대로 남으므로 재사용하지 않고,
 // 재조정된 main 집합만으로 플래그를 직접 세팅한다.
 function syncReporterSelectionToMain(reporter, reconciledMain) {
-  const mainUrls = new Set(ensureArray(reconciledMain)
-    .map(candidate => normalizeArticleUrl(candidate.url || candidate.article_url || candidate.articleUrl))
-    .filter(Boolean));
-  reporter.candidates = ensureArray(reporter.candidates).map(candidate => {
-    const selected = mainUrls.has(normalizeArticleUrl(candidate.url || candidate.article_url || candidate.articleUrl));
-    return {
-      ...candidate,
-      final_selected: selected,
-      selected_for_editor: selected,
-      primary_selected: selected,
-      reserve_candidate: selected ? false : isReserveCandidate(candidate)
-    };
-  });
+  reporter.candidates = projectSelection(reporter.candidates, reconciledMain, undefined, { reporter: true });
+  reporter.final_selected_article_count = reporter.candidates.filter(isFinalSelected).length;
+  reporter.reserve_candidate_count = reporter.candidates.filter(isReserveCandidate).length;
   return reporter;
 }
 

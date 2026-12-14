@@ -1,4 +1,11 @@
 'use strict';
+const {
+  NOT_YET_ELIGIBLE_MAX_COUNT,
+  NOT_YET_ELIGIBLE_MAX_BYTES,
+  capNotYetEligible,
+  notYetEligibleOverflowRelPath,
+  writeNotYetEligibleOverflowIfNeeded
+} = require('../../../collect/deferred-candidates');
 
 // coverage 경계 밖([E, U)) 후보를 dedupe 직후·cap 이전에 떼어내 보존하는지 고정한다(Task 8).
 // 이번 호 대상이 아닌 후보가 소스별/전역 캡에 끼어 이번 주 신호를 밀어내면 안 되고, 다음 실행이
@@ -11,18 +18,13 @@ const path = require('node:path');
 
 const {
   candidateRankOrder,
-  capNotYetEligible,
   capPerSource,
   collapseSeriesRepresentatives,
   dedupe,
   MAX_CANDIDATES_PER_SOURCE,
   MAX_FINAL_CANDIDATES,
-  NOT_YET_ELIGIBLE_MAX_BYTES,
-  NOT_YET_ELIGIBLE_MAX_COUNT,
-  notYetEligibleOverflowRelPath,
   partitionByCoverageEligibility,
   withinLookback,
-  writeNotYetEligibleOverflowIfNeeded
 } = require('../../../cli/collect-news-candidates');
 const { coverageForAnchorDate } = require('../../../common/coverage-week');
 const { tempRoot } = require('../../helpers/fs');

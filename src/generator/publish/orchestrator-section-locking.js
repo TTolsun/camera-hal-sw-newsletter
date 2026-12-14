@@ -82,6 +82,7 @@ function removeDisallowedSelections(reporter, lockedSections, excludedSections =
     if (lockedReason) {
       candidate.final_selected = false;
       candidate.selected_for_editor = false;
+      candidate.primary_selected = false;
       rejected.push(retryRejectionRecord(candidate, lockedReason));
       continue;
     }
@@ -89,6 +90,7 @@ function removeDisallowedSelections(reporter, lockedSections, excludedSections =
     if (excludedReason) {
       candidate.final_selected = false;
       candidate.selected_for_editor = false;
+      candidate.primary_selected = false;
       rejected.push(retryRejectionRecord(candidate, excludedReason));
     }
   }
