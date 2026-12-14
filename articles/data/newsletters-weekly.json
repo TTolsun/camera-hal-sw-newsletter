@@ -5,27 +5,58 @@
     "weekEndDate": "2026-12-20",
     "date": "2026-12-14",
     "title": "2026 W51",
-    "summary": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정\n삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제\n울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화\nCameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가\n삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
+    "summary": "삼성 12월 보안 공지에서 카메라 관련 수정 6건의 영향 버전 확인하기\nClaude Code v2.1.341에서 Gradle 테스트 출력을 파이프로 넘겨도 실패 감지\nCameraX에서 SessionProcessor 삭제, 확장 기능의 내부 의존성 점검\nHDR 녹화 중 4:3 화면 분석을 켜면 카메라가 멈추는 이유\nUltra HDR 촬영 시 HLG10 미리보기와 JPEG_R 출력에 서로 다른 프로파일 적용",
     "html": "newsletters/2026-W51/index.html",
     "md": "newsletters/2026-W51/newsletter.md",
     "tags": [
-      "Android"
+      "Android",
+      "AI"
     ],
     "article_count": 5,
     "article_images": [
-      "assets/images/fallback/android.svg"
+      "https://opengraph.githubassets.com/8f6717cbf4b22026866eaf8137e78499536915000cd2fee73acb7136dce87b4c/anthropics/claude-code/releases/tag/v2.1.341"
     ],
     "reader_brief": {
       "schema_version": 1,
       "locale": "ko",
-      "intro": "이번 주에는 카메라를 다시 열 때 화면이 멈추는 Realme C53 사례와 삼성 기기에서 HDR 녹화 중 화면 분석을 켜면 요청이 실패하는 사례를 살펴봅니다. 두 변경 모두 CameraX가 문제를 일으키는 경로를 우회합니다. 울트라 HDR 촬영과 색공간 전달을 점검하는 방법도 정리했습니다. 삼성의 12월 보안 공지에서는 SCameraService와 이미지 디코더의 수정 내용을 살펴봅니다.",
+      "intro": "삼성의 12월 보안 공지에서 카메라와 이미지 처리 관련 수정 여섯 건을 골라 Android 버전별로 정리했습니다. Claude Code에서 Gradle 테스트 실패가 제대로 표시되는지 확인하는 방법도 소개합니다. CameraX를 쓰는 팀은 HDR 녹화와 화면 분석을 함께 켤 때의 화면비, Ultra HDR 촬영 시 출력별 설정, 확장 기능의 SessionProcessor 의존성을 살펴보세요.",
       "items": [
         {
-          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
-          "href": "newsletters/2026-W51/index.html#article-realme-c53-abortcaptures",
-          "headline": "Realme C53에서 세션을 정지할 때 abortCaptures 호출을 생략하도록 수정",
-          "lead": "카메라 뷰파인더를 닫고 다시 열 때 화면이 멈췄다면 세션 정지 콜백이 지연되었을 수 있습니다. CameraX는 Realme C53에서 abortCaptures 호출을 생략하는 쿼크를 병합했습니다.",
-          "takeaway": "Realme C53(RMX3762)에서 카메라 재오픈 시 데드락이 발생한다면 세션 종료 로그에서 onClosed 전달 여부와 abortCaptures 생략 쿼크 적용 상태를 먼저 점검하세요.",
+          "id": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+          "href": "newsletters/2026-W51/index.html#article-12-6",
+          "headline": "삼성 12월 보안 공지에서 카메라 관련 수정 6건의 영향 버전 확인하기",
+          "lead": "삼성의 12월 보안 공지에서 CameraXService의 영향 범위는 Android 14–16입니다. 같은 공지의 다른 카메라 서비스와 이미지 처리 모듈에는 Android 17도 포함됩니다.",
+          "takeaway": "담당 제품의 Android 버전과 탑재 모듈부터 대조하세요. 삼성의 수정 공지만으로 개별 기기에 패치가 배포됐는지는 알 수 없습니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.341",
+          "href": "newsletters/2026-W51/index.html#article-claude-code-v2-1-341-gradle",
+          "headline": "Claude Code v2.1.341에서 Gradle 테스트 출력을 파이프로 넘겨도 실패 감지",
+          "lead": "Android Gradle 테스트가 실패했는데 출력을 tee 같은 명령으로 넘기면 Claude Code가 실패로 표시하지 않는 경우가 있었습니다. v2.1.341에서 이 문제를 수정했습니다.",
+          "takeaway": "같은 실패가 테스트 보고서와 Claude Code, CI에 어떻게 나타나는지 비교하세요. 도구가 실패를 감지해도 셸이 성공을 반환하면 CI가 통과할 수 있습니다.",
+          "tags": [
+            "AI"
+          ],
+          "image": {
+            "src": "https://opengraph.githubassets.com/8f6717cbf4b22026866eaf8137e78499536915000cd2fee73acb7136dce87b4c/anthropics/claude-code/releases/tag/v2.1.341",
+            "alt": "Claude Code v2.1.341에서 Gradle 테스트 출력을 파이프로 넘겨도 실패 감지",
+            "is_fallback": false
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4492059",
+          "href": "newsletters/2026-W51/index.html#article-camerax-sessionprocessor",
+          "headline": "CameraX에서 SessionProcessor 삭제, 확장 기능의 내부 의존성 점검",
+          "lead": "CameraX가 제조사 확장 세션을 처리하던 내부 코드에서 SessionProcessor와 관련 설정을 제거했습니다. 내부 클래스를 직접 참조하는 프로젝트라면 업데이트 전에 의존성을 확인할 필요가 있습니다.",
+          "takeaway": "확장 기능을 쓰는 앱과 CameraX 내부를 직접 수정한 빌드는 영향 범위가 다릅니다. 우선 소스에서 삭제된 설정을 참조하는지 확인하세요.",
           "tags": [
             "Android"
           ],
@@ -37,10 +68,10 @@
         },
         {
           "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
-          "href": "newsletters/2026-W51/index.html#article-10-hdr-imageanalysis",
-          "headline": "삼성 기기 10비트 HDR 비디오와 ImageAnalysis 종횡비 불일치 시 표면 처리 강제",
-          "lead": "삼성 스마트폰에서 10비트 HDR 동영상을 녹화하면서 화면 분석을 켤 때 카메라가 종료되었다면 종횡비 충돌 때문일 수 있습니다. CameraX는 ImageAnalysis 결합 시에도 중간 버퍼 처리를 강제하도록 로직을 넓혔습니다.",
-          "takeaway": "삼성 단말에서 10비트 HDR 비디오와 4:3 ImageAnalysis를 동시 바인딩할 때 ChiX Invalid ROI 에러가 발생한다면 CameraX의 SurfaceTexture 강제 분기 진입 여부를 먼저 확인하세요.",
+          "href": "newsletters/2026-W51/index.html#article-hdr-4-3",
+          "headline": "HDR 녹화 중 4:3 화면 분석을 켜면 카메라가 멈추는 이유",
+          "lead": "일부 삼성 기기에서 16:9 HDR 녹화와 미리보기가 정상이어도 4:3 ImageAnalysis를 추가하면 카메라 세션이 중단됐습니다. CameraX가 분석 화면의 비율까지 확인하도록 바뀌었습니다.",
+          "takeaway": "녹화와 미리보기의 비율이 같아도 분석 출력은 다를 수 있습니다. 같은 기기에서 분석 비율만 바꿔 요청 실패와 녹화 지속 여부를 비교하세요.",
           "tags": [
             "Android"
           ],
@@ -52,45 +83,15 @@
         },
         {
           "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
-          "href": "newsletters/2026-W51/index.html#article-hdr-10-sdr",
-          "headline": "울트라 HDR 세션에서 비10비트 표면의 동적 범위를 SDR로 정규화",
-          "lead": "HLG10 프리뷰와 울트라 HDR 촬영을 함께 묶을 때 세션 생성이 거부되었다면 표면별 동적 범위 설정을 확인해야 합니다. CameraX는 10비트 세션에 포함된 비10비트 표면의 동적 범위를 표준 SDR로 정규화하는 패치를 병합했습니다.",
-          "takeaway": "울트라 HDR(JPEG_R)과 HLG10 스트림을 함께 구성할 때 표면별 dynamicRangeProfile이 규격에 맞게 STANDARD로 분리되는지 점검하세요.",
+          "href": "newsletters/2026-W51/index.html#article-ultra-hdr-hlg10-jpeg-r",
+          "headline": "Ultra HDR 촬영 시 HLG10 미리보기와 JPEG_R 출력에 서로 다른 프로파일 적용",
+          "lead": "HLG10 미리보기와 Ultra HDR 사진 촬영을 함께 요청하면 지원 가능한 조합인데도 CameraX가 거부하는 경우가 있었습니다. 같은 세션에 속한 출력에 일괄적으로 10비트 설정을 적용했기 때문입니다.",
+          "takeaway": "미리보기는 HLG10을 유지하고 JPEG_R 출력에는 STANDARD가 지정되는지 확인하세요. JPEG_R의 세션 설정만으로 최종 사진의 HDR 정보까지 판단할 수는 없습니다.",
           "tags": [
             "Android"
           ],
           "image": {
-            "src": "assets/images/fallback/android.svg",
-            "alt": "",
-            "is_fallback": true
-          }
-        },
-        {
-          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
-          "href": "newsletters/2026-W51/index.html#article-camerax",
-          "headline": "CameraX 세션과 표면 요청에 색공간 메타데이터 전파 경로 추가",
-          "lead": "광색역이나 HDR 화면을 처리할 때 표면 설정 단계에서 색공간이 빠지면 렌더링 색상이 왜곡될 수 있습니다. CameraX는 표면 요청 객체와 유스케이스 세션 구성에 색공간 메타데이터를 넘겨주는 내부 경로를 병합했습니다.",
-          "takeaway": "Display P3나 BT2020 스트림을 다룰 때 StreamSpec에 색공간을 지정하고 표면 요청의 getColorSpace가 올바른 열거값을 반환하는지 로그로 대조하세요.",
-          "tags": [
-            "Android"
-          ],
-          "image": {
-            "src": "assets/images/fallback/android.svg",
-            "alt": "",
-            "is_fallback": true
-          }
-        },
-        {
-          "id": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
-          "href": "newsletters/2026-W51/index.html#article-12",
-          "headline": "삼성 12월 보안 공지, 카메라 서비스 및 이미지 코덱 메모리 취약점 패치",
-          "lead": "카메라 시스템 서비스나 코덱 라이브러리에서 잘못된 입력을 처리하면 메모리가 손상될 수 있습니다. 삼성전자는 12월 보안 업데이트를 통해 SCameraService와 이미지 디코더 취약점을 수정했습니다.",
-          "takeaway": "삼성 기기용 카메라 프레임워크 및 코덱 라이브러리의 보안 패치 상태를 확인하고, 12월 보안 유지보수 릴리스 빌드 반영 여부를 점검하세요.",
-          "tags": [
-            "Android"
-          ],
-          "image": {
-            "src": "assets/images/fallback/android.svg",
+            "src": "assets/images/fallback/newsletter-default.svg",
             "alt": "",
             "is_fallback": true
           }
@@ -106,18 +107,48 @@
     "generation_anchor_date": "2026-12-14",
     "en": {
       "title": "2026 W51",
-      "summary": "CameraX skips abortCaptures on the Realme C53 to prevent a deadlock\nCameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices\nCameraX uses SDR for non-10-bit outputs in Ultra HDR sessions\nCameraX passes color space metadata to sessions and surface requests\nSamsung’s December security update fixes six camera and imaging flaws",
+      "summary": "Which Android versions are affected by Samsung’s six December camera fixes?\nClaude Code v2.1.341 detects failed Gradle tests even when output is piped\nCameraX removes SessionProcessor from its extensions code\nWhy adding 4:3 image analysis can interrupt HDR recording\nUltra HDR capture uses separate profiles for HLG10 preview and JPEG_R output",
       "reader_brief": {
         "schema_version": 1,
         "locale": "en",
-        "intro": "This week, we look at two CameraX workarounds. One addresses a freeze when reopening the camera on the Realme C53. The other handles failed requests when recording HDR video with image analysis enabled on Samsung devices. We also cover how to check Ultra HDR capture and trace color space metadata. Samsung’s December security bulletin details fixes for SCameraService and image decoders.",
+        "intro": "We mapped six camera and image processing fixes in Samsung’s December bulletin to the affected Android versions. We also show how to check whether Claude Code flags failed Gradle tests. For CameraX, we cover aspect ratios when recording HDR video with image analysis, per-output settings for Ultra HDR capture, and dependencies on SessionProcessor in extensions.",
         "items": [
           {
-            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4504813",
-            "href": "en/newsletters/2026-W51/index.html#article-camerax-skips-abortcaptures-on-the-realme-c53-to-prevent-a-deadlock",
-            "headline": "CameraX skips abortCaptures on the Realme C53 to prevent a deadlock",
-            "lead": "When the viewfinder freezes as you close and reopen the camera, the previous session may still be waiting for callbacks. CameraX now skips abortCaptures when stopping a session on the Realme C53.",
-            "takeaway": "On the Realme C53 (RMX3762), check the session logs for onClosed. If the camera hangs when you reopen it, verify that CameraX skipped abortCaptures.",
+            "id": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+            "href": "en/newsletters/2026-W51/index.html#article-which-android-versions-are-affected-by-samsung-s-six-december-camera-fixes",
+            "headline": "Which Android versions are affected by Samsung’s six December camera fixes?",
+            "lead": "Samsung lists Android 14–16 for CameraXService in its December bulletin. The other camera service and image processing components covered here also include Android 17.",
+            "takeaway": "Match each product’s Android version to the components it ships. Samsung’s bulletin alone cannot confirm whether a device has received a patch.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.341",
+            "href": "en/newsletters/2026-W51/index.html#article-claude-code-v2-1-341-detects-failed-gradle-tests-even-when-output-is-piped",
+            "headline": "Claude Code v2.1.341 detects failed Gradle tests even when output is piped",
+            "lead": "Claude Code could miss a failed Android Gradle test when its output went through a command such as tee. Version v2.1.341 fixes that behavior.",
+            "takeaway": "Compare the test report with the verdicts in Claude Code and CI. Even when the tool detects a failure, CI may pass if the shell reports success.",
+            "tags": [
+              "AI"
+            ],
+            "image": {
+              "src": "https://opengraph.githubassets.com/8f6717cbf4b22026866eaf8137e78499536915000cd2fee73acb7136dce87b4c/anthropics/claude-code/releases/tag/v2.1.341",
+              "alt": "Claude Code v2.1.341 detects failed Gradle tests even when output is piped",
+              "is_fallback": false
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4492059",
+            "href": "en/newsletters/2026-W51/index.html#article-camerax-removes-sessionprocessor-from-its-extensions-code",
+            "headline": "CameraX removes SessionProcessor from its extensions code",
+            "lead": "CameraX removed SessionProcessor and related settings from its internal handling of vendor extension sessions. Projects that call these internal classes directly should review their dependencies before updating.",
+            "takeaway": "An app using extensions and a custom CameraX build may be affected differently. Start by looking for references to the removed settings.",
             "tags": [
               "Android"
             ],
@@ -129,10 +160,10 @@
           },
           {
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
-            "href": "en/newsletters/2026-W51/index.html#article-camerax-checks-imageanalysis-aspect-ratios-for-10-bit-hdr-on-samsung-devices",
-            "headline": "CameraX checks ImageAnalysis aspect ratios for 10-bit HDR on Samsung devices",
-            "lead": "On some Samsung devices, enabling image analysis during 10-bit HDR recording could cause the camera to stop. CameraX now routes video through an intermediate buffer when ImageAnalysis and the video stream have different aspect ratios.",
-            "takeaway": "If you see ChiX Invalid ROI with 10-bit HDR video and 4:3 ImageAnalysis on a Samsung device, check whether CameraX routes the video through a SurfaceTexture.",
+            "href": "en/newsletters/2026-W51/index.html#article-why-adding-4-3-image-analysis-can-interrupt-hdr-recording",
+            "headline": "Why adding 4:3 image analysis can interrupt HDR recording",
+            "lead": "On some Samsung devices, adding 4:3 ImageAnalysis could stop a camera session even when 16:9 HDR video and preview worked together. CameraX now checks the analysis aspect ratio as well.",
+            "takeaway": "Video and preview can match while the analysis output differs. Change only the analysis ratio on the same device and compare request failures and recording continuity.",
             "tags": [
               "Android"
             ],
@@ -144,45 +175,15 @@
           },
           {
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
-            "href": "en/newsletters/2026-W51/index.html#article-camerax-uses-sdr-for-non-10-bit-outputs-in-ultra-hdr-sessions",
-            "headline": "CameraX uses SDR for non-10-bit outputs in Ultra HDR sessions",
-            "lead": "If an HLG10 preview and Ultra HDR capture fail to bind together, check the dynamic range assigned to each output. CameraX now maps non-10-bit surfaces in a 10-bit session to SDR.",
-            "takeaway": "When combining Ultra HDR (JPEG_R) with an HLG10 stream, check the dynamicRangeProfile of each surface. The JPEG_R output should use STANDARD even when the preview uses HLG10.",
+            "href": "en/newsletters/2026-W51/index.html#article-ultra-hdr-capture-uses-separate-profiles-for-hlg10-preview-and-jpeg-r-output",
+            "headline": "Ultra HDR capture uses separate profiles for HLG10 preview and JPEG_R output",
+            "lead": "CameraX could reject a supported combination of HLG10 preview and Ultra HDR capture because it applied a 10-bit setting across the session.",
+            "takeaway": "Check that the preview retains HLG10 and the JPEG_R output uses STANDARD. The JPEG_R session setting alone does not establish what HDR information the final photo contains.",
             "tags": [
               "Android"
             ],
             "image": {
-              "src": "assets/images/fallback/android.svg",
-              "alt": "",
-              "is_fallback": true
-            }
-          },
-          {
-            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732",
-            "href": "en/newsletters/2026-W51/index.html#article-camerax-passes-color-space-metadata-to-sessions-and-surface-requests",
-            "headline": "CameraX passes color space metadata to sessions and surface requests",
-            "lead": "Missing color space metadata can shift colors on wide-gamut or HDR displays. CameraX now passes that metadata to surface requests and use case sessions through an internal API.",
-            "takeaway": "When testing Display P3 or BT2020 inside CameraX, set the color space in StreamSpec and check the logs to see whether getColorSpace returns the expected value on the surface request.",
-            "tags": [
-              "Android"
-            ],
-            "image": {
-              "src": "assets/images/fallback/android.svg",
-              "alt": "",
-              "is_fallback": true
-            }
-          },
-          {
-            "id": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
-            "href": "en/newsletters/2026-W51/index.html#article-samsung-s-december-security-update-fixes-six-camera-and-imaging-flaws",
-            "headline": "Samsung’s December security update fixes six camera and imaging flaws",
-            "lead": "Malformed input can corrupt memory in camera services and codec libraries. Samsung’s December update addresses vulnerabilities in SCameraService and image decoders.",
-            "takeaway": "Check the camera framework and codec libraries on each Samsung device build against the December Security Maintenance Release. The affected Android versions vary by component.",
-            "tags": [
-              "Android"
-            ],
-            "image": {
-              "src": "assets/images/fallback/android.svg",
+              "src": "assets/images/fallback/newsletter-default.svg",
               "alt": "",
               "is_fallback": true
             }

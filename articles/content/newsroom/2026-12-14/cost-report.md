@@ -8,12 +8,12 @@
 - Max threshold USD: 0.7
 - Pro policy: disabled
 - Request count: 31
-- Prompt tokens: 1410538
-- Output tokens: 89207
-- Thinking tokens: 81840
+- Prompt tokens: 1410438
+- Output tokens: 89210
+- Thinking tokens: 81803
 - Cached tokens: 7871
-- Total tokens: 1581585
-- Estimated cost USD: 1.547595
+- Total tokens: 1581451
+- Estimated cost USD: 1.547571
 
 ## Calls
 
@@ -49,9 +49,9 @@
 | gemini | article-source-review attempt 2/2 | factcheck | gemini-3.8-flash | gemini-3.8-flash | code_default | gemini-3.5-flash-lite, gemini-2.5-flash-lite | gemini-3.8-flash | 1 | 11607 | 949 | 1418 | 2048 | MEDIUM | 0 | no | 0.017581 |
 | gemini | intro-letter | reporter | gemini-3.8-flash | gemini-3.8-flash | code_default | gemini-3.5-flash-lite, gemini-2.5-flash-lite | gemini-3.8-flash | 1 | 1196 | 171 | 0 | 0 | LOW | 0 | no | 0.001538 |
 | gemini | intro-letter-review | factcheck | gemini-3.8-flash | gemini-3.8-flash | code_default | gemini-3.5-flash-lite, gemini-2.5-flash-lite | gemini-3.8-flash | 1 | 1185 | 19 | 452 | 2048 | MEDIUM | 0 | no | 0.002655 |
-| gemini | post-generation public quality judge | judge | gemini-2.5-flash-lite | gemini-2.5-flash-lite | code_default | gemini-3.5-flash-lite | gemini-2.5-flash-lite | 1 | 12417 | 87 | 826 | 1024 | 1024 | 0 | no | 0.001607 |
+| gemini | post-generation public quality judge | judge | gemini-2.5-flash-lite | gemini-2.5-flash-lite | code_default | gemini-3.5-flash-lite | gemini-2.5-flash-lite | 1 | 12317 | 90 | 789 | 1024 | 1024 | 0 | no | 0.001583 |
 
 ## Warnings
 
-- Estimated LLM cost 1.54759506 USD reached NEWSROOM_WARN_COST_USD 0.5 USD.
-- Estimated LLM cost 1.54759506 USD reached NEWSROOM_MAX_COST_USD 0.7 USD. This PR is warning-only.
+- Estimated LLM cost 1.54757146 USD reached NEWSROOM_WARN_COST_USD 0.5 USD.
+- Estimated LLM cost 1.54757146 USD reached NEWSROOM_MAX_COST_USD 0.7 USD. This PR is warning-only.
