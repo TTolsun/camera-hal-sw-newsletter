@@ -853,10 +853,13 @@ function evidenceReliabilityRank(candidate = {}) {
   return ['official', 'upstream', 'project-official'].includes(reliability) ? 0 : 1;
 }
 
+const { reviewSignal } = require('../shared/collect/reader-review');
+
 function evidencePriority(candidate = {}, isCanonical = false) {
   const score = Number(candidate.source_quality_score || 0);
   return {
     eligibility_rank: finalSelectionEligible(candidate) ? 0 : 1,
+    review_rank: reviewSignal(candidate) ? 0 : 1,
     canonical_rank: isCanonical ? 0 : 1,
     bucket_rank: candidate.source_quality_bucket === 'strong_candidate' ? 0 : 1,
     score: Number.isFinite(score) ? score : 0,
@@ -885,6 +888,7 @@ function compareEvidenceTargets(left, right) {
   const a = left.priority;
   const b = right.priority;
   return a.eligibility_rank - b.eligibility_rank ||
+    a.review_rank - b.review_rank ||
     a.bucket_rank - b.bucket_rank ||
     b.score - a.score ||
     a.reliability_rank - b.reliability_rank ||
@@ -955,7 +959,11 @@ function selectEvidenceFetchTargetGroups(candidates = [], clusterReport = {}, op
 
   for (const candidate of candidates) {
     const qualityEligible = ['strong_candidate', 'review_candidate'].includes(candidate.source_quality_bucket);
-    if (finalSelectionEligible(candidate) && qualityEligible && candidate.duplicate_of_selected_source !== true) {
+    // An official, dated workflow change also merits an evidence fetch. This
+    // does not promote its source quality, eligibility or publication status.
+    const workflow = ['test_failure', 'workflow_resume'].includes(reviewSignal(candidate)) &&
+      candidate.source_gap_risk === false && candidate.main_article_source_allowed === true;
+    if (finalSelectionEligible(candidate) && (qualityEligible || workflow) && candidate.duplicate_of_selected_source !== true) {
       add(candidate, isCanonical(candidate));
     }
   }

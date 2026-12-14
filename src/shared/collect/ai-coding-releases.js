@@ -1,5 +1,6 @@
 'use strict';
 
+const { workflowChange } = require('../domain/release-signals');
 const { MAX_BYTES_PER_INDEX_PAGE } = require('./bounded-fetch-client');
 
 const SEMVER_TAG = /^(?:rust-)?v?\d+\.\d+\.\d+$/;
@@ -29,6 +30,9 @@ function releaseItem(release, source, config) {
     .filter(line => /\b(?:added?|changed?|fixed?|fixes|improved?|removed?|support|now|no longer)\b/i.test(line)
       && line.split(/\s+/).length >= 8);
   if (!changes.length) return null;
+  if (source.category === 'ai-coding') {
+    changes.sort((a, b) => Number(!!workflowChange(b)) - Number(!!workflowChange(a)));
+  }
   const summary = changes.join(' ').slice(0, 500);
   return {
     source,
@@ -42,7 +46,7 @@ function releaseItem(release, source, config) {
     parentTitle: source.name,
     version_or_release: version,
     api_or_component: config.product,
-    behavior_change: summary
+    behavior_change: workflowChange(changes[0]) ? changes[0].slice(0, 500) : summary
   };
 }
 

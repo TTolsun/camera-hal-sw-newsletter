@@ -22,6 +22,7 @@ const SYSTEM = 'Translate the supplied newsletter display text into precise Engl
   translationGuidance + '\n' +
   'Apply these clarity rules to the full English body as well as homepage text. Preserve the Korean article\'s explanation order, short paragraphs, concrete subheadings, and term explanations. Use natural English sentence structure rather than literal Korean syntax or compressed jargon. You may split a sentence for clarity, but must not summarize away details, add explanations unsupported by the input, or change the article structure. ' +
   'Use original source titles as a terminology glossary. Translate Korean image descriptions and source titles. ' +
+  'Translate the exact guide headings 버전 비교 as Version comparison and 실무 체크리스트 as Practical checklist. Preserve one paragraph per row or check, blank lines, middle dot column separators, cell order, component names, versions and IDs in each cell. Keep proposed checks conditional. ' +
   'Preserve existing markdown links and code verbatim. Do not add markdown formatting absent from the input: in body_markdown, keep plain paragraphs and existing subheadings, without adding backticks around identifiers, bold, lists, or links. No Korean prose may remain. ' +
   'Include every required field, especially image_alt. For optional text absent from an individual input item, use null. ' +
   'For source_titles, copy only the IDs supplied for that article in order and translate each title. Keep empty arrays empty.';

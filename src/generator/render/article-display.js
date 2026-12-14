@@ -136,6 +136,12 @@ function articleCategoryLabel(section = {}, { locale = 'ko' } = {}) {
   return labels[raw] || labels[bucket] || 'Camera';
 }
 
+function compareIssueOrder(a, b) {
+  const order = section => Number.isSafeInteger(section.reader_order) && section.reader_order >= 0
+    ? section.reader_order : Number.MAX_SAFE_INTEGER;
+  return order(a) - order(b) || compareEditorialPriority(a, b);
+}
+
 function orderedArticleSections(issue, { archive } = {}) {
   const usedAnchors = new Set();
   const ordered = ensureArray(issue.sections)
@@ -144,7 +150,7 @@ function orderedArticleSections(issue, { archive } = {}) {
       if (issue.weekly_key || archive) return a.originalIndex - b.originalIndex;
       const aCatch = a.section.coverage_type === 'catch_up' ? 1 : 0;
       const bCatch = b.section.coverage_type === 'catch_up' ? 1 : 0;
-      return aCatch - bCatch || compareEditorialPriority(a.section, b.section) || a.originalIndex - b.originalIndex;
+      return aCatch - bCatch || compareIssueOrder(a.section, b.section) || a.originalIndex - b.originalIndex;
     });
   return ordered.map(({ section }, index) => {
     const publicArticle = publicArticleForSection(section, { issue });
@@ -193,4 +199,4 @@ function articleDisplayRows(issue, { locale = 'ko', issueHref, archive } = {}) {
   });
 }
 
-module.exports = { articleCategoryLabel, articleDisplayRows, cameraLayerLabel, orderedArticleSections, resolvedArticleImage, sectionRelevanceBucket, weeklyTopicTags };
+module.exports = { compareIssueOrder, articleCategoryLabel, articleDisplayRows, cameraLayerLabel, orderedArticleSections, resolvedArticleImage, sectionRelevanceBucket, weeklyTopicTags };

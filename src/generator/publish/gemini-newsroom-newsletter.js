@@ -404,6 +404,9 @@ async function main() {
   }
 
   const candidates = readJson(candidatePath);
+  const { feedbackFor, feedbackReport } = require('../../shared/domain/editorial-feedback');
+  const feedback = process.env.NEWSROOM_REVIEW_INPUT ? readJson(process.env.NEWSROOM_REVIEW_INPUT) : [];
+  const reviewEntries = feedbackFor(date, feedback);
   const sourcesMarkdown = readTextIfExists(sourcesPath);
   const editorialPolicy = readTextIfExists(editorialPolicyPath);
   const newsletterTemplate = readTextIfExists(newsletterTemplatePath);
@@ -418,6 +421,7 @@ async function main() {
   // exposureHistory를 직접 만들어 넘기지 않고 root를 넘겨 기존 읽기 경로를 그대로 쓴다.
   let shortlistReport = buildShortlistReport(date, candidates, {
     root,
+    feedback,
     issuePlanning: runtimeConfig.issuePlanning,
     selectionWindowPolicy: runtimeConfig.selectionWindowPolicy,
     coverageWeekKeyOverride: runtimeConfig.coverageWeekKeyOverride || undefined
@@ -556,6 +560,8 @@ async function main() {
     editorialPlanReport ??= await buildEditorialPlanReport({
       date,
       issuePlanning: runtimeConfig.issuePlanning,
+      reviewTopics: shortlistReport.shortlisted_candidates.filter(item => item.review_reason)
+        .map(item => ({ url: item.url, decision: item.review_preference, topic: item.review_reason })),
       articleCapsuleReport,
       commonContext,
       stage: stageRun(LLM_STAGES.EDITORIAL_PLAN, { qualityAttempt: attempt, totalAttempts })
@@ -959,10 +965,14 @@ async function main() {
     // 어느 섹션에도 나오지 않았다. 풀 조립·제외 규칙은 reference-articles 모듈이 단일 출처다.
     editor.reference_articles = buildReferenceArticlesForIssue(shortlistReport);
     if (runtimeConfig.issuePlanning) {
-      const { decisions } = require('../select/issue-events');
+      const { decisions, applyIssueOrder, reviewOmissions } = require('../select/issue-events');
+      editor.sections = applyIssueOrder(editor.sections, shortlistReport.selected_articles);
       shortlistReport.issue_decisions = decisions(candidates.candidates || candidates, shortlistReport,
         editor.reference_articles, shortlistReport.issue_plans);
       shortlistReport.issue_decisions.stage = 'render';
+      shortlistReport.issue_decisions.review_notes = reviewOmissions(editor.sections, shortlistReport.selected_articles);
+      shortlistReport.issue_decisions.feedback = feedbackReport(reviewEntries, shortlistReport.issue_decisions.rows,
+        candidates.candidate_triage?.review_trace);
       delete shortlistReport.issue_plans;
       writeJson(path.join(newsroomDir, 'shortlisted-candidates.json'), shortlistReport);
       writeSelectionDiagnosticsArtifact(newsroomDir, shortlistReport);

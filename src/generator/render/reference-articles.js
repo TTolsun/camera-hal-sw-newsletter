@@ -90,7 +90,7 @@ function isWithinCoverageWeek(candidate) {
 }
 
 // 상한(DEFAULT_LIMIT)까지만 담기 때문에 정렬 순서가 곧 노출 순서다.
-// 창 안(primary) → 버킷 우선순위 → 최신 날짜 → 입력 순서로 안정 정렬한다.
+// 창 안(primary) → 독자 관심 신호 → 버킷 우선순위 → 최신 날짜 → 입력 순서로 안정 정렬한다.
 //
 // 버킷 우선순위를 최신성 앞에 둔 것은 2026-08-10 결정이다. 받은 순서대로 담으면 카메라
 // 관련도가 가장 높은 direct_aosp_camera 항목이 뒤로 밀려 잘렸다(실측 2026-08-10: AOSP
@@ -102,6 +102,13 @@ function isWithinCoverageWeek(candidate) {
 // 창 항을 맨 앞에 둬도 버킷 우선순위는 폐기되지 않고 적용 범위만 좁아진다. 창 안 집합 안에서,
 // 그리고 창 밖 집합 안에서 각각 그대로 작동한다. 대가는 창 안 후보만으로 상한이 차는 주에는
 // 창 밖 ITS 문서류가 다시 잘린다는 것이고, 이 대가는 render 테스트에 잠겨 있다.
+function referencePriority(item) {
+  const { readerSignal } = require('../select/issue-events');
+  const signal = readerSignal(item);
+  if (signal === 'device_quirk') return -1;
+  return Number(Boolean(signal));
+}
+
 function byCoverageWeekThenBucketPriority(candidates) {
   return candidates
     .map((candidate, index) => ({ candidate, index }))
@@ -109,6 +116,7 @@ function byCoverageWeekThenBucketPriority(candidates) {
       const leftPriority = BUCKET_PRIORITY[canonicalBucket(candidateBucket(left.candidate))] ?? Number.MAX_SAFE_INTEGER;
       const rightPriority = BUCKET_PRIORITY[canonicalBucket(candidateBucket(right.candidate))] ?? Number.MAX_SAFE_INTEGER;
       return (isWithinCoverageWeek(right.candidate) ? 1 : 0) - (isWithinCoverageWeek(left.candidate) ? 1 : 0) ||
+        referencePriority(right.candidate) - referencePriority(left.candidate) ||
         leftPriority - rightPriority ||
         publishedTime(right.candidate) - publishedTime(left.candidate) ||
         left.index - right.index;
@@ -157,6 +165,10 @@ function referenceArticleExcludeUrls(shortlistReport = {}) {
 }
 
 function referenceNote(candidate, bucket) {
+  if (candidate.dated_build_reference) return '해당 GKI 브랜치를 쓰는 팀은 통합 대상 태그를 확인하세요. 빌드 공지만으로 카메라 드라이버 변경 여부는 알 수 없습니다.';
+  if (require('../../shared/domain/release-signals').releaseSignal(candidate) === 'workflow_resume') {
+    return '중단된 워크플로를 재개할 때 완료된 에이전트가 다시 실행되는지 확인하세요.';
+  }
   if (ensureArray(candidate.main_article_source_blockers).includes(TREND_REFERENCE_BLOCKER)) {
     return TREND_REFERENCE_NOTE;
   }
@@ -205,7 +217,10 @@ function buildReferenceArticles(candidates = [], options = {}) {
  * 배선을 되돌려도 단위 테스트가 전부 통과하는 상태가 된다(2026-08-11 리뷰 지적).
  */
 function buildReferenceArticlesForIssue(shortlistReport = {}, options = {}) {
-  let pool = referenceArticleCandidatePool(shortlistReport);
+  let pool = referenceArticleCandidatePool(shortlistReport).filter(item =>
+    !item.dated_build_reference || (item.article_source_reading?.status === 'read' &&
+      item.freshness_window === 'primary' && !isEvidenceUnchecked(item) &&
+      item.evidence_validation_status !== 'blocked' && item.final_selection_blocked !== true));
   if (shortlistReport.issue_planning) {
     const { eventKey } = require('../select/issue-events');
     const demoted = new Set(ensureArray(shortlistReport.demoted_candidates).map(c => normalizeUrl(c.url || c.article_url)));

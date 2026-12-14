@@ -67,6 +67,8 @@ const {
   classifyAospCameraStackCandidate,
   detectNativeAndroidToolingWorkflow
 } = require('../domain/aosp-camera-scope');
+const { feedbackFor, preference } = require('../domain/editorial-feedback');
+const { releaseIdentity, traceCollection, reviewSignal } = require('../collect/reader-review');
 const { TRIAGE_MODES, triageCandidatePool } = require('../collect/candidate-triage');
 const {
   ANDROID_NATIVE_TOOLING_GROUP_KEY,
@@ -1166,6 +1168,7 @@ function normalizeCandidate(input) {
   const nativeTooling = metadata.native_android_tooling || {};
   // A ranking score must not erase already-qualified article evidence. Reuse
   // the existing 30-point/evidence floor and keep source-quality checks below.
+  const workflowRelease = require('../domain/release-signals').releaseSignal({ ...raw, ...metadata });
   const boundToolingArticle = metadata.source_kind === 'blog_post_item' &&
     scopeMetadata.relevance_bucket === BUCKETS.CPP_AI_TOOLING_FALLBACK &&
     hasExtractedWorkflowBehavior(raw, metadata.behavior_change);
@@ -1175,7 +1178,8 @@ function normalizeCandidate(input) {
     scopeMetadata.evidence_origin === 'article_text';
   const evidenceQualifiedArticle = source.reliability === 'official' &&
     classification.isArticleCandidate === true && metadata.main_eligible === true &&
-    (boundToolingArticle || cameraOutputRelease);
+    (boundToolingArticle || cameraOutputRelease || (workflowRelease &&
+      scopeMetadata.relevance_bucket === BUCKETS.CPP_AI_TOOLING_FALLBACK));
   if (
     ((nativeTooling.eligible === true &&
       scopeMetadata.relevance_bucket === BUCKETS.CPP_AI_TOOLING_FALLBACK) ||
@@ -1198,12 +1202,20 @@ function normalizeCandidate(input) {
       selectionExclusionReason: 'Generic technology item without article-level camera, driver, SoC, or native tooling evidence; keep as watchlist/briefing material.'
     };
   }
-  const sourceGapRisk = metadata.source_gap_risk ||
-    classification.finalSelectionEligibility === 'watchlist' ||
-    classification.finalSelectionEligibility === 'exclude';
-  const mainEligible = ['main', 'short'].includes(classification.finalSelectionEligibility);
+  // An official dated build row can support a reference only. Its source stays blocked for main articles.
+  const datedBuild = workflowRelease === 'kernel_release' && source.reliability === 'official' &&
+    raw.source_extraction?.mode === 'versioned_release_row' && classification.hasDatedEvidence &&
+    raw.source_extraction.heading === metadata.version_or_release &&
+    raw.source_extraction.bullets?.includes(metadata.behavior_change) &&
+    metadata.behavior_change.endsWith('released ' + raw.publishedAt + '.');
+  if (datedBuild && !metadata.source_gap_risk) {
+    classification = { ...classification, finalSelectionEligibility: 'short',
+      selectionExclusionReason: 'Official build row verified for reference only. No driver impact inferred.' };
+  }
+  const sourceGapRisk = metadata.source_gap_risk || ['watchlist', 'exclude'].includes(classification.finalSelectionEligibility);
+  const mainEligible = !datedBuild && ['main', 'short'].includes(classification.finalSelectionEligibility);
   const briefingOnly = classification.finalSelectionEligibility === 'watchlist';
-  const referenceOnly = classification.finalSelectionEligibility === 'watchlist' || metadata.reference_only;
+  const referenceOnly = datedBuild || classification.finalSelectionEligibility === 'watchlist' || metadata.reference_only;
   const sourceQualityCandidate = {
     ...raw,
     title,
@@ -1257,6 +1269,7 @@ function normalizeCandidate(input) {
 
   return {
     schema_version: CANDIDATE_SCHEMA_VERSION,
+    ...(datedBuild && !sourceGapRisk ? { dated_build_reference: true } : {}),
     source: source.name,
     source_name: source.name,
     sourceUrl,
@@ -1800,7 +1813,7 @@ function dedupe(candidates) {
   const seenTitles = new Set();
   const result = [];
   for (const item of ordered) {
-    const urlKey = urlDedupeKey(item.url);
+    const urlKey = releaseIdentity(item, urlDedupeKey(item.url));
     const normalizedTitle = titleKey(item.title);
     if (seenUrls.has(urlKey)) continue;
     if (normalizedTitle && seenTitles.has(normalizedTitle)) continue;
@@ -2370,7 +2383,12 @@ async function main() {
   // 전역 상한 50건을 고르는 기준은 LLM 1차 선별이다(#1258, candidate-triage.js). 판단 풀은
   // 날짜 창 안의 전체 후보(키워드 relevance 하한 없음)에서 시리즈 대표만 남기고 소스별 상한을
   // 적용한 목록이다. 키워드 순서는 풀의 정렬, 프롬프트 크기 제한, LLM을 못 쓸 때의 폴백으로만 쓴다.
-  const triageRanked = [...datedCandidates].sort(candidateRankOrder(now, coverage));
+  const feedback = feedbackFor(date, process.env.NEWSROOM_REVIEW_INPUT ? readJson(process.env.NEWSROOM_REVIEW_INPUT) : []);
+  const reviewItems = new Set(datedCandidates.filter(item => withinPrimarySelectionWindow(item, coverage) &&
+    (reviewSignal(item) || (item.has_dated_evidence && ['interest', 'missed'].includes(preference(item, feedback)?.kind)))));
+  const rank = candidateRankOrder(now, coverage);
+  const triageRanked = [...datedCandidates].sort((a, b) =>
+    Number(reviewItems.has(b)) - Number(reviewItems.has(a)) || rank(a, b));
   const triageSeries = collapseSeriesRepresentatives(triageRanked);
   const triagePool = capPerSource(triageSeries, MAX_CANDIDATES_PER_SOURCE, TRIAGE_POOL_CAP_OVERRIDES);
   // 폴백 = 예전 결과 그대로: relevance 하한(30, high 소스 면제) -> 키워드 순서 -> 상한.
@@ -2381,7 +2399,7 @@ async function main() {
   const triage = await triageCandidatePool(triagePool, {
     maxFinal: MAX_FINAL_CANDIDATES,
     maxPerSource: MAX_CANDIDATES_PER_SOURCE,
-    keywordFallback,
+    keywordFallback, reviewItems,
     callLlm: candidateTriageLlmCall()
   });
   console.log(`Candidate triage: mode=${triage.report.mode}, pool=${triage.report.pool_size}, selected=${triage.report.selected_count}` +
@@ -2395,7 +2413,7 @@ async function main() {
   const sourceCappedCandidates = usedKeywordFallback
     ? capPerSource(seriesCandidates, MAX_CANDIDATES_PER_SOURCE)
     : triagePool.filter(item => !sourceCapRejectedUrls.has(String(item.url || '')));
-  const collectionCountsBySource = buildCollectionCountsAfterTriage([
+  const traceStages = [
     { items: rawCandidates },
     { reason: 'duplicate', items: deduplicatedCandidates },
     { reason: 'deferred_coverage', items: currentCoveragePool },
@@ -2403,7 +2421,11 @@ async function main() {
     { reason: 'relevance', items: rankedCandidates },
     { reason: 'series_collapsed', items: seriesCandidates },
     { reason: 'source_cap', items: sourceCappedCandidates }
-  ], triage, sources.map(source => source.id));
+  ];
+  const collectionCountsBySource = buildCollectionCountsAfterTriage(traceStages, triage, sources.map(source => source.id));
+  triage.report.review_trace = traceCollection([...traceStages, { reason: 'triage', items: candidates }],
+    item => reviewSignal(item) || preference(item, feedback) ||
+      (item.source_kind === 'release_note_item' && withinPrimarySelectionWindow(item, coverage)));
 
   const enrichedCandidates = [];
   for (const candidate of candidates) {

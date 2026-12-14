@@ -22,6 +22,7 @@
 // 함수다. v1 body_paragraphs 게이트(public-article-contract.js)는 그대로 공존하며,
 // 이 모듈이 배선되기 전까지 실제 발행을 막는 본문 게이트는 여전히 v1 쪽이다.
 
+const { guideBlocks } = require('./reader-guides');
 const SUBHEADING_PREFIX = '### ';
 const BODY_MARKDOWN_MIN_PARAGRAPHS = 2;
 
@@ -277,6 +278,13 @@ function lintBodyMarkdown(value, surroundings = {}) {
   });
 
   const blocks = parseBodyBlocks(normalized);
+  for (const block of guideBlocks(blocks)) {
+    if (block.valid === false) {
+      issues.push(bodyMarkdownIssue('body_markdown_forbidden_construct', {
+        blockIndex: block.blockIndex, construct: 'invalid_' + block.type
+      }));
+    }
+  }
 
   // 문단은 여러 줄이 공백으로 합쳐지므로, 줄바꿈으로 쪼갠 raw HTML·링크는 줄 단위
   // 검사를 빠져나가고 합쳐진 뒤에 되살아난다. 합쳐진 텍스트에서 다시 본다.

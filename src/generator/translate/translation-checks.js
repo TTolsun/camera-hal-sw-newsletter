@@ -2,6 +2,8 @@
 
 const { applyTranslation } = require('../render/apply-translation');
 const { translationInput } = require('./translation-schema');
+const { parseBodyBlocks } = require('../reporter/public-body-markdown');
+const { guideBlocks } = require('../reporter/reader-guides');
 const { factDifferences, hasMixedProfiles, overgeneralizesProfile } = require('./translation-facts');
 const { hasKoreanText } = require('../../shared/common/korean-text');
 const { validatePublicArticle } = require('../reporter/public-article-contract');
@@ -26,8 +28,24 @@ function protectedTokens(text) {
   const prose = withoutUrls(text);
   return [...new Set([
     ...Array.from(prose.matchAll(/`([^`\n]+)`/g), match => match[1]).filter(value => !hasKoreanText(value)),
-    ...(prose.match(/\b[A-Za-z][A-Za-z0-9_-]*-v?\d+(?:\.\d+)+(?:[A-Za-z0-9.-]*)\b|\bv?\d+\.\d+(?:\.\d+)*(?:[-\w.]*)\b|\b[A-Z][A-Z0-9_]*\d[A-Z0-9_]*\b|\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b|\b[A-Za-z]+(?:[A-Z][a-z]+)+\w*\b/g) || [])
+    ...(prose.match(/\b[A-Za-z][A-Za-z0-9_-]*-v?\d+(?:\.\d+)+(?:[A-Za-z0-9._-]*)\b|\bv?\d+\.\d+(?:\.\d+)*(?:[-\w.]*)\b|\b[A-Z][A-Z0-9_]*\d[A-Z0-9_]*\b|\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b|\b[A-Za-z]+(?:[A-Z][a-z]+)+\w*\b/g) || [])
   ])];
+}
+
+function guideMismatch(source, target) {
+  const groups = value => guideBlocks(parseBodyBlocks(value)).filter(block => block.rows);
+  const original = groups(source);
+  const translated = groups(target);
+  return original.length !== translated.length || original.some(({ type, rows }, index) => {
+    const other = translated[index];
+    return !other.valid || type !== other.type || rows.length !== other.rows.length ||
+      rows.some((row, r) => row.length !== other.rows[r].length || row.some((cell, c) => {
+        const text = other.rows[r][c];
+        return factDifferences(cell, text).length > 0 ||
+          protectedTokens(cell).some(token => !protectedTokens(text).includes(token)) ||
+          (type === 'comparison' && r > 0 && /^[\w.-]+$/.test(cell) && /[.\d_]|[a-z][A-Z]/.test(cell) && cell !== text);
+      }));
+  });
 }
 
 function contractIssueSignature(item) {
@@ -147,6 +165,11 @@ function translationProblems(issue, overlay, sourceText) {
   }
   compare(original, overlay, 'translation');
   original.sections.forEach((section, index) => {
+    if (guideMismatch(section.body_markdown, overlay.sections[index].body_markdown)) {
+      const field = 'translation.sections[' + index + '].body_markdown';
+      add(index, 'Comparison or checklist differs in ' + field,
+        'Use Version comparison and Practical checklist as headings. Keep one paragraph per row or check, middle dots and the original technical values in each cell.', field);
+    }
     if (!hasMixedProfiles(section)) return;
     for (const key of ['headline', 'lead', 'why_it_matters', 'body_markdown']) {
       if (!overgeneralizesProfile(overlay.sections[index][key])) continue;
@@ -172,4 +195,4 @@ function translationChecks(issue, overlay, sourceText) {
   return { issue: english, checks: { ids: true, urls: true, english: true, tokens: true } };
 }
 
-module.exports = { translationChecks, urls, protectedTokens };
+module.exports = { translationChecks, urls, protectedTokens, guideMismatch };
