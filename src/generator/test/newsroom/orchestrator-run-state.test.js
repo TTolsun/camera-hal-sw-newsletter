@@ -72,3 +72,29 @@ test('require 캐시로 같은 싱글톤 인스턴스를 공유한다', () => {
   const second = require(MODULE_PATH).generationRunState;
   assert.equal(first, second);
 });
+
+test('failed, successful and overlapping generations have separate drafts, attempts and cost calls', async () => {
+  const { currentGenerationRun, withGenerationRun } = require(MODULE_PATH);
+  const { getLlmCostCalls } = require('../../../shared/llm/llm-client');
+  const trackers = new Set();
+  const execute = name => withGenerationRun(async (run, diagnostics) => {
+    assert.equal(currentGenerationRun(), run);
+    assert.deepEqual(run.retryHistory, []);
+    assert.equal(run.lastKnownValidEditor, null);
+    assert.deepEqual(getLlmCostCalls(), []);
+    assert.ok(!trackers.has(run.stageTracker));
+    trackers.add(run.stageTracker);
+    run.retryHistory.push(name);
+    run.lastKnownValidEditor = { name };
+    diagnostics.recordCostCall({ model: name });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(currentGenerationRun().retryHistory, [name]);
+    assert.equal(currentGenerationRun().lastKnownValidEditor.name, name);
+    assert.deepEqual(getLlmCostCalls().map(call => call.model), [name]);
+    if (name === 'A') throw new Error('A failed');
+  });
+  await assert.rejects(execute('A'), /A failed/);
+  await execute('B');
+  await assert.rejects(execute('A'), /A failed/);
+  await Promise.all([assert.rejects(execute('A'), /A failed/), execute('B')]);
+});

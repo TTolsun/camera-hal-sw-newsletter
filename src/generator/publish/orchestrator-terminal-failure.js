@@ -42,27 +42,27 @@ const {
 const {
   writeReviewableRepairFailureArtifacts
 } = require('./orchestrator-repair-failure-artifacts');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 
 const root = process.cwd();
 const runtimeConfig = readRuntimeConfig(process.env);
 
 function writeTerminalFailureStatus(error) {
-  const date = generationRunState.date || runtimeConfig.newsletterDate || kstDate();
+  const date = currentGenerationRun().date || runtimeConfig.newsletterDate || kstDate();
   const newsroomDir = artifactNewsroomDir(root, date);
   const failedRawArtifactValidation = error instanceof CandidateArtifactValidationError;
-  if (error instanceof EditorSemanticValidationError && generationRunState.lastKnownValidEditor) {
+  if (error instanceof EditorSemanticValidationError && currentGenerationRun().lastKnownValidEditor) {
     try {
       writeReviewableRepairFailureArtifacts({
         date,
         newsroomDir,
         error,
-        reporter: generationRunState.lastKnownValidReporter,
-        factCheck: generationRunState.factCheck || generationRunState.lastKnownValidFactCheck,
-        qualityReport: generationRunState.qualityReport || generationRunState.lastKnownValidQualityReport,
-        retryHistory: generationRunState.retryHistory,
-        shortlistReport: generationRunState.shortlistReport,
-        attempt: generationRunState.currentQualityAttempt || generationRunState.lastKnownValidAttempt,
+        reporter: currentGenerationRun().lastKnownValidReporter,
+        factCheck: currentGenerationRun().factCheck || currentGenerationRun().lastKnownValidFactCheck,
+        qualityReport: currentGenerationRun().qualityReport || currentGenerationRun().lastKnownValidQualityReport,
+        retryHistory: currentGenerationRun().retryHistory,
+        shortlistReport: currentGenerationRun().shortlistReport,
+        attempt: currentGenerationRun().currentQualityAttempt || currentGenerationRun().lastKnownValidAttempt,
         stage: failureStageFromError(error)
       });
       return;
@@ -75,12 +75,12 @@ function writeTerminalFailureStatus(error) {
       date,
       stage: failureStageFromError(error),
       reason: String(error?.message || error || 'Unknown generation failure.'),
-      shortlistReport: generationRunState.shortlistReport,
-      selectedInputs: generationRunState.selectedInputs,
-      qualityReport: generationRunState.qualityReport,
-      factCheck: generationRunState.factCheck
+      shortlistReport: currentGenerationRun().shortlistReport,
+      selectedInputs: currentGenerationRun().selectedInputs,
+      qualityReport: currentGenerationRun().qualityReport,
+      factCheck: currentGenerationRun().factCheck
     });
-    writeSelectionDiagnosticsArtifact(newsroomDir, generationRunState.shortlistReport);
+    writeSelectionDiagnosticsArtifact(newsroomDir, currentGenerationRun().shortlistReport);
   } catch (_) {
     // The status file below is the minimum required failure artifact.
   }
@@ -88,7 +88,7 @@ function writeTerminalFailureStatus(error) {
   // 죽이는 FAILED 대신 reviewable diagnostics PR로 라우팅한다(#503 정신).
   const failedEditorReviewable = error instanceof EditorSemanticValidationError &&
     !failedRawArtifactValidation &&
-    Boolean(generationRunState.shortlistReport);
+    Boolean(currentGenerationRun().shortlistReport);
   writeGenerationStatus(buildGenerationStatus({
     date,
     status: failedRawArtifactValidation
@@ -99,13 +99,13 @@ function writeTerminalFailureStatus(error) {
     failureStage: failureStageFromError(error),
     failureReason: String(error?.message || error || 'Unknown generation failure.'),
     failureClass: failureClassFromError(error),
-    retryHistory: generationRunState.retryHistory,
-    qualityReport: generationRunState.qualityReport,
-    factCheck: generationRunState.factCheck,
+    retryHistory: currentGenerationRun().retryHistory,
+    qualityReport: currentGenerationRun().qualityReport,
+    factCheck: currentGenerationRun().factCheck,
     extra: {
       quality_attempt_count: Math.max(
-        generationRunState.retryHistory.length,
-        generationRunState.currentQualityAttempt
+        currentGenerationRun().retryHistory.length,
+        currentGenerationRun().currentQualityAttempt
       ),
       raw_artifact_validation_error: failedRawArtifactValidation ? error.details : null,
       failure_kind: failedEditorReviewable ? 'editor_failed_reviewable' : '',
@@ -113,7 +113,7 @@ function writeTerminalFailureStatus(error) {
       editor_review_required: failedEditorReviewable ? true : undefined,
       public_output_expected: failedEditorReviewable ? false : undefined,
       ...editorSemanticStatusExtra(error),
-      ...selectionStatusExtra(generationRunState.shortlistReport)
+      ...selectionStatusExtra(currentGenerationRun().shortlistReport)
     }
   }));
   writeCostReport(date);

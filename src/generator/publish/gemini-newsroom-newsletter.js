@@ -106,7 +106,7 @@ const {
   writeGenerationStatus,
   writeSummaryCacheReport
 } = require('./orchestrator-artifact-writers');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun, withGenerationRun } = require('./orchestrator-run-state');
 const { runQualityGateAndPersist } = require('./orchestrator-quality-gate-runner');
 const { createProseStyleTrace } = require('../quality/prose-style-trace');
 require('./orchestrator-public-article-judge');
@@ -303,11 +303,15 @@ const {
 
 const { initializePublicationRun } = require('./weekly-publication-transaction');
 
-async function main() {
+function main() {
+  return withGenerationRun(generateNewsletter);
+}
+
+async function generateNewsletter() {
   initializePublicationRun();
   const date = runtimeConfig.newsletterDate || kstDate();
-  generationRunState.date = date;
-  generationRunState.proseTrace = createProseStyleTrace();
+  currentGenerationRun().date = date;
+  currentGenerationRun().proseTrace = createProseStyleTrace();
   writeNewsletterDate(date);
 
   const candidateInput = resolveCandidateInputArtifact({
@@ -315,7 +319,7 @@ async function main() {
     date,
     env: process.env
   });
-  generationRunState.candidateInput = candidateInput.status_extra;
+  currentGenerationRun().candidateInput = candidateInput.status_extra;
   writeGenerationStatus(buildGenerationStatus({ date, status: 'STARTED' }));
 
   const candidatePath = candidateInput.path;
@@ -357,8 +361,8 @@ async function main() {
     shortlistReport.issue_decisions = { ...decisions(candidates.candidates || candidates, shortlistReport), stage: 'selection' };
   }
   await readArticleSources(shortlistReport);
-  generationRunState.shortlistReport = shortlistReport;
-  generationRunState.selectedInputs = shortlistReport.selected_articles;
+  currentGenerationRun().shortlistReport = shortlistReport;
+  currentGenerationRun().selectedInputs = shortlistReport.selected_articles;
   writeJson(path.join(newsroomDir, 'shortlisted-candidates.json'), shortlistReport);
   writeSelectionDiagnosticsArtifact(newsroomDir, shortlistReport);
   const reporterInput = reporterInputFromShortlist(shortlistReport);
@@ -390,7 +394,7 @@ async function main() {
   const totalAttempts = 1 + maxQualityRetries;
   const retryHistory = [];
   const sourceReviewCache = new Map();
-  generationRunState.retryHistory = retryHistory;
+  currentGenerationRun().retryHistory = retryHistory;
   let lockedSections = [];
   let reporter = null;
   let editor = null;
@@ -415,7 +419,7 @@ async function main() {
   let editorialPlanReport;
 
   for (let attempt = 1; attempt <= totalAttempts; attempt += 1) {
-    generationRunState.currentQualityAttempt = attempt;
+    currentGenerationRun().currentQualityAttempt = attempt;
     // #909/#1034: 재조정 provenance는 이번 attempt의 사실이다. attempt가 재조정 전에 죽으면 직전
     // attempt의 강등·승급·채점 기록이 그대로 status에 실려 다른 편성의 사유를 이번 실행 것으로
     // 읽게 된다. 그래서 attempt 시작마다 비우고, 재조정이 실제로 돈 뒤에만 다시 채운다.
@@ -454,8 +458,8 @@ async function main() {
     ), date, reporterInput.candidates);
     reporter = enforceDeterministicReporterSelection(reporter, shortlistReport);
     shortlistReport = normalizeShortlistReport(shortlistReport, reporter);
-    generationRunState.shortlistReport = shortlistReport;
-    generationRunState.selectedInputs = shortlistReport.selected_articles;
+    currentGenerationRun().shortlistReport = shortlistReport;
+    currentGenerationRun().selectedInputs = shortlistReport.selected_articles;
     // 이 attempt의 품질 게이트 실행에 필요한, attempt 내내 변하지 않는 입력/협력자 묶음.
     // reporter/shortlistReport는 여기서 확정된 뒤 attempt/repair/completion 호출까지
     // 재할당되지 않는다(다음 normalizeShortlistReport는 completion 호출 이후). 가변
@@ -609,7 +613,7 @@ async function main() {
     shortlistReport.publish_ready = deterministicPublishReady
       && reviewCompositionGatePasses(reconciledSummary)
       && publishReadyGateReasonSummary(reconciledSummary).length === 0;
-    generationRunState.selectedInputs = shortlistReport.selected_articles;
+    currentGenerationRun().selectedInputs = shortlistReport.selected_articles;
     // 재조정된 main-set에 맞춰 reporter 선택 플래그를 재동기화한다. 이것이 없으면
     // editor/fact-check/repair/completion/judge(전부 selectedReporterCapsules 소비)가 재조정 前
     // 집합을 작성·검증해 발행 콘텐츠가 publish_ready/composition 게이트가 승인한 편성과 어긋난다.
@@ -666,7 +670,7 @@ async function main() {
     });
     if (editorStageResult.reviewableReturn) return;
     ({ editor, attemptedSections, rejectedGeneratedSections } = editorStageResult);
-    generationRunState.proseTrace.record(attempt, 'editor', editor);
+    currentGenerationRun().proseTrace.record(attempt, 'editor', editor);
 
     factCheck = validateFactCheck(await callLlmJson(
       factCheckStage,
@@ -687,7 +691,7 @@ async function main() {
       sourceReviewCache
     );
     factCheck = await reviewArticleSources(editor, articleCapsuleReport, factCheck, requestSourceReview);
-    generationRunState.factCheck = factCheck;
+    currentGenerationRun().factCheck = factCheck;
     writeJson(path.join(newsroomDir, `fact-check-report-attempt-${attempt}.json`), factCheck);
     fs.writeFileSync(path.join(newsroomDir, `fact-check-report-attempt-${attempt}.md`), buildFactCheckMarkdown(date, factCheck), 'utf8');
 
@@ -766,7 +770,7 @@ async function main() {
     } = passResult);
 
     factCheck = await reviewArticleSources(editor, articleCapsuleReport, factCheck, requestSourceReview);
-    generationRunState.factCheck = factCheck;
+    currentGenerationRun().factCheck = factCheck;
     ({ editor, qualityReport } = runQualityGateAndPersist(editor, factCheck, attempt, 'attempt', qualityGateContext));
 
     // repair 뒤 재검토가 일부 기사만 unpublishable로 막았다면, 이미 통과한 나머지까지 다음 attempt에서
@@ -780,7 +784,7 @@ async function main() {
     if (reviewSalvage) {
       console.warn(`Quality attempt ${attempt}/${totalAttempts}: source review blocked ${reviewSalvage.droppedSections.length} article(s) only; demoting them and keeping ${ensureArray(reviewSalvage.editor.sections).length}.`);
       ({ editor, factCheck, qualityReport } = reviewSalvage);
-      generationRunState.factCheck = factCheck;
+      currentGenerationRun().factCheck = factCheck;
       demotedSections = appendUniqueSections(demotedSections, reviewSalvage.droppedSections);
       repairActions = repairActions.concat(reviewSalvage.droppedActions);
     }
@@ -867,8 +871,8 @@ async function main() {
   }));
 
   // 판정과 복구가 끝난 뒤에만 참고 지표를 붙인다. 재시도 입력에는 포함하지 않는다.
-  generationRunState.proseTrace.record(generationRunState.currentQualityAttempt, 'final', editor);
-  qualityReport.metrics.prose_style.stages = generationRunState.proseTrace.stages.slice();
+  currentGenerationRun().proseTrace.record(currentGenerationRun().currentQualityAttempt, 'final', editor);
+  qualityReport.metrics.prose_style.stages = currentGenerationRun().proseTrace.stages.slice();
   qualityReport.editorial_evidence = editorialEvidence(candidates, shortlistReport, editor, factCheck);
   writeJson(path.join(newsroomDir, 'reporter-candidates.json'), reporter);
   writeEditorDraftJson(path.join(newsroomDir, 'editor-draft.json'), editor, date);
@@ -888,8 +892,8 @@ async function main() {
   editor.publish_mode = currentPublishMode(shortlistReport);
   // render는 callLlmJson 초크포인트를 거치지 않으므로 여기서 직접 계측한다(기록 전용).
   // 빌드/터미널 검증이 실패하면 render를 'failed'로 남겨 요약 다이어그램이 실패와 일치하게 한다.
-  const renderAttempt = generationRunState.currentQualityAttempt;
-  generationRunState.stageTracker.start({ stageId: 'render', role: 'render', attempt: renderAttempt });
+  const renderAttempt = currentGenerationRun().currentQualityAttempt;
+  currentGenerationRun().stageTracker.start({ stageId: 'render', role: 'render', attempt: renderAttempt });
   let newsletterMarkdown;
   let newsletterHtmlContent;
   try {
@@ -930,9 +934,9 @@ async function main() {
       path.join(newsroomDir, 'fact-check-report.json'),
       path.join(newsroomDir, 'quality-report.json')
     ]);
-    generationRunState.stageTracker.pass({ stageId: 'render', role: 'render', attempt: renderAttempt });
+    currentGenerationRun().stageTracker.pass({ stageId: 'render', role: 'render', attempt: renderAttempt });
   } catch (error) {
-    generationRunState.stageTracker.fail({
+    currentGenerationRun().stageTracker.fail({
       stageId: 'render',
       role: 'render',
       attempt: renderAttempt,
@@ -942,13 +946,13 @@ async function main() {
   }
 
   const baseFiles = [
-    generationRunState.candidateInput?.candidate_artifact || collectedCandidatesRelPath(date),
-    generationRunState.candidateInput?.manifest || '',
+    currentGenerationRun().candidateInput?.candidate_artifact || collectedCandidatesRelPath(date),
+    currentGenerationRun().candidateInput?.manifest || '',
     newsroomRelPath(date, 'shortlisted-candidates.json'),
     newsroomRelPath(date, 'article-capsules.json'),
     newsroomRelPath(date, 'background-context.json'),
     newsroomRelPath(date, 'reporter-candidates.json'),
-    newsroomRelPath(date, `editor-public-article-judge-attempt-${generationRunState.lastKnownValidAttempt || 1}.json`),
+    newsroomRelPath(date, `editor-public-article-judge-attempt-${currentGenerationRun().lastKnownValidAttempt || 1}.json`),
     newsroomRelPath(date, 'editor-draft.json'),
     newsroomRelPath(date, 'editor-draft.md'),
     newsroomRelPath(date, 'fact-check-report.json'),
@@ -1107,7 +1111,7 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch(error => {
+  withGenerationRun(() => generateNewsletter().catch(error => {
     console.error(error);
     try {
       writeTerminalFailureStatus(error);
@@ -1115,7 +1119,7 @@ if (require.main === module) {
       console.error(`Failed to write terminal generation status: ${statusError.message}`);
     }
     process.exit(1);
-  });
+  }));
 }
 
 module.exports = {

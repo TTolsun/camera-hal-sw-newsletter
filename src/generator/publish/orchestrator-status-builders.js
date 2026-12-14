@@ -15,7 +15,7 @@ const {
   publishReadyCompositionPolicy
 } = require('../../shared/common/newsletter-policy');
 const { buildRunContext } = require('./orchestrator-report-builders');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 
 function buildGenerationStatus({
   date,
@@ -44,13 +44,13 @@ function buildGenerationStatus({
     quality_score: qualityReport?.score ?? null,
     quality_threshold: qualityReport?.threshold ?? qualityGatePolicy.threshold,
     quality_deduction_count: ensureArray(qualityReport?.deductions).length,
-    stage_status_log: generationRunState.stageTracker.toLog(),
+    stage_status_log: currentGenerationRun().stageTracker.toLog(),
     quota_error_count: diagnostics.quota_error_count,
     invalid_json_count: diagnostics.invalid_json_count,
     stage_key_format: diagnostics.stage_key_format,
     model_usage: diagnostics.model_usage,
     model_routing: diagnostics.model_routing || {},
-    candidate_input: restExtra.candidate_input || generationRunState.candidateInput || null,
+    candidate_input: restExtra.candidate_input || currentGenerationRun().candidateInput || null,
     run_context: {
       ...buildRunContext(),
       ...(extraRunContext || {})
@@ -66,24 +66,24 @@ function buildGenerationStatus({
 
 function recordEditorSemanticStatus(status = {}) {
   if (status.editor_semantic_validation != null) {
-    generationRunState.editorSemanticValidation = status.editor_semantic_validation;
+    currentGenerationRun().editorSemanticValidation = status.editor_semantic_validation;
   }
   if (status.editor_public_article_judge != null) {
-    generationRunState.editorPublicArticleJudge = status.editor_public_article_judge;
+    currentGenerationRun().editorPublicArticleJudge = status.editor_public_article_judge;
   }
   if ('repairAttempted' in status) {
-    generationRunState.repairAttempted =
-      generationRunState.repairAttempted || Boolean(status.repairAttempted);
+    currentGenerationRun().repairAttempted =
+      currentGenerationRun().repairAttempted || Boolean(status.repairAttempted);
   }
   if ('repairSucceeded' in status) {
-    generationRunState.repairSucceeded =
-      generationRunState.repairSucceeded || Boolean(status.repairSucceeded);
+    currentGenerationRun().repairSucceeded =
+      currentGenerationRun().repairSucceeded || Boolean(status.repairSucceeded);
   }
   // #725: 발행된 기사에 남은 desk-review advisory를 run 전체에 걸쳐 누적해 둔다(차단은 아님,
   // 리뷰어가 편집 약점을 보도록 generation-status에 노출하기 위한 관측용).
   if (Array.isArray(status.editor_desk_advisory)) {
-    generationRunState.editorDeskAdvisory = [
-      ...generationRunState.editorDeskAdvisory,
+    currentGenerationRun().editorDeskAdvisory = [
+      ...currentGenerationRun().editorDeskAdvisory,
       ...status.editor_desk_advisory
     ];
   }
@@ -92,31 +92,31 @@ function recordEditorSemanticStatus(status = {}) {
 function editorSemanticStatusExtra(error = null) {
   const editorSemanticValidation =
     error?.editorSemanticValidation ||
-    generationRunState.editorSemanticValidation ||
+    currentGenerationRun().editorSemanticValidation ||
     null;
   const repairAttempted =
-    generationRunState.repairAttempted || Boolean(error?.repairAttempted);
+    currentGenerationRun().repairAttempted || Boolean(error?.repairAttempted);
   const repairSucceeded =
-    generationRunState.repairSucceeded || Boolean(error?.repairSucceeded);
+    currentGenerationRun().repairSucceeded || Boolean(error?.repairSucceeded);
   return {
     editor_semantic_validation: editorSemanticValidation,
     editor_public_article_judge:
       error?.editorPublicArticleJudge ||
-      generationRunState.editorPublicArticleJudge ||
+      currentGenerationRun().editorPublicArticleJudge ||
       null,
     editor_desk_advisory:
       error?.editorDeskAdvisory ||
-      generationRunState.editorDeskAdvisory ||
+      currentGenerationRun().editorDeskAdvisory ||
       [],
     repairAttempted: Boolean(repairAttempted),
     repairSucceeded: Boolean(repairSucceeded)
   };
 }
 
-function selectionStatusExtra(shortlistReport = generationRunState.shortlistReport, options = {}) {
+function selectionStatusExtra(shortlistReport = currentGenerationRun().shortlistReport, options = {}) {
   const report = shortlistReport || {};
   const diagnostics = selectionDiagnosticsFromReports(report, null);
-  const qualityArticleCount = generationRunState.qualityReport?.metrics?.article_count ?? null;
+  const qualityArticleCount = currentGenerationRun().qualityReport?.metrics?.article_count ?? null;
   const renderedMainArticleCount = options.renderedMainArticleCount ?? qualityArticleCount;
   const finalPublishReady = options.finalPublishReady ?? null;
   const selectionCompositionMode = report.selection_composition_mode || report.composition_mode || diagnostics.selection_composition_mode || diagnostics.composition_mode || null;

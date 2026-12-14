@@ -113,7 +113,7 @@ const {
   editorCompletionSystemPrompt,
   factCheckCompletionSystemPrompt
 } = require('./orchestrator-stage-prompts');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 
 const runtimeConfig = readRuntimeConfig(process.env);
 
@@ -453,7 +453,7 @@ async function runRepairAndCompletionPasses({
       editor = sanitizeClaimEvidenceIds(editor, reporter, seedEvidencePack);
       editor = stampCoverageType(editor, shortlistReport);
       factCheck = pruneCatchUpFramingFactCheckItems(factCheck, editor);
-      generationRunState.factCheck = factCheck;
+      currentGenerationRun().factCheck = factCheck;
       writeJson(path.join(newsroomDir, `fact-check-repair-attempt-${attempt}.json`), factCheck);
       fs.writeFileSync(path.join(newsroomDir, `fact-check-repair-attempt-${attempt}.md`), buildFactCheckMarkdown(date, factCheck), 'utf8');
 
@@ -486,8 +486,8 @@ async function runRepairAndCompletionPasses({
         editor = repairSalvage.editor;
         factCheck = repairSalvage.factCheck;
         qualityReport = repairSalvage.qualityReport;
-        generationRunState.factCheck = factCheck;
-        generationRunState.qualityReport = qualityReport;
+        currentGenerationRun().factCheck = factCheck;
+        currentGenerationRun().qualityReport = qualityReport;
         demotedSections = appendUniqueSections(demotedSections, droppedSections);
         // 발행 가능한 PASS subset을 확보했으므로 return하지 않는다. 이번 attempt의 나머지
         // (completion은 PASS라 skip, lock/retryHistory 기록)를 정상 통과한 뒤 PASS로 자연
@@ -613,7 +613,7 @@ async function runRepairAndCompletionPasses({
         editor = sanitizeClaimEvidenceIds(editor, reporter, seedEvidencePack);
         editor = stampCoverageType(editor, shortlistReport);
         factCheck = pruneCatchUpFramingFactCheckItems(factCheck, editor);
-        generationRunState.factCheck = factCheck;
+        currentGenerationRun().factCheck = factCheck;
         writeJson(path.join(newsroomDir, `fact-check-completion-attempt-${attempt}.json`), factCheck);
         fs.writeFileSync(path.join(newsroomDir, `fact-check-completion-attempt-${attempt}.md`), buildFactCheckMarkdown(date, factCheck), 'utf8');
 
@@ -639,8 +639,8 @@ async function runRepairAndCompletionPasses({
           editor = completionRecovery.editor;
           factCheck = completionRecovery.factCheck;
           qualityReport = completionRecovery.qualityReport;
-          generationRunState.factCheck = factCheck;
-          generationRunState.qualityReport = qualityReport;
+          currentGenerationRun().factCheck = factCheck;
+          currentGenerationRun().qualityReport = qualityReport;
           completionFallbackToPrepass = true;
           underfilledReason = completionRecovery.underfilledReason;
         } else {

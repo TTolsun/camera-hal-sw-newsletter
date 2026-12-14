@@ -15,14 +15,14 @@ const { publishGateCriteriaText } = require('../../shared/common/newsletter-poli
 const { renderCandidateSelectionDiagnostics } = require('../select/selection-diagnostics');
 const { buildSelectionReport } = require('./orchestrator-report-builders');
 const { selectionStatusExtra } = require('./orchestrator-status-builders');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 
 const runtimeConfig = readRuntimeConfig(process.env);
 
 function writeRecoveryPrompt(newsroomDir, context = {}) {
   fs.mkdirSync(newsroomDir, { recursive: true });
-  const date = context.date || generationRunState.date || runtimeConfig.newsletterDate || kstDate();
-  const shortlist = context.shortlistReport || generationRunState.shortlistReport || null;
+  const date = context.date || currentGenerationRun().date || runtimeConfig.newsletterDate || kstDate();
+  const shortlist = context.shortlistReport || currentGenerationRun().shortlistReport || null;
   const selectionDiagnostics = selectionStatusExtra(shortlist);
   const selectionDiagnosticsMarkdown = renderCandidateSelectionDiagnostics(selectionDiagnostics);
   const lines = [
@@ -77,7 +77,7 @@ function writeRecoveryPrompt(newsroomDir, context = {}) {
     '## Selected Input',
     '',
     '```json',
-    JSON.stringify(context.selectedInputs || generationRunState.selectedInputs || [], null, 2),
+    JSON.stringify(context.selectedInputs || currentGenerationRun().selectedInputs || [], null, 2),
     '```',
     '',
     '## 실패 Section',
@@ -89,13 +89,13 @@ function writeRecoveryPrompt(newsroomDir, context = {}) {
     '## 품질 감점',
     '',
     '```json',
-    JSON.stringify(ensureArray((context.qualityReport || generationRunState.qualityReport)?.deductions), null, 2),
+    JSON.stringify(ensureArray((context.qualityReport || currentGenerationRun().qualityReport)?.deductions), null, 2),
     '```',
     '',
     '## Fact-check 결과',
     '',
     '```json',
-    JSON.stringify(context.factCheck || generationRunState.factCheck || null, null, 2),
+    JSON.stringify(context.factCheck || currentGenerationRun().factCheck || null, null, 2),
     '```',
     '',
     '## Artifact 체크리스트',
@@ -116,9 +116,9 @@ function writeRecoveryPrompt(newsroomDir, context = {}) {
   return filePath;
 }
 
-function writeSelectionDiagnosticsArtifact(newsroomDir, shortlistReport = generationRunState.shortlistReport) {
+function writeSelectionDiagnosticsArtifact(newsroomDir, shortlistReport = currentGenerationRun().shortlistReport) {
   fs.mkdirSync(newsroomDir, { recursive: true });
-  const date = shortlistReport?.date || generationRunState.date || runtimeConfig.newsletterDate || kstDate();
+  const date = shortlistReport?.date || currentGenerationRun().date || runtimeConfig.newsletterDate || kstDate();
   const selectionDiagnostics = selectionStatusExtra(shortlistReport);
   const selectionReport = buildSelectionReport(date, shortlistReport, selectionDiagnostics);
   const lines = [

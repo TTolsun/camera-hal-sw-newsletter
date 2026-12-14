@@ -52,7 +52,7 @@ const {
   writeGenerationStatus,
   writeCostReport
 } = require('./orchestrator-artifact-writers');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 const { readSeedEvidencePackForDate } = require('./orchestrator-validate-runner');
 const {
   buildGenerationStatus,
@@ -82,39 +82,39 @@ function writeReviewableRepairFailureArtifacts({
   stage = 'repair',
   rootDir = root
 }) {
-  if (!generationRunState.lastKnownValidEditor) {
+  if (!currentGenerationRun().lastKnownValidEditor) {
     throw error;
   }
 
-  const fallbackReporter = cloneJson(reporter || generationRunState.lastKnownValidReporter || { candidates: [] });
-  const fallbackRequiresStoryContract = editorRequestsStoryContract(generationRunState.lastKnownValidEditor);
-  const fallbackEditor = validateEditor(cloneJson(generationRunState.lastKnownValidEditor), date, fallbackReporter, {
+  const fallbackReporter = cloneJson(reporter || currentGenerationRun().lastKnownValidReporter || { candidates: [] });
+  const fallbackRequiresStoryContract = editorRequestsStoryContract(currentGenerationRun().lastKnownValidEditor);
+  const fallbackEditor = validateEditor(cloneJson(currentGenerationRun().lastKnownValidEditor), date, fallbackReporter, {
     strictClaims: true,
     requireStoryContract: fallbackRequiresStoryContract
   });
-  const fallbackFactCheck = fallbackFactCheckForRepairFailure(error, factCheck || generationRunState.lastKnownValidFactCheck);
-  const existingQualityReport = qualityReport || generationRunState.lastKnownValidQualityReport;
+  const fallbackFactCheck = fallbackFactCheckForRepairFailure(error, factCheck || currentGenerationRun().lastKnownValidFactCheck);
+  const existingQualityReport = qualityReport || currentGenerationRun().lastKnownValidQualityReport;
   const fallbackQualityReport = existingQualityReport?.metrics
     ? cloneJson(existingQualityReport)
     : buildNewsletterQualityReport(date, fallbackEditor, fallbackReporter, fallbackFactCheck, {
       threshold: qualityGatePolicy.threshold,
-      shortlistReport: shortlistReport || generationRunState.shortlistReport,
+      shortlistReport: shortlistReport || currentGenerationRun().shortlistReport,
       strictClaimValidation: true,
       seedEvidencePack: readSeedEvidencePackForDate(date, rootDir)
     });
   // 실패한 시도의 보고서와 복원된 원고가 다를 수 있다. 문체 지표만 복원본에 맞춘다.
-  if (generationRunState.proseTrace) {
-    generationRunState.proseTrace.record(attempt, 'fallback', fallbackEditor);
+  if (currentGenerationRun().proseTrace) {
+    currentGenerationRun().proseTrace.record(attempt, 'fallback', fallbackEditor);
     fallbackQualityReport.metrics.prose_style = {
       ...measureProseStyle(fallbackEditor.sections),
-      stages: generationRunState.proseTrace.stages.slice()
+      stages: currentGenerationRun().proseTrace.stages.slice()
     };
   }
   const serializedError = serializeEditorValidationError(error, {
     stage,
     attempt,
     status: STATUS_FAILED_REPAIR_REVIEWABLE,
-    lastKnownValidAttempt: generationRunState.lastKnownValidAttempt,
+    lastKnownValidAttempt: currentGenerationRun().lastKnownValidAttempt,
     fallbackEditorSectionCount: ensureArray(fallbackEditor.sections).length
   });
   recordEditorSemanticStatus({
@@ -179,7 +179,7 @@ function writeReviewableRepairFailureArtifacts({
   writeJson(path.join(newsroomDir, 'retry-history.json'), fallbackRetryHistory);
   fs.writeFileSync(
     path.join(newsroomDir, 'retry-history.md'),
-    buildRetryHistoryMarkdown(date, fallbackRetryHistory, selectionStatusExtra(shortlistReport || generationRunState.shortlistReport, {
+    buildRetryHistoryMarkdown(date, fallbackRetryHistory, selectionStatusExtra(shortlistReport || currentGenerationRun().shortlistReport, {
       renderedMainArticleCount: ensureArray(fallbackEditor.sections).length,
       renderedGroupKeys: editorRenderedGroupKeys(fallbackEditor),
       explicitlyDemotedGroups: editorExplicitlyDemotedGroups(fallbackEditor),
@@ -196,15 +196,15 @@ function writeReviewableRepairFailureArtifacts({
     date,
     stage,
     reason: String(error?.message || error || 'Unknown repair failure.'),
-    shortlistReport: shortlistReport || generationRunState.shortlistReport,
-    selectedInputs: ensureArray((shortlistReport || generationRunState.shortlistReport)?.selected_articles),
+    shortlistReport: shortlistReport || currentGenerationRun().shortlistReport,
+    selectedInputs: ensureArray((shortlistReport || currentGenerationRun().shortlistReport)?.selected_articles),
     qualityReport: fallbackQualityReport,
     factCheck: fallbackFactCheck
   });
 
-  generationRunState.factCheck = fallbackFactCheck;
-  generationRunState.qualityReport = fallbackQualityReport;
-  generationRunState.retryHistory = fallbackRetryHistory;
+  currentGenerationRun().factCheck = fallbackFactCheck;
+  currentGenerationRun().qualityReport = fallbackQualityReport;
+  currentGenerationRun().retryHistory = fallbackRetryHistory;
 
   const generationStatus = buildGenerationStatus({
     date,
@@ -225,7 +225,7 @@ function writeReviewableRepairFailureArtifacts({
       empty_source_sections: [],
       source_gap_count: fallbackFactCheck.source_gap_count ?? fallbackQualityReport.metrics.source_gap_count,
       ...editorSemanticStatusExtra(error),
-      ...selectionStatusExtra(shortlistReport || generationRunState.shortlistReport, {
+      ...selectionStatusExtra(shortlistReport || currentGenerationRun().shortlistReport, {
         renderedMainArticleCount: ensureArray(fallbackEditor.sections).length,
         renderedGroupKeys: editorRenderedGroupKeys(fallbackEditor),
         explicitlyDemotedGroups: editorExplicitlyDemotedGroups(fallbackEditor),
