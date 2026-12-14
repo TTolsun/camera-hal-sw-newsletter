@@ -121,6 +121,16 @@ function createDiagnosticsState() {
   };
 }
 
+const { AsyncLocalStorage } = require('node:async_hooks');
+const diagnostics = new AsyncLocalStorage();
+
+function withLlmDiagnostics(work) {
+  const current = createDiagnosticsState();
+  return diagnostics.run(current, work, current);
+}
+
 module.exports = {
+  withLlmDiagnostics,
+  activeDiagnostics: () => diagnostics.getStore(),
   createDiagnosticsState
 };

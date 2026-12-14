@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readRuntimeConfig } = require('../common/runtime-config');
-const { createDiagnosticsState } = require('./llm-diagnostics');
+const { createDiagnosticsState, activeDiagnostics } = require('./llm-diagnostics');
 const {
   buildCostReport: buildLlmCostReport,
   buildCostReportMarkdown
@@ -30,7 +30,8 @@ const maxRetryDelayMs = runtimeConfig.geminiRetryMaxDelayMs;
 const rawOutputRoot = process.env.LLM_RAW_OUTPUT_DIR ||
   process.env.GEMINI_RAW_OUTPUT_DIR ||
   path.join(process.cwd(), '.tmp', 'gemini-raw');
-const diagnostics = createDiagnosticsState();
+const standaloneDiagnostics = createDiagnosticsState();
+const diagnostics = () => activeDiagnostics() || standaloneDiagnostics;
 
 function fail(message) {
   throw new Error(message);
@@ -94,7 +95,7 @@ function recordUsageMetadata(run, provider, modelName, attempt, response, reques
   const cost = provider.estimateCallCost(modelName, usage, requestedAt);
   const thinkingBudget = requestState.thinkingBudget || {};
   const fallbackIndex = Number.isInteger(routing.fallback_index) ? routing.fallback_index : null;
-  diagnostics.recordCostCall({
+  diagnostics().recordCostCall({
     provider: provider.id,
     requested_at: requestedAt,
     ...stageRunIdentity(run),
@@ -148,7 +149,7 @@ async function generateContentJsonWithRetry(run, provider, context, requestState
   let lastError;
   for (let attempt = 1; attempt <= maxRetries + 1; attempt += 1) {
     try {
-      diagnostics.recordRequest(run, modelName);
+      diagnostics().recordRequest(run, modelName);
       console.log(`[${stage}] ${provider.displayName} request attempt ${attempt}/${maxRetries + 1} using model ${modelName}.`);
       const requestedAt = new Date().toISOString();
       const response = await callWithTimeout(
@@ -160,7 +161,7 @@ async function generateContentJsonWithRetry(run, provider, context, requestState
       recordUsageMetadata(run, provider, modelName, attempt, response, requestState, routing, requestedAt);
       const text = provider.textFromResponse(response);
       const json = extractJson(text, stage, provider.displayName);
-      diagnostics.recordSuccess(run, modelName);
+      diagnostics().recordSuccess(run, modelName);
       return json;
     } catch (error) {
       lastError = error;
@@ -168,13 +169,13 @@ async function generateContentJsonWithRetry(run, provider, context, requestState
       if (error instanceof LlmCallTimeoutError) {
         // The model is hanging; retrying the same model would likely hang again.
         // Abandon it and let the outer loop fall through to the next fallback.
-        diagnostics.recordApiError(run, modelName);
+        diagnostics().recordApiError(run, modelName);
         console.warn(`${error.message} Abandoning model ${modelName} and trying the next fallback if configured.`);
         break;
       }
 
       if (error instanceof LlmJsonParseError) {
-        diagnostics.recordInvalidJson(run, modelName);
+        diagnostics().recordInvalidJson(run, modelName);
         const rawPath = saveRawLlmOutput(stage, attempt, modelName, error.rawText);
         if (attempt > maxRetries) break;
         const delayMs = retryDelay(attempt, error);
@@ -185,8 +186,8 @@ async function generateContentJsonWithRetry(run, provider, context, requestState
         continue;
       }
 
-      if (isQuotaError(error, retryableStatuses)) diagnostics.recordQuotaError(run, modelName);
-      else diagnostics.recordApiError(run, modelName);
+      if (isQuotaError(error, retryableStatuses)) diagnostics().recordQuotaError(run, modelName);
+      else diagnostics().recordApiError(run, modelName);
 
       const retryable = isRetryableError(error, retryableStatuses);
       if (!retryable || attempt > maxRetries) break;
@@ -248,7 +249,7 @@ async function callLlmJson(stageRunArg, systemInstruction, prompt, responseSchem
     resolved_by: primaryResolvedBy,
     global_override_applied: runtimeConfig.llmGlobalModelExplicitlyConfigured === true
   };
-  diagnostics.recordModelRouting(run, routing);
+  diagnostics().recordModelRouting(run, routing);
 
   for (const [modelIndex, modelName] of modelNames.entries()) {
     const attemptRouting = routingForAttempt(routing, modelName, modelIndex);
@@ -344,25 +345,25 @@ function buildCostReport(options = {}) {
 }
 
 function getLlmDiagnostics() {
-  return diagnostics.clone();
+  return diagnostics().clone();
 }
 
 function getLlmCostCalls() {
-  return diagnostics.costCalls();
+  return diagnostics().costCalls();
 }
 
 function getLlmModelUsage(stageRunArg) {
-  return diagnostics.getModelUsage(assertStageRun(stageRunArg));
+  return diagnostics().getModelUsage(assertStageRun(stageRunArg));
 }
 
 // quality attempt를 특정할 수 없는 호출자를 위한 조회. 이 stage가 이번 실행에서 마지막으로
 // 성공한 model을 돌려준다.
 function getLastLlmModelForStage(definition) {
-  return diagnostics.getLastModelForStage(definition);
+  return diagnostics().getLastModelForStage(definition);
 }
 
 function resetLlmDiagnostics() {
-  diagnostics.reset();
+  diagnostics().reset();
 }
 
 module.exports = {

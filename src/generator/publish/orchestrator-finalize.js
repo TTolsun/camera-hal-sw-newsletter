@@ -35,7 +35,7 @@ const {
   candidatesForSections,
   appendUniqueSections
 } = require('./orchestrator-section-locking');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 const { writeSelectionDiagnosticsArtifact } = require('./orchestrator-recovery-writers');
 
 function writeStaleClaimArtifacts(newsroomDir, report) {
@@ -74,7 +74,7 @@ function finalizeDraftAfterAttempts({
       demoted_candidate_count: runtimeDemotedCandidates.length
     }, reporter);
     shortlistReport.selected_articles = reconciledSelectedArticles;
-    generationRunState.shortlistReport = shortlistReport;
+    currentGenerationRun().shortlistReport = shortlistReport;
     writeJson(path.join(newsroomDir, 'shortlisted-candidates.json'), shortlistReport);
     writeSelectionDiagnosticsArtifact(newsroomDir, shortlistReport);
   }
@@ -91,7 +91,7 @@ function finalizeDraftAfterAttempts({
   editor = validateEditor(staleScrub.editor, date, reporter, { strictClaims: true, requireStoryContract: true });
   factCheck = pruneResolvedStaleFactCheckItems(factCheck, staleScrub.report);
   factCheck = pruneResolvedFallbackImageFalsePositives(factCheck, editor);
-  generationRunState.factCheck = factCheck;
+  currentGenerationRun().factCheck = factCheck;
   // 스크럽 진단은 여기서 먼저 남긴다. 아래 구간(품질 게이트, salvage 뒤의 validateEditor 등)은
   // 예외를 던질 수 있어서, 기록을 salvage 뒤로 미루면 그 경우 진단이 하나도 남지 않는다.
   // salvage가 적용되면 아래에서 발행본 기준 report로 한 번 더 덮어쓴다.
@@ -99,7 +99,7 @@ function finalizeDraftAfterAttempts({
   editor = sanitizeClaimEvidenceIds(editor, reporter, seedEvidencePack);
   editor = stampCoverageType(editor, shortlistReport);
   factCheck = pruneCatchUpFramingFactCheckItems(factCheck, editor);
-  generationRunState.factCheck = factCheck;
+  currentGenerationRun().factCheck = factCheck;
   qualityReport = buildNewsletterQualityReport(date, editor, reporter, factCheck, {
     threshold: qualityGatePolicy.threshold,
     shortlistReport,
@@ -107,7 +107,7 @@ function finalizeDraftAfterAttempts({
     strictClaimValidation: true,
     seedEvidencePack
   });
-  generationRunState.qualityReport = qualityReport;
+  currentGenerationRun().qualityReport = qualityReport;
 
   // Per-article 발행 회복력(thin-week salvage). 전체 draft가 일부 기사의
   // per-article binding 실패(예: 한 소스의 claim-binding 분산) 때문에만 NEEDS_FIX이고,
@@ -129,8 +129,8 @@ function finalizeDraftAfterAttempts({
       editor = validateEditor(salvage.editor, date, reporter, { strictClaims: true, requireStoryContract: true });
       factCheck = salvage.factCheck;
       qualityReport = salvage.qualityReport;
-      generationRunState.factCheck = factCheck;
-      generationRunState.qualityReport = qualityReport;
+      currentGenerationRun().factCheck = factCheck;
+      currentGenerationRun().qualityReport = qualityReport;
       // salvage 안쪽의 재스크럽(#869)이 낸 report가 발행되는 텍스트를 설명한다. 산출물과
       // 이후 진단(generation-status, editor-chief brief)이 그 report를 보게 한다.
       // salvage가 적용되지 않으면 이 분기에 들어오지 않고, 위에서 쓴 기록이 그대로 남는다.

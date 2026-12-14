@@ -27,7 +27,7 @@ function loadWithStubs({ rawImpl, tracker, attempt = 3 }) {
     id: RUN_STATE_PATH,
     filename: RUN_STATE_PATH,
     loaded: true,
-    exports: { generationRunState: { currentQualityAttempt: attempt, stageTracker: tracker } }
+    exports: { currentGenerationRun: () => ({ currentQualityAttempt: attempt, stageTracker: tracker }) }
   };
   delete require.cache[INSTRUMENTATION_PATH];
 

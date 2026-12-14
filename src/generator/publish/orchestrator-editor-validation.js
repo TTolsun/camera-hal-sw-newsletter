@@ -26,7 +26,7 @@ const {
 } = require('./orchestrator-report-builders');
 const { cloneJson } = require('./orchestrator-shared-helpers');
 const targetedRepairModule = require('./orchestrator-targeted-repair');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 const { callLlmJson } = require('./orchestrator-llm-instrumentation');
 const { recordEditorSemanticStatus } = require('./orchestrator-status-builders');
 const {
@@ -78,7 +78,7 @@ async function buildBackgroundContextReport({ date, articleCapsuleReport, common
   };
 }
 
-function currentPublishMode(shortlistReport = generationRunState.shortlistReport) {
+function currentPublishMode(shortlistReport = currentGenerationRun().shortlistReport) {
   return (shortlistReport && shortlistReport.publish_mode) || 'DEEP';
 }
 
@@ -95,14 +95,14 @@ function validateEditor(value, date, reporter = { candidates: [] }, options = {}
 }
 
 // targeted-repair 모듈의 두 함수는 publish-mode(generationRunState)에 결합된 validateEditor를
-// 주입받아야 한다. orchestrator에서 validateEditor와 generationRunState.date 기본값을 바인딩한
+// 주입받아야 한다. orchestrator에서 validateEditor와 currentGenerationRun().date 기본값을 바인딩한
 // 얇은 래퍼로 노출해, 기존 호출처(production·test)의 시그니처를 그대로 유지한다(#655).
 function validateTargetedRepairResult(args = {}) {
-  return targetedRepairModule.validateTargetedRepairResult({ date: generationRunState.date, ...args, validateEditor });
+  return targetedRepairModule.validateTargetedRepairResult({ date: currentGenerationRun().date, ...args, validateEditor });
 }
 
 function applyRepairPatchesAndValidate(args = {}) {
-  return targetedRepairModule.applyRepairPatchesAndValidate({ date: generationRunState.date, ...args, validateEditor });
+  return targetedRepairModule.applyRepairPatchesAndValidate({ date: currentGenerationRun().date, ...args, validateEditor });
 }
 
 function recordLastKnownValidEditor(editor, {
@@ -120,11 +120,11 @@ function recordLastKnownValidEditor(editor, {
     requireStoryContract,
     seedEvidencePack
   });
-  generationRunState.lastKnownValidEditor = cloneJson(validated);
-  generationRunState.lastKnownValidReporter = cloneJson(reporter);
-  generationRunState.lastKnownValidFactCheck = cloneJson(factCheck);
-  generationRunState.lastKnownValidQualityReport = cloneJson(qualityReport);
-  generationRunState.lastKnownValidAttempt = attempt;
+  currentGenerationRun().lastKnownValidEditor = cloneJson(validated);
+  currentGenerationRun().lastKnownValidReporter = cloneJson(reporter);
+  currentGenerationRun().lastKnownValidFactCheck = cloneJson(factCheck);
+  currentGenerationRun().lastKnownValidQualityReport = cloneJson(qualityReport);
+  currentGenerationRun().lastKnownValidAttempt = attempt;
   return validated;
 }
 

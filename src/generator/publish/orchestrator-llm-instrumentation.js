@@ -7,7 +7,7 @@
 // publicArticleJudgeDeps 주입을 그대로 유지한다. 이 모듈은 후속 slice가 import하는 핵심 seam이다.
 const { callLlmJson: callLlmJsonRaw } = require('../../shared/llm/llm-client');
 const { assertStageRun } = require('../../shared/llm/stage-catalog');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 
 async function callLlmJson(stageRunArg, ...args) {
   const run = assertStageRun(stageRunArg);
@@ -22,13 +22,13 @@ async function callLlmJson(stageRunArg, ...args) {
     attempt: run.qualityAttempt,
     label: run.label
   };
-  generationRunState.stageTracker.start(call);
+  currentGenerationRun().stageTracker.start(call);
   try {
     const result = await callLlmJsonRaw(run, ...args);
-    generationRunState.stageTracker.pass(call);
+    currentGenerationRun().stageTracker.pass(call);
     return result;
   } catch (error) {
-    generationRunState.stageTracker.fail({ ...call, reason: error && error.message });
+    currentGenerationRun().stageTracker.fail({ ...call, reason: error && error.message });
     throw error;
   }
 }

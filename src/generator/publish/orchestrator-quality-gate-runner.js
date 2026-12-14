@@ -10,7 +10,7 @@ const {
 } = require('../quality/newsletter-quality');
 const { writeJson } = require('../../shared/common/common');
 const { writeCanonicalReviewArtifacts } = require('./orchestrator-artifact-writers');
-const { generationRunState } = require('./orchestrator-run-state');
+const { currentGenerationRun } = require('./orchestrator-run-state');
 
 const QUALITY_REPORT_FILENAME_INFIX = { attempt: '', repair: 'repair-', completion: 'completion-' };
 
@@ -48,9 +48,9 @@ function runQualityGateAndPersist(currentEditor, currentFactCheck, attempt, atte
     seedEvidencePack
   });
   if (attemptType === 'repair' || attemptType === 'completion') {
-    generationRunState.proseTrace?.record(attempt, attemptType, currentEditor);
+    currentGenerationRun().proseTrace?.record(attempt, attemptType, currentEditor);
   }
-  generationRunState.qualityReport = qualityReport;
+  currentGenerationRun().qualityReport = qualityReport;
   const persistedEditor = recordLastKnownValidEditor(currentEditor, {
     date,
     reporter,
@@ -64,9 +64,9 @@ function runQualityGateAndPersist(currentEditor, currentFactCheck, attempt, atte
   writeJson(path.join(newsroomDir, `quality-report-${infix}attempt-${attempt}.json`), qualityReport);
   fs.writeFileSync(path.join(newsroomDir, `quality-report-${infix}attempt-${attempt}.md`), buildQualityReportMarkdown(qualityReport), 'utf8');
   if (qualityReport && qualityReport.status === 'PASS') {
-    generationRunState.stageTracker.pass({ stageId: qualityGateStageId, role: 'quality_gate', attempt });
+    currentGenerationRun().stageTracker.pass({ stageId: qualityGateStageId, role: 'quality_gate', attempt });
   } else {
-    generationRunState.stageTracker.fail({
+    currentGenerationRun().stageTracker.fail({
       stageId: qualityGateStageId,
       role: 'quality_gate',
       attempt,
