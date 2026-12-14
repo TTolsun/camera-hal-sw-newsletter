@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
   measureProseStyle,
+  proseStyleMarkdown,
   splitSentences,
   startsWithPurposeClause
 } = require('../../quality/prose-style-metrics');
@@ -10,10 +11,65 @@ const { buildQualityReportMarkdown } = require('../../quality/quality-markdown')
 const { createProseStyleTrace } = require('../../quality/prose-style-trace');
 const { koreanProseStylePrompt, koreanProseStyleExamplePrompt } = require('../../reporter/korean-prose-style-prompt');
 const { editorSystemPrompt, editorCompletionSystemPrompt, editorRepairPatchSystemPrompt, factCheckSystemPrompt } = require('../../publish/orchestrator-stage-prompts');
+const { repairEditorSemanticWithLlm } = require('../../publish/orchestrator-public-article-judge');
+const { LLM_STAGES, stageRun } = require('../../../shared/llm/stage-catalog');
+const { INTRO_LETTER_SYSTEM_INSTRUCTION, INTRO_LETTER_REVIEW_SYSTEM_INSTRUCTION } = require('../../editor/intro-letter');
 
 function section(publicArticle) {
   return { public_article: publicArticle };
 }
+
+test('카메라 용어 선호는 문맥별 검토 단서만 남기고 원고와 발행 판정을 보존한다', () => {
+  const sections = [
+    section({ headline: '파일 미리보기', lead: '카메라 앱에서 문서 미리보기를 엽니다.' }),
+    section({ headline: 'HDR 녹화 중 미리보기', lead: '프리뷰가 멈춥니다.' }),
+    section({ lead: 'CameraX에서 Preview와 PreviewView를 구별합니다.' }),
+    section({ lead: '카메라 로그 “미리보기”', body_markdown: '`프리뷰` [링크](https://example.org/미리보기)' }),
+    section({ headline: '미리보기', lead: '글을 쓰면서 확인합니다.' })
+  ];
+  const original = structuredClone(sections);
+  const metrics = measureProseStyle(sections);
+  assert.deepEqual(metrics.terminology_hints, [
+    { section_index: 1, preferred: 'Preview', found: ['미리보기', '프리뷰'] }
+  ]);
+  assert.match(proseStyleMarkdown(metrics), /본기사 2.*Preview/);
+  assert.deepEqual(sections, original);
+  const report = word => buildNewsletterQualityReport('2026-11-17', {
+    sections: [section({ headline: '카메라 출력', lead: word + '가 멈춥니다.' })]
+  }, {}, {});
+  const before = report('미리보기');
+  const after = report('Preview');
+  assert.equal(before.status, after.status);
+  assert.equal(before.score, after.score);
+  assert.deepEqual(before.deductions, after.deductions);
+});
+
+test('작성·보완·두 수정 경로와 소개글에는 Camera SW 지침 다음에 humanizer를 넣고 검증에는 넣지 않는다', async () => {
+  const prompts = [editorSystemPrompt(), editorCompletionSystemPrompt(), editorRepairPatchSystemPrompt(),
+    INTRO_LETTER_SYSTEM_INSTRUCTION];
+  await repairEditorSemanticWithLlm({
+    date: '2026-11-17', editorStage: stageRun(LLM_STAGES.EDITOR),
+    invalidEditor: { sections: [] }, validationError: {}, articleCapsuleReport: {}
+  }, { callLlmJson: async (_stage, system) => prompts.push(system) });
+  assert.equal(prompts.length, 5);
+  const preferences = require('../../../../.agents/skills/camera-sw-writing/references/preferences.json');
+  assert.ok(preferences.some(item => item.preferred === 'Preview'));
+  for (const prompt of prompts) {
+    const start = prompt.indexOf('camera-sw-writing:');
+    const end = prompt.indexOf('humanizer:');
+    assert.ok(start >= 0 && start < end);
+    const writing = prompt.slice(start, end);
+    for (const item of preferences) {
+      for (const term of [item.preferred, item.scope, ...item.alternatives, ...item.exceptions]) {
+        assert.ok(writing.includes(term), term);
+      }
+    }
+    assert.doesNotMatch(prompt, /AskUserQuestion|✓ 의미 보존 검증/);
+  }
+  for (const check of [factCheckSystemPrompt(), INTRO_LETTER_REVIEW_SYSTEM_INSTRUCTION]) {
+    assert.doesNotMatch(check, /camera-sw-writing:|humanizer:/);
+  }
+});
 
 test('문장 분리는 소제목·코드 스팬·링크 주소를 길이에서 뺀다', () => {
   const sentences = splitSentences('### 왜 그랬나요?\n\n`EncoderBase.java`를 고쳤습니다. 자세한 내용은 https://example.com/a 에 있습니다.');

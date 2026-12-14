@@ -8,244 +8,269 @@
 
 ## 1. What the HAL team should check first this week
 
-We mapped six camera and image processing fixes in Samsung’s December bulletin to the affected Android versions. We also show how to check whether Claude Code flags failed Gradle tests. For CameraX, we cover aspect ratios when recording HDR video with image analysis, per-output settings for Ultra HDR capture, and dependencies on SessionProcessor in extensions.
+This issue examines why session support queries disagreed during concurrent HLG10 Preview and Ultra HDR setups, alongside an HDR recording issue where encoder handling distorted file metadata. We look at an on-device technique that checks six criteria in real time for auto-capture, as well as an interactive offline museum audio tour controlled via smart glass touch gestures. We also investigate how internal WebView graphics rendering stalled the UI thread for 850 ms, and share a practical tip for resuming interrupted workflows directly from a failed step.
 
-- [Which Android versions are affected by Samsung’s six December camera fixes?](#article-which-android-versions-are-affected-by-samsung-s-six-december-camera-fixes)
+- [Why HDR recording color ranges varied across encoders](#article-why-hdr-recording-color-ranges-varied-across-encoders) · CameraX · AndroidX
 
-  Match each product’s Android version to the components it ships. Samsung’s bulletin alone cannot confirm whether a device has received a patch.
+  Even when camera buffers are limited range, encoder implementations may either honor the buffer data or prioritize internal encoder settings, leading to corrupted color metadata in output files.
 
-- [Claude Code v2.1.341 detects failed Gradle tests even when output is piped](#article-claude-code-v2-1-341-detects-failed-gradle-tests-even-when-output-is-piped)
+- [Passing six capture conditions on device in a single pass](#article-passing-six-capture-conditions-on-device-in-a-single-pass)
 
-  Compare the test report with the verdicts in Claude Code and CI. Even when the tool detects a failure, CI may pass if the shell reports success.
+  Because the SDK automatically scales down the short edge of live camera frames to at most 768 px, designers of model-based auto-capture flows must account for the difference between the native camera resolution and the downscaled input size.
 
-- [CameraX removes SessionProcessor from its extensions code](#article-camerax-removes-sessionprocessor-from-its-extensions-code) · CameraX · AndroidX
+- [How repeated WebView graphics stalled the UI thread for 850 ms](#article-how-repeated-webview-graphics-stalled-the-ui-thread-for-850-ms)
 
-  An app using extensions and a custom CameraX build may be affected differently. Start by looking for references to the removed settings.
+  If the main UI thread freezes during inter-process communication calls, engineers can inspect whether background graphics workloads in components like WebView are consuming system resources.
 
-- [Why adding 4:3 image analysis can interrupt HDR recording](#article-why-adding-4-3-image-analysis-can-interrupt-hdr-recording) · CameraX · AndroidX
+- [Starting offline museum audio tours with a smart glass tap](#article-starting-offline-museum-audio-tours-with-a-smart-glass-tap)
 
-  Video and preview can match while the analysis output differs. Change only the analysis ratio on the same device and compare request failures and recording continuity.
+  Because smart glass camera feeds are passed to the smartphone for processing, developers must first ensure the host device can handle vision pipelines and language model inference entirely on device.
 
-- [Ultra HDR capture uses separate profiles for HLG10 preview and JPEG_R output](#article-ultra-hdr-capture-uses-separate-profiles-for-hlg10-preview-and-jpeg-r-output) · CameraX · AndroidX
+- [Why concurrent HLG10 Preview and Ultra HDR capture configurations were rejected](#article-why-concurrent-hlg10-preview-and-ultra-hdr-capture-configurations-were-rejected) · CameraX · AndroidX
 
-  Check that the preview retains HLG10 and the JPEG_R output uses STANDARD. The JPEG_R session setting alone does not establish what HDR information the final photo contains.
+  In environments that strictly validate BLOB or non-10-bit formats like HAL-native JPEG_R and EmulatedSensor, developers should confirm individual Surfaces receive SDR profiles and verify that pre-configuration support queries match actual session binding behavior when combining HLG10 Preview with Ultra HDR.
 
+- [Resuming interrupted workflows without restarting from the beginning](#article-resuming-interrupted-workflows-without-restarting-from-the-beginning)
 
-
-
-<a id="article-which-android-versions-are-affected-by-samsung-s-six-december-camera-fixes"></a>
-
-## 2. Which Android versions are affected by Samsung’s six December camera fixes?
-
-_Samsung Mobile Security Updates_
-
-Samsung lists Android 14–16 for CameraXService in its December bulletin. The other camera service and image processing components covered here also include Android 17.
-
-### Camera HAL/Driver perspective: what it means
-
-Match each product’s Android version to the components it ships. Samsung’s bulletin alone cannot confirm whether a device has received a patch.
+  Unlike starting a new run, resuming requires verifying that agents that already completed their tasks are properly excluded from the re-execution queue.
 
 
-![](../../../assets/images/fallback/android.svg)
 
 
-On December 8, Samsung published SMR Dec-2026 Release 1 with fixes for memory errors in camera services and image processing components. CameraXService is a service on Samsung devices. Updating an app’s Jetpack CameraX dependency is a separate task.
+<a id="article-why-hdr-recording-color-ranges-varied-across-encoders"></a>
 
-### Version comparison
+## 2. Why HDR recording color ranges varied across encoders
 
-| Component | Affected versions | Identifier |
-| --- | --- | --- |
-| CameraXService | Android 14–16 | CVE-2026-21202 |
-| SCameraService | Android 14–17 | CVE-2026-21198 |
-| libimagecodec.quram.so | Android 14–17 | CVE-2026-21190 |
-| libimagecodec.quram.so | Android 14–17 | CVE-2026-21184 |
-| libsheifdecadapter.so | Android 14–17 | CVE-2026-21186 |
-| FilterProvider | Android 14–17 | CVE-2026-21189 |
+_CameraX · AndroidX · AndroidX Gerrit_
 
-### Different checks for the same Android version
-
-CameraXService and FilterProvider had inadequate array index checks. Insufficient input validation in libsheifdecadapter.so could allow an out-of-bounds write. The overflow in SCameraService involved a stack buffer, while both issues in libimagecodec.quram.so involved heap buffers. Of the two codec entries, CVE-2026-21184 specifies that user interaction is required.
-
-The checks below are suggestions for product teams. The bulletin does not establish a defect in a particular Camera HAL implementation or confirm rollout to individual models.
-
-### Practical checklist
-
-- Use product build records to confirm which components ship and which fixes they include. Leave unverified entries open and check with the firmware team.
-- In a unit test for HAL metadata handling, supply an entry count inconsistent with the buffer length. Check that the code returns an error before reading the array.
-- Test boundary values in buffer size calculations. If a multiplication would overflow, check that processing stops before allocation or copying.
-
-[Back to this week’s HAL checks](#issue-briefing)
-
-**Sources**
-
-- [Samsung Mobile Security Updates - SMR-DEC-2026](https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026)
-
----
-
-<a id="article-claude-code-v2-1-341-detects-failed-gradle-tests-even-when-output-is-piped"></a>
-
-## 3. Claude Code v2.1.341 detects failed Gradle tests even when output is piped
-
-_Claude Code Changelog / GitHub Releases_
-
-Claude Code could miss a failed Android Gradle test when its output went through a command such as tee. Version v2.1.341 fixes that behavior.
+When recording video without OpenGL, devices such as the Galaxy S24 mistakenly tagged limited-range camera buffers as full range based on encoder settings. This color range tagging mismatch distorted HDR video metadata by misrepresenting the actual brightness steps of the recorded pixels.
 
 ### Camera HAL/Driver perspective: what it means
 
-Compare the test report with the verdicts in Claude Code and CI. Even when the tool detects a failure, CI may pass if the shell reports success.
-
-
-![Claude Code v2.1.341 detects failed Gradle tests even when output is piped](https://opengraph.githubassets.com/8f6717cbf4b22026866eaf8137e78499536915000cd2fee73acb7136dce87b4c/anthropics/claude-code/releases/tag/v2.1.341)
-
-_Image: [Claude Code v2.1.341](https://github.com/anthropics/claude-code/releases/tag/v2.1.341)_
-
-
-Teams often pipe test output to tee to save a log. A test can fail while the shell returns a successful status for the pipeline as a whole. A complete log file alone tells you little about whether the tests passed.
-
-Claude Code v2.1.341 fixes how it flags failed Android Gradle, Xcode and Swift test runs when their output is piped to another command. The release notes give no guarantees about how a team’s shell options or CI scripts propagate failures.
-
-### Practical checklist
-
-- In an isolated environment, choose a Gradle test that fails by design. Run it directly and then pipe its output to tee. Confirm that both reports show the same failed test.
-- Record the shell exit status immediately after each run, along with the Claude Code verdict and the CI job result. If only the tool misses the failure, check its installed version.
-- If the test fails but the shell reports success, check how the shell determines the pipeline status. If the shell reports failure but CI passes, check whether the wrapper script forwards that status.
-
-[Back to this week’s HAL checks](#issue-briefing)
-
-**Sources**
-
-- [Claude Code v2.1.341](https://github.com/anthropics/claude-code/releases/tag/v2.1.341)
-
----
-
-<a id="article-camerax-removes-sessionprocessor-from-its-extensions-code"></a>
-
-## 4. CameraX removes SessionProcessor from its extensions code
-
-_CameraX · AndroidX · AndroidX Gerrit / androidx.camera_
-
-CameraX removed SessionProcessor and related settings from its internal handling of vendor extension sessions. Projects that call these internal classes directly should review their dependencies before updating.
-
-### Camera HAL/Driver perspective: what it means
-
-An app using extensions and a custom CameraX build may be affected differently. Start by looking for references to the removed settings.
-
-
-![](../../../assets/images/fallback/android.svg)
-
-
-To decide whether to avoid SurfaceView in an extension session, CameraX needs to know whether extensions are enabled. It used to check the implementation type of the session processor. Change 4492059 reads cameraConfig.isExtensionEnabled directly.
-
-The change removes getSessionProcessor and related settings from CameraConfig. This internal CameraX cleanup gives vendors no reason on its own to change their HAL session interfaces. The code has merged. Check the release notes separately to see which version includes it.
-
-### Practical checklist
-
-- If you build CameraX from source, search for SessionProcessor and getSessionProcessor references. If any remain, check for compilation errors when building with the updated source.
-- Start the preview on the same screen with extensions on and off. If it goes blank only in extension mode, record both the selected output path and whether extensions are enabled.
-
-[Back to this week’s HAL checks](#issue-briefing)
-
-**Sources**
-
-- [[Cleanup] Remove SessionProcessor & config store](https://android-review.googlesource.com/c/platform/frameworks/support/+/4492059)
-
----
-
-<a id="article-why-adding-4-3-image-analysis-can-interrupt-hdr-recording"></a>
-
-## 5. Why adding 4:3 image analysis can interrupt HDR recording
-
-_CameraX · AndroidX · AndroidX Gerrit / androidx.camera.core_
-
-On some Samsung devices, adding 4:3 ImageAnalysis could stop a camera session even when 16:9 HDR video and preview worked together. CameraX now checks the analysis aspect ratio as well.
-
-### Camera HAL/Driver perspective: what it means
-
-Video and preview can match while the analysis output differs. Change only the analysis ratio on the same device and compare request failures and recording continuity.
-
-
-![](../../../assets/images/fallback/android.svg)
-
-
-The reported setup combined 16:9 UHD 10-bit HDR recording, a 16:9 preview and 4:3 image analysis. The analysis stream also participates in repeating requests. With this combination, the camera reported ChiX Invalid ROI, indicating an invalid region of interest, and the session stopped.
-
-### Why checking the preview alone falls short
-
-The previous workaround compared the video and preview aspect ratios. If both were 16:9, it missed the mismatch on the analysis output. CameraX change 4493501 adds ImageAnalysis to the comparison. When the workaround applies, CameraX routes the output through a SurfaceTexture instead of sending it directly to the encoder.
-
-The change has merged into CameraX. Check separately whether the device HAL has changed and whether the library bundled with the app uses this path.
-
-### Practical checklist
-
-- On a supported device, keep recording and preview at 16:9 with HLG10 video. Switch only the analysis output between 16:9 and 4:3. First confirm that the selected resolutions match the requested sizes.
-- Compare intermediate processing, repeating request errors and recording continuity in both configurations. If recording stops, the absence of an error message alone does not count as a pass.
-
-[Back to this week’s HAL checks](#issue-briefing)
-
-**Sources**
-
-- [Include ImageAnalysis in HDR video aspect ratio workaround](https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501)
-
----
-
-<a id="article-ultra-hdr-capture-uses-separate-profiles-for-hlg10-preview-and-jpeg-r-output"></a>
-
-## 6. Ultra HDR capture uses separate profiles for HLG10 preview and JPEG_R output
-
-_CameraX · AndroidX · AndroidX Gerrit / androidx.camera.core_
-
-CameraX could reject a supported combination of HLG10 preview and Ultra HDR capture because it applied a 10-bit setting across the session.
-
-### Camera HAL/Driver perspective: what it means
-
-Check that the preview retains HLG10 and the JPEG_R output uses STANDARD. The JPEG_R session setting alone does not establish what HDR information the final photo contains.
+Even when camera buffers are limited range, encoder implementations may either honor the buffer data or prioritize internal encoder settings, leading to corrupted color metadata in output files.
 
 
 ![](../../../assets/images/fallback/newsletter-default.svg)
 
 
-Preview and still capture can share a camera session while using different output formats. On some devices with HLG10 constraints, the preview’s 10-bit setting also reached the JPEG_R output. The support query could then reject the combination.
+### Mismatch between camera buffers and encoder settings
 
-### Choosing the profile per output
+When recording HDR video using HLG or PQ, color ranges were tagged inconsistently depending on the recording pipeline. The existing encoder configuration was set to full range to reflect the BT2020_HLG and BT2020_PQ specifications in DataSpace. However, across all tested devices, camera buffers themselves were delivered in limited range.
 
-In CameraX change 4459368, resolveSurfaceDynamicRange checks the format of each output. PRIVATE and YCBCR_P010 can retain a 10-bit profile. JPEG_R, JPEG, RAW_SENSOR and YUV_420_888 use STANDARD. If the format is still unspecified, the existing setting is retained.
+The problem surfaced on regular pipelines that bypass OpenGL. While most encoders follow the range of the incoming camera buffer, encoders on some devices, including the Galaxy S24, prioritized the encoder configuration values over the buffer attributes. A color range tag is metadata instructing the display on how to render pixel values. When this tag diverged from the actual pixel range, limited-range data was incorrectly tagged as full range. Conversely, on pipelines routing through OpenGL, EGL color space attributes set on the encoder input Surface forced the output to full range.
 
-The support query and the actual output configuration use the same rule. Explicit Camera2Interop overrides remain in effect. The code has merged, so check whether your library includes the change before interpreting the results.
+### Unifying encoder range and cleaning Surface attributes
 
-### Practical checklist
+To resolve this discrepancy, both HLG and PQ encoder configurations were standardized to limited range. In addition, EGL color space attributes previously applied to the encoder input Surface were removed. Adopting the approach used by GlUtil in androidx.media3, the encoder configuration now fully governs the color range.
 
-- Request HLG10 preview and JPEG_R capture together without an explicit override. Record whether the isSessionConfigSupported response agrees with the actual session binding result.
-- Inspect the OutputConfiguration for each output. Look for HLG10 on the preview and STANDARD on JPEG_R. Record runs with explicit overrides separately.
+This change applies across OpenGL processing in CameraX, including StreamSharing and concurrent camera setups. Surfaces displaying video on screen retain their existing HLG attributes, while API 33 and higher were updated to use PQ attributes alongside them for HDR10 and HDR10+.
+
+When using identical input buffers, developers can compare encoder settings and metadata tags in resulting files depending on whether OpenGL is active. Because metadata tags and actual input pixel ranges are distinct properties, evaluating both values separately provides clear diagnostic insight. Note that this fix is confirmed merged into the androidx-main branch; whether it has been released in an official library or shipped in production builds remains unconfirmed by this source.
+
+[Back to this week’s HAL checks](#issue-briefing)
+
+**Sources**
+
+- [Use limited range for HDR video recording](https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961)
+
+---
+
+<a id="article-passing-six-capture-conditions-on-device-in-a-single-pass"></a>
+
+## 3. Passing six capture conditions on device in a single pass
+
+_Android Developers Blog_
+
+In the Single-pass checklist with Auto-capture demo, pointing the camera evaluates six portrait criteria and automatically takes a picture the moment all are satisfied. Without waiting for large language models to generate full sentences, supported Gemini Nano 4 devices complete the decision in hundreds of milliseconds.
+
+### Camera HAL/Driver perspective: what it means
+
+Because the SDK automatically scales down the short edge of live camera frames to at most 768 px, designers of model-based auto-capture flows must account for the difference between the native camera resolution and the downscaled input size.
+
+
+![](../../../assets/images/fallback/newsletter-default.svg)
+
+
+### Multi-rule verification in a single pass
+
+Capturing images for strict formats like passport photos, employee badges, or receipts previously required training custom classification models or uploading images to external servers for validation. The newly introduced ML Kit Decisions API (Alpha) uses Gemini Nano 4 to evaluate text and image inputs in a single pass without extra decoding.
+
+The Photo Check demo included in the Google AI Edge Gallery Decision Lab applies this pipeline to live camera frames. It simultaneously evaluates six criteria on a live frame: head position, eyes open, facing forward, no glasses, face unobstructed, and appropriate distance. Once all criteria are met, it triggers auto-capture on device, keeping personal photos local and protected.
+
+### Calibrated probabilities and execution constraints
+
+The API provides three basic decision types: Yes/No, Pick one, and Rate it. Each result returns calibrated probabilities between 0.0 and 1.0 along with a decisiveness score. Developers can tune confidence thresholds to balance precision and recall.
+
+The initial alpha release functions only while the host app is in the foreground, processing text and image inputs on devices supporting Gemini Nano 4. The SDK automatically downscales camera frames so the short edge does not exceed 768 px. For unsupported hardware or complex document parsing, apps must fall back to legacy rule engines or cloud APIs.
+
+When implementing real-time camera verification, developers can inspect the BooleanResult and ScoreResult probability values and response latency returned by the SDK upon frame delivery to verify whether trigger conditions are met.
+
+[Back to this week’s HAL checks](#issue-briefing)
+
+**Sources**
+
+- [Fast, trusted calibrated on-device decisions with the new ML Kit Decisions API](https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api)
+- [ML Kit · GenAI Decisions API](https://developers.google.com/ml-kit/genai/decision/android)
+
+---
+
+<a id="article-how-repeated-webview-graphics-stalled-the-ui-thread-for-850-ms"></a>
+
+## 4. How repeated WebView graphics stalled the UI thread for 850 ms
+
+_Android Developers Blog_
+
+Tracking an issue where the UI thread froze for about 850 ms during user interactions revealed that a 4.5MB looping GIF inside a webview was completely consuming CPU rendering resources. Indian logistics platform Porter, where drivers on long shifts accumulated memory leaks, uncovered this bottleneck through production profiling.
+
+### Camera HAL/Driver perspective: what it means
+
+If the main UI thread freezes during inter-process communication calls, engineers can inspect whether background graphics workloads in components like WebView are consuming system resources.
+
+
+![](../../../assets/images/fallback/newsletter-default.svg)
+
+
+### Webview rendering hijacked the UI thread
+
+In environments where many delivery drivers keep an app running for extended periods, subtle memory leaks and garbage collection overhead accumulate easily, leading to ANRs and out-of-memory (OOM) crashes. Pinpointing the root cause was difficult with standard logs and dashboards, but analyzing heap dumps and system traces collected from real devices using ProfilingManager, supported on Android 15 and higher, revealed the concrete issue.
+
+Batch analysis of system traces collected across large numbers of devices showed that during a high-traffic promotional screen flow, the median percentage of slow frames reached approximately 80%. An investigation of intervals where Choreographer#doFrame calls handling screen frame updates stalled on the UI thread for around 850 ms showed that the main UI thread was blocked, waiting on synchronous communication results sent to the webview service process. At the same time, the underlying webview GPU thread also sat idle. Tracing the root cause revealed a 4.5MB looping GIF image inside the webview that completely depleted CPU rendering resources on low-end devices.
+
+### Background infinite loop and graphic optimization
+
+Separately, analyzing heap dumps capturing live runtime memory states exposed another defect that was draining Java heap memory. An external SDK worker that failed during startup initialization entered an infinite loop, continuously re-registering with a zero-second delay under WorkManager REPLACE policy. In some collected heap dumps, internal objects created by just two workers exceeded 625,000, consuming approximately 65% of the total Java heap.
+
+The engineering team replaced the heavy looping GIF with optimized web graphics and corrected the SDK worker initialization verification logic to explicitly cancel failed tasks. After applying these measures alongside several other optimizations, Porter reduced 99th percentile (P99) memory usage by 35.5%. User-perceived ANR rates dropped by 56.0%, and weekly fatal OOM crash frequency decreased by 71.5%.
+
+Developers can use a profiler to separately verify whether the main thread is blocked waiting for inter-process synchronous responses in system traces, and whether repeatedly registered work objects flood heap dumps.
+
+[Back to this week’s HAL checks](#issue-briefing)
+
+**Sources**
+
+- [How Porter cut user-perceived ANRs by 56% and memory use by 35% with ProfilingManager](https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager)
+- [Android Developers · ProfilingManager](https://developer.android.com/topic/performance/tracing/profiling-manager/overview)
+
+---
+
+<a id="article-starting-offline-museum-audio-tours-with-a-smart-glass-tap"></a>
+
+## 5. Starting offline museum audio tours with a smart glass tap
+
+_Android Developers Blog_
+
+Looking at an exhibited artwork, a visitor can tap the smart glass touchpad to identify the piece and swipe to ask questions. The newly released Android XR audio tour sample forwards the glass camera feed to a paired smartphone for on-device AI processing, providing spoken commentary without requiring an active internet connection.
+
+### Camera HAL/Driver perspective: what it means
+
+Because smart glass camera feeds are passed to the smartphone for processing, developers must first ensure the host device can handle vision pipelines and language model inference entirely on device.
+
+
+![](../../../assets/images/fallback/newsletter-default.svg)
+
+
+### Dividing roles between glasses and phone
+
+In Android XR environments, smart glasses serve as personal input and output accessories close to the user. The Jetpack Projected library keeps primary application logic on the host smartphone while routing visuals and audio to the connected glasses and forwarding touchpad input back to the phone.
+
+Cameras mounted on the glasses stream live video to the smartphone runtime environment through CameraX. The smartphone app receives and processes this video within a projection context that binds glass display surfaces and input events together. Runtime permission requests are also managed cooperatively across both devices through this library.
+
+### Completing vision and generative AI on device
+
+After completing initial asset downloads, this sample runs entirely on device without external network connections. In camera frames forwarded to the smartphone, ML Kit Barcode Scanning reads QR codes, or ML Kit Object Detection crops artworks before MediaPipe Image Embedder matches them against an exhibition catalog.
+
+When a visitor swipes the glass touchpad and speaks a question, ML Kit GenAI Speech Recognition transcribes the voice. The Gemini Nano-powered ML Kit GenAI Prompt API then drafts an answer, which local text-to-speech delivers through the glass speakers.
+
+[Back to this week’s HAL checks](#issue-briefing)
+
+**Sources**
+
+- [Start building audio experiences for intelligent eyewear today](https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today)
+- [Android XR samples · XR Museum Audio Tour](https://github.com/android/xr-samples/tree/main/augmented-experiences/xr-museum-audio-tour)
+
+---
+
+<a id="article-why-concurrent-hlg10-preview-and-ultra-hdr-capture-configurations-were-rejected"></a>
+
+## 6. Why concurrent HLG10 Preview and Ultra HDR capture configurations were rejected
+
+_CameraX · AndroidX · AndroidX Gerrit_
+
+When configuring an HLG10 Preview alongside Ultra HDR ImageCapture, pre-checks via CameraInfo.isSessionConfigSupported incorrectly reported the setup as unsupported. However, directly binding the camera session often succeeded, creating a discrepancy between pre-flight queries and real execution.
+
+### Camera HAL/Driver perspective: what it means
+
+In environments that strictly validate BLOB or non-10-bit formats like HAL-native JPEG_R and EmulatedSensor, developers should confirm individual Surfaces receive SDR profiles and verify that pre-configuration support queries match actual session binding behavior when combining HLG10 Preview with Ultra HDR.
+
+
+![](../../../assets/images/fallback/newsletter-default.svg)
+
+
+### Session configuration propagation causes validation failure
+
+Android CTS specifications and VINTF contracts require that 10-bit dynamic range profiles only be assigned to PRIVATE or P010 Surfaces. In environments with HAL-native JPEG_R support or EmulatedSensor, supplying a profile other than standard SDR to non-10-bit outputs, including BLOB formats, causes the HAL to reject the session configuration.
+
+Ultra HDR images embed gainmap information into the output to deliver high contrast on compatible screens, but the JPEG_R buffer format itself is treated as a non-10-bit Surface. Prior CameraX validation logic copied the session HLG10 configuration directly onto the JPEG_R Surface. Consequently, flows checking maximum-size JPEG_R Surfaces, such as video stabilization checks on the Galaxy S26, mistakenly rejected valid session configurations.
+
+### Normalizing dynamic range by Surface format
+
+The patch introduces a resolveSurfaceDynamicRange function that checks the Surface format and falls back non-10-bit formats to standard SDR. Only PRIVATE, P010 on API 31 and above, or unspecified Surfaces retain the requested 10-bit profile.
+
+In contrast, explicit non-10-bit formats such as JPEG, JPEG_R, RAW_SENSOR, and YUV_420_888 are normalized to standard SDR. Profiles manually configured by developers via Camera2Interop are preserved as exceptions. Under identical conditions, developers can compare the return value of support queries with actual binding outcomes for HLG10 Preview and Ultra HDR ImageCapture combinations. This change is confirmed merged into the androidx-main branch; whether it has been published in an official release or deployed in production builds cannot be confirmed from this source.
 
 [Back to this week’s HAL checks](#issue-briefing)
 
 **Sources**
 
 - [Normalize non-10-bit surface dynamic range](https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368)
+- [Android Developers · Ultra HDR Image Format](https://developer.android.com/media/platform/hdr-image-format)
+
+---
+
+<a id="article-resuming-interrupted-workflows-without-restarting-from-the-beginning"></a>
+
+## 7. Resuming interrupted workflows without restarting from the beginning
+
+_Claude Code Changelog_
+
+Imagine an AI agent team where one agent finishes code exploration and execution halts during subsequent testing. Users can now press the p key in the /workflows screen to resume execution from the interrupted test step without starting the entire workflow over.
+
+### Camera HAL/Driver perspective: what it means
+
+Unlike starting a new run, resuming requires verifying that agents that already completed their tasks are properly excluded from the re-execution queue.
 
 
-## Further reading
+![](../../../assets/images/fallback/newsletter-default.svg)
 
-### GKI release builds
 
-| Date | Release tag | Kernel |
-| --- | --- | --- |
-| 2026-12-11 | android17-6.18-2026-12_r1 | 6.18.39 |
-| 2026-12-10 | android16-6.12-2026-12_r1 | 6.12.97 |
+### Resuming directly from the failed workflow view
 
-Teams switching to these branches should first check vendor module compatibility with the target kernel tag. A build announcement alone does not establish a camera driver change.
+Claude Code v2.1.345 introduces a control to resume workflows that failed or were stopped mid-execution by the user.
 
-As a regression check, repeat the same capture before and after integration. Compare V4L2 errors, the file descriptor count after DMA-BUF release, and fence wait times.
+Pressing the p key on the keyboard in the /workflows list view continues execution from the point of interruption without re-running agents that have already finished.
 
-- [Claude Code v2.1.345](<https://github.com/anthropics/claude-code/releases/tag/v2.1.345>) — Claude Code Changelog (2026-12-10) · In v2.1.345, resuming a stopped workflow skips agents that have finished. Compare the run history before and after resuming to check for duplicate work.
-- [android17-6.18-2026-12_r1](<https://source.android.com/docs/core/architecture/kernel/gki-android17-6_18-release-builds#december-2026-releases>) — Android GKI android17-6.18 (2026-12-11) · Official builds
-- [android16-6.12-2026-12_r1](<https://source.android.com/docs/core/architecture/kernel/gki-android16-6_12-release-builds#december-2026-releases>) — Android GKI android16-6.12 (2026-12-10) · Official builds
-- [Support ColorSpace in Preview and SurfaceRequest - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4456732>) — AndroidX Gerrit Camera (2026-12-13) · For apps using a wide color gamut, check whether the output path receives the color space set in the preview request.
+### Difference between completed steps and intermediate state
+
+Following the earlier example, an agent that completed code exploration is skipped, and execution resumes from the test agent that encountered an error.
+
+However, the release notes do not specify whether fine-grained intermediate state within an interrupted agent is fully preserved.
+
+[Back to this week’s HAL checks](#issue-briefing)
+
+**Sources**
+
+- [v2.1.345 · Claude Code](https://github.com/anthropics/claude-code/releases/tag/v2.1.345)
+
 
 ## References
 
-- [Include ImageAnalysis in HDR video aspect ratio workaround](https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501)
+- [Use limited range for HDR video recording](https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961)
+- [Fast, trusted calibrated on-device decisions with the new ML Kit Decisions API](https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api)
+- [ML Kit · GenAI Decisions API](https://developers.google.com/ml-kit/genai/decision/android)
+- [How Porter cut user-perceived ANRs by 56% and memory use by 35% with ProfilingManager](https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager)
+- [Android Developers · ProfilingManager](https://developer.android.com/topic/performance/tracing/profiling-manager/overview)
+- [Start building audio experiences for intelligent eyewear today](https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today)
+- [Android XR samples · XR Museum Audio Tour](https://github.com/android/xr-samples/tree/main/augmented-experiences/xr-museum-audio-tour)
 - [Normalize non-10-bit surface dynamic range](https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368)
-- [[Cleanup] Remove SessionProcessor & config store](https://android-review.googlesource.com/c/platform/frameworks/support/+/4492059)
-- [Samsung Mobile Security Updates - SMR-DEC-2026](https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026)
-- [Claude Code v2.1.341](https://github.com/anthropics/claude-code/releases/tag/v2.1.341)
+- [Android Developers · Ultra HDR Image Format](https://developer.android.com/media/platform/hdr-image-format)
+- [v2.1.345 · Claude Code](https://github.com/anthropics/claude-code/releases/tag/v2.1.345)

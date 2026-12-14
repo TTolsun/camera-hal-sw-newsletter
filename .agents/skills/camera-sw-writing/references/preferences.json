@@ -1,0 +1,10 @@
+[
+  {
+    "preferred": "Preview",
+    "alternatives": ["미리보기", "프리뷰"],
+    "scope": "카메라가 실시간으로 보여 주는 영상",
+    "contextHints": ["카메라", "Camera", "녹화", "촬영", "ImageAnalysis", "VideoCapture", "SurfaceView", "Preview"],
+    "exceptions": ["문서", "기사", "링크", "파일", "인쇄", "페이지"],
+    "origin": "reader_feedback"
+  }
+]

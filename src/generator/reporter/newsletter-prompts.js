@@ -140,7 +140,7 @@ function sourceExtractionPromptGuardrails() {
 // writer와 reviewer가 같은 기준을 사용하되, 사실 오류와 설명 품질의 판정 경로는 구분한다.
 function articleInterpretationCriteriaPrompt() {
   return [
-    '첫 섹션에 쓰일 camera_hal_takeaway에는 영향을 받는 기기·경로와 증상, 처음 확인할 로그·메타데이터·테스트를 적고, 후속 추적이면 그 조건을 밝히세요. 3A·토치는 결과 프레임은 오지만 요청 모드가 반영되지 않는 경우와 결과 콜백 자체가 끊기는 경우를 구별하세요.',
+    '첫 섹션에 쓰일 camera_hal_takeaway에는 독자가 새로 알게 되는 조건이나 선택을 적으세요. 장애 진단이 필요할 때만 영향을 받는 기기·경로와 증상, 처음 확인할 로그·메타데이터·테스트를 적고, 후속 추적이면 그 조건을 밝히세요. 3A·토치는 결과 프레임은 오지만 요청 모드가 반영되지 않는 경우와 결과 콜백 자체가 끊기는 경우를 구별하세요.',
     '변경 계층은 공식 변경의 저장소·모듈·파일 경로로 판정해 source_subtitle과 본문에 쓰세요. 플랫폼 Camera2 API·프레임워크 구현, CameraService, HAL 인터페이스·구현, 커널 드라이버, 테스트를 구분하세요. AndroidX Camera2 Pipe는 CameraX 계층입니다. HAL 메타데이터나 버퍼가 증상 조건이면 그 연결은 HAL 팀 점검 사항에 쓰세요. 플랫폼 직접 변경을 선정하지 못했으면 실제 확인한 공개 범위와 조사 공백을 적으세요. 전체 플랫폼의 변경 건수를 추정하지 마세요.',
     sourceGroundedProsePrompt(),
     '기사 유형별 실무 해석 기준: 유형은 원문 근거에 따라 작성 기준으로만 활용하며 새 status/owner/action enum이나 공개 필드를 만들지 마세요.',
@@ -257,7 +257,7 @@ function publicArticleContractPrompt() {
     'body_markdown은 기사 본문 전체를 담은 markdown 문자열 하나입니다. 모든 기사에 같은 작성 기준을 적용하고, fallback_public 또는 relevance_bucket 때문에 본문을 짧은 generic 문장이나 Camera HAL 관련성 설명으로 축약하지 마세요.',
     'body_markdown은 원문이 말한 발표, 변경, 배경, 지원 범위, 적용 예시, 제약, 향후 계획을 충실하게 설명하세요. source_fact_bundle.facts, source_extraction evidence_blocks, behavior_change, summary에 있는 구체 명사와 source-confirmed detail을 보존하세요.',
     '한 문단에는 한 가지 핵심만 담고 짧게 나누세요. 필요한 기술 설명은 여러 문단으로 연결하되, 기사마다 문단 수를 억지로 맞추거나 이해에 필요한 조건을 삭제하지 마세요.',
-    'Camera HAL / lower camera stack과 이 변경 사이의 거리(직접 변경인지, 참고할 하위 스택 흐름인지)는 본문 어딘가에서 반드시 설명하세요. 어느 위치에 쓸지는 자유지만 내용을 빠뜨리면 안 됩니다.',
+    '카메라 스택 기사에서는 실제 변경 계층과 영향 범위를 본문에 명확히 쓰세요. AI·C++ 도구는 무엇을 개발할 때 어떤 선택이 달라지는지 설명하고 HAL 무관 문구를 반복하지 마세요.',
     bodyMarkdownSyntaxRule(),
     require('./reader-guides').guideInstructions,
     '강조는 볼드나 따옴표가 아니라 문장 구조로 하세요. 중요한 사실은 문장의 주어 자리에 놓거나 짧은 단독 문단으로 분리하세요.',
@@ -304,7 +304,7 @@ function publicationBoundaryPrompt() {
 function cameraHalEditorialVoiceBaseLines() {
   const voice = '에디토리얼 보이스: 원문을 일반 IT 뉴스처럼 요약하지 말고, 원문에서 확인되는 변경을 Camera HAL / lower camera stack(Android native, Linux media, V4L2, driver, ISP/sensor, build/test/debug) 개발자 관점으로 재해석하세요. 이 재해석은 코드가 주입하는 것이 아니라 source evidence에 근거해 작성합니다.';
   // Keep article-specific prose while giving technical changes a useful default order.
-  const narrativeArc = 'body_markdown은 기술 브리핑의 기본 전개를 따르되, 설계 제안이나 도구 소개처럼 다른 설명 순서가 더 명확한 기사는 근거와 쟁점에 맞게 조정하세요. 원문에서 실제로 일어난 일, 그 기술의 정체·적용 대상·현재 상태와 Camera HAL과의 거리감(직접 변경인지, lower-stack 참고 흐름인지), 그리고 직접 변경 / 참고할 흐름 / 추적할 리스크 중 무엇인지에 대한 현실적인 takeaway는 본문에 모두 담아야 합니다. Impact, Layer, Scope, HAL Relevance 같은 라벨 제목은 본문에 노출하지 말고 중요도 판단 기준으로만 쓰세요.';
+  const narrativeArc = 'body_markdown은 기술 브리핑의 기본 전개를 따르되, 설계 제안이나 도구 소개처럼 다른 설명 순서가 더 명확한 기사는 근거와 쟁점에 맞게 조정하세요. 원문에서 실제로 일어난 일, 그 기술의 정체·적용 대상·현재 상태와 업무 관련성(카메라 기사는 Camera HAL과의 거리감, 개발 도구는 적용할 수 있는 작업과 제약), 그리고 직접 변경 / 참고할 흐름 / 추적할 리스크 중 무엇인지에 대한 현실적인 takeaway는 본문에 모두 담아야 합니다. Impact, Layer, Scope, HAL Relevance 같은 라벨 제목은 본문에 노출하지 말고 중요도 판단 기준으로만 쓰세요.';
   const narrativeQuality = '기사마다 독자가 이해해야 할 문제나 선택에서 출발해 확인된 변화와 의미가 이어지도록 쓰세요. 장면은 근거가 있거나 명시적인 가정일 때만 쓰고 인물·대화·사건을 꾸미지 마세요. 모든 기사를 발표 요약 → 일반적 활용 가능성 → HAL 영향 없음의 같은 틀로 찍어내지 마세요. 문단 수나 질문형 도입을 억지로 달리할 필요는 없지만 각 기사의 근거와 쟁점에 맞는 전개가 필요합니다.';
   const briefing = '기술 브리핑의 기본 전개는 변경 전후 동작 → 적용 조건과 업무 영향 → 필요한 확인 사항입니다. 특히 버그 수정은 발생 조건, 기존 실패, 수정 원리를 연결하고, 핵심 조건은 내부 article_sections나 claims에만 두지 말고 공개 lead/body에도 설명하세요. 본문 문법과 기존 소제목 제한은 유지하며 고정 라벨이나 새 블록은 필요하지 않습니다. HAL API 자체 변경, 상위 CameraX 세션·콜백 변경, 하위 인코더 출력 변경을 구분하고, 직접 HAL 변경이 아니라면 어느 계층에서 증상을 분리해 확인하는 데 도움이 되는지 설명하세요. 근거 없이 configureStreams/processCaptureRequest 호출 변화나 ISP 변경을 덧붙이지 마세요. 커밋 병합, 라이브러리 릴리스, 제품 빌드 반영은 각각 별도 근거가 필요합니다.';
   const publicChecks = '실무 점검을 안내하는 버그 수정 기사에서는 공개 body_markdown에도 재현할 입력·세션 조건과 관찰할 결과를 연결한 확인 문장을 쓰세요. reader_checkpoints나 action_items에만 적은 테스트 이름은 독자에게 보이지 않으므로 본문 설명을 대신하지 못합니다. 원문에 없는 테스트 결과·합격 수치·기기 범위는 만들지 말고, 제안하는 확인은 수행 완료 사실과 구분하세요. 커밋 근거 기사에는 병합된 수정이라는 현재 상태와 릴리스·제품 반영 확인의 한계를 공개 본문에 명시하세요. 우회 패치를 근본 원인 제거 또는 모든 기기에서의 해결 보장으로 표현하지 마세요.';
@@ -331,6 +331,11 @@ function cameraHalEditorialVoiceWithPlanPrompt() {
 // freshness/hard-fail)는 결정론 코드가 그대로 담당하므로 plan은 그 안전 봉투 안에서 편집 판단만 한다.
 function editorialPlanPrompt() {
   return [
+    '선정 전에 원문에서 예상과 다른 관찰이나 설계자가 포기한 선택을 먼저 찾으세요. 반례가 있으면 원인으로 단정할 수 있는 범위를 좁히세요. 기사의 제목을 가려도 동료에게 전할 발견이 무엇인지 editorial_angle에 담으세요.',
+    '전체 후보를 함께 읽고 독자가 얻는 판단이 겹치는지 비교하세요. 자격과 우선순위가 같은 후보라면 이미 다룬 구현 설명보다 다른 플랫폼의 해법, 화질과 처리 비용의 관계, AI가 실제로 한 일과 사람이 검증한 범위처럼 새 관점을 주는 자료를 우선하세요. 각 후보의 근거는 섞지 마세요.',
+    '주제 선정부터 제품팀과 함께 이슈를 좁히는 모바일 SoC Camera HAL 개발자의 입장에서 비교하세요. 같은 기능명보다 어떤 로그·조건으로 두 가설을 가를 수 있는지, 고객마다 달라질 정책과 공통 구현이 어디서 나뉘는지, AI를 쓰는 개발자가 결과를 독립적으로 검증할 방법이 있는지 우선 살피세요.',
+    '동급 후보가 같은 결론을 반복하면 새로 배울 분기나 관찰값이 더 뚜렷한 쪽을 추천하세요. 이전 주제도 새 근거가 판단을 바꾸면 후속으로 다루세요. 모델명만 다른 중복, 단순 변경 목록, 추상적인 성능 홍보는 구체적인 차이가 없다면 제외를 제안하세요. 억지로 고객·AI 사례를 연결하지 마세요.',
+    '허용된 후보 안에서 SoC 카메라 SW 엔지니어의 질문을 editorial_angle에, 원문으로 답할 수 있는 범위와 한계를 change_assessment와 source_limitations에 담으세요. 동급 후보의 편집 가치는 업무 관련성 25, 학습 가치 25, 실무 활용 20, 미래 기술 가치 15, 새로운 정보 15의 비중으로 비교하세요. 선정 자격이나 주간 할당량으로 사용하지 마세요. 버그의 대응 원리, 고객별 제약과 공통 설계의 경계, AI·C++ 개발 방법은 서로 독립적인 가치입니다. 새 사실 한 줄이면 충분한 후보에 긴 설명을 강제하지 마세요.',
     'AndroidX CameraPipe·Extensions·HeifWriter의 개별 수정은 HAL ABI/API 변경이 아니어도 구체적인 발생 조건·실패 증상·수정 동작이 원문에 있으면 개발자가 세션·콜백·출력 문제를 구분하는 데 유용한 기사로 평가하세요. direct_hal_impact를 높여 승격시키지 말고 기존 자격·우선순위·개수 제한 안에서 판단하세요. change_assessment와 editorial_angle에는 변경 내용, 영향을 받는 구성, 독자가 확인할 결과를 연결하고, 없는 조건이나 테스트는 만들어 채우지 마세요. 파일 수·삽입 줄 수·카메라 경로만 있는 후보는 동작 설명의 근거가 아니므로 실제 source document를 확인하세요.',
     'Editorial plan contract: 제공된 shortlisted article capsule마다 editorial_plans[] item을 하나씩 생성하세요. 이것은 public article prose가 아니라 작성을 안내할 내부 editorial plan입니다.',
     '내부 구현 변경과 동작 변화 없는 정리를 구분하세요. 상태 전이·동기화·재시도 수정으로 실제 요청 유실이나 세션 정지가 달라진다는 근거가 있으면 공개 API 변화가 없어도 main_article 후보입니다. 반대로 테스트 리소스 정리만으로 제품 런타임 누수 수정이라고 해석하지 마세요. change_assessment에서 구체적인 실패와 수정 동작을 확인했는데도 exclude한다면, 단순히 내부 구현이라는 이유 대신 독자 가치가 부족한 근거를 editorial_angle에 설명하세요.',
@@ -374,6 +379,7 @@ function publicArticleJudgePrompt() {
     storyV2StyleExemptionPrompt(),
     '버전 비교의 각 행에서 구성요소, 식별자, 버전과 적용 조건을 원문과 대조하세요. 실무 체크리스트는 검증 제안과 결과가 구별되는지, 독자가 조건과 관찰할 결과를 알 수 있는지 확인하세요. 근거가 없는 표나 형식적인 점검 항목을 요구하지 마세요.',
     'story-v2 본문의 public_prose_pass는 형식 충족만으로 PASS가 아닙니다. lead에서 제시한 문제·변화가 본문에서 근거와 의미로 전개되는지, 문단이 같은 발표를 되풀이하거나 일반적 효용만 나열하는지 판정하세요. 기사들을 함께 읽고 동일한 추상 소제목과 전개가 반복돼 기사 고유의 쟁점이 사라지면 해당 기사를 FAIL로 판단하세요. 문단 수·소제목 수가 같다는 사실만으로 FAIL하지 마세요. 질문형 도입이나 허구의 장면을 강제하지 마세요.',
+    '공개 문장만으로 이 구현을 처음 보는 동료가 어떤 상황에서 무엇이 달라졌는지, 본문에서 어떤 단서를 새로 얻었는지 설명할 수 있는지 확인하세요. 제목·lead·요점이 같은 결론을 반복하고 본문에도 차이를 이해할 배경이나 연결이 빠진 경우를 찾으세요. 검토자만 본 근거로 빈칸을 채우지 마세요. 원인이 미확인임을 정확히 밝힌 글에 인과 설명을 요구하지 마세요.',
     '서사 품질 FAIL은 public_prose_pass=false와 issues[].field=public_article.body_markdown, severity=P2로 보고하고 실제 반복 문장·누락된 연결과 근거 안에서 가능한 수정 방향을 명시하세요. 이는 desk advisory가 아니라 기존 semantic repair 대상입니다.',
     '문제가 있으면 issues[]에 field, severity(P1/P2/P3), reason, suggested_fix를 짧게 작성하세요. 문제가 없으면 issues는 빈 배열입니다.',
     '추가로 아래 4개 desk-review 축을 점검하세요. 위반이 있을 때만 issues[]에 severity를 반드시 "P3"으로, field를 지정된 이름으로 적으세요(P3는 advisory라 발행을 막지 않습니다). 제공된 근거(reporter_evidence, do_not_overstate, do_not_claim, claims, relevance_bucket, prose)로만 판정하고, 근거가 부족하면 위반으로 단정하지 말고 보수적으로 통과시키세요. 없는 설명을 지어내도록 유도하지 마세요.',
@@ -484,6 +490,7 @@ function cameraDeveloperToolingFactCheckPrompt() {
 
 function articleQualityVerdictPrompt() {
   return [
+    '각 기사에서 독자가 새로 설명할 수 있는 사실과 가장 중요한 미해결 질문을 대조하세요. 제목의 핵심 질문을 본문이 회피하거나 결정적인 변경 전후 차이를 점검 지시로 대신했다면 article_quality의 reason에 빠진 조건과 근거를 지목하고 publishable=false로 판정하세요. 공개 근거의 한계를 정확히 그은 짧은 기사에는 원인 추측이나 분량을 요구하지 마세요.',
     publicInterpretationReviewPrompt(),
     technicalBriefingContractPrompt(),
     '기사 유형별 실무 해석 기준으로 공개 설명의 충실도를 검토하세요. HAL/Framework/Driver 기사는 적용 조건·동작·한계를, AI/C++ 도구는 새 선택지·관련 개발 업무·미검증 범위를, 연구·패치 제안·참고는 설계·미확정 상태를 원문과 비교하세요. 내부 검토 필드로 공개 설명의 누락을 메우지 마세요. 단순 인지·참고 가치가 충분하면 불필요한 업무 지시나 비교 실험을 요구하지 마세요.',

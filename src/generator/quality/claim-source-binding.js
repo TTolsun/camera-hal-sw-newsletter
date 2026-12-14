@@ -193,7 +193,7 @@ function sourceExtractionItems(candidate = {}) {
     items.push({
       id: text(block.evidence_id || block.source_evidence_id) ||
         stableSourceExtractionItemId(candidate, 'evidence_blocks', itemText),
-      kind: 'source_extraction_item',
+      kind: block.context_only === true ? 'background_context' : 'source_extraction_item',
       status: 'allowed',
       section_key: 'evidence_blocks',
       urls: (block.role ? [block.url] : [block.url, candidate.url, candidate.article_url, candidate.articleUrl, ...linkedUrls]).map(text).filter(Boolean),
@@ -1154,6 +1154,7 @@ function hasPositiveSupportWording(value) {
 const NORMATIVE_HAL_EVIDENCE = /\b(?:I(?:CameraProvider|CameraDeviceSession|CameraDevice)\.aidl|HAL\s+(?:API|contract|interface)|camera\s+provider\s+(?:contract|interface))[^.\n]{0,120}\b(?:must|shall|required|requires?|defines?|adds?|changes?|extends?|specifies)\b/i;
 
 function itemSupportsDirectHalContract(item, evidenceIndex) {
+  if (item.kind === 'background_context') return false;
   const evidenceText = item.texts.join(' ');
   if (!evidenceIndex.cameraXQuirkSourceUrl) return DIRECT_HAL_WORDING.test(evidenceText);
   // A framework quirk can document vendor symptoms, never the normative HAL change by itself.
@@ -1164,7 +1165,9 @@ function itemSupportsDirectHalContract(item, evidenceIndex) {
 }
 
 function evidenceHasDirectHalSupport(claim, evidenceIndex, resolvedEvidenceItems) {
-  if (!evidenceIndex.cameraXQuirkSourceUrl) return DIRECT_HAL_WORDING.test(evidenceTextForClaim(claim, evidenceIndex));
+  if (!evidenceIndex.cameraXQuirkSourceUrl) {
+    return DIRECT_HAL_WORDING.test(evidenceTextForItems(resolvedEvidenceItems.filter(item => item.kind !== 'background_context')));
+  }
   return resolvedEvidenceItems.some(item => claimSourceMatchesEvidenceItem(claim, item) &&
     itemSupportsDirectHalContract(item, evidenceIndex) && !factSupportIssues(claim, [item]).some(issue => issue.blocking));
 }

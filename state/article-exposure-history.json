@@ -7,9 +7,9 @@
   },
   "articles": [
     {
-      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4492059",
-      "title": "[Cleanup] Remove SessionProcessor & config store - platform/frameworks/support",
-      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4492059",
+      "article_identity_key": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.345",
+      "title": "v2.1.345 · Claude Code",
+      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.345",
       "newsletter_date": "2026-12-14",
       "newsletter_url": "newsletters/2026-W51/index.html",
       "exposure_type": "newsletter_article",
@@ -26,9 +26,66 @@
       ]
     },
     {
-      "article_identity_key": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.341",
-      "title": "Claude Code v2.1.341",
-      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.341",
+      "article_identity_key": "url:https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+      "title": "Start building audio experiences for intelligent eyewear today",
+      "source_url": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+      "newsletter_date": "2026-12-14",
+      "newsletter_url": "newsletters/2026-W51/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-14",
+      "newsletter_article_date": "2026-12-14",
+      "cooldown_until": "2027-01-04",
+      "first_exposed_at": "2026-12-14",
+      "last_exposed_at": "2026-12-14",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager",
+      "title": "How Porter cut user-perceived ANRs by 56% and memory use by 35% with ProfilingManager",
+      "source_url": "https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager",
+      "newsletter_date": "2026-12-14",
+      "newsletter_url": "newsletters/2026-W51/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-14",
+      "newsletter_article_date": "2026-12-14",
+      "cooldown_until": "2027-01-04",
+      "first_exposed_at": "2026-12-14",
+      "last_exposed_at": "2026-12-14",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api",
+      "title": "Fast, trusted calibrated on-device decisions with the new ML Kit Decisions API",
+      "source_url": "https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api",
+      "newsletter_date": "2026-12-14",
+      "newsletter_url": "newsletters/2026-W51/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-14",
+      "newsletter_article_date": "2026-12-14",
+      "cooldown_until": "2027-01-04",
+      "first_exposed_at": "2026-12-14",
+      "last_exposed_at": "2026-12-14",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+      "title": "Use limited range for HDR video recording",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
       "newsletter_date": "2026-12-14",
       "newsletter_url": "newsletters/2026-W51/index.html",
       "exposure_type": "newsletter_article",
@@ -46,49 +103,11 @@
     },
     {
       "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
-      "title": "Normalize non-10-bit surface dynamic range - platform/frameworks/support",
+      "title": "HLG10 Preview와 Ultra HDR 캡처 동시 구성이 거부되었던 이유",
       "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
       "newsletter_date": "2026-12-14",
       "newsletter_url": "newsletters/2026-W51/index.html",
-      "exposure_type": "newsletter_article",
-      "headline_score": null,
-      "reuse_reason": "",
-      "exposed_at": "2026-12-14",
-      "newsletter_article_date": "2026-12-14",
-      "cooldown_until": "2027-01-04",
-      "first_exposed_at": "2026-12-14",
-      "last_exposed_at": "2026-12-14",
-      "exposure_count": 1,
-      "exposure_types": [
-        "newsletter_article"
-      ]
-    },
-    {
-      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
-      "title": "Include ImageAnalysis in HDR video aspect ratio workaround - platform/frameworks/support",
-      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4493501",
-      "newsletter_date": "2026-12-14",
-      "newsletter_url": "newsletters/2026-W51/index.html",
-      "exposure_type": "newsletter_article",
-      "headline_score": null,
-      "reuse_reason": "",
-      "exposed_at": "2026-12-14",
-      "newsletter_article_date": "2026-12-14",
-      "cooldown_until": "2027-01-04",
-      "first_exposed_at": "2026-12-14",
-      "last_exposed_at": "2026-12-14",
-      "exposure_count": 1,
-      "exposure_types": [
-        "newsletter_article"
-      ]
-    },
-    {
-      "article_identity_key": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
-      "title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
-      "source_url": "https://security.samsungmobile.com/securityupdate.smsb",
-      "newsletter_date": "2026-12-14",
-      "newsletter_url": "newsletters/2026-W51/index.html",
-      "exposure_type": "newsletter_article",
+      "exposure_type": "homepage_headline",
       "headline_score": null,
       "reuse_reason": "",
       "exposed_at": "2026-12-14",
@@ -99,6 +118,23 @@
       "exposure_count": 2,
       "exposure_types": [
         "newsletter_article",
+        "homepage_headline"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
+      "title": "Samsung Mobile Security Updates - SMR-DEC-2026 - SCameraService, CameraXService, libimagecodec.quram.so, libsheifdecadapter.so, FilterProvider",
+      "source_url": "https://security.samsungmobile.com/securityupdate.smsb",
+      "newsletter_date": "2026-12-14",
+      "newsletter_url": "newsletters/2026-W51/index.html",
+      "exposure_type": "homepage_headline",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-14",
+      "first_exposed_at": "2026-12-14",
+      "last_exposed_at": "2026-12-14",
+      "exposure_count": 1,
+      "exposure_types": [
         "homepage_headline"
       ]
     },

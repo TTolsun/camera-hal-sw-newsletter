@@ -1,13 +1,28 @@
 'use strict';
 
 // #1380: 한국어 공개 기사의 문장 말투를 다듬는 지침과 문체 예시입니다.
-// 쓰기 단계(reporter/editor/completion/repair)에만 넣고 판정·fact-check 프롬프트에는 넣지 않습니다.
+// 한국어 원고 작성·수정에만 넣고 근거 추출과 판정·fact-check에는 넣지 않습니다.
 // 판정 기준이나 발행 관문은 바꾸지 않으며, 문장을 읽기 쉽게 만드는 방향만 안내합니다.
 // 영어 번역에는 쓰지 않으므로 공유 지침(readable-prose-prompt)과 파일을 나눕니다.
 
 const fs = require('node:fs');
 const path = require('node:path');
 const skillPath = path.resolve(__dirname, '../../../.agents/skills/humanizer/SKILL.md');
+const cameraSkillPath = path.resolve(__dirname, '../../../.agents/skills/camera-sw-writing/SKILL.md');
+const preferences = require('../../../.agents/skills/camera-sw-writing/references/preferences.json');
+
+function cameraWritingChecklist() {
+  const section = fs.readFileSync(cameraSkillPath, 'utf8').split(/^## /m)
+    .find(part => part.trimStart().startsWith('한국어 기사 작성 기준'));
+  const rules = section?.split(/\r?\n/).filter(line => line.startsWith('- '));
+  if (!rules?.length) throw new Error('Missing camera-sw-writing checklist');
+  return [
+    'camera-sw-writing: 한국어 공개 문장에만 적용하세요. 아래 용어 예시는 기사의 사실 근거가 아닙니다.',
+    ...preferences.map(({ preferred, scope, alternatives, exceptions }) =>
+      `- ${scope}을 가리킬 때는 ${alternatives.join('·')} 대신 ${preferred}를 쓰세요. ${exceptions.join('·')} 등 다른 문맥은 제외하세요.`),
+    ...rules
+  ].join('\n');
+}
 
 // 대화용 출력 양식은 제외하고, 실제 스킬의 문장 점검 기준과 의미 보존 항목을 사용한다.
 function humanizerChecklist() {
@@ -26,9 +41,13 @@ function humanizerChecklist() {
   ].join('\n');
 }
 
+function koreanWritingChecklists() {
+  return [cameraWritingChecklist(), humanizerChecklist()].join('\n');
+}
+
 function koreanProseStylePrompt() {
   return [
-    humanizerChecklist(),
+    koreanWritingChecklists(),
     '한국어 문장 말투: 보고서처럼 무겁게 쓰지 말고, 바쁜 엔지니어에게 설명하듯 자연스러운 한국어로 쓰세요.',
     '핵심 대상(주어)을 앞에 두세요. lead를 "~을 막기 위해", "~하도록"으로 시작하지 마세요. 변경과 이유가 겹치면 두 문장으로 나누세요. 증상으로 시작했다면 다음 문장에서 무엇이 바뀌었는지 답하세요. 짧은 lead는 늘리지 마세요.',
     '한 문장에는 한 가지 판단만 담으세요. 적용 대상을 먼저 좁히고, 그 대상에서 어떤 조건일 때 무엇이 달라지는지 쓰세요. 한 문장에 원인과 결과, 병합 날짜까지 붙이지 마세요.',
@@ -57,4 +76,4 @@ function koreanProseStyleExamplePrompt() {
   ].join('\n');
 }
 
-module.exports = { koreanProseStylePrompt, koreanProseStyleExamplePrompt };
+module.exports = { koreanWritingChecklists, koreanProseStylePrompt, koreanProseStyleExamplePrompt };

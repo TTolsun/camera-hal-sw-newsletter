@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { readArticleSources } = require('../../../reporter/article-source-reader');
 const { buildArticleCapsuleReport } = require('../../../select/article-capsules');
 const { sourceReviewInput, reviewArticleSources } = require('../../../quality/article-source-review');
+const { primaryReadingReceipt } = require('../../../reporter/primary-reading-provenance');
 
 const revision = 'a'.repeat(40);
 const otherRevision = 'b'.repeat(40);
@@ -28,6 +29,49 @@ function setup(host = 'android-review.googlesource.com', project = 'platform/fra
   };
   return { input, detail, seen, fetchImpl, url };
 }
+
+test('a prior CameraX change requires a shared bug, earlier merge and same branch without polluting primary receipts', async () => {
+  const { input, detail, url } = setup('android-review.googlesource.com', 'platform/frameworks/support');
+  input.date = '2026-10-12';
+  input.coverage_start_date = '2026-10-05';
+  input.coverage_end_date = '2026-10-11';
+  const priorUrl = url.replace('/42', '/41');
+  const history = [{ title: 'Update preview stream', source_url: priorUrl, newsletter_article_date: '2026-10-05' }];
+  Object.assign(detail, { subject: 'Handle preview stream', status: 'MERGED', submitted: '2026-10-09 12:00:00' });
+  detail.revisions[revision].commit.message = 'Handle preview stream\n\nBug: 123456';
+  const prior = { ...detail, _number: 41, current_revision: otherRevision, submitted: '2026-10-01 12:00:00',
+    revisions: { [otherRevision]: { commit: { message: 'HAL interface requires earlier behavior\n\nBug: 123456' } } } };
+  const fetchImpl = async target => {
+    const record = target.includes('/41/') ? prior : detail;
+    if (target.includes('/detail?')) return response(")]}'\n" + JSON.stringify(record));
+    return response(Buffer.from(patch.replace(revision, record.current_revision)).toString('base64'));
+  };
+  await readArticleSources(input, { history, fetchImpl });
+  const candidate = input.selected_articles[0];
+  const [context] = candidate.article_source_reading.background_documents;
+  assert.equal(context.role, 'previous_change');
+  assert.equal(context.url, priorUrl);
+  assert.equal(context.revision, otherRevision);
+  assert.equal(primaryReadingReceipt(candidate).revision, revision);
+  assert.equal(input.source_read_budget.requests, 4);
+  const capsules = buildArticleCapsuleReport(input.date, input);
+  const bound = capsules.selected_capsules[0].allowed_claim_evidence.find(e => e.evidence_id === context.evidence_id);
+  assert.equal(bound.kind, 'background_context');
+  assert.deepEqual(bound.source_urls, [priorUrl]);
+  assert.equal(bound.supports_direct_hal_contract, false);
+  const review = sourceReviewInput({ sections: [{ source_candidate_url: url, public_article: {} }] }, capsules);
+  assert.deepEqual(review[0].source_documents.map(doc => doc.url), [url, priorUrl]);
+  for (const changes of [{ branch: 'other' }, { status: 'NEW' }, { submitted: '2026-10-11 00:00:00' },
+    { revisions: { [otherRevision]: { commit: { message: 'Bug: 1234567' } } } }]) {
+    const original = { ...prior };
+    Object.assign(prior, changes);
+    await readArticleSources(input, { history, fetchImpl });
+    assert.equal(candidate.article_source_reading.background_documents, undefined);
+    assert.ok(!candidate.source_extraction.evidence_blocks.some(e => e.url === priorUrl));
+    assert.equal(candidate.event_research.gaps[0].error, 'unconfirmed_predecessor');
+    Object.assign(prior, original);
+  }
+});
 
 for (const [host, project] of [['android-review.googlesource.com', 'platform/frameworks/av'],
   ['chromium-review.googlesource.com', 'chromiumos/platform2']]) {

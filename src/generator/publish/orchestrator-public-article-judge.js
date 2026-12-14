@@ -14,6 +14,7 @@ const {
 } = require('../editor/editor-output-contract');
 const { claimRepairEvidencePrompt, publicArticleJudgePrompt } = require('../reporter/newsletter-prompts');
 const { BODY_MARKDOWN_ACTIVE_CHARACTER_RULE } = require('../reporter/public-body-markdown');
+const { koreanWritingChecklists } = require('../reporter/korean-prose-style-prompt');
 const { snapshotIdentifierReferences } = require('../editor/identifier-notation-validation');
 const { writeJson } = require('../../shared/common/common');
 const { cloneJson } = require('./orchestrator-shared-helpers');
@@ -48,6 +49,7 @@ async function repairEditorSemanticWithLlm({
       'AOSP Camera / Driver / SoC Platform Newsletter editor JSON draft를 repair하세요.',
       '같은 schema와 일치하는 complete editor JSON object 하나를 반환하세요.',
       'Editor semantic validation error JSON에 표시된 validation error만 수정하세요.',
+      koreanWritingChecklists(),
       'Validation repair에 필요한 local edit가 아니면 한국어 reader-facing prose를 보존하세요. 새로 쓰는 reader-facing text는 반드시 한국어여야 합니다.',
       `현재 editor draft는 정확히 ${beforeSectionCount}개의 main sections를 가집니다. Repaired output도 동일한 sections 수를 같은 순서로 유지하세요.`,
       'Section을 추가, 제거, 합치기, 분할, 재정렬, 교체하지 마세요. Validation error가 명시한 field만 in-place로 수정하세요.',

@@ -1,9 +1,10 @@
 'use strict';
 
 // #1380: 공개 기사 문체를 재는 참고 지표입니다.
-// 이 모듈은 숫자만 계산합니다. 발행 판정, 점수 차감, 관문에는 연결하지 않습니다.
+// 발행 판정, 점수 차감, 관문에는 연결하지 않습니다.
 // 호출하는 쪽(quality report)이 이 값을 "참고 지표"로만 싣도록 하는 것이 계약입니다.
 
+const preferences = require('../../../.agents/skills/camera-sw-writing/references/preferences.json');
 const LONG_SENTENCE_LENGTH = 120;
 
 // 번역투 후보로 세는 표현은 이슈 #1380에서 허용한 패턴으로 한정합니다.
@@ -72,9 +73,24 @@ function articleProseFields(section) {
   const body = toText(article.body_markdown)
     || (Array.isArray(article.body_paragraphs) ? article.body_paragraphs.map(toText).join('\n') : '');
   return {
+    headline: toText(article.headline) || toText(section?.headline),
     lead: toText(article.lead),
     prose: [article.lead, body, article.camera_hal_takeaway].map(toText).join('\n')
   };
+}
+
+// 문맥을 사람이 확인할 위치만 남긴다. 식별자, 직접 인용, 예외 문맥은 자동 교정하지 않는다.
+function terminologyHints(articles) {
+  return articles.flatMap(({ headline, prose }, index) => {
+    const lines = splitSentences([headline, prose].join('\n')
+      .replace(/“[^”\n]*”|"[^"\n]*"|「[^」\n]*」/g, ' '));
+    return preferences.flatMap(({ preferred, alternatives, contextHints, exceptions }) => {
+      if (!lines.some(line => contextHints.some(hint => line.includes(hint)))) return [];
+      const found = alternatives.filter(word => lines.some(line =>
+        line.includes(word) && !exceptions.some(exception => line.includes(exception))));
+      return found.length ? [{ section_index: index, preferred, found }] : [];
+    });
+  });
 }
 
 function averageLength(sentences) {
@@ -100,6 +116,7 @@ function measureProseStyle(sections) {
 
   return {
     reference_only: true,
+    terminology_hints: terminologyHints(articles),
     long_sentence_threshold: LONG_SENTENCE_LENGTH,
     article_count: articles.length,
     sentence_count: sentences.length,
@@ -127,6 +144,8 @@ function proseStyleMarkdown(metrics) {
     `- ${metrics.long_sentence_threshold}자 초과 문장: ${metrics.long_sentence_count}개 (${round(metrics.long_sentence_ratio * 100)}%)`,
     `- 목적절로 시작한 lead: ${metrics.purpose_clause_lead_count}/${metrics.lead_count}`,
     `- 번역투 후보: ${translationese}`,
+    ...(metrics.terminology_hints || []).map(({ section_index, preferred, found }) =>
+      `- 본기사 ${section_index + 1}의 ‘${found.join('·')}’가 ${preferred}를 가리키는지 문맥을 확인하세요.`),
     '- 이 지표는 참고용이며 발행 판정과 점수에 영향을 주지 않습니다.'
   ].join('\n');
 }
