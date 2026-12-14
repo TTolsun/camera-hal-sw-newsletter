@@ -32,7 +32,7 @@ function mock(log, review = () => 'keep') {
         case 'technical': return { id, risk: 'RISK', evidence: 'EVIDENCE', instruction: '수치 확인' };
         case 'compare': return { id, focus: 'preserved', verdict: review(id), reason: '판단 근거', support: 'supported',
           accuracy: '25', depth: '23', relevance: '19', clarity: '13', interest: '12' };
-        default: return { ...article, id, headline: phase + id, claims: [], source_links: [], url: 'incorrect' };
+        default: return { ...article, id, headline: phase + id, plainExplanation: 'INTERNAL_ONLY', claims: [], source_links: [], url: 'incorrect' };
       }
     });
     return { articles: articles.reverse() };
@@ -241,7 +241,8 @@ test('readers must locate an explanation in the copy and flag the use case burie
   assert.equal(result.articles.length, 0);
   const revision = log.find(step => step.phase === 'revise');
   assert.deepEqual(revision.rows.filter(row => row.unexplained).map(row => [row.id, row.unexplained]),
-    [['story-0', '화면']]);
+    [['story-0', '화면'], ['story-1', '화면'], ['story-2', '화면']]);
+  assert.doesNotMatch(JSON.stringify(log.filter(step => ['read', 'compare'].includes(step.phase))), /INTERNAL_ONLY/);
   assert.match(result.finalReviews[0].reason, /화면/);
   assert.match(result.finalReviews[3].reason, /둘째 문단/);
 });

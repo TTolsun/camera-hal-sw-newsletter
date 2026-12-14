@@ -184,8 +184,9 @@ function scoreReview(row, opening, reading, article) {
   if (opening.opening !== 'clear') problems.push([opening.opening, opening.impression, opening.curiosity]);
   if (reading.entry === 'buried_scene') problems.push(['도입보다 구체적인 장면이 뒤에 나옴', reading.scene]);
   const prose = proseFields.map(k => article[k]);
-  if (reading.explanation === '없음' || !prose.some(text => text.includes(reading.explanation)) ||
-      !prose.some(text => text.includes(reading.hurdle)) || reading.hurdle === reading.explanation) {
+  const missingExplanation = reading.explanation === '없음' || !prose.some(text => text.includes(reading.explanation)) ||
+    !prose.some(text => text.includes(reading.hurdle)) || reading.hurdle === reading.explanation;
+  if (missingExplanation) {
     problems.push(['이 표현을 처음 보는 독자가 이해할 설명을 찾지 못함', reading.hurdle,
       '이 표현을 가리고 원문에서 확인한 역할부터 한 문장으로 설명하세요. 누가 어디에 둔 값인지, 그 값이 어떤 결과를 바꾸는지 쓰세요. 부수적인 명칭이면 그 동작과 예외는 남기고 명칭을 덜어내세요.']);
   }
@@ -199,6 +200,7 @@ function scoreReview(row, opening, reading, article) {
   const verdict = row.support === 'unsupported' || problems.length ? 'revise' : row.verdict;
   const reason = [...problems.map(parts => parts.join(' / ')), row.reason].join('\n');
   return { id: row.id, verdict, reason, support: row.support, scores, opening, reading,
+    ...(missingExplanation ? { unexplained: reading.hurdle } : {}),
     total: Object.values(scores).reduce((sum, n) => sum + n, 0) };
 }
 
@@ -262,21 +264,24 @@ async function editStories(call, sources, plans, drafts, reviews) {
       const review = byId.get(id);
       return {
         id, source, article, plan: narrative(plan), styleExample: styleExample(source), feedback: review?.reason,
-        ...(review?.reading.explanation === '없음' ? { unexplained: review.reading.hurdle } : {})
+        ...(review?.unexplained ? { unexplained: review.unexplained } : {})
       };
     });
   if (!inputs.length) return drafts;
-  const revisions = await request(call, reviews ? 'revise' : 'polish', inputs, proseFields, [
+  const explainFirst = inputs.some(row => row.unexplained);
+  const fields = explainFirst ? ['plainExplanation', ...proseFields] : proseFields;
+  const revisions = await request(call, reviews ? 'revise' : 'polish', inputs, fields, [
     writingInstructions(),
     reviews ? 'feedback은 독자 반응과 검토 의견입니다. 독자의 추측이나 오독을 원고에 추가하지 마세요. source와 대조해 문제가 생긴 부분만 다시 쓰세요. 문단 순서가 문제면 뒤에 숨은 사용 장면이나 배경을 앞으로 옮기세요. 이미 도입에 나온 증상을 반복하지 마세요. 낯선 말은 문맥에서 하는 일을 풀어 주고 불필요하면 덜어내세요. 설명을 뒷받침할 근거가 없으면 지어내지 마세요. 문제 없는 부분은 보존하세요.' :
       '독립 교열입니다. 초안을 소리 내 읽고, 독자가 다른 팀에 바로 설명할 수 있게 고쳐 쓰세요. 설명을 생략해 짧게 만들지 마세요.',
     'source만 사실 근거입니다. plan이나 초안의 추측을 사실로 옮기지 마세요. API 이름과 부정, 조건, 예외, 수치, 병합 범위를 대조하세요.',
     '핵심이 드러나는 장면을 먼저 쓰세요. 한 문장에 조건이 겹치면 둘로 나누세요. 한 문단은 보통 두세 문장입니다. 소제목은 구체적인 분기점에서 쓰세요.',
     'Camera HAL 관점은 독자가 제품팀에 돌려줄 질문이나 비교할 값 한 쌍이면 충분합니다. 일반적인 점검 지시로 끝내지 마세요.',
-    'unexplained가 있으면 같은 약어를 번역하거나 조금 줄여 되풀이하지 마세요. 그 표현이 없어도 독자가 원인을 다시 설명하도록 해당 대목을 일상적인 말로 다시 쓰세요. 코드 식별자가 꼭 필요하면 그 앞에 별도 문장으로 역할을 설명하고 정확한 표기를 유지하세요.',
+    explainFirst ? '가장 먼저 plainExplanation을 쓰세요. unexplained에 적힌 표현과 다른 구현 명칭을 쓰지 않고, 그 기능이 평소 무엇을 정하는지 동료에게 한 문장으로 말하세요. 그 문장을 본문 해당 대목에 먼저 쓰고, 그 뒤에 이 사례에서 어떤 결과가 달라지는지 별도 문장으로 설명하세요. 역할을 원문에서 알 수 없다면 부수적인 명칭을 빼고 확인된 동작만 남기세요. 코드 이름이 꼭 필요할 때만 정확히 표기하세요. unexplained가 없는 기사에는 plainExplanation에 해당없음을 쓰세요.' : '',
     '초안에 표나 체크리스트 등 구조화된 블록이 있으면 그 형식과 내용을 유지하세요. source의 focus는 설명 방식 제안일 뿐 증거가 아닙니다.'
   ].join('\n'));
-  const changes = new Map(revisions.map(row => [row.id, row]));
+  // 독립 독자는 본문만 보고 설명을 찾아야 한다. 교정용 메모를 원고나 독자 요청에 넘기지 않는다.
+  const changes = new Map(revisions.map(({ plainExplanation, ...row }) => [row.id, row]));
   return drafts.map(draft => changes.get(draft.id) || draft);
 }
 
