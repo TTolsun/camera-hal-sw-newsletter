@@ -210,6 +210,7 @@ async function reviewStories(call, sources, plans, drafts) {
   const openings = await request(call, 'open', drafts.map(({ id, headline, lead }) =>
     ({ id, headline, lead })), ['impression', 'curiosity', 'opening'], [
     '다른 팀의 Camera HAL 개발자로서 제목과 도입만 읽으세요. 배경지식으로 빈칸을 채우지 마세요.',
+    '기술 이슈에서는 어떤 조건에서 관찰한 값과 기대한 값이 어떻게 다른지도 구체적인 장면입니다. 파일에 잘못 기록된 값, 로그나 콜백에서 확인한 차이를 읽었다면 추가로 화면 증상이나 사용자 피해를 요구하지 마세요. 단지 오류가 발생했다는 말뿐이고 관찰 결과가 없으면 unclear_scene입니다.',
     'impression에는 실제로 누가 어떤 일을 하다 무엇을 볼지를 구현 이름과 원문의 낯선 전문어 없이 한 문장으로 말하세요. 기능 소개라면 구체적인 사용 장면, 결함이라면 관측된 증상이 필요합니다. 구현 설명만 있고 쓰임새가 안 보이면 빠진 상황을 쓰세요.',
     'curiosity에는 본문에서 답을 얻고 싶은 질문 하나를 쓰세요. 다음 줄을 읽을 이유가 없으면 반복되는 문구나 이유를 쓰세요.',
     'opening은 상황이 안 그려지면 unclear_scene, 도입까지 같은 말이면 repetition, 더 알아볼 이유가 없으면 no_question, 상황과 구체적인 궁금증이 생기면 clear입니다. 질문형 제목을 요구하지 마세요.'
