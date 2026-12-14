@@ -68,6 +68,10 @@ test('작성·보완·두 수정 경로와 소개글에는 Camera SW 지침 다�
   }, { callLlmJson: async (_stage, system) => prompts.push(system) });
   assert.equal(prompts.length, 5);
   const preferences = require('../../../../.agents/skills/camera-sw-writing/references/preferences.json');
+  const writingRules = require('node:fs').readFileSync(
+    require.resolve('../../../../.agents/skills/camera-sw-writing/SKILL.md'), 'utf8'
+  ).split('## 한국어 기사 작성 기준')[1].split(/^## /m)[0].split(/\r?\n/).filter(line => line.startsWith('- '));
+  assert.ok(writingRules.length);
   assert.ok(preferences.some(item => item.preferred === 'Preview'));
   for (const prompt of prompts) {
     const start = prompt.indexOf('camera-sw-writing:');
@@ -76,6 +80,7 @@ test('작성·보완·두 수정 경로와 소개글에는 Camera SW 지침 다�
     assert.ok(desk >= 0 && desk < start && start < end);
     assert.match(prompt, /Exynos Camera HAL.*Custom SoC/);
     const writing = prompt.slice(start, end);
+    for (const rule of writingRules) assert.ok(writing.includes(rule), rule);
     for (const item of preferences) {
       for (const term of [item.preferred, item.scope, ...item.alternatives, ...item.exceptions]) {
         assert.ok(writing.includes(term), term);
