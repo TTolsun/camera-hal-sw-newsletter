@@ -1,6 +1,6 @@
 const { decodeHtml, htmlAttr } = require('../common/common');
 const { extractOutgoingLinksFromHtml } = require('./outgoing-links');
-const { parseSourceWithAdapters } = require('../sources/registry');
+const cameraX = require('../sources/adapters/android-developers-jetpack-release');
 const {
   firstConcreteBullet: firstVersionedReleaseBullet,
   normalizeVersionedReleaseExtraction
@@ -701,10 +701,6 @@ function linkedItems(html, source, options = {}) {
   }).slice(0, options.limit || 12);
 }
 
-function parseCameraXReleaseNotes(html, source) {
-  return parseSourceWithAdapters(html, source);
-}
-
 function parseMedia3ReleaseNotes(html, source) {
   const items = headingBlocks(html, source.url)
     .map(block => {
@@ -1174,7 +1170,6 @@ const PARSERS = {
   'gki-android16-6-12': parseGkiReleases,
   'gki-android17-6-18': parseGkiReleases,
   'android-developers-latest-updates': parseAndroidLatestUpdates,
-  'camerax-release-notes': parseCameraXReleaseNotes,
   'androidx-media3-release-notes': parseMedia3ReleaseNotes,
   'aosp-whats-new-release-notes': parseAospWhatsNew,
   'aosp-site-updates': parseAospSiteUpdates,
@@ -1187,7 +1182,9 @@ const PARSERS = {
 };
 
 function parseSourceSpecificItems(html, source, report) {
-  const parser = PARSERS[source.id] || (trustedAndroidLatestUpdatesSource(source) ? parseAndroidLatestUpdates : null);
+  const parser = PARSERS[source.id] || (cameraX.canHandle(source.url || source.sourceUrl, source)
+    ? cameraX.extract
+    : trustedAndroidLatestUpdatesSource(source) ? parseAndroidLatestUpdates : null);
   return parser ? parser(html, source, report) : [];
 }
 

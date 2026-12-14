@@ -17,21 +17,7 @@ const {
   siteBrand
 } = require('../helpers/site-nav');
 
-function extractHomepageScript(locale = 'ko') {
-  const html = fs.readFileSync(path.join(root, locale === 'en' ? 'articles/en/index.html' : 'index.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script\b[^>]*>\s*([\s\S]*?)\s*<\/script>/gi)]
-    .map(match => match[1]);
-  const homepageScript = scripts.find(script =>
-    /\basync function loadNewsletters\b/.test(script) &&
-    /\basync function loadHomepageHeadline\b/.test(script) &&
-    /\bloadNewsletters\(\);\s*$/.test(script)
-  );
-  assert.ok(homepageScript, 'index.html should include the homepage newsletter script');
-  return homepageScript.replace(
-    /\bloadHomepageHeadline\(\);\s*\n\s*loadNewsletters\(\);\s*$/,
-    'globalThis.__headlineReady = loadHomepageHeadline();\n    globalThis.__homepageReady = loadNewsletters();'
-  );
-}
+const { homepageScript: extractHomepageScript } = require('../helpers/homepage-script');
 
 function createElement(overrides = {}) {
   const listeners = {};
@@ -76,6 +62,7 @@ function createElement(overrides = {}) {
 
 async function renderHomepage(newsletters, headlineState = null, options = {}) {
   const script = extractHomepageScript(options.locale);
+  let weeklyRequests = 0;
   const errors = [];
   const elements = {
     'featured-card': createElement(),
@@ -132,6 +119,7 @@ async function renderHomepage(newsletters, headlineState = null, options = {}) {
         };
       }
       assert.equal(url, 'data/newsletters-weekly.json');
+      weeklyRequests++;
       if (options.newsletterFetchError) {
         return { ok: false, status: 500 };
       }
@@ -147,11 +135,8 @@ async function renderHomepage(newsletters, headlineState = null, options = {}) {
     }
   };
 
-  vm.runInNewContext(script, context, { filename: 'index.html' });
-  assert.equal(typeof context.__homepageReady?.then, 'function');
-  assert.equal(typeof context.__headlineReady?.then, 'function');
-  await context.__headlineReady;
-  await context.__homepageReady;
+  await vm.runInNewContext(script, context, { filename: 'index.html' });
+  assert.equal(weeklyRequests, 1);
 
   return { elements, errors, context };
 }

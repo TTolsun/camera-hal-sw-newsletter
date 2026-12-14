@@ -388,6 +388,10 @@ function validateRootHomepageContract(newsletters) {
   if (!/assets\/js\/newsletter-archive\.js/.test(html)) {
     fail('root index.html must load assets/js/newsletter-archive.js.');
   }
+  if (html.includes('window.NewsletterHome') && (!html.includes('src="assets/js/newsletter-home.js"') ||
+    !fs.existsSync(path.join(root, 'articles/assets/js/newsletter-home.js')))) {
+    fail('root index.html requires assets/js/newsletter-home.js.');
+  }
   const exposedDates = [...html.matchAll(/newsletters\/(\d{4}-\d{2}-\d{2})\//g)]
     .map(match => match[1]);
   const publicDates = new Set(newsletters.map(item => item?.date).filter(Boolean));

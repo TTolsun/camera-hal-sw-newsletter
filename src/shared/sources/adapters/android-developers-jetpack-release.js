@@ -108,9 +108,14 @@ function targetVersionFromUrl(source = {}) {
 }
 
 function canHandle(url = '', source = {}) {
-  const value = `${source.id || ''} ${source.name || ''} ${url || source.url || source.sourceUrl || ''}`;
-  return /\bcamerax-release-notes\b/i.test(value) ||
-    /developer\.android(?:\.google\.cn|\.com)\/jetpack\/androidx\/releases\/camera/i.test(value);
+  if (source.id === 'camerax-release-notes') return true;
+  try {
+    const parsed = new URL(url || source.url || source.sourceUrl);
+    return ['developer.android.com', 'developer.android.google.cn'].includes(parsed.hostname) &&
+      parsed.pathname.replace(/\/$/, '') === '/jetpack/androidx/releases/camera';
+  } catch {
+    return false;
+  }
 }
 
 function releaseHeadingVersion(title = '') {

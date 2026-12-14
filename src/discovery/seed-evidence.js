@@ -304,8 +304,7 @@ function sourcePolicy(source = {}, seedUrl = '') {
 //    곳은 src/shared/collect/followed-source-item-resolvers.js:58 과 :66 뿐이고, 그 모듈을
 //    require하는 production 진입점은 src/shared/cli/collect-news-candidates.js 하나뿐이다.
 //    seed 레인은 runSeedEvidenceExpansion이 parseSourceSpecificItems
-//    (src/shared/collect/source-item-parsers.js)와 parseSourceWithAdapters
-//    (src/shared/sources/registry.js:7)와 Gerrit 변경 해석(resolveGerritChangeUrl)으로만 후보를
+//    (src/shared/collect/source-item-parsers.js)와 Gerrit 변경 해석(resolveGerritChangeUrl)으로만 후보를
 //    만들고, 그 resolver를 부르는 호출 경로가 없다. 근거 판정을 위해 raw-item-evidence.js를
 //    require하지만 rawItemEvidenceMetadata도 resolver를 부르지 않는다. 그래서 buildPrimaryEvidence가
 //    받는 candidate는 오늘 workflow 컨테이너를 가질 수 없다.
