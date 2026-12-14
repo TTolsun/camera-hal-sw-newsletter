@@ -64,6 +64,7 @@ const WEEKLY_MERGE_SYSTEM_INSTRUCTION = [
   `소제목을 제외한 문단은 ${BODY_MARKDOWN_MIN_PARAGRAPHS}개 이상이어야 하고, 리스트·인용·링크·이미지·코드/백틱·HTML 태그·볼드 표기는 쓸 수 없습니다.`,
   BODY_MARKDOWN_ACTIVE_CHARACTER_RULE,
   BODY_MARKDOWN_LINE_BREAK_RULE,
+  require('../reporter/reader-guides').guideInstructions,
   'story_contract_version은 existing_article의 public_article.story_contract_version과 같은 값을 씁니다.',
   '확실하지 않으면 append를 선택하세요. 새로운 사실을 지어내지 마세요.'
 ].join('\n');

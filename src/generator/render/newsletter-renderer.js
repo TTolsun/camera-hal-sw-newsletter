@@ -29,6 +29,7 @@ const {
 } = require('./seo-metadata');
 
 const { renderableDeviceWorkarounds } = require('./device-workarounds');
+const { guideBlocks } = require('../reporter/reader-guides');
 const locales = { ko: require('./locale/ko'), en: require('./locale/en') };
 
 function createRenderer(locale = 'ko', archive = null) {
@@ -612,12 +613,33 @@ function assertRenderableBody(publicArticle, storyContractVersion) {
     + `v${storyContractVersion} article with an empty body_markdown (headline=${publicArticle.headline || 'unknown'})`);
 }
 
+function guideHtml(block) {
+  if (!block.valid) throw new Error('Invalid reader guide: ' + block.type);
+  if (block.type === 'checklist') {
+    return '<ul class="reader-checks">' + block.rows.map(([text]) => '<li>' + escapeHtml(text) + '</li>').join('') + '</ul>';
+  }
+  const [header, ...rows] = block.rows;
+  return '<table class="reader-comparison"><thead><tr>' +
+    header.map(cell => '<th scope="col">' + escapeHtml(cell) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(row => '<tr>' +
+      row.map(cell => '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table>';
+}
+
+function guideMarkdown(block) {
+  if (!block.valid) throw new Error('Invalid reader guide: ' + block.type);
+  if (block.type === 'checklist') return block.rows.map(([text]) => '- ' + text).join('\n');
+  const [header, ...rows] = block.rows;
+  return [header, header.map(() => '---'), ...rows]
+    .map(row => '| ' + row.map(cell => markdownTableCell(cell)).join(' | ') + ' |').join('\n');
+}
+
 function storyV2BodyHtml(publicArticle) {
-  return parseBodyBlocks(publicArticle.body_markdown)
-    .map(block => (block.type === 'subheading'
-      ? `        <h3 class="article-subheading">${escapeHtml(block.text)}</h3>`
-      : `        ${paragraphHtml(block.text)}`))
-    .join('\n');
+  return guideBlocks(parseBodyBlocks(publicArticle.body_markdown)).map(block => {
+    if (block.rows) return '        ' + guideHtml(block);
+    if (block.type === 'subheading') return `        <h3 class="article-subheading">${escapeHtml(block.text)}</h3>`;
+    return '        ' + paragraphHtml(block.text);
+  }).join('\n');
 }
 
 function articleSectionContractRows(issue, qualityReport = null) {
@@ -640,8 +662,11 @@ function articleSectionContractMarkdown(issue, qualityReport = null) {
 // 셸을 복제하면 v1 바이트 불변을 사람이 눈으로 맞춰야 한다(해시 잠금이 그것을 검사한다).
 function articleBodyMarkdown(publicArticle, storyContractVersion) {
   if (usesBodyMarkdown(storyContractVersion)) {
-    // 정본은 계약 모듈이 정규화해 둔 문자열이다. 여기서 다시 손대면 lint가 본 문자열과
-    // 렌더되는 문자열이 갈린다.
+    const blocks = guideBlocks(parseBodyBlocks(publicArticle.body_markdown));
+    if (blocks.some(block => block.rows)) {
+      return blocks.map(block => block.rows ? guideMarkdown(block) :
+        (block.type === 'subheading' ? '### ' : '') + block.text).join('\n\n');
+    }
     return publicArticle.body_markdown;
   }
   const paragraphs = isStoryArticle(publicArticle)
@@ -839,18 +864,45 @@ function referenceArticleGroups(articles) {
   return groups;
 }
 
+// 공식 주소와 태그의 브랜치가 일치하는 빌드만 참고란에서 비교한다. 원문 링크와 메모는 남긴다.
+function buildReferences(articles) {
+  const builds = [];
+  for (const item of articles) {
+    const match = /^Android GKI (android\d+-\d+\.\d+) - (\1-\d{4}-\d{2}_r\d+) - GKI (\d+\.\d+\.\d+)$/.exec(item.title);
+    if (!match || !/^\d{4}-\d\d-\d\d$/.test(item.published_date)) continue;
+    const [, branch, tag, version] = match;
+    const url = 'https://source.android.com/docs/core/architecture/kernel/gki-' + branch.replace('.', '_') + '-release-builds';
+    if (String(item.url).split('#')[0] !== url || !version.startsWith(branch.split('-')[1] + '.')) continue;
+    builds.push({ item, tag, version });
+  }
+  if (builds.length < 2) return { articles, html: '', markdown: '' };
+  const heading = t.gkiReleases;
+  const header = t.gkiColumns;
+  const notes = [...new Set(builds.map(({ item }) => item.note).filter(Boolean))];
+  const rows = builds.map(({ item, tag, version }) => [item.published_date, tag, version]);
+  const table = { type: 'comparison', rows: [header, ...rows], valid: true };
+  const html = '<h3>' + heading + '</h3>' + guideHtml(table) +
+    notes.map(note => '<p>' + escapeHtml(note) + '</p>').join('');
+  const markdown = ['### ' + heading, guideMarkdown(table), ...notes].join('\n\n') + '\n\n';
+  return { articles: articles.map(article => {
+    const build = builds.find(({ item }) => item === article);
+    return build ? { ...article, title: build.tag, note: t.gkiSource } : article;
+  }), html, markdown };
+}
+
 function referenceArticlesMarkdown(issue) {
   if (archive?.reading?.length) return archive.reading.map(section => `## ${section.markdownHeading}\n\n${section.markdown}\n\n`).join('');
   const articles = Array.isArray(issue?.reference_articles) ? issue.reference_articles : [];
   if (!articles.length) return '';
-  const bullets = referenceArticleGroups(articles)
+  const reading = buildReferences(articles);
+  const bullets = referenceArticleGroups(reading.articles)
     .map(group => group.length > 1
       ? `- ${t.chromeosReferences}: ${group.map(article => `[${escapeMarkdownLinkText(article.title)}](<${article.url}>) (${article.published_date})`).join(' · ')}`
       : group.map(article => `- [${escapeMarkdownLinkText(article.title)}](<${article.url}>) — ${article.source} (${article.published_date}) · ${article.note}`).join(''))
     .join('\n');
   return `## ${REFERENCE_ARTICLES_HEADING}
 
-${bullets}
+${reading.markdown}${bullets}
 
 `;
 }
@@ -866,14 +918,15 @@ function referenceArticlesHtml(issue) {
       </section>\n`).join('');
   const articles = Array.isArray(issue?.reference_articles) ? issue.reference_articles : [];
   if (!articles.length) return '';
-  const items = referenceArticleGroups(articles)
+  const reading = buildReferences(articles);
+  const items = referenceArticleGroups(reading.articles)
     .map(group => group.length > 1
       ? `<li>${escapeHtml(t.chromeosReferences)}: ${group.map(article => `<a href="${escapeHtml(article.url)}">${escapeHtml(article.title)}</a> (${escapeHtml(article.published_date)})`).join(' · ')}</li>`
       : group.map(article => `<li><a href="${escapeHtml(article.url)}">${escapeHtml(article.title)}</a><span class="reference-meta">${escapeHtml(article.source)} (${escapeHtml(article.published_date)}) · ${escapeHtml(article.note)}</span></li>`).join(''))
     .join('');
   return `\n      <section class="section issue-reference-articles" aria-labelledby="issue-reference-articles-title">
         <h2 id="issue-reference-articles-title">${escapeHtml(REFERENCE_ARTICLES_HEADING_HTML)}</h2>
-        <ul class="reference-articles-list">${items}</ul>
+        ${reading.html}<ul class="reference-articles-list">${items}</ul>
       </section>\n`;
 }
 

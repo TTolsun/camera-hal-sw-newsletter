@@ -37,8 +37,9 @@ test('render preserves the reviewed lead even when an editor lists platform arti
 });
 const { readArticleSources } = require('../../reporter/article-source-reader');
 
-test('weekly default prioritizes broad security fixes, does not ban device fixes', () => {
-  assert.equal(readRuntimeConfig({}).issuePlanning, true);
+test('event planning remains opt-in and prioritizes broad security fixes without banning device fixes', () => {
+  assert.equal(readRuntimeConfig({}).issuePlanning, false);
+  assert.equal(readRuntimeConfig({ NEWSROOM_ISSUE_PLANNING: 'true' }).issuePlanning, true);
   const device = { title: 'Disable capture on Acme Z5', api_or_component: 'compat/quirk',
     hasDatedEvidence: true, reliability: 'official', finalSelectionEligibility: 'main' };
   const general = { ...device, title: 'Update shared capture path' };
