@@ -80,34 +80,26 @@ function findPricing(model, promptTokens = 0, asOf = new Date()) {
   };
 }
 
-function firstNumber(source, names) {
-  if (!source || typeof source !== 'object') return 0;
+function firstNumber(source, names, fallback = 0) {
   for (const name of names) {
-    if (Number.isFinite(Number(source[name]))) return number(source[name]);
+    if (!Object.hasOwn(source, name)) continue;
+    const value = source[name];
+    return Number.isSafeInteger(value) && value >= 0 ? value : null;
   }
-  return 0;
+  return fallback;
 }
 
 function usageMetadataFromResponse(response) {
-  const metadata = response?.usageMetadata || response?.usage_metadata || null;
-  if (!metadata || typeof metadata !== 'object') {
-    return {
-      usage_metadata_present: false,
-      prompt_tokens: 0,
-      output_tokens: 0,
-      thinking_tokens: 0,
-      cached_tokens: 0,
-      total_tokens: 0
-    };
-  }
-  const promptTokens = firstNumber(metadata, ['promptTokenCount', 'prompt_token_count']);
-  const outputTokens = firstNumber(metadata, ['candidatesTokenCount', 'candidateTokenCount', 'candidates_token_count', 'candidate_token_count']);
+  const metadata = response?.usageMetadata || response?.usage_metadata || {};
+  const promptTokens = firstNumber(metadata, ['promptTokenCount', 'prompt_token_count'], null);
+  const outputTokens = firstNumber(metadata, ['candidatesTokenCount', 'candidateTokenCount', 'candidates_token_count', 'candidate_token_count'], null);
   const thinkingTokens = firstNumber(metadata, ['thoughtsTokenCount', 'thinkingTokenCount', 'thoughts_token_count', 'thinking_token_count']);
   const cachedTokens = firstNumber(metadata, ['cachedContentTokenCount', 'cached_content_token_count']);
-  const totalTokens = firstNumber(metadata, ['totalTokenCount', 'total_token_count']) ||
-    promptTokens + outputTokens + thinkingTokens;
+  const complete = [promptTokens, outputTokens, thinkingTokens, cachedTokens].every(Number.isSafeInteger);
+  const totalTokens = firstNumber(metadata, ['totalTokenCount', 'total_token_count'],
+    complete ? promptTokens + outputTokens + thinkingTokens : null);
   return {
-    usage_metadata_present: true,
+    usage_metadata_present: complete && totalTokens !== null,
     prompt_tokens: promptTokens,
     output_tokens: outputTokens,
     thinking_tokens: thinkingTokens,
@@ -117,13 +109,19 @@ function usageMetadataFromResponse(response) {
 }
 
 function estimateCallCost(model, usage, asOf = new Date()) {
+  const valid = n => Number.isSafeInteger(n) && n >= 0;
   const tokens = {
-    prompt_tokens: number(usage?.prompt_tokens),
-    output_tokens: number(usage?.output_tokens),
-    thinking_tokens: number(usage?.thinking_tokens),
-    cached_tokens: number(usage?.cached_tokens),
-    total_tokens: number(usage?.total_tokens)
+    prompt_tokens: usage?.prompt_tokens ?? null,
+    output_tokens: usage?.output_tokens ?? null,
+    thinking_tokens: usage?.thinking_tokens === undefined ? 0 : usage.thinking_tokens,
+    cached_tokens: usage?.cached_tokens === undefined ? 0 : usage.cached_tokens,
+    total_tokens: usage?.total_tokens ?? null
   };
+  if (usage?.usage_metadata_present === false || ![tokens.prompt_tokens, tokens.output_tokens,
+    tokens.thinking_tokens, tokens.cached_tokens].every(valid) || tokens.cached_tokens > tokens.prompt_tokens) {
+    return { ...tokens, billable_input_tokens: null, billable_output_tokens: null, estimated_cost_usd: null,
+      pricing_usd_per_million: null, pricing_source: PRICING_SOURCE_URL, pricing_warning: 'Incomplete Gemini token usage.' };
+  }
   const pricing = findPricing(model, tokens.prompt_tokens, asOf);
   const billableInputTokens = Math.max(0, tokens.prompt_tokens - tokens.cached_tokens);
   const billableOutputTokens = tokens.output_tokens + tokens.thinking_tokens;
