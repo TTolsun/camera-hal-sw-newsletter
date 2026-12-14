@@ -78,6 +78,7 @@ async function readGerritSource(target, candidate, client) {
     revision, subject: detail.subject,
     files: Object.keys(detail.revisions[revision].files || {})
   };
+  const change = { ...metadata, message: detail.revisions[revision].commit?.message || '' };
   // Never strip HTML from a diff: handle<platform>, template types and +/- lines are evidence.
   const header = 'Official Gerrit metadata (UTC timestamps):\n' + JSON.stringify(metadata, null, 2);
   let body = header + '\n\nComplete revision patch (commit message and diff):\n' + patch;
@@ -97,11 +98,11 @@ async function readGerritSource(target, candidate, client) {
       '\nSelected file diffs only. No conclusions about omitted files or test execution.\n';
     const selected = selectFileDiffs(patch, metadata.files, Math.min(16000, MAX_GERRIT_CHARS - prefix.length));
     if (selected.length) {
-      return { status: 'read', error: '', body: prefix + selected.map(c => c.part).join(''),
+      return { status: 'read', error: '', change, body: prefix + selected.map(c => c.part).join(''),
         fetched_from: [detailUrl, patchUrl], revision, diffOmitted, selectedFiles: selected.map(c => c.file) };
     }
   }
-  return { status: 'read', error: '', body, fetched_from: [detailUrl, patchUrl], revision, diffOmitted };
+  return { status: 'read', error: '', change, body, fetched_from: [detailUrl, patchUrl], revision, diffOmitted };
 }
 
 module.exports = { GERRIT_REVISION: SHA, gerritTarget, readGerritSource };

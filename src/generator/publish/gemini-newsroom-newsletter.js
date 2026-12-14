@@ -360,7 +360,8 @@ async function generateNewsletter() {
     const { decisions } = require('../select/issue-events');
     shortlistReport.issue_decisions = { ...decisions(candidates.candidates || candidates, shortlistReport), stage: 'selection' };
   }
-  await readArticleSources(shortlistReport);
+  const { readExposureHistory } = require('../reporter/article-exposure-history');
+  await readArticleSources(shortlistReport, { history: readExposureHistory(root, date).articles });
   currentGenerationRun().shortlistReport = shortlistReport;
   currentGenerationRun().selectedInputs = shortlistReport.selected_articles;
   writeJson(path.join(newsroomDir, 'shortlisted-candidates.json'), shortlistReport);

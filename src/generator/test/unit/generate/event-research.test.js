@@ -4,6 +4,46 @@ const assert = require('node:assert/strict');
 const { readArticleSources } = require('../../../reporter/article-source-reader');
 const { buildArticleCapsule } = require('../../../select/article-capsules');
 
+test('guide reads require matching primary text and origin, and never supply release dates', async () => {
+  const candidate = { source_id: 'claude-code-changelog', url: 'https://github.com/anthropics/claude-code/releases/tag/v1.2.3' };
+  const guide = 'https://www.gnu.org/software/bash/manual/html_node/Pipelines.html';
+  const calls = [];
+  const report = { selected_articles: [candidate, { ...candidate, url: 'https://example.org/fake' }] };
+  let marker = 'pipefail';
+  const fetchImpl = async url => {
+    calls.push(url);
+    return new Response(url === guide ? marker : 'Piped test output');
+  };
+  await readArticleSources(report, { fetchImpl });
+  assert.deepEqual(calls, [candidate.url, 'https://example.org/fake', guide]);
+  assert.equal(candidate.event_research.dated_by, null);
+  assert.deepEqual(candidate.event_research.evidence.map(e => e.role), ['primary', 'background']);
+  marker = 'Unrelated text';
+  await readArticleSources(report, { fetchImpl });
+  assert.equal(candidate.event_research.gaps[0].error, 'no_relevant_excerpt');
+  assert.equal(candidate.source_extraction.evidence_blocks.length, 1);
+});
+
+test('only relevant platform guides are requested and the read ceiling protects primary evidence', async () => {
+  const { backgroundTarget } = require('../../../reporter/engineering-research');
+  const camera = { source_id: 'androidx-gerrit-camera-changes',
+    url: 'https://android-review.googlesource.com/c/platform/frameworks/support/+/300' };
+  assert.equal(backgroundTarget(camera, 'JPEG_R'), null);
+  assert.equal(backgroundTarget(camera, 'JPEG_R HLG_10_BIT').url,
+    'https://developer.android.com/media/platform/hdr-image-format');
+  const selected_articles = Array.from({ length: 24 }, (_, i) => ({
+    source_id: 'patchwork-libcamera-patches', url: 'https://patchwork.libcamera.org/patch/' + (i + 1) + '/'
+  }));
+  const report = { selected_articles };
+  await readArticleSources(report, { fetchImpl: async () => new Response('CameraConfiguration') });
+  assert.equal(report.source_read_budget.requests, 24);
+  for (const candidate of selected_articles) {
+    assert.equal(candidate.article_source_reading.status, 'read');
+    assert.equal(candidate.event_research.gaps[0].status, 'skipped');
+    assert.equal(candidate.event_research.gaps[0].url, 'https://docs.libcamera.org/master/guides/pipeline-handler.html');
+  }
+});
+
 test('the host requirement survives an unrelated earlier CTS Verifier section', async () => {
   const candidate = { source_id: 'aosp-camera-compatibility',
     url: 'https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-20_r1',

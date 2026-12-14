@@ -3,6 +3,8 @@ const { articleBody } = require('../../shared/collect/document-section-parsing')
 const { decodeHtml } = require('../../shared/common/common');
 const { createHash } = require('crypto');
 const { researchTargets, researchIndex } = require('./event-research');
+const { backgroundTarget, previousTarget, priorMessage } = require('./engineering-research');
+const { getSelectionWindowPolicy } = require('../../shared/common/newsletter-policy');
 const { GERRIT_REVISION, gerritTarget, readGerritSource } = require('./gerrit-source-reader');
 const { parseSourceSpecificItems } = require('../../shared/collect/source-item-parsers');
 
@@ -71,7 +73,7 @@ function keepsSeedProvenance(candidate, url) {
   return !(url && gerritTarget(url) && GERRIT_REVISION.test(candidate.gerrit_commit_sha || ''));
 }
 
-async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {}) {
+async function readArticleSources(report, { fetchImpl = globalThis.fetch, history = [] } = {}) {
   let requests = 0;
   // Devsite redirects to a locale URL. Permit bounded same-origin redirects only.
   const client = createBoundedFetchClient({
@@ -100,7 +102,7 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
     const gerrit = gerritTarget(url);
     if (gerrit) {
       const source = await readGerritSource(gerrit, candidate, client);
-      const result = { status: source.status, error: source.error, blocks: [], related: [] };
+      const result = { status: source.status, error: source.error, blocks: [], related: [], change: source.change };
       if (source.body) {
         for (let offset = 0; offset < source.body.length; offset += MAX_DOCUMENT_CHARS) {
           const content = source.body.slice(offset, offset + MAX_DOCUMENT_CHARS);
@@ -118,7 +120,8 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       return result;
     }
     const englishPage = /^https:\/\/(?:developer\.android\.com\/blog\/posts\/[^?#]+|source\.android\.com\/docs\/whatsnew\/android-\d+-release)$/.test(url);
-    const fetchUrl = englishPage || candidate.dated_build_reference ? url + '?hl=en' : url;
+    const fetchUrl = englishPage || candidate.dated_build_reference ||
+      url === 'https://developer.android.com/media/platform/hdr-image-format' ? url + '?hl=en' : url;
     // GKI tables contain years of builds. Read a complete page within the shared
     // byte ceiling, then keep only the matching branch, version and release date.
     const response = await client.fetchBounded(fetchUrl, candidate.dated_build_reference ? { maxBytes: 2304 * 1024 } : {});
@@ -160,7 +163,7 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
     const key = `${url}\n${candidate.gerrit_commit_sha || ''}`;
     if (!url || enriched.has(key)) continue;
     const primary = await read(url, candidate);
-    enriched.set(key, { blocks: [...primary.blocks], related: primary.related, status: primary.status, error: primary.error || '' });
+    enriched.set(key, { ...primary, blocks: [...primary.blocks], background: [], error: primary.error || '' });
   }
   for (const entry of enriched.values()) {
     for (const related of entry.related || []) entry.blocks.push(...(await read(related)).blocks);
@@ -201,6 +204,42 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       }
     }
   }
+  // Optional context comes last. Never compete with primary reads or required event evidence.
+  const researched = new Set();
+  for (const candidate of candidates) {
+    const url = publicSourceUrl(candidate.url);
+    const key = url + '\n' + (candidate.gerrit_commit_sha || '');
+    const entry = enriched.get(key);
+    if (entry?.status !== 'read' || researched.has(key) || keepsSeedProvenance(candidate, url)) continue;
+    researched.add(key);
+    const primaryText = entry.blocks.filter(block => block.url === url).map(block => block.text).join('');
+    const guide = backgroundTarget(candidate, primaryText);
+    const previous = previousTarget(candidate, entry.change, history, report.coverage_end_date || report.date,
+      getSelectionWindowPolicy().referenceContextDays);
+    for (const target of [previous, guide].filter(Boolean)) {
+      const related = await read(target.url);
+      const role = target === previous ? 'previous_change' : 'background';
+      const row = { url: target.url, role, status: related.status, error: related.error || '' };
+      attempts.get(key).push(row);
+      if (related.status !== 'read') continue;
+      const doc = related.blocks[0];
+      const position = target === previous ? 0 : doc.text.search(target.marker);
+      const offset = Math.max(0, position - 400);
+      const text = target === previous ? priorMessage(entry.change, related.change)
+        : position < 0 ? '' : doc.text.slice(offset, offset + 1800);
+      if (!text) {
+        row.status = 'skipped';
+        row.error = target === previous ? 'unconfirmed_predecessor' : 'no_relevant_excerpt';
+        continue;
+      }
+      const identity = [target.url, doc.revision || '', role, offset, text].join('\n');
+      entry.background.push({
+        url: target.url, role, text, context_only: true, truncated: true,
+        ...(target === previous ? { revision: doc.revision, submitted: related.change.submitted } : { offset }),
+        evidence_id: 'source-body:' + createHash('sha256').update(identity).digest('hex').slice(0, 20)
+      });
+    }
+  }
   report.source_read_budget = { requests, bytes: client.consumedBytes(), documents: documents.size };
   const attached = new WeakSet();
   for (const value of Object.values(report)) {
@@ -212,15 +251,18 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch } = {})
       const read = enriched.get(`${url}\n${candidate.gerrit_commit_sha || ''}`);
       if (!read) continue;
       attached.add(candidate);
-      const previousIds = new Set((candidate.article_source_reading?.documents || []).map(d => d.evidence_id));
+      const old = candidate.article_source_reading;
+      const previousIds = new Set([...(old?.documents || []), ...(old?.background_documents || [])].map(d => d.evidence_id));
       candidate.article_source_reading = { status: read.status, error: read.error, documents: read.blocks };
+      // Keep the primary Gerrit part sequence intact for the revision receipt.
+      if (read.background.length) candidate.article_source_reading.background_documents = read.background;
       const extra = attempts.get(url + '\n' + (candidate.gerrit_commit_sha || '')) || [];
       candidate.event_research = researchIndex({ ...candidate, url }, candidate.article_source_reading,
         [{ url, role: 'primary', status: read.status, error: read.error }, ...extra]);
       candidate.source_extraction = {
         ...candidate.source_extraction,
         evidence_blocks: [...(candidate.source_extraction?.evidence_blocks || [])
-          .filter(block => !previousIds.has(block.evidence_id)), ...read.blocks]
+          .filter(block => !previousIds.has(block.evidence_id)), ...read.blocks, ...read.background]
       };
     }
   }

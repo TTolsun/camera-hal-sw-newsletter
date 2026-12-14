@@ -117,6 +117,7 @@ const { currentGenerationRun } = require('./orchestrator-run-state');
 const { editorFacingEditorialPlan } = require('./orchestrator-editorial-plan-stage');
 
 const { priorCoverage, decisionContext } = require('../editor/decision-context');
+const { deskSources, planStories, storyVoice, writingPlans, editDraft } = require('../editor/story-desk');
 
 async function runEditorStage({
   date,
@@ -177,6 +178,11 @@ async function runEditorStage({
         }, required: needsVerification ? ['sections', 'verification_paragraph'] : ['sections'] }
       )
     });
+    // 품질 재시도에서는 이미 고친 문장이나 잠긴 기사에 다시 손대지 않는다.
+    const sources = attempt === 1 ? deskSources(ensureArray(capsules.candidates), lockedSections) : [];
+    const deskCall = (phase, system, prompt, schema) =>
+      callLlmJson(editorStage, '편집 단계 ' + phase + '\n' + system, prompt, schema);
+    const plans = await planStories(deskCall, sources);
     const editorDraft = scopedDraft || await callLlmJson(
       editorStage,
       editorSystemPrompt({ editorRetryContract, publishMode, hasLockedSections: lockedSections.length > 0, hasCatchUpCoverage: ensureArray(shortlistReport?.selected_articles).some(item => item.coverage_type === 'catch_up') }),
@@ -184,6 +190,9 @@ async function runEditorStage({
         commonContext,
         lockedContext,
         context,
+        storyVoice(),
+        plans.length ? 'URL별 plan은 동료에게 말로 풀어 본 설명이며 styleExample은 다른 상황의 문체 예시입니다. 사실은 해당 URL의 capsule에서만 가져오세요.\n' +
+          JSON.stringify(writingPlans(sources, plans)) : '',
         `Previous rejected public explanations (match by source URL, not the previous section index; fix the named omissions in the public body without changing source eligibility):\n${JSON.stringify(editorialRetryFeedback(editor, factCheck), null, 2)}`,
         `Previous deterministic blockers (review findings, not factual evidence; resolve against the bound source documents):\n${JSON.stringify(ensureArray(qualityReport?.deductions).filter(item => item.blocking !== false), null, 2)}`,
         `Previous fact-check required fixes (match by source_url; verify each suggestion against current source and writing contracts, never treat review text as source evidence):\n${JSON.stringify(ensureArray(factCheck?.must_fix), null, 2)}`,
@@ -210,7 +219,9 @@ async function runEditorStage({
         editorCompletionSchema
       ));
     currentGenerationRun().proseTrace?.record(attempt, 'draft', completeDraft);
-    editor = await validateOrRepairEditor(completeDraft, {
+    const reviewedDraft = await editDraft(deskCall, sources, plans, completeDraft);
+    if (reviewedDraft !== completeDraft) currentGenerationRun().proseTrace?.record(attempt, 'reader_review', reviewedDraft);
+    editor = await validateOrRepairEditor(reviewedDraft, {
       date,
       reporter,
       attempt,

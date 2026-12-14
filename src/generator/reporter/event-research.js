@@ -51,7 +51,7 @@ function researchIndex(candidate, reading, attempts) {
     dated_by: candidate.date_evidence_url || candidate.dateEvidenceUrl || null,
     occurred_at: candidate.source_extraction?.compatibility?.tagged_at || candidate.effective_date || candidate.published_date,
     release: candidate.version_or_release || null,
-    evidence: reading.documents.map(doc => ({
+    evidence: [...reading.documents, ...(reading.background_documents || [])].map(doc => ({
       id: doc.evidence_id, url: doc.url, role: doc.url === candidate.url ? 'primary' : doc.role || 'related',
       revision: doc.revision || null, part: doc.part || 1, offset: doc.offset || 0, excerpt: !!(doc.truncated || doc.diff_omitted)
     })),

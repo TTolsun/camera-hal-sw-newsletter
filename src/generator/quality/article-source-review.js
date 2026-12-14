@@ -53,7 +53,7 @@ function sourceReviewInput(editor, capsuleReport = {}) {
     const urls = new Set([section.source_candidate_url, ...(section.sources || []).map(s => s.url)]);
     const documents = capsules.filter(c => urls.has(c.url)).flatMap(c => {
       const documents = c.article_source_reading?.documents || [];
-      if (documents.length) return documents;
+      if (documents.length) return [...documents, ...(c.article_source_reading.background_documents || [])];
       // A version-scoped release-note extraction can be the only available primary source.
       const extraction = c.source_extraction;
       if (extraction?.source_type !== 'release_note' || extraction.source?.url !== c.url) return [];
