@@ -97,3 +97,23 @@ test('writing, review, repair, reserve and completion use the current seed allow
     }
   }
 });
+
+test('the final projection is idempotent and keeps reporter votes separate from the writing list', () => {
+  const { projectSelection } = require('../../select/coverage-reconciliation');
+  const { removeDisallowedSelections } = require('../../publish/orchestrator-section-locking');
+  const initial = [
+    { url: 'https://example.com/a', selected: true, final_selected: true },
+    { url: 'https://example.com/b', selected: false, reserve_candidate: true }
+  ];
+  const main = [{ ...initial[1], coverage_type: 'catch_up' }];
+  const projected = projectSelection(initial, main, []);
+  assert.deepEqual(projectSelection(projected, main, []), projected);
+  assert.deepEqual(projected.map(c => c.final_selected), [false, true]);
+  assert.equal(projected[1].coverage_type, 'catch_up');
+  const reporter = syncReporterSelectionToMain({ candidates: initial }, main);
+  assert.equal(reporter.candidates[1].selected, false);
+  assert.equal(reporter.candidates[1].reserve_candidate, false);
+  removeDisallowedSelections(reporter, [{ sources: [{ url: main[0].url }] }]);
+  assert.equal(reporter.candidates[1].primary_selected, false);
+  assert.equal(initial[1].reserve_candidate, true);
+});

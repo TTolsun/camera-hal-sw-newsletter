@@ -14,6 +14,7 @@
 // validator가 그대로 담당한다. 이 슬라이스는 main 집합만 다룬다 — main_article이 아닌 값은
 // 전부 "main 아님"으로 collapse한다. 참고자료 섹션은 이 등급을 읽지 않는 결정론 코드
 // (render/reference-articles.js)가 따로 만든다.
+const { normalizeArticleUrl } = require('../../shared/common/article-identity');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const { articlePolicy } = require('../../shared/common/newsletter-policy');
 const { candidateGroupKey } = require('../../shared/common/article-groups');
@@ -88,6 +89,31 @@ function isFinalMainRecord(record) {
 }
 
 // 후보 목록의 대표 그룹키를 입력 순서대로, 중복 없이 뽑는다.
+// Derive all writer-facing flags from the post-catch-up membership, never from a previous attempt.
+function projectSelection(candidates, main, reserves, { reporter = false } = {}) {
+  const key = item => normalizeArticleUrl(item.url || item.article_url || item.articleUrl || item.normalized_url);
+  const selected = new Map(ensureArray(main).map(item => [key(item), item]).filter(([url]) => url));
+  const reserve = reserves && new Set(reserves.map(key).filter(Boolean));
+  return ensureArray(candidates).map(candidate => {
+    const url = key(candidate);
+    const admitted = selected.get(url);
+    const primary = Boolean(admitted);
+    const backup = !primary && (reserve ? reserve.has(url) : candidate.reserve_candidate === true);
+    return {
+      ...candidate,
+      ...(admitted?.coverage_type ? { coverage_type: admitted.coverage_type } : {}),
+      final_selected: primary,
+      selected_for_editor: primary,
+      primary_selected: primary,
+      reserve_candidate: backup,
+      ...(reporter ? {} : {
+        selected: primary,
+        selection_stage: primary ? 'deterministic-primary' : backup ? 'deterministic-reserve' : 'deterministic-final'
+      })
+    };
+  });
+}
+
 function uniqueGroupKeys(candidates) {
   return [...new Set(ensureArray(candidates).map(candidateGroupKey).filter(Boolean))];
 }
@@ -431,6 +457,7 @@ function reconcileCoverage({ shortlistReport, editorialPlanReport } = {}) {
 }
 
 module.exports = {
+  projectSelection,
   reconcileCoverage,
   buildCoverageLookup,
   isDeterministicallyMainEligible,

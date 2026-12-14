@@ -96,7 +96,7 @@ const {
   capNotYetEligible,
   urlDedupeKey,
   writeNotYetEligibleOverflowIfNeeded
-} = require('../shared/cli/collect-news-candidates');
+} = require('../shared/collect/deferred-candidates');
 const {
   resolveCarryForwardStatus
 } = require('../shared/collect/carry-forward');
