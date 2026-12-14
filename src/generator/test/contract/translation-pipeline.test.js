@@ -237,8 +237,9 @@ test('two invalid responses write no public artifacts or index changes', async t
   const { root, target, overlay } = sample(t);
   const before = fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8');
   let calls = 0;
-  await assert.rejects(translateNewsletter(root, target, { reviewCall: cleanReview, call: async () => { calls++; return modelTranslationInput({ ...overlay, title: '오류' }); } }), /two attempts/);
+  await assert.rejects(translateNewsletter(root, target, { debugDir: root, reviewCall: cleanReview, call: async () => { calls++; return modelTranslationInput({ ...overlay, title: '오류' }); } }), /two attempts/);
   assert.equal(calls, 2);
+  assert.match(fs.readFileSync(path.join(root, 'translation-cost-report.md'), 'utf8'), /Estimated cost USD/);
   assert.equal(fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8'), before);
   assert.equal(fs.existsSync(path.join(target.dir, 'translation.en.json')), false);
 });

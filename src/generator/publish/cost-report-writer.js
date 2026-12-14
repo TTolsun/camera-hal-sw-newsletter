@@ -54,7 +54,7 @@ function mergeStageCallsIntoCostReport({ date, stageId, calls, rootDir }) {
   for (const warning of ensureArray(report.warnings)) {
     console.warn(`[cost] ${warning}`);
   }
-  console.log(`[cost] Added ${ensureArray(calls).length} ${stageId} call(s); estimated LLM API cost is now $${Number(report.totals.estimated_cost_usd || 0).toFixed(6)} USD across ${report.totals.request_count || 0} request(s).`);
+  console.log(`[cost] Added ${ensureArray(calls).length} ${stageId} call(s); estimated LLM API cost is now ${report.totals.estimated_cost_usd?.toFixed(6) ?? 'n/a'} USD (${report.totals.unmeasured_request_count} unmeasured) across ${report.totals.request_count || 0} request(s).`);
   return report;
 }
 

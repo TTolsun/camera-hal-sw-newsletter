@@ -26,40 +26,22 @@ const {
   reporterSchema,
   factCheckSchema
 } = require('../render/newsletter-schema');
-const { isSafeExternalImageUrl } = require('../../shared/render/image-candidates');
+require('../../shared/render/image-candidates');
 const {
   admitReleaseClassCatchUpAfterReconciliation,
   buildShortlistReport,
-  normalizedUrlHash,
   reporterInputFromShortlist
 } = require('../select/newsroom-selection');
-const {
-  candidateDuplicatesSections,
-  normalizeTitle,
-  protectedRepairFieldsMatch,
-  protectedRepairSignature,
-  sameSectionLabel,
-  sameStringSet,
-  sectionLabelKey,
-  sectionRepairSignature,
-  sectionSummary,
-  signaturesMatch,
-  sourceDateTitle,
-  sourceUrlSignature,
-  stableSectionKeySet,
-  titleSimilarity,
-  urlKeys
-} = require('../../shared/common/section-identity');
+const { sectionSummary } = require('../../shared/common/section-identity');
 const {
   pruneCatchUpFramingFactCheckItems,
   sanitizeClaimEvidenceIds,
   stampCoverageType,
   validateFactCheck
 } = require('./fact-check-postprocess');
-const { BUCKETS, BUCKET_PRIORITY } = require('../../shared/domain/aosp-camera-scope');
+require('../../shared/domain/aosp-camera-scope');
 const {
   buildArticleCapsuleReport,
-  capsuleInputForCandidates,
   capsuleInputFromReport,
   compactSelectionContext
 } = require('../select/article-capsules');
@@ -71,28 +53,13 @@ const {
   annotateCandidatesWithCache,
   writeCacheRecord
 } = require('../reporter/news-summary-cache');
-const {
-  normalizeReporterReport,
-  normalizeShortlistReport
-} = require('../select/selection-diagnostics');
-const {
-  articlePolicy,
-  qualityGatePolicy
-} = require('../../shared/common/newsletter-policy');
-const { classifyHalImpact } = require('../reporter/hal-impact-classifier');
-const {
-  mergePublicArticleFromLlm
-} = require('../reporter/public-article-contract');
-const {
-  buildQualityReportMarkdown,
-  deductionMatchesSection
-} = require('../quality/newsletter-quality');
-const {
-  dropVerifiedFactsClassifiedAsNonFact
-} = require('../editor/editor-output-contract');
-const {
-  applyRepairPatches
-} = require('../repair/repair-patch-contract');
+const { normalizeShortlistReport } = require('../select/selection-diagnostics');
+const { qualityGatePolicy } = require('../../shared/common/newsletter-policy');
+require('../reporter/hal-impact-classifier');
+require('../reporter/public-article-contract');
+const { buildQualityReportMarkdown } = require('../quality/newsletter-quality');
+require('../editor/editor-output-contract');
+require('../repair/repair-patch-contract');
 const {
   buildMarkdown,
   buildHtml,
@@ -105,48 +72,15 @@ const {
 const {
   buildPromptContexts
 } = require('../reporter/newsletter-prompts');
+const { sectionLabel, fail } = require('./orchestrator-shared-helpers');
+require('./orchestrator-reporter-match');
+const { finalArticleSlotDistribution } = require('./orchestrator-repair-plan');
 const {
-  numberOrDefault,
-  sectionLabel,
-  fail
-} = require('./orchestrator-shared-helpers');
-const {
-  reporterCandidateId,
-  reporterTitleUrlKey,
-  addReporterIndexEntry,
-  buildReporterCandidateIndexes,
-  reporterMergeWarning,
-  uniqueStrings,
-  mergeReporterEvidenceFields,
-  reporterMatchFromIndex,
-  matchReporterOutputCandidate
-} = require('./orchestrator-reporter-match');
-const {
-  finalArticleSlotDistribution,
-  deductionRepairPolicy,
-  mergeRepairPolicies,
-  recommendedFixMentionsSection,
-  articleResultMatchesSection,
-  articleResultForSection,
-  sectionMatchesRepairItem
-} = require('./orchestrator-repair-plan');
-const {
-  fallbackCategories,
-  booleanFromCandidate,
-  imageCandidatesForReporterCandidate,
-  collectedCandidateFor,
   validateReporter,
   enforceDeterministicReporterSelection,
   syncReporterSelectionToMain,
   reviewReporterCapsules,
-  reporterImageCandidatesForSection,
-  authoritativeImageProvenanceByUrl,
-  restoreImageProvenance,
-  isHttpsUrl,
-  firstHttpsUrl,
-  normalizeSectionImageFields,
-  sourceCandidateMetadataForSection,
-  normalizeEditorSection
+  normalizeSectionImageFields
 } = require('./orchestrator-reporter-normalize');
 const {
   backgroundContextStageEnabled,
@@ -175,9 +109,7 @@ const {
 const { generationRunState } = require('./orchestrator-run-state');
 const { runQualityGateAndPersist } = require('./orchestrator-quality-gate-runner');
 const { createProseStyleTrace } = require('../quality/prose-style-trace');
-const {
-  validatePublicArticleJudgeOrRepair
-} = require('./orchestrator-public-article-judge');
+require('./orchestrator-public-article-judge');
 const {
   reporterSystemPrompt,
   factCheckSystemPrompt
@@ -237,11 +169,9 @@ const {
 const {
   buildBackgroundContextReport,
   currentPublishMode,
-  validateEditor,
   validateTargetedRepairResult,
   applyRepairPatchesAndValidate,
-  recordLastKnownValidEditor,
-  publicArticleJudgeDeps
+  recordLastKnownValidEditor
 } = require('./orchestrator-editor-validation');
 
 // repair가 유효한 editor draft 이후에 실패했을 때 last-known-valid editor로 fallback해
@@ -281,14 +211,9 @@ const {
 // 의존성은 ensureArray와 pruneResolvedFallbackImageFactCheckItems(+root)뿐인 clean importer라
 // god-file-local 주입이 없고, 같은 이름으로 재노출해 main()의 호출처와 module.exports를 그대로
 // 유지한다.
-const {
-  warnResolvedImageFallbacks,
-  pruneResolvedFallbackImageFalsePositives
-} = require('./orchestrator-image-warnings');
+const { pruneResolvedFallbackImageFalsePositives } = require('./orchestrator-image-warnings');
 
 const {
-  candidateDuplicateReason,
-  retryRejectionRecord,
   removeDisallowedSelections,
   mergeLockedSections,
   sectionLockRecord,

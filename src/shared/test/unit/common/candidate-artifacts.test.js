@@ -636,6 +636,7 @@ test('Stage 2 disabled mode expands approved seed evidence without Gemini creden
       NEWSLETTER_DATE: date,
       NEWSROOM_ENABLE_GEMINI_SOURCE_DISCOVERY: 'false'
     },
+    lookupImpl: async () => [{ address: '93.184.216.34', family: 4 }],
     fetchImpl: async (url) => ({
       ok: true,
       url,

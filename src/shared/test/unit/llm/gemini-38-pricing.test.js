@@ -33,7 +33,7 @@ test('3.8 costs include thinking and cached input without double charging cache'
   assert.equal(cost.pricing_warning, '');
   assert.equal(cost.pricing_source, 'https://ai.google.dev/gemini-api/docs/pricing');
   assert.equal(estimateCallCost('gemini-3.8-flash', usage, '2027-01-01').estimated_cost_usd, 0.0023025);
-  assert.equal(estimateCallCost('gemini-3.8-flash', {}, '2026-10-15').estimated_cost_usd, 0);
+  assert.equal(estimateCallCost('gemini-3.8-flash', {}, '2026-10-15').estimated_cost_usd, null);
 });
 
 test('unlisted 3.8 variants remain unpriced rather than inheriting Standard rates', () => {
@@ -57,4 +57,22 @@ test('3.8 cost enters model and stage totals and retains warning-only budget thr
   assert.equal(report.enforcement, 'warning-only');
   assert.equal(report.warnings.length, 2);
   assert.ok(report.warnings.every(warning => /reached NEWSROOM_/.test(warning)));
+});
+
+test('incomplete token data is excluded, while measured zeros remain in cost totals', () => {
+  const { usageMetadataFromResponse } = require('../../../llm/providers/gemini-provider');
+  const { buildCostReportMarkdown } = require('../../../llm/llm-cost');
+  const cost = metadata => estimateCallCost('gemini-3.8-flash', usageMetadataFromResponse({ usageMetadata: metadata }));
+  const missing = [null, {}, { promptTokenCount: 10 }, { promptTokenCount: null, candidatesTokenCount: 0 }].map(cost);
+  assert.ok(missing.every(c => c.estimated_cost_usd === null));
+  const report = buildCostReport({ calls: missing });
+  assert.equal(report.totals.estimated_cost_usd, null);
+  assert.match(buildCostReportMarkdown(report), /Estimated cost USD: n\/a/);
+  const zero = cost({ promptTokenCount: 0, candidatesTokenCount: 0 });
+  assert.equal(zero.estimated_cost_usd, 0);
+  const mixed = buildCostReport({ calls: [...missing, zero] });
+  for (const group of [mixed.totals, mixed.by_model[0], mixed.by_stage[0]]) {
+    assert.equal(group.estimated_cost_usd, 0);
+    assert.equal(group.unmeasured_request_count, 4);
+  }
 });
