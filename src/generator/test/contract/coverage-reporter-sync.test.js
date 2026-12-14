@@ -65,3 +65,35 @@ test('URL normalization matches reconciled candidates to reporter candidates', (
   syncReporterSelectionToMain(reporter, [{ url: 'https://example.com/x/' }]);
   assert.equal(reporter.candidates[0].final_selected, true);
 });
+
+test('writing, review, repair, reserve and completion use the current seed allowlist on cache hits and misses', () => {
+  const { selectedReporterCapsules, reviewReporterCapsules, repairReporterCapsules,
+    reserveReporterCapsules, reporterCandidateCapsules } = require('../../publish/orchestrator-reporter-normalize');
+  const { buildArticleCapsule } = require('../../select/article-capsules');
+  const url = 'https://example.com/release';
+  const candidate = reporterCandidate(url, { final_selected: true, evidence_pack_ids: ['pack1'] });
+  const reporter = { candidates: [candidate] };
+  const reserve = { candidates: [{ ...candidate, final_selected: false, reserve_candidate: true }] };
+  const sections = [{ sources: [{ url }] }];
+  const options = { seedEvidencePack: { packs: [{
+    evidence_pack_id: 'pack1', seed_url: url, final_url: url,
+    primary_evidence: [{ evidence_id: 'e1', url, source_backed_items: ['Verified release note.'] }],
+    linked_evidence: [{ evidence_id: 'blocked', url, fetch_status: 'blocked', source_backed_items: ['Unavailable.'] }]
+  }] } };
+  const date = '2026-05-03';
+  const direct = buildArticleCapsule(candidate, [], options);
+  const stale = { ...direct, allowed_claim_evidence: [{ evidence_id: 'old' }] };
+  for (const report of [null, { selected_capsules: [direct] }, { shortlisted_capsules: [stale] }]) {
+    for (const input of [
+      selectedReporterCapsules(date, reporter, report, options),
+      reviewReporterCapsules(date, reserve, report, { sections }, options),
+      repairReporterCapsules(date, reporter, report, sections, options),
+      reserveReporterCapsules(date, reserve, report, options),
+      reporterCandidateCapsules(date, [candidate], report, options)
+    ]) {
+      const ids = input.candidates[0].allowed_claim_evidence.map(item => item.evidence_id);
+      assert.ok(ids.includes('e1'));
+      assert.ok(!ids.includes('blocked') && !ids.includes('old'));
+    }
+  }
+});

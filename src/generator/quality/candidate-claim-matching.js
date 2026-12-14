@@ -2,9 +2,10 @@
 
 const { ensureArray } = require('../../shared/common/value-coercion');
 const {
-  normalizeUrl,
   normalizedUrlHash
 } = require('../../shared/common/selection-normalizers');
+
+const { normalizeArticleUrl } = require('../../shared/common/article-identity');
 
 function text(value) {
   if (Array.isArray(value)) return value.map(text).join(' ');
@@ -40,7 +41,7 @@ function urlKeys(value) {
 }
 
 function normalizedUrlKey(value) {
-  return normalizeUrl(value) || text(value).replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
+  return normalizeArticleUrl(value);
 }
 
 function candidateUrls(candidate) {
@@ -49,7 +50,7 @@ function candidateUrls(candidate) {
     candidate.url,
     candidate.article_url,
     candidate.articleUrl,
-    candidate.normalized_url
+    !candidate.url && !candidate.article_url && !candidate.articleUrl ? candidate.normalized_url : null
   ].map(text).filter(Boolean))];
 }
 

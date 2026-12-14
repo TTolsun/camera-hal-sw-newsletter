@@ -1,4 +1,6 @@
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { reviewVersion } = require('./publication-comparison');
+const { articleResultForSection } = require('./article-result-matching');
 const { articleVerdictsForSections } = require('./article-quality-verdicts');
 const {
   isFinalSelected
@@ -220,36 +222,9 @@ function sectionHasSourceGap(section, factCheck) {
   return ensureArray(factCheck?.source_gaps).some(item => factCheckItemMentionsSection(item, section));
 }
 
-function articleResultMatchesSection(result, section) {
-  const resultUrls = new Set(ensureArray(result?.sources).map(source => text(source?.url)).filter(Boolean));
-  if (ensureArray(section?.sources).some(source => resultUrls.has(text(source?.url)))) return true;
-  const resultLabels = [
-    result?.headline,
-    result?.category
-  ].map(normalizeForMatch).filter(Boolean);
-  if (resultLabels.length === 0) return false;
-  const sectionLabels = [
-    section?.headline,
-    section?.category,
-    ...ensureArray(section?.sources).flatMap(source => [source?.title, source?.url])
-  ].map(normalizeForMatch).filter(Boolean);
-  return sectionLabels.some(sectionLabel =>
-    resultLabels.some(resultLabel =>
-      resultLabel === sectionLabel ||
-      resultLabel.includes(sectionLabel) ||
-      sectionLabel.includes(resultLabel)
-    )
-  );
-}
-
-function articleResultForSection(section, qualityReport) {
-  return ensureArray(qualityReport?.article_results)
-    .find(result => articleResultMatchesSection(result, section)) || null;
-}
-
-function sectionPassesArticleGate(section, qualityReport, factCheck) {
-  const articleResult = articleResultForSection(section, qualityReport);
-  if (articleResult && articleResult.status !== 'PASS') return false;
+function sectionPassesArticleGate(section, qualityReport, factCheck, sections) {
+  const articleResult = articleResultForSection(section, qualityReport, sections);
+  if (articleResult?.status !== 'PASS') return false;
   // A semantic PASS cannot lock an article that still fails a deterministic
   // safety check, including categories added after the legacy depth checks.
   if (blockingDeductions(qualityReport?.deductions)
@@ -497,6 +472,9 @@ function buildArticleResults(sections, deductions, factCheck, sectionCountDetail
       status,
       repair_action: repairActionForArticleStatus(status, hardItems, factCheck, section),
       sources: sectionSourceSummary(section),
+      review_version: reviewVersion(section),
+      ...(section.source_candidate_hash ? { source_candidate_hash: section.source_candidate_hash } : {}),
+      ...(section.article_group_key ? { article_group_key: section.article_group_key } : {}),
       section_contract: articleSectionSummary(section),
       scope_count: sectionCountDetails[index] || null,
       guardrail_impact_class: text(sectionCountDetails[index]?.guardrail_impact_class) ||
@@ -978,7 +956,7 @@ function salvagePublishableSubset(date, editor, reporter, factCheck, qualityRepo
     : articlePolicy.mainArticleCount.min;
   if (sections.length <= minArticles) return null;
 
-  const results = ensureArray(qualityReport?.article_results);
+  const results = sections.map(section => articleResultForSection(section, qualityReport, sections));
   const verdicts = articleVerdictsForSections(sections, factCheck?.article_quality);
   const unpublishable = new Set(ensureArray(qualityReport?.unpublishable_articles).map(item => Number(item.section_index)));
 

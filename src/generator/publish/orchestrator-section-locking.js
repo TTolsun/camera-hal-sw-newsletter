@@ -185,7 +185,7 @@ function selectLockedArticles(editor, qualityReport, factCheck) {
   return {
     articles: sections
       .filter((section, index) => verdicts[index].publishable === true &&
-        sectionPassesArticleGate(section, qualityReport, factCheck))
+        sectionPassesArticleGate(section, qualityReport, factCheck, sections))
       .slice(0, articlePolicy.mainArticleCount.max),
     blockers
   };

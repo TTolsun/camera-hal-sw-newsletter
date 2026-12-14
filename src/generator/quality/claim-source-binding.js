@@ -1,3 +1,4 @@
+const { evidenceUrlKey, normalizeArticleUrl } = require('../../shared/common/article-identity');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const { isSummaryTruncated } = require('../../shared/common/summary-truncation');
 const crypto = require('crypto');
@@ -258,13 +259,8 @@ function canonicalUrlKey(value, { preserveFragment = false } = {}) {
 }
 
 function urlKeySet(value, { preserveFragment = false } = {}) {
-  const raw = text(value);
-  const keys = new Set();
-  if (!raw) return keys;
-  keys.add(canonicalUrlKey(raw, { preserveFragment }));
-  keys.add(normalizeUrl(raw));
-  if (!preserveFragment) keys.add(canonicalUrlKey(raw, { preserveFragment: false }));
-  return new Set([...keys].filter(Boolean));
+  const key = preserveFragment ? evidenceUrlKey(value) : normalizeArticleUrl(value);
+  return new Set(key ? [key] : []);
 }
 
 function normalizeEvidenceStatus(value, fallback = 'allowed') {

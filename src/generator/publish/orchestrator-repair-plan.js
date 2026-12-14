@@ -6,6 +6,7 @@
 // Pure transforms on their arguments only — no generationRunState, no fs, no
 // module globals — extracted verbatim from gemini-newsroom-newsletter.js.
 
+const { articleResultMatchesSection, articleResultForSection } = require('../quality/article-result-matching');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const {
   normalizeTitle,
@@ -220,33 +221,6 @@ function recommendedFixMentionsSection(item, section) {
   return labels.some(label => haystack.includes(label) || label.includes(haystack));
 }
 
-function articleResultMatchesSection(result, section) {
-  const resultUrls = new Set(ensureArray(result?.sources).map(source => stringOrEmpty(source?.url)).filter(Boolean));
-  if (ensureArray(section.sources).some(source => resultUrls.has(stringOrEmpty(source.url)))) return true;
-  const resultLabels = [
-    result?.headline,
-    result?.category
-  ].map(normalizeTitle).filter(Boolean);
-  if (resultLabels.length === 0) return false;
-  const sectionLabels = [
-    section.headline,
-    section.category,
-    ...ensureArray(section.sources).flatMap(source => [source.title, source.url])
-  ].map(normalizeTitle).filter(Boolean);
-  return sectionLabels.some(sectionLabel =>
-    resultLabels.some(resultLabel =>
-      resultLabel === sectionLabel ||
-      resultLabel.includes(sectionLabel) ||
-      sectionLabel.includes(resultLabel)
-    )
-  );
-}
-
-function articleResultForSection(section, qualityReport) {
-  return ensureArray(qualityReport?.article_results)
-    .find(result => articleResultMatchesSection(result, section)) || null;
-}
-
 function buildSectionRepairPlan(editor, qualityReport, factCheck, eligibilityFindings = [], options = {}) {
   const maxSectionRepairs = Number.isInteger(options.maxSectionRepairs) ? options.maxSectionRepairs : Infinity;
   const sectionPlans = ensureArray(editor.sections).map((section, sectionIndex) => {
@@ -257,7 +231,7 @@ function buildSectionRepairPlan(editor, qualityReport, factCheck, eligibilityFin
     const sectionEligibilityFindings = eligibilityFindings.filter(finding => finding.section === section);
     const hasSourceGap = sectionHasSourceGap(section, factCheck);
     const hasReporterEligibilityBlock = sectionEligibilityFindings.length > 0;
-    const articleResult = articleResultForSection(section, qualityReport);
+    const articleResult = articleResultForSection(section, qualityReport, editor.sections);
     const qualityVerdict = ensureArray(factCheck?.article_quality)
       .find(item => item.section_index === sectionIndex && item.publishable === false);
     const policies = [

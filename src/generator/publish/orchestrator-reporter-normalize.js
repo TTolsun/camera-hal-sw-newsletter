@@ -16,7 +16,6 @@ const { bindReleaseExcerptNotes } = require('../quality/claim-source-binding');
 const { isSafeExternalImageUrl } = require('../../shared/render/image-candidates');
 const { numberOrDefault, stringOrEmpty } = require('./orchestrator-shared-helpers');
 const {
-  normalizeUrl,
   normalizedUrlHash
 } = require('../select/newsroom-selection');
 const { BUCKETS, BUCKET_PRIORITY } = require('../../shared/domain/aosp-camera-scope');
@@ -29,7 +28,7 @@ const { classifyHalImpact } = require('../reporter/hal-impact-classifier');
 const { capsuleInputForCandidates } = require('../select/article-capsules');
 const { mergePublicArticleFromLlm } = require('../reporter/public-article-contract');
 const { dropVerifiedFactsClassifiedAsNonFact } = require('../editor/editor-output-contract');
-const { urlKeys } = require('../../shared/common/section-identity');
+const { normalizeArticleUrl } = require('../../shared/common/article-identity');
 const {
   reporterCandidateId,
   buildReporterCandidateIndexes,
@@ -251,10 +250,10 @@ function enforceDeterministicReporterSelection(reporter, shortlistReport) {
     ...ensureArray(shortlistReport?.shortlisted_candidates),
     ...ensureArray(shortlistReport?.demoted_candidates),
     ...ensureArray(shortlistReport?.excluded_candidates)
-  ].map(candidate => [normalizeUrl(candidate.url || candidate.article_url || candidate.articleUrl), candidate]));
+  ].map(candidate => [normalizeArticleUrl(candidate.url || candidate.article_url || candidate.articleUrl), candidate]));
 
   reporter.candidates = ensureArray(reporter.candidates).map(candidate => {
-    const url = normalizeUrl(candidate.url || candidate.article_url || candidate.articleUrl);
+    const url = normalizeArticleUrl(candidate.url || candidate.article_url || candidate.articleUrl);
     const deterministic = finalByUrl.get(url) || {};
     return {
       ...deterministic,
@@ -284,15 +283,15 @@ function selectedReporterCapsules(date, reporter, capsuleReport, options = {}) {
 // promote candidates; only known source-bound candidates are added for review.
 function reviewReporterCapsules(date, reporter, capsuleReport, editor, options = {}) {
   const urls = new Set(ensureArray(editor?.sections).flatMap(section =>
-    ensureArray(section.sources).map(source => normalizeUrl(source?.url))).filter(Boolean));
+    ensureArray(section.sources).map(source => normalizeArticleUrl(source?.url))).filter(Boolean));
   const candidates = ensureArray(reporter?.candidates).filter(candidate => isFinalSelected(candidate) ||
-    urls.has(normalizeUrl(candidate.url || candidate.article_url || candidate.articleUrl)));
+    urls.has(normalizeArticleUrl(candidate.url || candidate.article_url || candidate.articleUrl)));
   return capsuleInputForCandidates(date, candidates, capsuleReport, options);
 }
 
 // 수리 대상 기사가 인용한 후보와 같은 기사 그룹의 후보만 고른다. 수리 프롬프트에
 // 다른 기사의 근거를 넣으면 대상 밖 기사를 고칠 재료가 함께 주어진다(#1435).
-function repairReporterCapsules(date, reporter, capsuleReport, sections) {
+function repairReporterCapsules(date, reporter, capsuleReport, sections, options = {}) {
   const candidateMap = reporterCandidateUrlMap(reporter);
   const sourceUrls = ensureArray(sections).flatMap(section => [
     section.source_candidate_url,
@@ -304,7 +303,7 @@ function repairReporterCapsules(date, reporter, capsuleReport, sections) {
   const groups = new Set(ensureArray(sections).map(section => section.article_group_key).filter(Boolean));
   const candidates = ensureArray(reporter?.candidates).filter(candidate => cited.has(candidate) ||
     groups.has(candidate.article_group_key || candidateGroupKey(candidate)));
-  return capsuleInputForCandidates(date, candidates, capsuleReport);
+  return capsuleInputForCandidates(date, candidates, capsuleReport, options);
 }
 
 function reserveReporterCapsules(date, reporter, capsuleReport, options = {}) {
@@ -320,10 +319,10 @@ function reserveReporterCapsules(date, reporter, capsuleReport, options = {}) {
 // 재조정된 main 집합만으로 플래그를 직접 세팅한다.
 function syncReporterSelectionToMain(reporter, reconciledMain) {
   const mainUrls = new Set(ensureArray(reconciledMain)
-    .map(candidate => normalizeUrl(candidate.url || candidate.article_url || candidate.articleUrl))
+    .map(candidate => normalizeArticleUrl(candidate.url || candidate.article_url || candidate.articleUrl))
     .filter(Boolean));
   reporter.candidates = ensureArray(reporter.candidates).map(candidate => {
-    const selected = mainUrls.has(normalizeUrl(candidate.url || candidate.article_url || candidate.articleUrl));
+    const selected = mainUrls.has(normalizeArticleUrl(candidate.url || candidate.article_url || candidate.articleUrl));
     return {
       ...candidate,
       final_selected: selected,
@@ -461,18 +460,14 @@ function reporterCandidateUrlMap(reporter) {
 
   for (const candidate of ensureArray(reporter.candidates)) {
     for (const value of [candidate.url, candidate.article_url, candidate.articleUrl]) {
-      for (const key of urlKeys(value)) add(key, candidate);
+      add(normalizeArticleUrl(value), candidate);
     }
   }
   return map;
 }
 
 function candidateForSourceUrl(sourceUrl, candidateMap) {
-  for (const key of urlKeys(sourceUrl)) {
-    const candidate = candidateMap.get(key);
-    if (candidate) return candidate;
-  }
-  return null;
+  return candidateMap.get(normalizeArticleUrl(sourceUrl)) || null;
 }
 
 function sourceCandidateMetadataForSection(section, reporter) {

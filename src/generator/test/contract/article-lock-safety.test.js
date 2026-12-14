@@ -36,7 +36,7 @@ test('a missing or duplicate verdict does not prevent locking a separately appro
 });
 
 test('semantic rejection cannot lock an article even when numeric article results pass', () => {
-  const sections = [{ headline: 'Rejected explanation' }, { headline: 'Complete explanation' }];
+  const sections = validSections(2);
   const quality = { article_results: sections.map(section => ({ ...section, status: 'PASS' })), deductions: [] };
   const factCheck = { article_quality: [
     { section_index: 0, headline: 'A different public headline', publishable: false },
@@ -61,10 +61,37 @@ test('a semantic PASS with a deterministic source blocker stays eligible for rep
 });
 
 test('an advisory source warning alone does not prevent locking a passing article', () => {
-  const section = { headline: 'Encoder range', category: 'Media' };
+  const section = { headline: 'Encoder range', category: 'Media', sources: [{ url: 'https://example.com/encoder' }] };
   const report = { article_results: [{ ...section, status: 'PASS' }],
     deductions: [{ category: 'linked-evidence-limitation', location: section.headline,
       reason: 'Diagnostic context is limited.', blocking: false, severity: 'soft' }] };
   const factCheck = passingFactCheck([section]);
   assert.deepEqual(selectLockedArticles({ sections: [section] }, report, factCheck).articles, [section]);
+});
+
+test('repair and locking match the complete source set independently of category and order', () => {
+  const { buildSectionRepairPlan } = require('../../publish/orchestrator-repair-plan');
+  const [bad, clean] = validSections(2);
+  bad.category = clean.category;
+  bad.sources[0].url = 'invalid-source';
+  for (const sections of [[bad, clean], [clean, bad]]) {
+    const editor = { briefing: ['one', 'two', 'three'], sections };
+    const fact = passingFactCheck(sections);
+    const report = buildNewsletterQualityReport('2026-06-03', editor, { candidates: reporterCandidatesFor(sections) }, fact);
+    for (const rows of [report.article_results, report.article_results.slice().reverse()]) {
+      const quality = { ...report, article_results: rows };
+      assert.deepEqual(selectLockedArticles(editor, quality, fact).articles, [clean]);
+      assert.deepEqual(buildSectionRepairPlan(editor, quality, fact).map(r => [r.headline, r.action]),
+        [[bad.headline, 'replace-or-demote']]);
+    }
+  }
+});
+
+test('missing, ambiguous or conflicting results cannot lock a section', () => {
+  const sections = validSections(1);
+  const row = { ...sections[0], index: 1, status: 'PASS' };
+  for (const article_results of [[], [row, row], [{ ...row, index: 0 }], [{ ...row, sources: [] }],
+    [{ ...row, sources: [...row.sources, { url: 'https://example.com/other' }] }]]) {
+    assert.deepEqual(selectLockedArticles({ sections }, { article_results }, passingFactCheck(sections)).articles, []);
+  }
 });

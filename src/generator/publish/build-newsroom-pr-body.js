@@ -1,3 +1,4 @@
+const { publicationComparisonSummary } = require('./publication-comparison-summary');
 const {
   resolvePublishStatus
 } = require('./publish-status');
@@ -92,6 +93,7 @@ function buildNewsroomPrBody(options = {}) {
     pushSection(publicationDecisionSummary);
     pushSection(editorialDecisionSummary);
   }
+  if (status.final_publish_ready === true) pushSection(publicationComparisonSummary(root, date));
   pushSection(renderStatusSection(status, handoff));
 
   lines.push(

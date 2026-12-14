@@ -18,26 +18,10 @@ function bool(value, fallback = false) {
 }
 
 function candidateUrl(candidate = {}) {
-  return text(candidate.normalized_url || candidate.url || candidate.article_url || candidate.articleUrl);
+  return text(candidate.url || candidate.article_url || candidate.articleUrl || candidate.normalized_url);
 }
 
-function normalizeUrl(value) {
-  const raw = text(value);
-  if (!raw) return '';
-  try {
-    const parsed = new URL(raw);
-    const hash = parsed.hash;
-    const preserveHash = parsed.hostname.toLowerCase() === 'developer.android.com' &&
-      parsed.pathname === '/jetpack/androidx/releases/camera' &&
-      /^#(?:camera-[a-z0-9-]+-)?\d+\.\d+\.\d+(?:[-\w.]*)?$/i.test(hash);
-    if (!preserveHash) parsed.hash = '';
-    parsed.search = '';
-    parsed.hostname = parsed.hostname.toLowerCase();
-    return parsed.toString().replace(/\/$/, '').toLowerCase();
-  } catch {
-    return raw.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
-  }
-}
+const { normalizeArticleUrl: normalizeUrl } = require('../../shared/common/article-identity');
 
 function candidateKey(candidate = {}) {
   return normalizeUrl(candidateUrl(candidate));
@@ -237,7 +221,7 @@ function normalizeReporterReport(reporter, shortlistReport = null) {
     const finalCandidate = finalByUrl.get(key) || {};
     const reporterSelected = isReporterSelected(candidate);
     const finalSelected = finalSelectedUrls.has(key);
-    const reserveCandidate = bool(finalCandidate.reserve_candidate, bool(candidate.reserve_candidate));
+    const reserveCandidate = !finalSelected && bool(finalCandidate.reserve_candidate, bool(candidate.reserve_candidate));
     const primarySelected = finalSelected && bool(finalCandidate.primary_selected, true);
     const reasons = finalSelected
       ? []
