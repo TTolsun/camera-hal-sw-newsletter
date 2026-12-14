@@ -342,6 +342,10 @@ function weeklyStructureObservation(root, date) {
 }
 
 function resolveReviewableArtifacts(options = {}) {
+  return decideReviewableArtifacts(observeReviewableArtifacts(options));
+}
+
+function observeReviewableArtifacts(options = {}) {
   const root = options.root || process.cwd();
   const statusPath = options.statusPath || path.join(root, '.tmp', 'newsletter-generation-status.json');
   const status = options.status || readStatus(statusPath);
@@ -367,24 +371,39 @@ function resolveReviewableArtifacts(options = {}) {
   // not_written은 같은 주 뒤 실행의 정상 상태라 통과시킨다. errors와 check_failed(검사 불능)는
   // fail-closed로 막는다 — 측정하지 못한 것을 통과로 다루지 않는다.
   const weeklyStructure = weeklyStructureObservation(root, date);
+  const newsletterIndex = newsletterIndexDateStatus(root, target.key, target.lane);
+  const changedArtifacts = Object.prototype.hasOwnProperty.call(options, 'changedArtifacts')
+    ? relevantChangedArtifacts(options.changedArtifacts, date)
+    : relevantChangedArtifacts(getChangedRepoVisibleArtifacts({ root, date }), date);
+  const editorialArtifacts = artifactReadResults(root, date, REQUIRED_EDITORIAL_REVIEWABLE_ARTIFACTS);
+  const candidateShortageArtifacts = artifactReadResults(root, date, REQUIRED_CANDIDATE_SHORTAGE_REVIEWABLE_ARTIFACTS);
+  const currentWeeklyWritten = executionWeeklyOutputWritten(root, date, status);
+  const alreadyPublishedIssue = alreadyPublishedIssueAtHead(root, date);
+  const allowRepublish = isTrue(process.env.NEWSLETTER_ALLOW_REPUBLISH);
+  return {
+    date, branch, status, newsroomDir, canonicalArtifacts, weeklyPrimary, requiredPublicArtifacts,
+    publicArtifacts, publicStructure, weeklyStructure, newsletterIndex, changedArtifacts,
+    editorialArtifacts, candidateShortageArtifacts, currentWeeklyWritten, alreadyPublishedIssue, allowRepublish
+  };
+}
+
+function decideReviewableArtifacts({
+  date, branch, status, newsroomDir, canonicalArtifacts, weeklyPrimary, requiredPublicArtifacts,
+  publicArtifacts, publicStructure, weeklyStructure, newsletterIndex, changedArtifacts,
+  editorialArtifacts, candidateShortageArtifacts, currentWeeklyWritten, alreadyPublishedIssue, allowRepublish
+}) {
   const weeklyStructureBlocked =
     weeklyStructure.status === 'errors' ||
     weeklyStructure.status === 'check_failed';
   // 기존 주간 페이지가 정상이어도 이번 실행의 쓰기 실패를 가릴 수 없다.
   const weeklyOutputFailed = status.weekly_output_status === 'failed';
-  const newsletterIndex = newsletterIndexDateStatus(root, target.key, target.lane);
-  const changedArtifacts = Object.prototype.hasOwnProperty.call(options, 'changedArtifacts')
-    ? relevantChangedArtifacts(options.changedArtifacts, date)
-    : relevantChangedArtifacts(getChangedRepoVisibleArtifacts({ root, date }), date);
   const hasCanonicalDiagnostic = canonicalArtifacts.length > 0;
   const statusReviewable = REVIEWABLE_STATUSES.has(status.status);
   const failedRepairReviewable = status.status === STATUS_FAILED_REPAIR_REVIEWABLE;
   const failedRawArtifactValidationReviewable = status.status === STATUS_FAILED_RAW_ARTIFACT_VALIDATION;
   const failedEditorReviewable = status.status === STATUS_FAILED_EDITOR_REVIEWABLE;
   const changedRequiredPublicArtifacts = requiredPublicArtifacts.filter(filePath => changedArtifacts.includes(filePath));
-  const editorialArtifacts = artifactReadResults(root, date, REQUIRED_EDITORIAL_REVIEWABLE_ARTIFACTS);
   const editorialGenerationStatus = editorialArtifacts['generation-status.json'];
-  const candidateShortageArtifacts = artifactReadResults(root, date, REQUIRED_CANDIDATE_SHORTAGE_REVIEWABLE_ARTIFACTS);
   const candidateShortageGenerationStatus = candidateShortageArtifacts['generation-status.json'];
   const statusValues = [status.status, editorialGenerationStatus.value?.status].filter(Boolean);
   const failureKinds = [
@@ -474,7 +493,6 @@ function resolveReviewableArtifacts(options = {}) {
     newsletterIndex.pathsMatch === true;
   // A same-week rerun can produce identical public bytes. Its explicit writer
   // outcome and strict artifacts matter; requiring a git diff of all files does not.
-  const currentWeeklyWritten = executionWeeklyOutputWritten(root, date, status);
   const missingChangedPublicArtifacts = weeklyPrimary ? [] : requiredPublicArtifacts.filter(filePath => !changedArtifacts.includes(filePath));
   const publicNewsletterReasons = [
     weeklyOutputFailed ? `weekly output failed: ${status.weekly_output_failure_reason || 'unknown'}` : '',
@@ -507,8 +525,6 @@ function resolveReviewableArtifacts(options = {}) {
   // 발행 상태 화해(ensure-public-newsletter-artifacts.js)가 함께 읽어서, 곱하면 상태 기록까지 사실과
   // 다르게 바뀐다. 막아야 하는 것은 PR 하나뿐이므로 판정만 내보내고 차단은 워크플로의 PR 생성
   // 조건에서 한다.
-  const alreadyPublishedIssue = alreadyPublishedIssueAtHead(root, date);
-  const allowRepublish = isTrue(process.env.NEWSLETTER_ALLOW_REPUBLISH);
   const republishBlocked = isRepublishBlocked(alreadyPublishedIssue.status, allowRepublish);
   const reviewPrReady = publicNewsletterReady || (
     hasReviewableArtifacts &&
@@ -757,5 +773,7 @@ module.exports = {
   publicNewsletterStructureStatus,
   requiredPublicFiles,
   resolveDate,
+  observeReviewableArtifacts,
+  decideReviewableArtifacts,
   resolveReviewableArtifacts
 };

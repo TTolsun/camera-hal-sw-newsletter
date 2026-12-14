@@ -181,3 +181,17 @@ test('valid dated retention cannot authorize a failed weekly execution or be rep
   assert.match(result.retention.error, /does not authorize weekly/);
   assert.equal(result.statusPatch.retention_valid, false);
 });
+
+test('readiness can be replayed without reading current files or environment', t => {
+  const { observeReviewableArtifacts, decideReviewableArtifacts } = require('../../publish/resolve-reviewable-artifacts');
+  const data = stage(t);
+  const snapshot = observeReviewableArtifacts(data);
+  const original = decideReviewableArtifacts(snapshot);
+  assert.equal(original.publicNewsletterReady, true);
+  fs.unlinkSync(path.join(data.dir, 'index.html'));
+  assert.equal(resolveReviewableArtifacts(data).publicNewsletterReady, false);
+  assert.deepEqual(decideReviewableArtifacts(snapshot), original);
+  const failed = { ...snapshot, status: { ...snapshot.status, weekly_output_status: 'failed' } };
+  assert.equal(decideReviewableArtifacts(failed).publicNewsletterReady, false);
+  assert.equal(decideReviewableArtifacts({ ...snapshot, weeklyStructure: { status: 'check_failed', errors: [] } }).publicNewsletterReady, false);
+});

@@ -1,12 +1,12 @@
 'use strict';
 
+const { repairEditorWithDiagnostics } = require('../../publish/editor-validation-diagnostics');
 const assert = require('node:assert/strict');
 const path = require('path');
 const test = require('node:test');
 
 const {
   EditorSemanticValidationError,
-  repairEditorOutputContract,
   validateEditorOutputContract
 } = require('../../editor/editor-output-contract');
 const {
@@ -34,7 +34,7 @@ test('source identifier notation loss in Story v2 enters bounded repair and pres
   draft.sections[0].confirmed_facts = ['Mali-C55 ISP를 지원합니다.'];
   draft.sections[0].public_article.lead = 'Mali C55 ISP를 검증합니다.';
   let calls = 0;
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft, date: DATE, normalizeSection,
     repairFn: async ({ invalidEditor, validationError }) => {
       calls += 1;
@@ -57,7 +57,7 @@ test('semantic repair restores only an omitted hash independently recomputed for
     draft.sections[0].source_candidate_hash = 'trusted-hash';
     draft.sections[0].confirmed_facts = ['Mali-C55 ISP를 지원합니다.'];
     draft.sections[0].public_article.lead = 'Mali C55 ISP를 검증합니다.';
-    const run = repairEditorOutputContract({
+    const run = repairEditorWithDiagnostics({
       value: draft, date: DATE,
       normalizeSection: (value, index, reporter) => ({ ...normalizeSection(value, index, reporter),
         ...(index === 0 ? { source_candidate_hash: mode === 'wrong-recomputed' ? 'other' : 'trusted-hash' } : {}) }),
@@ -80,7 +80,7 @@ test('unrepaired notation loss cannot pass by changing the fact spelling or anot
     draft.sections[0].confirmed_facts = ['Mali-C55 ISP를 지원합니다.'];
     draft.sections[0].public_article.lead = 'Mali C55 ISP를 검증합니다.';
     let calls = 0;
-    await assert.rejects(repairEditorOutputContract({
+    await assert.rejects(repairEditorWithDiagnostics({
       value: draft, date: DATE, normalizeSection,
       repairFn: async ({ invalidEditor }) => {
         calls += 1;
@@ -99,7 +99,7 @@ test('notation repair cannot erase a reference introduced by section normalizati
   draft.sections[0].what_changed = 'Mali-C55 ISP를 지원합니다.';
   draft.sections[0].public_article.lead = 'Mali C55 ISP를 검증합니다.';
   let calls = 0;
-  await assert.rejects(repairEditorOutputContract({
+  await assert.rejects(repairEditorWithDiagnostics({
     value: draft, date: DATE,
     normalizeSection: value => ({
       ...normalizeSection(value),
@@ -118,7 +118,7 @@ test('an earlier briefing repair cannot erase the original identifier anchors', 
   const draft = editor({ briefing: [] });
   draft.sections[0].confirmed_facts = ['Mali-C55 ISP를 지원합니다.'];
   draft.sections[0].public_article.lead = 'Mali C55 ISP를 검증합니다.';
-  await assert.rejects(repairEditorOutputContract({
+  await assert.rejects(repairEditorWithDiagnostics({
     value: draft, date: DATE, normalizeSection,
     repairFn: async ({ invalidEditor, validationError }) => {
       assert.equal(validationError.field, 'briefing');
@@ -146,7 +146,7 @@ test('normalization source-link errors save diagnostics and enter bounded semant
   draft.sections[0].public_article.source_links[0].url = 'https://example.com/unapproved';
   const newsroomDir = tempNewsroomDir();
   let calls = 0;
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft, date: DATE, newsroomDir, normalizeSection: normalizeWithSourceGate,
     repairFn: async ({ invalidEditor, validationError }) => {
       calls += 1;
@@ -168,13 +168,13 @@ test('unrepaired source-link errors remain blocked and unrelated normalization f
   const draft = editor();
   draft.sections[0].public_article.source_links[0].url = 'https://example.com/unapproved';
   let calls = 0;
-  await assert.rejects(repairEditorOutputContract({
+  await assert.rejects(repairEditorWithDiagnostics({
     value: draft, date: DATE, normalizeSection: normalizeWithSourceGate,
     repairFn: async ({ invalidEditor }) => { calls += 1; return invalidEditor; }
   }), error => error instanceof EditorSemanticValidationError && error.repairAttempted && !error.repairSucceeded);
   assert.equal(calls, 1);
   const unexpected = new Error('normalizer programming failure');
-  await assert.rejects(repairEditorOutputContract({
+  await assert.rejects(repairEditorWithDiagnostics({
     value: editor(), date: DATE, normalizeSection: () => { throw unexpected; },
     repairFn: async () => { throw new Error('must not call repair'); }
   }), error => error === unexpected);
@@ -190,7 +190,7 @@ test('semantic repair deterministically restores missing article_sections from s
     ]
   });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -240,7 +240,7 @@ test('semantic repair deterministically restores legacy sections and HAL Signal 
     ]
   });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -283,7 +283,7 @@ test('semantic repair preserves complete HAL Signal Capsule during deterministic
     ]
   });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -315,7 +315,7 @@ test('semantic repair falls back to LLM repair with deterministic reason code fo
   });
   let validationError;
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -348,7 +348,7 @@ test('semantic repair does not create why_now from generation date alone', async
   });
   let validationError;
 
-  await repairEditorOutputContract({
+  await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -383,7 +383,7 @@ test('semantic repair records unknown axis and owner mapping failures before LLM
   });
   let validationError;
 
-  await repairEditorOutputContract({
+  await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -404,7 +404,7 @@ test('excessive briefing items are repaired and initial diagnostics are written'
   const draft = editor({ briefing: ['one', 'two', 'three', 'four'] });
   let repairCalled = false;
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -432,7 +432,7 @@ test('missing briefing items are repaired with clear diagnostics', async () => {
   const newsroomDir = tempNewsroomDir();
   const draft = editor({ briefing: ['one', 'two'] });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 2,
@@ -470,7 +470,7 @@ test('non-array briefing reports the actual type clearly', () => {
 test('repair preserves sections and sources', async () => {
   const draft = editor({ briefing: ['one', 'two', 'three', 'four'] });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     attempt: 1,
@@ -493,7 +493,7 @@ test('repair that changes sections or sources fatally fails and writes repair di
   const draft = editor({ briefing: ['one', 'two', 'three', 'four'] });
 
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       attempt: 3,
@@ -540,7 +540,7 @@ test('repair that drops a selected section fatally fails (#482 2026-06-03 count-
   assert.ok(selectedCount >= 2, 'fixture must have at least two selected sections');
 
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       attempt: 5,
@@ -571,7 +571,7 @@ test('repair output with invalid briefing writes repair diagnostics', async () =
   const draft = editor({ briefing: ['one', 'two', 'three', 'four'] });
 
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       attempt: 4,
@@ -609,7 +609,7 @@ test('DEEP repair that drops a selected group fails re-validation and reports fa
   let repairCalled = false;
 
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: invalidValue,
       date: '2026-05-31',
       reporter,
@@ -642,7 +642,7 @@ test('unrepairable section-count semantic failures are not repaired', async () =
   let repairCalled = false;
 
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       attempt: 5,
@@ -696,7 +696,7 @@ test('semantic repair deterministically backfills fact claims for uncovered veri
     ]
   });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     reporter: reporterForClaimTests(),
@@ -726,7 +726,7 @@ test('repair fills a missing article field and binds its facts before requesting
   const source = section(1);
   source.article_sections.action_items = [];
   source.claims = [];
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: editor({ sections: [source] }), date: DATE, reporter: reporterForClaimTests(),
     strictClaims: true, normalizeSection, repairFn: assert.fail
   });
@@ -746,7 +746,7 @@ test('automatic fact binding distinguishes API rows sharing the same release-not
   ] };
   const source = section(1, { confirmed_facts: [fact], claims: [] });
   source.article_sections.verified_facts = [fact];
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: editor({ sections: [source] }), date: DATE, reporter,
     strictClaims: true, normalizeSection, repairFn: assert.fail
   });
@@ -779,7 +779,7 @@ test('partial-coverage backfill generates non-colliding claim ids next to editor
     ]
   });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     reporter: reporterForClaimTests(),
@@ -827,7 +827,7 @@ test('partial-coverage backfill fails closed to LLM repair when the uncovered fa
 
   let repairPayload = null;
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       reporter: reporterForClaimTests(),
@@ -879,7 +879,7 @@ test('partial-coverage backfill keeps generated claim ids unique across multiple
     ]
   });
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     reporter: reporterForClaimTests(),
@@ -941,7 +941,7 @@ test('partial-coverage backfill fails closed when an existing claim keeps its ow
 
   let repairPayload = null;
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       reporter: reporterForClaimTests(),
