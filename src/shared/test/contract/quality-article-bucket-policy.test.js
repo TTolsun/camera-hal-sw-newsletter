@@ -20,6 +20,7 @@ const {
   scopedCandidate,
   section,
   validSections,
+  passingFactCheck,
   reporterCandidatesFor
 } = require('../helpers/quality-builders');
 
@@ -502,10 +503,9 @@ test('quality gate keeps fact-check must_fix in NEEDS_FIX even above threshold',
     },
     { candidates: reporterCandidatesFor(sections) },
     {
+      ...passingFactCheck(sections),
       status: 'NEEDS_FIX',
-      must_fix: ['CameraX release A has an unsupported source claim.'],
-      source_gaps: [],
-      source_gap_count: 0
+      must_fix: ['CameraX release A has an unsupported source claim.']
     }
   );
 
@@ -523,7 +523,7 @@ test('quality gate treats unresolved stale claim report failures as hard blocker
       sections
     },
     { candidates: reporterCandidatesFor(sections) },
-    { status: 'PASS', must_fix: [], source_gaps: [], source_gap_count: 0 },
+    passingFactCheck(sections),
     {
       staleClaimReport: {
         status: 'NEEDS_FIX',

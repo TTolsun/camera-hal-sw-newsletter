@@ -1,6 +1,39 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { selectLockedArticles } = require('../../publish/orchestrator-section-locking');
+const { buildNewsletterQualityReport } = require('../../quality/newsletter-quality');
+const { passingFactCheck, validSections, reporterCandidatesFor } = require('../../../shared/test/helpers/quality-builders');
+
+test('only an explicit, unique boolean approval can pass quality and lock a section', () => {
+  const sections = validSections(1);
+  const editor = { briefing: ['one', 'two', 'three'], sections };
+  const reporter = { candidates: reporterCandidatesFor(sections) };
+  const approved = { section_index: 0, publishable: true };
+  const fact = passingFactCheck(sections);
+  const clean = buildNewsletterQualityReport('2026-06-03', editor, reporter, fact);
+  assert.equal(clean.status, 'PASS');
+  assert.deepEqual(selectLockedArticles(editor, clean, fact).articles, sections);
+  for (const rows of [undefined, [], [null], [approved, approved], [{ section_index: 0 }],
+    [{ ...approved, publishable: 'false' }], [{ ...approved, section_index: '0' }],
+    [{ ...approved, section_index: 1 }], [approved, { section_index: 2, publishable: false }]]) {
+    const factCheck = { ...fact, article_quality: rows };
+    const report = buildNewsletterQualityReport('2026-06-03', editor, reporter, factCheck);
+    assert.equal(report.status, 'NEEDS_FIX', JSON.stringify(rows));
+    assert.equal(report.unpublishable_articles[0].section_index, 0);
+    assert.ok(report.unpublishable_articles[0].reason);
+    assert.deepEqual(selectLockedArticles(editor, clean, factCheck).articles, []);
+  }
+});
+
+test('a missing or duplicate verdict does not prevent locking a separately approved article', () => {
+  const sections = validSections(2);
+  const report = { article_results: sections.map(section => ({ ...section, status: 'PASS' })) };
+  const first = { section_index: 0, publishable: true };
+  const second = { section_index: 1, publishable: true };
+  for (const rows of [[second], [first, second, first]]) {
+    assert.deepEqual(selectLockedArticles({ sections }, report, { article_quality: rows }).articles, [sections[1]]);
+  }
+});
 
 test('semantic rejection cannot lock an article even when numeric article results pass', () => {
   const sections = [{ headline: 'Rejected explanation' }, { headline: 'Complete explanation' }];
@@ -22,7 +55,8 @@ test('a semantic PASS with a deterministic source blocker stays eligible for rep
     deductions: [{ category: 'linked-evidence-overclaim', location: section.headline,
       reason: 'Unresolved evidence was described as confirmed.', blocking: true, severity: 'hard' }]
   };
-  const result = selectLockedArticles({ sections: [section, clean] }, report, {});
+  const sections = [section, clean];
+  const result = selectLockedArticles({ sections }, report, passingFactCheck(sections));
   assert.deepEqual(result.articles, [clean]);
 });
 
@@ -31,5 +65,6 @@ test('an advisory source warning alone does not prevent locking a passing articl
   const report = { article_results: [{ ...section, status: 'PASS' }],
     deductions: [{ category: 'linked-evidence-limitation', location: section.headline,
       reason: 'Diagnostic context is limited.', blocking: false, severity: 'soft' }] };
-  assert.deepEqual(selectLockedArticles({ sections: [section] }, report, {}).articles, [section]);
+  const factCheck = passingFactCheck([section]);
+  assert.deepEqual(selectLockedArticles({ sections: [section] }, report, factCheck).articles, [section]);
 });

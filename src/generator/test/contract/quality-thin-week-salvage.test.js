@@ -34,6 +34,40 @@ function buildInputs(sections, candidates, factCheckOverrides = {}) {
   return { editor, reporter, factCheck };
 }
 
+test('salvage preserves the approved verdict and its evidence when reindexing an out-of-order review', () => {
+  const sections = [
+    section({ headline: 'Rejected article', url: 'https://example.com/rejected' }),
+    section({ headline: 'CameraX release', url: 'https://example.com/clean' })
+  ];
+  const approved = { ...publishable(1), confidence: 'high', source_review: { reviewed_evidence_ids: ['body:1'] } };
+  const { editor, reporter, factCheck } = buildInputs(
+    sections,
+    sections.map(item => scopedCandidate(item.sources[0].url, 'direct_aosp_camera')),
+    { article_quality: [approved, { section_index: 0, publishable: false, reason: 'Incomplete explanation' }] }
+  );
+  const report = buildNewsletterQualityReport(DATE, editor, reporter, factCheck);
+  assert.equal(report.status, 'NEEDS_FIX');
+  const salvage = salvagePublishableSubset(DATE, editor, reporter, factCheck, report);
+  assert.equal(salvage.qualityReport.status, 'PASS');
+  assert.deepEqual(salvage.factCheck.article_quality, [{ ...approved, section_index: 0 }]);
+  assert.equal(approved.section_index, 1);
+});
+
+test('salvage cannot invent an approval for the only remaining article', () => {
+  const sections = [
+    section({ headline: 'Broken source article', url: 'invalid-source-url-without-scheme' }),
+    section({ headline: 'Unreviewed article', url: 'https://example.com/clean' })
+  ];
+  const { editor, reporter, factCheck } = buildInputs(
+    sections, sections.map(item => scopedCandidate(item.sources[0].url, 'direct_aosp_camera'))
+  );
+  const report = buildNewsletterQualityReport(DATE, editor, reporter, factCheck);
+  for (const rows of [[publishable(0)], [publishable(0), publishable(1), publishable(1)]]) {
+    const partial = { ...factCheck, article_quality: rows };
+    assert.equal(salvagePublishableSubset(DATE, editor, reporter, partial, report), null);
+  }
+});
+
 test('salvage drops a failed article and publishes the clean subset', () => {
   const clean = section({ headline: 'CameraX 1.7.0-alpha01 SessionConfig API', url: 'https://example.com/clean' });
   const broken = section({ headline: 'Broken source article', url: 'invalid-source-url-without-scheme' });

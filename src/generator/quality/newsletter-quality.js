@@ -1,4 +1,5 @@
 const { ensureArray } = require('../../shared/common/value-coercion');
+const { articleVerdictsForSections } = require('./article-quality-verdicts');
 const {
   isFinalSelected
 } = require('../select/selection-diagnostics');
@@ -841,16 +842,15 @@ function buildNewsletterQualityReport(date, editor, reporter = {}, factCheck = {
   }
 
   // Editorial-quality verdict: the fact-checker LLM judges each article on usefulness to a
-  // Camera HAL SW engineer (topic-agnostic). An explicit publishable=false blocks the gate;
-  // deterministic code only reads the boolean and surfaces the reason for review.
+  // Camera HAL SW engineer (topic-agnostic). Each section needs exactly one explicit approval.
   // #654: carry the fact-checker's `confidence` self-assessment onto each blocked article so
   // a low-confidence (borderline, run-to-run flip-prone) block is visible to the human
   // reviewer. confidence stays advisory — it never changes whether the article blocks.
-  const unpublishableArticles = ensureArray(factCheck.article_quality)
-    .filter(item => item && item.publishable === false)
+  const unpublishableArticles = articleVerdictsForSections(sections, factCheck.article_quality)
+    .filter(item => item.publishable !== true)
     .map(item => ({
-      section_index: Number(item.section_index),
-      headline: text(item.headline) || text(sections[Number(item.section_index)]?.headline),
+      section_index: item.section_index,
+      headline: text(item.headline) || text(sections[item.section_index]?.headline),
       confidence: normalizeVerdictConfidence(item.confidence),
       reason: text(item.reason)
     }));
@@ -979,6 +979,7 @@ function salvagePublishableSubset(date, editor, reporter, factCheck, qualityRepo
   if (sections.length <= minArticles) return null;
 
   const results = ensureArray(qualityReport?.article_results);
+  const verdicts = articleVerdictsForSections(sections, factCheck?.article_quality);
   const unpublishable = new Set(ensureArray(qualityReport?.unpublishable_articles).map(item => Number(item.section_index)));
 
   const referencesSection = (probe, index, section) => {
@@ -1002,7 +1003,10 @@ function salvagePublishableSubset(date, editor, reporter, factCheck, qualityRepo
   sections.forEach((section, index) => {
     const status = text(results[index]?.status);
     if (status !== 'PASS') { debug(`drop #${index}: article status ${status || 'unknown'}`); return; }
-    if (unpublishable.has(index)) { debug(`drop #${index}: fact-checker publishable=false`); return; }
+    if (unpublishable.has(index) || verdicts[index].publishable !== true) {
+      debug(`drop #${index}: no unique fact-check approval`);
+      return;
+    }
     const blocker = blockingItems.find(probe => referencesSection(probe, index, section));
     if (blocker) { debug(`drop #${index}: fact-check item references it (${blocker.slice(0, 60)})`); return; }
     keepIndices.push(index);
@@ -1044,10 +1048,9 @@ function salvagePublishableSubset(date, editor, reporter, factCheck, qualityRepo
     must_fix: ensureArray(factCheck?.must_fix).filter(item => refsKept(factCheckProbe(item))),
     source_gaps: ensureArray(factCheck?.source_gaps).filter(item => refsKept(factCheckProbe(item))),
     recommended_fixes: ensureArray(factCheck?.recommended_fixes).filter(item => refsKept(factCheckProbe(item))),
-    article_quality: keepIndices.map((originalIndex, newIndex) => {
-      const verdict = ensureArray(factCheck?.article_quality).find(item => Number(item?.section_index) === originalIndex);
-      return verdict ? { ...verdict, section_index: newIndex } : { section_index: newIndex, publishable: true, reason: '' };
-    })
+    article_quality: keepIndices.map((originalIndex, newIndex) => ({
+      ...verdicts[originalIndex], section_index: newIndex
+    }))
   };
   subsetFactCheck.source_gap_count = subsetFactCheck.source_gaps.length;
   subsetFactCheck.status = subsetFactCheck.must_fix.length > 0 ? 'NEEDS_FIX' : 'PASS';

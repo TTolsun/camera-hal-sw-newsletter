@@ -16,6 +16,7 @@ const {
   policySnapshot
 } = require('../../../generator/reporter/homepage-headline');
 const {
+  passingFactCheck,
   reporterCandidatesFor,
   validSections
 } = require('../helpers/quality-builders');
@@ -378,7 +379,7 @@ function writeQualityFixture(root, { date = '2026-04-01', strict = false, lowerT
   const sections = validSections(articlePolicy.mainArticleCount.min);
   const editor = { briefing: ['one', 'two', 'three'], sections };
   const reporter = { candidates: reporterCandidatesFor(sections) };
-  const factCheck = { status: 'PASS', must_fix: [], source_gaps: [], source_gap_count: 0 };
+  const factCheck = passingFactCheck(sections);
   const threshold = lowerThreshold ? Math.max(0, qualityGatePolicy.threshold - 1) : qualityGatePolicy.threshold;
   const report = buildNewsletterQualityReport(date, editor, reporter, factCheck, { threshold });
   const staleReport = {
@@ -428,7 +429,7 @@ function writeMissingClaimsQualityFixture(root, { date = '2026-04-01', strictRep
   });
   const editor = { briefing: ['one', 'two', 'three'], sections };
   const reporter = { candidates: reporterCandidatesFor(sections) };
-  const factCheck = { status: 'PASS', must_fix: [], source_gaps: [], source_gap_count: 0 };
+  const factCheck = passingFactCheck(sections);
   const report = buildNewsletterQualityReport(date, editor, reporter, factCheck, {
     strictClaimValidation: strictReport
   });

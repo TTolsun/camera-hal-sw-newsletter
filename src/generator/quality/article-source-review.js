@@ -1,5 +1,6 @@
 const { factCheckSchema } = require('../render/newsletter-schema');
 const { validateFactCheck } = require('../publish/fact-check-postprocess');
+const { articleVerdictsForSections } = require('./article-quality-verdicts');
 const { publicInterpretationReviewPrompt } = require('../reporter/newsletter-prompts');
 const { technicalBriefingContractPrompt } = require('../reporter/technical-briefing-contract');
 const { storyContractMarkers } = require('../reporter/public-article-contract');
@@ -180,7 +181,7 @@ async function reviewArticleSources(editor, capsuleReport, factCheck, request) {
     verdict.source_review.reviewed_evidence_ids = row.source_documents.map(doc => doc.evidence_id);
   }
   const reviewed = validateFactCheck({ article_quality: verdicts }).article_quality;
-  const merged = (factCheck.article_quality || []).map(previous => {
+  const merged = articleVerdictsForSections(editor.sections, factCheck.article_quality).map(previous => {
     const current = reviewed.find(v => v.section_index === previous.section_index);
     return current ? { ...current, publishable: previous.publishable === true && current.publishable === true,
       reason: [previous.reason, current.reason].filter(Boolean).join(' / ') } : previous;

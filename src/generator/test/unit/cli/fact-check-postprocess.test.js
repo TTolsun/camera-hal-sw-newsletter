@@ -11,6 +11,19 @@ const {
 } = require('../../../publish/fact-check-postprocess');
 const { buildAllowedClaimEvidence } = require('../../../quality/claim-source-binding');
 
+test('normalization never coerces incomplete approvals or section indices into a pass', () => {
+  for (const publishable of [undefined, null, 'false', 'true', 1, false]) {
+    const result = validateFactCheck({ article_quality: [{ section_index: 0, publishable, reason: 'Original assessment' }] });
+    assert.equal(result.article_quality[0].publishable, false);
+    assert.match(result.article_quality[0].reason, /Original assessment/);
+  }
+  for (const section_index of [null, '0', false, -1, 0.5]) {
+    const result = validateFactCheck({ article_quality: [{ section_index, publishable: true }] });
+    assert.equal(result.article_quality[0].section_index, -1);
+    assert.equal(result.article_quality[0].publishable, false);
+  }
+});
+
 test('material source findings cannot coexist with a publishable verdict', () => {
   for (const field of ['material_omissions', 'unaddressed_source_conflicts']) {
     const review = { core_change: 'Source change', article_explanation: 'Generic advice',
