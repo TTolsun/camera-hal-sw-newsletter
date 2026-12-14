@@ -558,3 +558,16 @@ test('Samsung Mobile Security parser extracts monthly SMR sections', () => {
   assert.match(items[0].version_or_release, /SMR|2026-05/);
   assert.match(items[0].api_or_component, /Samsung Mobile Security|Android Security Bulletin|Android framework/);
 });
+
+test('CameraX release aliases use the same parser and cannot match an unrelated host or path', () => {
+  const html = readTextFixture('source-html/camerax-release-notes.html');
+  const url = 'https://developer.android.com/jetpack/androidx/releases/camera';
+  const parse = (id, address) => parseSourceSpecificItems(html, { id, url: address, sourceUrl: address });
+  const versions = rows => rows.map(row => [row.version_or_release, row.publishedAt, row.behavior_change]);
+  const expected = versions(parse('camerax-release-notes', url));
+  assert.equal(expected.length, 1);
+  assert.deepEqual(versions(parse('alias', url)), expected);
+  assert.deepEqual(versions(parse('alias', url.replace('android.com', 'android.google.cn'))), expected);
+  assert.deepEqual(parse('alias', url + '-other'), []);
+  assert.deepEqual(parse('alias', url.replace('developer.', 'other.developer.')), []);
+});

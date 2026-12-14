@@ -281,9 +281,7 @@ test('English edition writer renders from committed issue.json and records the e
 // 영문 홈은 한국어 홈(index.html)과 같은 구조다: 헤드라인 블록, 전체 목록, 정렬·주제 필터.
 // 인라인 스크립트를 최소 DOM에서 실행해 실제 동작을 확인한다.
 async function renderEnglishHome({ headline, newsletters, translation }) {
-  const html = fs.readFileSync(path.join(__dirname, '../../../../articles/en/index.html'), 'utf8');
-  const script = [...html.matchAll(/<script\b[^>]*>\s*([\s\S]*?)\s*<\/script>/gi)].map(match => match[1]).find(body => /async function loadHomepageHeadline\b/.test(body));
-  assert.ok(script, 'en/index.html should include the homepage script');
+  const script = require('../../../shared/test/helpers/homepage-script').homepageScript('en');
   const element = () => ({ innerHTML: '', hidden: false, value: 'latest', classList: { add() {} }, addEventListener() {} });
   const elements = { 'featured-card': element(), 'reader-issue': element(), 'latest-grid': element(), 'latest-topics': element(), 'latest-sort': element(), 'latest-empty': element() };
   const fetched = [];
@@ -298,8 +296,8 @@ async function renderEnglishHome({ headline, newsletters, translation }) {
       return body ? { ok: true, json: async () => body } : { ok: false, status: 404 };
     }
   };
-  require('node:vm').runInNewContext(script.replace(/loadHomepageHeadline\(\);\s*\n\s*loadNewsletters\(\);\s*$/, 'globalThis.__ready = Promise.all([loadHomepageHeadline(), loadNewsletters()]);'), context);
-  await context.__ready;
+  await require('node:vm').runInNewContext(script, context);
+  assert.equal(fetched.filter(url => url === '../data/newsletters-weekly.json').length, 1);
   return { elements, fetched };
 }
 
