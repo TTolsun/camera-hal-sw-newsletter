@@ -221,7 +221,8 @@ test('invalid reader categories cannot silently count as a positive review', asy
 });
 
 test('readers must locate an explanation in the copy and flag the use case buried after the lead', async () => {
-  const normal = mock([]);
+  const log = [];
+  const normal = mock(log);
   const sources = deskSources(['a', 'b', 'c', 'd'].map(capsule), []);
   const plans = await planStories(normal, sources);
   const drafts = await writeStories(normal, sources, plans);
@@ -238,6 +239,9 @@ test('readers must locate an explanation in the copy and flag the use case burie
     return response;
   }, sources, plans, drafts);
   assert.equal(result.articles.length, 0);
+  const revision = log.find(step => step.phase === 'revise');
+  assert.deepEqual(revision.rows.filter(row => row.unexplained).map(row => [row.id, row.unexplained]),
+    [['story-0', '화면']]);
   assert.match(result.finalReviews[0].reason, /화면/);
   assert.match(result.finalReviews[3].reason, /둘째 문단/);
 });

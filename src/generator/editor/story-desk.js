@@ -186,7 +186,8 @@ function scoreReview(row, opening, reading, article) {
   const prose = proseFields.map(k => article[k]);
   if (reading.explanation === '없음' || !prose.some(text => text.includes(reading.explanation)) ||
       !prose.some(text => text.includes(reading.hurdle)) || reading.hurdle === reading.explanation) {
-    problems.push(['이 표현을 처음 보는 독자가 이해할 설명을 찾지 못함', reading.hurdle]);
+    problems.push(['이 표현을 처음 보는 독자가 이해할 설명을 찾지 못함', reading.hurdle,
+      '이 표현을 가리고 원문에서 확인한 역할부터 한 문장으로 설명하세요. 누가 어디에 둔 값인지, 그 값이 어떤 결과를 바꾸는지 쓰세요. 부수적인 명칭이면 그 동작과 예외는 남기고 명칭을 덜어내세요.']);
   }
   if (reading.understanding !== 'clear' || reading.payoff !== 'specific') {
     problems.push([reading.understanding, reading.payoff, reading.answer, reading.friction]);
@@ -257,9 +258,13 @@ async function editStories(call, sources, plans, drafts, reviews) {
   const byId = new Map(reviews?.map(row => [row.id, row]));
   const inputs = attach(sources, plans, drafts)
     .filter(row => !reviews || byId.get(row.id)?.verdict === 'revise')
-    .map(({ id, source, article, plan }) => ({
-      id, source, article, plan: narrative(plan), styleExample: styleExample(source), feedback: byId.get(id)?.reason
-    }));
+    .map(({ id, source, article, plan }) => {
+      const review = byId.get(id);
+      return {
+        id, source, article, plan: narrative(plan), styleExample: styleExample(source), feedback: review?.reason,
+        ...(review?.reading.explanation === '없음' ? { unexplained: review.reading.hurdle } : {})
+      };
+    });
   if (!inputs.length) return drafts;
   const revisions = await request(call, reviews ? 'revise' : 'polish', inputs, proseFields, [
     writingInstructions(),
@@ -268,6 +273,7 @@ async function editStories(call, sources, plans, drafts, reviews) {
     'source만 사실 근거입니다. plan이나 초안의 추측을 사실로 옮기지 마세요. API 이름과 부정, 조건, 예외, 수치, 병합 범위를 대조하세요.',
     '핵심이 드러나는 장면을 먼저 쓰세요. 한 문장에 조건이 겹치면 둘로 나누세요. 한 문단은 보통 두세 문장입니다. 소제목은 구체적인 분기점에서 쓰세요.',
     'Camera HAL 관점은 독자가 제품팀에 돌려줄 질문이나 비교할 값 한 쌍이면 충분합니다. 일반적인 점검 지시로 끝내지 마세요.',
+    'unexplained가 있으면 같은 약어를 번역하거나 조금 줄여 되풀이하지 마세요. 그 표현이 없어도 독자가 원인을 다시 설명하도록 해당 대목을 일상적인 말로 다시 쓰세요. 코드 식별자가 꼭 필요하면 그 앞에 별도 문장으로 역할을 설명하고 정확한 표기를 유지하세요.',
     '초안에 표나 체크리스트 등 구조화된 블록이 있으면 그 형식과 내용을 유지하세요. source의 focus는 설명 방식 제안일 뿐 증거가 아닙니다.'
   ].join('\n'));
   const changes = new Map(revisions.map(row => [row.id, row]));
