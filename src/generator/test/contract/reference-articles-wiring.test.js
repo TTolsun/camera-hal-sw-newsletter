@@ -6,7 +6,7 @@ const test = require('node:test');
 const { BUCKET_PRIORITY } = require('../../../shared/domain/aosp-camera-scope');
 const {
   buildShortlistReport,
-  policyDriverCandidate,
+  policySupportingCandidate,
   policyPrimaryCandidate
 } = require('../../../shared/test/helpers/selection-builders');
 const { normalizeShortlistReport } = require('../../select/selection-diagnostics');
@@ -63,15 +63,15 @@ test('the publish host does not assemble the reference pool itself', () => {
 // 그래서 값의 존재와 그 값이 실제로 순서를 바꾸는지를 함께 잠근다.
 //
 // 입력 anchor 2026-08-19(수)의 coverage 주는 2026-W33(08-10~08-16)이다.
-// 창 안: camera_driver_image_pipeline(버킷 우선순위 2) 패치들.
+// 창 안에는 도구, 창 밖에는 우선순위가 더 높은 Camera 문서를 둔다.
 // 창 밖: direct_aosp_camera(버킷 우선순위 1) 문서 갱신 2건 — 버킷만 보면 이쪽이 먼저다.
 function shortlistReportWithBothWindows() {
   const inWindow = [
-    ['imx708 image sensor bindings patch', 'driver-imx708', '2026-08-14'],
-    ['uvcvideo status buffer overread fix', 'driver-uvcvideo', '2026-08-13'],
-    ['v4l2-isp zero-sized parameter block rejection', 'driver-v4l2-isp', '2026-08-12'],
-    ['software_isp egl filter parameter buffers', 'driver-egl', '2026-08-16']
-  ].map(([title, slug, published_date], index) => policyDriverCandidate(index, {
+    ['GCC compiler diagnostics', 'gcc', '2026-08-14'],
+    ['LLDB breakpoint repair', 'lldb', '2026-08-13'],
+    ['Claude Code recovery', 'agents', '2026-08-12'],
+    ['Android Studio debugger', 'debug', '2026-08-16']
+  ].map(([title, slug, published_date], index) => policySupportingCandidate(index, {
     title,
     url: `https://example.com/${slug}`,
     published_date
@@ -89,7 +89,7 @@ function shortlistReportWithBothWindows() {
       published_date: '2026-07-19'
     }),
     ...inWindow
-  ], { minArticles: 1 });
+  ], { minArticles: 1, maxArticles: 2 });
 }
 
 test('selection stamps a freshness window on every candidate the reference builder reads', () => {

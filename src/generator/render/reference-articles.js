@@ -10,7 +10,7 @@
 // main_article/exclude 둘로 줄였다(select/coverage-reconciliation.js). 등급을 여기로 들이는
 // 것은 결정론 선별에 LLM 판단을 섞는 정책 변경이므로, coverage 권한 경계(#724)를 먼저 정해야
 // 한다.
-const { BUCKETS, BUCKET_PRIORITY, canonicalBucket } = require('../../shared/domain/aosp-camera-scope');
+const { BUCKETS, BUCKET_PRIORITY, canonicalBucket, hasDriverArticleCapacity } = require('../../shared/domain/aosp-camera-scope');
 const { excludeParentRoundupContainers } = require('../../shared/common/article-groups');
 const { isCoverageWeekWindow } = require('../../shared/common/coverage-week');
 const { displayDate } = require('../../shared/common/date-signals');
@@ -18,11 +18,14 @@ const { normalizeUrl } = require('../../shared/common/selection-normalizers');
 const { isEvidenceUnchecked } = require('../select/selection-candidate-fields');
 const { ensureArray } = require('../../shared/common/value-coercion');
 
-// generic_tech_watchlist를 뺀 모든 도메인 버킷이 참고 섹션 적격이다.
-// 도메인 enum에서 파생해 버킷이 바뀌어도 동기화가 유지되도록 한다.
+// 도메인 버킷과 발행 정책을 모두 통과해야 참고 섹션에 들어간다.
 const REFERENCE_BUCKETS = new Set(
   Object.values(BUCKETS).filter(bucket => bucket !== BUCKETS.GENERIC_TECH_WATCHLIST)
 );
+
+function referenceTopicAllowed(candidate) {
+  return hasDriverArticleCapacity([], { ...candidate, relevance_bucket: candidateBucket(candidate) });
+}
 
 const BUCKET_NOTE = {
   [BUCKETS.DIRECT_AOSP_CAMERA]: 'AOSP Camera 프레임워크 관련 참고',
@@ -128,7 +131,8 @@ function byCoverageWeekThenBucketPriority(candidates) {
 // 하한을 적용해, 증거가 약해 main에서 막힌 후보(source_gap_risk / main_article_score_eligible)를
 // 링크로만 우회 노출하지 않는다.
 function meetsReferenceEvidenceFloor(candidate) {
-  return candidate.main_article_score_eligible !== false && candidate.source_gap_risk !== true;
+  return candidate.main_article_score_eligible !== false && candidate.source_gap_risk !== true &&
+    referenceTopicAllowed(candidate);
 }
 
 /**
@@ -187,7 +191,7 @@ function buildReferenceArticles(candidates = [], options = {}) {
     if (items.length >= limit) break;
 
     const bucket = candidateBucket(candidate);
-    if (!REFERENCE_BUCKETS.has(bucket)) continue;
+    if (!REFERENCE_BUCKETS.has(bucket) || !referenceTopicAllowed(candidate)) continue;
 
     const url = pick(candidate, 'url', 'article_url', 'sourceUrl');
     const title = pick(candidate, 'title');

@@ -201,7 +201,7 @@ test('publish-ready supporting max applies across all supporting buckets', () =>
   assert.equal(publishGatePasses(candidates), false);
 
   assert.equal(summary.supporting_main_article_count, 2);
-  assert.deepEqual(publishReadyGateReasonCodes(summary), ['publish_ready_supporting_main_over_limit']);
+  assert.deepEqual(publishReadyGateReasonCodes(summary), ['publish_ready_driver_main_over_limit', 'publish_ready_supporting_main_over_limit']);
 });
 
 test('below configured minimum remains a hard deterministic selection error', () => {
@@ -641,13 +641,8 @@ test('#124 acceptance: publish-ready rejects more than one supporting main artic
       relevance_bucket: 'direct_aosp_camera'
     }),
     policyPrimaryCandidate(1, {
-      title: 'libcamera image pipeline driver publish-ready source',
-      url: 'https://example.com/124-driver-primary',
-      api_or_component: 'libcamera image pipeline',
-      behavior_change: 'Image pipeline driver behavior changed.',
-      relevance_bucket: 'camera_driver_image_pipeline',
-      driver_stack_relevance: 5,
-      aosp_camera_directness: 0
+      title: 'CameraX binding support',
+      url: 'https://example.com/124-camerax-primary'
     }),
     policySupportingCandidate(0, {
       title: 'Supporting SoC source',

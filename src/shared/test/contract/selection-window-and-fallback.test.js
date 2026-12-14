@@ -15,7 +15,6 @@ const { candidate } = require('../helpers/newsroom-builders');
 const {
   buildShortlistReport,
   policyPrimaryCandidate,
-  policyDriverCandidate,
   policySupportingCandidate,
   FALLBACK_WINDOW_TEST_MIN_ARTICLES
 } = require('../helpers/selection-builders');
@@ -314,10 +313,10 @@ test('selection window enforcement promotes fallback only when primary window is
       source: 'Primary Shortage Source',
       published_date: '2026-08-14'
     }),
-    policyDriverCandidate(0, {
-      title: 'Fallback window driver support source',
-      url: 'https://example.com/window-fallback-driver',
-      source: 'Fallback driver Source',
+    policyPrimaryCandidate(2, {
+      title: 'Fallback window HAL support source',
+      url: 'https://example.com/window-fallback-HAL',
+      source: 'Fallback HAL Source',
       published_date: '2026-08-05'
     }),
     policySupportingCandidate(1, {
@@ -390,10 +389,10 @@ test('fallback rescue uses uncapped selection pool when primary fills shortlist 
       published_date: '2026-08-14'
     }),
     ...primaryFillers,
-    policyDriverCandidate(0, {
-      title: 'Fallback rescue driver source after cap boundary',
-      url: 'https://example.com/window-fallback-rescue-driver',
-      source: 'Fallback Rescue driver Source',
+    policyPrimaryCandidate(2, {
+      title: 'Fallback rescue HAL source after cap boundary',
+      url: 'https://example.com/window-fallback-rescue-HAL',
+      source: 'Fallback Rescue HAL Source',
       published_date: '2026-08-05'
     }),
     policySupportingCandidate(1, {
@@ -413,9 +412,9 @@ test('fallback rescue uses uncapped selection pool when primary fills shortlist 
   assert.equal(report.fallback_window_consulted, true);
   assert.equal(report.fallback_window_used, true);
   assert.equal(report.fallback_candidates_promoted.length, 2);
-  assert.equal(selectedUrls.has('https://example.com/window-fallback-rescue-driver'), true);
+  assert.equal(selectedUrls.has('https://example.com/window-fallback-rescue-HAL'), true);
   assert.equal(selectedUrls.has('https://example.com/window-fallback-rescue-native'), true);
-  assert.equal(shortlistedUrls.has('https://example.com/window-fallback-rescue-driver'), true);
+  assert.equal(shortlistedUrls.has('https://example.com/window-fallback-rescue-HAL'), true);
   assert.equal(shortlistedUrls.has('https://example.com/window-fallback-rescue-native'), true);
 });
 

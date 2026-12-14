@@ -192,8 +192,7 @@ test('fills the cap in domain bucket priority order, not input order', () => {
   const items = buildReferenceArticles([
     candidate({ title: 'Tooling', url: 'https://a.example/tooling', relevance_bucket: 'cpp_ai_tooling_fallback' }),
     candidate({ title: 'Driver patch A', url: 'https://a.example/driver-a', relevance_bucket: 'camera_driver_image_pipeline' }),
-    candidate({ title: 'Driver patch B', url: 'https://a.example/driver-b', relevance_bucket: 'camera_driver_image_pipeline' }),
-    candidate({ title: 'Driver patch C', url: 'https://a.example/driver-c', relevance_bucket: 'camera_driver_image_pipeline' }),
+    ...['A', 'B', 'C'].map(key => candidate({ title: 'Android ' + key, url: 'https://a.example/' + key, relevance_bucket: 'android' })),
     candidate({ title: 'Camera ITS tests', url: 'https://a.example/its', relevance_bucket: 'direct_aosp_camera' })
   ]);
 
@@ -201,8 +200,8 @@ test('fills the cap in domain bucket priority order, not input order', () => {
   assert.equal(items[0].title, 'Camera ITS tests', 'direct_aosp_camera가 먼저 채워진다');
   assert.deepEqual(
     items.slice(1).map(item => item.title),
-    ['Tooling', 'Driver patch A', 'Driver patch B'],
-    'AI(2)가 Driver(5)보다 앞서고, 같은 버킷 안에서는 입력 순서를 유지한다'
+    ['Tooling', 'Android A', 'Android B'],
+    'Driver를 배제하고 같은 버킷의 입력 순서를 유지한다'
   );
 });
 
@@ -217,14 +216,14 @@ test('fills the cap with coverage-week items first', () => {
     candidate({ title: 'AOSP doc newest', url: 'https://a.example/aosp-2', published_date: '2026-07-05', freshness_window: 'reference' }),
     candidate({ title: 'AOSP doc middle', url: 'https://a.example/aosp-3', published_date: '2026-07-04', freshness_window: 'reference' }),
     candidate({ title: 'In-window SoC signal', url: 'https://a.example/soc', published_date: '2026-08-18', relevance_bucket: 'android', freshness_window: 'primary' }),
-    candidate({ title: 'In-window driver patch', url: 'https://a.example/driver', published_date: '2026-08-19', relevance_bucket: 'camera_driver_image_pipeline', freshness_window: 'primary' })
+    candidate({ title: 'In-window compiler update', url: 'https://a.example/compiler', published_date: '2026-08-19', relevance_bucket: 'cpp_ai_tooling_fallback', freshness_window: 'primary' })
   ]);
 
   assert.equal(items.length, 4);
   assert.deepEqual(
     items.slice(0, 2).map(item => item.title),
-    ['In-window SoC signal', 'In-window driver patch'],
-    '창 안 항목이 먼저 자리를 잡고, 그 안에서는 버킷 우선순위(android 3 < driver 5)가 그대로 산다'
+    ['In-window compiler update', 'In-window SoC signal'],
+    '창 안에서 도구와 Android 버킷의 우선순위를 지킨다'
   );
   assert.deepEqual(
     items.slice(2).map(item => item.title),
@@ -249,15 +248,15 @@ test('gives up out-of-window AOSP docs when the coverage week alone fills the ca
   const items = buildReferenceArticles([
     candidate({ title: 'Camera ITS tests', url: 'https://a.example/its-tests', published_date: '2026-07-01', freshness_window: 'reference' }),
     candidate({ title: 'Compatibility', url: 'https://a.example/compatibility', published_date: '2026-07-01', freshness_window: 'reference' }),
-    candidate({ title: 'atomisp cleanup', url: 'https://a.example/atomisp', published_date: '2026-08-09', relevance_bucket: 'camera_driver_image_pipeline', freshness_window: 'primary' }),
-    candidate({ title: 'imx708 bindings', url: 'https://a.example/imx708', published_date: '2026-08-07', relevance_bucket: 'camera_driver_image_pipeline', freshness_window: 'primary' }),
-    candidate({ title: 'uvcvideo fix', url: 'https://a.example/uvcvideo', published_date: '2026-08-06', relevance_bucket: 'camera_driver_image_pipeline', freshness_window: 'primary' }),
-    candidate({ title: 'v4l2 parameter blocks', url: 'https://a.example/v4l2', published_date: '2026-08-05', relevance_bucket: 'camera_driver_image_pipeline', freshness_window: 'primary' })
+    candidate({ title: 'Window insets', url: 'https://a.example/window', published_date: '2026-08-09', relevance_bucket: 'android', freshness_window: 'primary' }),
+    candidate({ title: 'Audio playback', url: 'https://a.example/audio', published_date: '2026-08-07', relevance_bucket: 'android', freshness_window: 'primary' }),
+    candidate({ title: 'Display timing', url: 'https://a.example/display', published_date: '2026-08-06', relevance_bucket: 'android', freshness_window: 'primary' }),
+    candidate({ title: 'MediaCodec buffers', url: 'https://a.example/media', published_date: '2026-08-05', relevance_bucket: 'android', freshness_window: 'primary' })
   ]);
 
   assert.deepEqual(
     items.map(item => item.title),
-    ['atomisp cleanup', 'imx708 bindings', 'uvcvideo fix', 'v4l2 parameter blocks'],
+    ['Window insets', 'Audio playback', 'Display timing', 'MediaCodec buffers'],
     '창 안 후보만으로 상한이 차면 창 밖 direct_aosp_camera 항목은 남지 않는다'
   );
 });
@@ -334,18 +333,18 @@ test('a trend-reference project item says so in its note and other items keep th
     candidate({
       title: 'libcamera v0.8.0',
       url: 'https://example.com/libcamera-0.8.0',
-      relevance_bucket: 'camera_driver_image_pipeline',
+      relevance_bucket: 'direct_aosp_camera',
       source: 'libcamera Upstream Releases',
       main_article_source_blockers: ['trend_reference_project']
     }),
     candidate({
       title: 'Camera ITS tests',
       url: 'https://example.com/its',
-      relevance_bucket: 'camera_driver_image_pipeline',
+      relevance_bucket: 'direct_aosp_camera',
       source: 'AOSP Site Updates'
     })
   ]);
 
   assert.equal(items[0].note, '오픈소스 camera HAL 프로젝트 변경 · 기술 동향 참고');
-  assert.equal(items[1].note, '카메라 드라이버 / 이미지 파이프라인 참고');
+  assert.equal(items[1].note, 'AOSP Camera 프레임워크 관련 참고');
 });

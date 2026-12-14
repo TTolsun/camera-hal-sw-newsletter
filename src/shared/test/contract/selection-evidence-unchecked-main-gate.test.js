@@ -6,7 +6,8 @@ const test = require('node:test');
 const { articlePolicy } = require('../../common/newsletter-policy');
 const {
   buildShortlistReport,
-  policyDriverCandidate
+  policyDriverCandidate,
+  policyPrimaryCandidate
 } = require('../helpers/selection-builders');
 const { buildSelectionReport } = require('../../../generator/publish/orchestrator-report-builders');
 const { selectionStatusExtra } = require('../../../generator/publish/orchestrator-status-builders');
@@ -23,21 +24,21 @@ const ISSUE_DATE = '2026-05-10';
 
 // 제목이 서로 비슷하면 shortlist의 near-duplicate dedup이 먼저 걸러 슬롯 경쟁까지 오지 않는다.
 const DISTINCT_TITLES = [
-  'V4L2 sensor driver rework',
-  'libcamera IPA module refresh',
+  'CameraX HDR negotiation',
+  'Camera2 foreground privacy',
   'Camera HAL buffer manager change',
-  'ISP tuning parameter contract',
-  'CSI-2 receiver frame routing fix'
+  'Session lifecycle change',
+  'Capture timestamp correction'
 ];
 
-function fullWeekOfDriverCandidates() {
-  return DISTINCT_TITLES.map((title, index) => policyDriverCandidate(index, { title }));
+function fullWeekOfCameraCandidates() {
+  return DISTINCT_TITLES.map((title, index) => policyPrimaryCandidate(index, { title }));
 }
 
 function uncheckedTopScorer(overrides = {}) {
-  return policyDriverCandidate(90, {
-    title: 'libcamera software ISP worker start hang fix',
-    url: 'https://patchwork.libcamera.org/patch/28194/',
+  return policyPrimaryCandidate(90, {
+    title: 'CameraX recording start hang fix',
+    url: 'https://example.com/camera-start',
     editorial_priority: 1,
     evidence_score: 10,
     driver_stack_relevance: 5,
@@ -52,7 +53,7 @@ function selectedUrls(report) {
 
 test('a not_checked candidate never takes a deterministic main slot even as the top scorer', () => {
   const unchecked = uncheckedTopScorer();
-  const report = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfDriverCandidates()], {});
+  const report = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfCameraCandidates()], {});
 
   assert.ok(
     !selectedUrls(report).includes(unchecked.url),
@@ -60,8 +61,8 @@ test('a not_checked candidate never takes a deterministic main slot even as the 
   );
   assert.equal(
     report.selected_articles.length,
-    articlePolicy.driverMainMaxAllowed,
-    '차단 후보가 빠져도 출처를 확인한 Driver 2건을 선택한다'
+    articlePolicy.mainArticleCount.max,
+    '차단 후보가 빠져도 검증한 HAL 후보로 채운다'
   );
   assert.ok(
     report.reserve_candidates.some(candidate => candidate.url === unchecked.url),
@@ -74,13 +75,13 @@ test('only the exact not_checked value blocks; other statuses and a missing fiel
   // 읽으면 로컬과 프로덕션이 갈라진다. fetch 실패는 선정 통과가 정해진 안전한 값이고(#1108
   // 코멘트), blocked는 final_selection_blocked로 exclusionReasons()가 따로 다룬다.
   const passing = [
-    policyDriverCandidate(91, { title: 'IPU6 CSI-2 receiver reset sequence' }),
-    policyDriverCandidate(92, { title: 'imx708 sensor binding update', evidence_validation_status: 'pass' }),
-    policyDriverCandidate(93, {
-      title: 'uvcvideo probe ordering change', evidence_validation_status: 'fetch_failed_review_required'
+    policyPrimaryCandidate(91, { title: 'CameraX Preview shutdown' }),
+    policyPrimaryCandidate(92, { title: 'CameraX surface binding update', evidence_validation_status: 'pass' }),
+    policyPrimaryCandidate(93, {
+      title: 'Frame callback ordering change', evidence_validation_status: 'fetch_failed_review_required'
     }),
-    policyDriverCandidate(94, {
-      title: 'atomisp cleanup series', evidence_validation_status: 'editor_review_required'
+    policyPrimaryCandidate(94, {
+      title: 'MediaCodec release callback', evidence_validation_status: 'editor_review_required'
     })
   ];
   assert.equal(passing[0].evidence_validation_status, undefined);
@@ -101,7 +102,7 @@ test('only the exact not_checked value blocks; other statuses and a missing fiel
 
 test('the unchecked-evidence block reaches the committed selection-report.json', () => {
   const unchecked = uncheckedTopScorer();
-  const shortlist = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfDriverCandidates()], {});
+  const shortlist = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfCameraCandidates()], {});
 
   const selectionReport = buildSelectionReport(ISSUE_DATE, shortlist, selectionStatusExtra(shortlist));
   assert.deepEqual(selectionReport.evidence_unchecked_main_blocked, {
@@ -113,7 +114,7 @@ test('the unchecked-evidence block reaches the committed selection-report.json',
 test('a run that blocks nothing reports zero rather than nothing', () => {
   // 관측 누락(null)과 "아무것도 막지 않음"(count 0)이 같은 값으로 접히면, 게이트 배선이 끊겨도
   // 정상 출력처럼 보인다.
-  const shortlist = buildShortlistReport(ISSUE_DATE, fullWeekOfDriverCandidates(), {});
+  const shortlist = buildShortlistReport(ISSUE_DATE, fullWeekOfCameraCandidates(), {});
 
   const selectionReport = buildSelectionReport(ISSUE_DATE, shortlist, selectionStatusExtra(shortlist));
   assert.deepEqual(selectionReport.evidence_unchecked_main_blocked, { count: 0, candidate_urls: [] });
@@ -126,7 +127,7 @@ test('only candidates the other main predicates already admit are counted as blo
     title: 'libcamera controls storage union naming',
     main_article_source_allowed: false
   });
-  const shortlist = buildShortlistReport(ISSUE_DATE, [alsoSourceBlocked, ...fullWeekOfDriverCandidates()], {});
+  const shortlist = buildShortlistReport(ISSUE_DATE, [alsoSourceBlocked, ...fullWeekOfCameraCandidates()], {});
 
   assert.deepEqual(shortlist.evidence_unchecked_main_blocked, { count: 0, candidate_urls: [] });
 });
@@ -135,7 +136,7 @@ test('the unchecked-evidence block passes the selection status allow-list', () =
   // selectionStatusExtra는 selection-diagnostics.md와 generation-status.json이 함께 거치는
   // allow-list다. 여기서 빠지면 진단이 매 run 'unknown'으로 찍혀 관측이 없는 것과 같아진다.
   const unchecked = uncheckedTopScorer();
-  const shortlist = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfDriverCandidates()], {});
+  const shortlist = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfCameraCandidates()], {});
 
   assert.deepEqual(selectionStatusExtra(shortlist).evidence_unchecked_main_blocked, {
     count: 1,
@@ -146,13 +147,13 @@ test('the unchecked-evidence block passes the selection status allow-list', () =
 test('the unchecked-evidence block is rendered into selection-diagnostics.md', () => {
   // 렌더는 production writer와 같은 seam(selectionStatusExtra)을 통과해야 한다.
   const unchecked = uncheckedTopScorer();
-  const blockedWeek = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfDriverCandidates()], {});
+  const blockedWeek = buildShortlistReport(ISSUE_DATE, [unchecked, ...fullWeekOfCameraCandidates()], {});
   assert.match(
     renderCandidateSelectionDiagnostics(selectionStatusExtra(blockedWeek)),
     /- evidence_unchecked_main_blocked: 1/
   );
 
-  const quietWeek = buildShortlistReport(ISSUE_DATE, fullWeekOfDriverCandidates(), {});
+  const quietWeek = buildShortlistReport(ISSUE_DATE, fullWeekOfCameraCandidates(), {});
   assert.match(
     renderCandidateSelectionDiagnostics(selectionStatusExtra(quietWeek)),
     /- evidence_unchecked_main_blocked: 0/
@@ -163,11 +164,7 @@ test('the unchecked-evidence block is rendered into selection-diagnostics.md', (
 });
 
 // --- 2026-09-07호 축약 재생 ----------------------------------------------------
-//
-// 그 주 merged-candidates.json에서 발행 5건과 reserve 2건의 URL·제목·evidence_validation_status만
-// 옮긴 최소 입력이다. 발행일·anchor·점수는 공유 fixture 기본값이다 — 창 판정은 이 계약의 대상이
-// 아니다. 실제 산출물 재생(같은 주 입력 69건)에서도 결과는 같다: 28179·28194가 main에서 빠지고
-// reserve에 있던 S5KJN5(pass)·OV5693 on IPU6(pass)이 올라와 5건이 유지된다.
+// 당시 후보의 URL과 원문 확인 상태를 보존한다. 두 출처 모두 현재 Driver 제외 정책을 적용한다.
 
 function week0907Candidates() {
   const lore = (index, title, url) => policyDriverCandidate(index, {
@@ -196,7 +193,7 @@ function week0907Candidates() {
   ];
 }
 
-test('2026-09-07 replay: the two unchecked patchwork articles leave main and two fetched lore series fill the slots', () => {
+test('2026-09-07 replay: checked and unchecked Driver patches both stay out of the issue', () => {
   const candidates = week0907Candidates();
   const patchworkUrls = candidates
     .filter(candidate => candidate.evidence_validation_status === 'not_checked')
@@ -207,10 +204,10 @@ test('2026-09-07 replay: the two unchecked patchwork articles leave main and two
 
   const report = buildShortlistReport(ISSUE_DATE, candidates, {});
 
-  assert.ok(selectedUrls(report).every(url => loreUrls.includes(url)), '원문을 받은 lore 후보만 main이 된다');
-  assert.equal(report.selected_articles.length, articlePolicy.driverMainMaxAllowed, 'Driver 상한 2건을 지킨다');
-  for (const url of patchworkUrls) {
-    assert.ok(report.reserve_candidates.some(candidate => candidate.url === url), `${url}는 reserve에 남는다`);
+  assert.deepEqual(selectedUrls(report), []);
+  assert.deepEqual(report.reserve_candidates, []);
+  for (const url of [...patchworkUrls, ...loreUrls]) {
+    assert.ok(report.excluded_candidates.some(c => c.url === url && c.exclusion_reasons.includes('driver_topic_excluded')));
   }
-  assert.deepEqual(report.evidence_unchecked_main_blocked.candidate_urls.sort(), patchworkUrls.sort());
+  assert.deepEqual(report.evidence_unchecked_main_blocked.candidate_urls, []);
 });

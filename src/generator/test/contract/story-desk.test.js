@@ -111,8 +111,11 @@ test('both writing passes use the skills, and a still disputed revision cannot r
   assert.equal(result.articles.length, 0);
   for (const { phase, system } of log) {
     if (['write', 'chief', 'revise'].includes(phase)) {
-      assert.match(system, /camera-sw-writing:[\s\S]+humanizer:/);
+      assert.match(system, /camera-sw-story-desk: 집필과 교정[\s\S]+camera-sw-writing:[\s\S]+humanizer:/);
     } else assert.doesNotMatch(system, /camera-sw-writing:|humanizer:/);
+    if (phase === 'analysis') assert.match(system, /camera-sw-story-desk: 원문 취재/);
+    if (phase === 'technical' || phase === 'compare') assert.match(system, /camera-sw-story-desk: 기술 검토/);
+    if (phase === 'open' || phase === 'read') assert.doesNotMatch(system, /camera-sw-story-desk:/);
   }
   assert.match(editorialPlanPrompt(), /고객마다 달라질 정책/);
 });

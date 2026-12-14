@@ -1,15 +1,29 @@
 'use strict';
 
-// #1380: 한국어 공개 기사의 문장 말투를 다듬는 지침과 문체 예시입니다.
-// 한국어 원고 작성·수정에만 넣고 근거 추출과 판정·fact-check에는 넣지 않습니다.
-// 판정 기준이나 발행 관문은 바꾸지 않으며, 문장을 읽기 쉽게 만드는 방향만 안내합니다.
+// 기획·취재·기술 검토는 해당 단계의 지침만 읽는다. 문체와 윤문은 한국어 공개 원고에만 적용한다.
 // 영어 번역에는 쓰지 않으므로 공유 지침(readable-prose-prompt)과 파일을 나눕니다.
 
 const fs = require('node:fs');
 const path = require('node:path');
 const skillPath = path.resolve(__dirname, '../../../.agents/skills/humanizer/SKILL.md');
 const cameraSkillPath = path.resolve(__dirname, '../../../.agents/skills/camera-sw-writing/SKILL.md');
+const deskSkillPath = path.resolve(__dirname, '../../../.agents/skills/camera-sw-story-desk/SKILL.md');
 const preferences = require('../../../.agents/skills/camera-sw-writing/references/preferences.json');
+
+// GitHub Actions도 checkout된 지침만 쓴다. 실행 명령과 다른 단계의 지시는 모델에 보내지 않는다.
+const deskStages = ['기사 선정', '원문 취재', '집필과 교정', '기술 검토'];
+const deskSections = new Map(fs.readFileSync(deskSkillPath, 'utf8').split(/^## /m).slice(1).map(part => {
+  const [title, ...body] = part.split(/\r?\n/);
+  return [title.trim(), body.join('\n').trim()];
+}));
+for (const title of ['독자', ...deskStages]) {
+  if (!deskSections.get(title)) throw new Error('Missing camera-sw-story-desk section: ' + title);
+}
+
+function storyDeskPrompt(stage) {
+  if (!deskStages.includes(stage)) throw new Error('Unknown story desk stage: ' + stage);
+  return ['camera-sw-story-desk: ' + stage, deskSections.get('독자'), deskSections.get(stage)].join('\n');
+}
 
 function cameraWritingChecklist() {
   const section = fs.readFileSync(cameraSkillPath, 'utf8').split(/^## /m)
@@ -42,7 +56,7 @@ function humanizerChecklist() {
 }
 
 function koreanWritingChecklists() {
-  return [cameraWritingChecklist(), humanizerChecklist()].join('\n');
+  return [storyDeskPrompt('집필과 교정'), cameraWritingChecklist(), humanizerChecklist()].join('\n');
 }
 
 function koreanProseStylePrompt() {
@@ -76,4 +90,4 @@ function koreanProseStyleExamplePrompt() {
   ].join('\n');
 }
 
-module.exports = { koreanWritingChecklists, koreanProseStylePrompt, koreanProseStyleExamplePrompt };
+module.exports = { storyDeskPrompt, koreanWritingChecklists, koreanProseStylePrompt, koreanProseStyleExamplePrompt };

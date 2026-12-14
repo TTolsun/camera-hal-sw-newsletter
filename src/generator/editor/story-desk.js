@@ -1,6 +1,6 @@
 'use strict';
 
-const { koreanWritingChecklists } = require('../reporter/korean-prose-style-prompt');
+const { storyDeskPrompt, koreanWritingChecklists } = require('../reporter/korean-prose-style-prompt');
 const { lintBodyMarkdown, parseBodyBlocks } = require('../reporter/public-body-markdown');
 const { guideBlocks } = require('../reporter/reader-guides');
 const edits = require('../../../.agents/skills/camera-sw-writing/references/edits.json');
@@ -65,6 +65,7 @@ async function request(call, phase, rows, fields, instruction, allowCompletion =
 async function planStories(call, sources) {
   if (!sources.length) return [];
   const facts = await request(call, 'analysis', sources, ['example', 'observation', 'mechanism', 'limits'], [
+    storyDeskPrompt('원문 취재'),
     '기술 분석입니다. 기사로 쓰지 마세요. 이 자료만 사용합니다. 제목에서 구현을 추측하지 마세요.',
     '먼저 자료 끝까지 훑어 실제 데모, 이름이 붙은 사용 예, 구체적인 재현 사례를 찾으세요. example에는 그중 독자가 눈앞에 그릴 수 있는 행동과 결과가 함께 나오는 짧은 원문을 번역 없이 연속으로 복사하세요. 제품 소개나 내부 동작 요약을 고르지 마세요. 사례가 없다면 실제 입력과 출력 또는 설계 선택이 담긴 근거를 고르세요.',
     'observation에 실제 조건과 증상, mechanism에 정상 대조군과 달라지는 분기·값을 기록합니다.',
@@ -72,6 +73,7 @@ async function planStories(call, sources) {
     'limits에 제보자의 추정, 단위 테스트 기댓값, 실기기 측정, 병합과 배포를 구별하세요. 모르면 미확인이라고 적으세요.'
   ].join('\n'));
   const plans = await request(call, 'plan', facts, ['openingLine', 'question', 'premise', 'spoken', 'answer'], [
+    storyDeskPrompt('집필과 교정'),
     '옆자리의 모바일 SoC Camera HAL 개발자는 카메라를 잘 알지만 이 변경은 처음 봅니다. 그 동료에게 30초 동안 들려줄 이야기 하나를 고르세요.',
     'openingLine은 example을 한 문장으로 들려주는 실제 기사 첫 줄입니다. 데모가 있으면 그 예시에서 사람이 하는 행동과 기기가 반응하는 순간을 보여 주세요. 데모 이름을 살리세요. 여러 조건은 공통 목적이나 개수로 묶고 전체 목록은 본문에 남기세요. 구현 방식, 추상적인 장점, API 출시 소식으로 시작하지 마세요. 사용 예가 없는 기술 변경은 확인된 조건과 결과만 씁니다.',
     'question에는 이 사례에서 실제로 궁금해질 질문 하나를 쓰세요. 같은 입력에서 달라진 결과, 고객별로 달라지는 선택, AI에 맡기던 작업에서 사라진 수고 등 자료가 뒷받침하는 차이를 찾으세요. 서로 독립적인 기능을 한 질문으로 묶지 마세요.',
@@ -142,6 +144,7 @@ async function chiefEdit(call, sources, plans, drafts) {
   const attached = attach(sources, plans, drafts);
   const rows = attached.map(({ id, source, article }) => ({ id, source, article }));
   const findings = await request(call, 'technical', rows, ['risk', 'evidence', 'instruction'], [
+    storyDeskPrompt('기술 검토'),
     'Camera HAL 엔지니어입니다. 가장 틀리기 쉬운 주장 하나씩을 골라 source에서 입증 가능한 최소 범위와 대조하세요.',
     '제목·요약·체크리스트도 검토합니다. source의 기획 의도는 근거가 아닙니다. 기사에서 근거보다 강하게 말한 구절을 risk에, 원자료의 근거와 한계를 evidence에, 필요한 수정만 instruction에 적으세요.',
     '측정과 단위 테스트 기댓값, 특정 업체 사례와 일반 규칙, 오류명과 원인, 관찰된 선후와 인과, 앱의 요청과 최종 출력, 가상 사례와 직접 경험을 구분하세요.',
@@ -225,6 +228,7 @@ async function reviewStories(call, sources, plans, drafts) {
   const reviews = await request(call, 'compare', bound.map(({ id, source, article, plan }, i) => ({
     id, source, article, opening: openings[i], reading: readings[i], example: plan.example, question: plan.question, expected: plan.answer
   })), ['focus', 'support', 'verdict', 'reason', ...Object.keys(scoreCaps)], [
+    storyDeskPrompt('기술 검토'),
     '기술 데스크입니다. 사실 근거는 source뿐입니다. question과 expected는 기획 가설입니다. 틀린 가설은 버리세요. 개별 문장과 독자 답변을 원자료와 대조하세요.',
     'example을 source에서 먼저 확인하세요. 실제 데모나 재현 조건이 있는데 lead에서 구체적인 행동과 결과가 사라지고 일반적인 작동 원리만 남았으면 focus는 lost입니다. 무엇을 앞으로 옮길지 reason에 적으세요. 같은 상황을 살렸거나 예시에 근거가 없으면 preserved입니다.',
     '원문에 없는 과거 장애나 소요 시간, 선택 사항을 필수 조치로 바꾼 요점은 unsupported입니다. 성능 수치의 대상과 한정어가 빠져 범위가 넓어지거나 독립된 두 사실을 조건과 결과로 연결해도 unsupported입니다.',

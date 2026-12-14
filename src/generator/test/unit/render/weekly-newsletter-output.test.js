@@ -72,16 +72,16 @@ test('a single publish-ready run writes the weekly page, issue.json, and a weekl
   assert.equal(readIssue(root, '2026-W23').sections.length, 1);
 });
 
-test('weekly tags derive archive topics and kicker from article relevance buckets', async () => {
+test('weekly tags and kicker exclude Driver topics removed during accumulation', async () => {
   const root = tempRoot();
   const driver = { ...section('driver', 'https://example.com/driver'), relevance_bucket: 'camera_driver_image_pipeline' };
   const ai = { ...section('ai', 'https://example.com/ai'), relevance_bucket: 'cpp_ai_tooling_fallback' };
   await writeWeeklyNewsletterArtifacts({ root, date: '2026-06-04', editor: draft([driver, ai]) });
 
-  // 최종 페이지 순서의 첫 기사(AI)가 kicker를 정한다. 초안 배열 순서가 정본이 아니다.
+  // 누적 단계에서 제외한 기사 태그는 공개 색인에 남지 않는다.
   const issue = readIssue(root, '2026-W23');
-  assert.deepEqual(issue.tags, ['AI', 'Driver', 'Image Processing']);
-  assert.equal(issue.tags[0], 'AI');
+  assert.deepEqual(issue.tags, ['AI']);
+  assert.deepEqual(issue.sections.map(s => s.relevance_bucket), ['cpp_ai_tooling_fallback']);
 });
 
 test('weekly tags use the per-article flags that the editor stage writes, in issue.json and in the index', async () => {
@@ -107,8 +107,8 @@ test('weekly tags use the per-article flags that the editor stage writes, in iss
 
 test('written index.html carries the merged weekly tags and re-renders byte-identically from issue.json', async () => {
   const root = tempRoot();
-  const driver = { ...section('driver', 'https://example.com/driver'), relevance_bucket: 'camera_driver_image_pipeline' };
-  await writeWeeklyNewsletterArtifacts({ root, date: '2026-06-04', editor: draft([driver]) });
+  const camera = { ...section('camera', 'https://example.com/camera'), relevance_bucket: 'direct_aosp_camera' };
+  await writeWeeklyNewsletterArtifacts({ root, date: '2026-06-04', editor: draft([camera]) });
 
   const issue = readIssue(root, '2026-W23');
   const html = fs.readFileSync(path.join(root, 'articles', 'newsletters', '2026-W23', 'index.html'), 'utf8');
@@ -842,7 +842,7 @@ test('weekly publication presentation follows the accumulated fallback and camer
   assert.equal(entry.homepage_badge, 'Tooling Watch Edition');
   assert.ok(issue.tags.includes('Tooling Watch Edition'));
   for (const name of ['index.html', 'newsletter.md']) assert.match(fs.readFileSync(path.join(root, 'articles/newsletters/2026-W23', name), 'utf8'), /Tooling Watch Edition/);
-  const camera = { ...section('driver', 'https://example.com/driver'), relevance_bucket: 'camera_driver_image_pipeline' };
+  const camera = { ...section('camera', 'https://example.com/camera'), relevance_bucket: 'direct_aosp_camera' };
   await writeWeeklyNewsletterArtifacts({ root, date: '2026-06-05', editor: { ...draft([camera]), publication_mode: 'normal_public' } });
   issue = readIssue(root, '2026-W23');
   entry = readWeeklyIndexFile(root)[0];

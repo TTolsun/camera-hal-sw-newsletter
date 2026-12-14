@@ -15,9 +15,16 @@ function editorialPriority(value = {}) {
   return BUCKET_PRIORITY[bucket] || 99;
 }
 
+function isDriverArticle(candidate) {
+  // Linux media 패치가 SoC 이름 때문에 android로 분류되는 경우도 있다.
+  // 일반 HAL 기사에서 근거로 인용한 Driver 용어나 소스 링크는 주제 판정에 쓰지 않는다.
+  return compositionBucket(candidate) === BUCKETS.CAMERA_DRIVER_IMAGE_PIPELINE ||
+    candidate.counts_as_driver_topic === true ||
+    (candidate.source_section === 'Linux Camera / Driver' && /^\[(?:[^\]]*\s)?PATCH\b/i.test(candidate.title || ''));
+}
+
 function hasDriverArticleCapacity(selected = [], candidate = {}) {
-  if (compositionBucket(candidate) !== BUCKETS.CAMERA_DRIVER_IMAGE_PIPELINE) return true;
-  return selected.filter(item => compositionBucket(item) === BUCKETS.CAMERA_DRIVER_IMAGE_PIPELINE).length < articlePolicy.driverMainMaxAllowed;
+  return !isDriverArticle(candidate) || selected.filter(isDriverArticle).length < articlePolicy.driverMainMaxAllowed;
 }
 
 function compareEditorialPriority(a, b) {

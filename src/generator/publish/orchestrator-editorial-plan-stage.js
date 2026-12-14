@@ -13,6 +13,7 @@ const { ensureArray } = require('../../shared/common/value-coercion');
 const { stringOrEmpty } = require('./orchestrator-shared-helpers');
 const { capsuleInputFromReport } = require('../select/article-capsules');
 const { editorialPlanSchema } = require('../render/newsletter-schema');
+const { storyDeskPrompt } = require('../reporter/korean-prose-style-prompt');
 const { editorialPlanSystemPrompt } = require('./orchestrator-stage-prompts');
 const { callLlmJson } = require('./orchestrator-llm-instrumentation');
 const { candidateHash: sourceCandidateHash } = require('../quality/candidate-claim-matching');
@@ -108,6 +109,7 @@ async function buildEditorialPlanReport({ date, articleCapsuleReport, commonCont
   const proposed = normalized.editorial_plans.filter(item => item.coverage_decision === 'main_article');
   if (proposed.length === 0) return normalized;
   const review = await callLlmJson(stage, [
+    storyDeskPrompt('기사 선정'),
     '당신은 뉴스레터 편집 정책의 독립 검토자입니다. 첫 편집 계획의 주장과 선정은 검토 대상이지 사실 근거가 아닙니다.',
     '제안된 main 기사마다 원문 capsule만 보고 실제 변경 전후를 대조하여 main_article 유지 또는 exclude를 결정하세요. 모든 제안에 정확히 한 번 응답하세요.',
     '개발 도구의 검토 기준은 개발 업무에서 바뀌는 동작입니다. Android Gradle 등 실제 빌드·테스트의 실패 판정, 파이프 처리, 중단된 자동화의 재개처럼 재현 조건과 결과를 원문으로 확인할 수 있는 변경은 독립 기사로 평가하세요. 카메라 전용 기능, HAL 런타임 변경, 네이티브 드라이버 근거가 없다는 사유로 제외하지 마세요. 막연한 생산성 홍보와 확인되지 않은 CI 결과는 인정하지 마세요.',
@@ -115,7 +117,7 @@ async function buildEditorialPlanReport({ date, articleCapsuleReport, commonCont
     '응답에는 입력의 review_id(r1, r2 등)를 정확히 복사하세요. URL이나 해시를 다시 작성하지 마세요. 새 기사나 새 식별자를 만들지 마세요.',
     '플랫폼 내부 타입·구문·래퍼 치환을 새로운 IPC 동작이나 소유권·수명·안전성 개선으로 해석하지 마세요. 타입을 명시적으로 바꿨다는 사실만 있고 전달 의미·호환성 변화의 원문 근거가 없으면 exclude입니다. 버퍼·펜스·FD를 다룬다는 사실과 다른 플랫폼 설계에 참고된다는 추측은 예외가 아닙니다.',
     '예: 기존에도 플랫폼 핸들을 전달했는데 handle을 handle<platform>으로 표기하고 대응 C++ 래퍼만 바꾸는 경우는 exclude입니다. 이미 지원하던 기능을 새로운 기능으로 읽지 마세요.',
-    '조건부 mute와 강제 연결 종료의 차이는 실제 framework 동작입니다. ISP 파라미터 uAPI 구조와 소비 노드 문서화는 구체적 driver 계약 참고입니다. 코딩 에이전트의 지원 작업이 명시된 모델 발표는 독립 개발 도구 기사이며 카메라 전용 기능이나 HAL 변경이 없다는 이유로 제외하지 마세요.',
+    '조건부 mute와 강제 연결 종료의 차이는 실제 framework 동작입니다. 코딩 에이전트의 지원 작업이 명시된 모델 발표는 독립 개발 도구 기사이며 카메라 전용 기능이나 HAL 변경이 없다는 이유로 제외하지 마세요.',
     'source gap, 날짜, claim의 발행 안전 검사는 이후 별도로 유지됩니다. 이 검토는 편집 가치와 원문에 없는 효과를 선정 이유로 삼았는지만 판단합니다.'
   ].join('\n'), JSON.stringify({ items: proposed.map((item, index) => ({
     review_id: `r${index + 1}`, proposed_plan: item,

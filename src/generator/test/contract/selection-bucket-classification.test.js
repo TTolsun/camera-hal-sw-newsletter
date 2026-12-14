@@ -101,12 +101,12 @@ test('multimedia supporting bucket counts separately and can pass publish-ready 
     policyMultimediaCandidate(1)
   ]);
 
-  assert.equal(report.composition_summary.primary_camera_stack_topic_count, 2);
+  assert.equal(report.composition_summary.primary_camera_stack_topic_count, 1);
   assert.equal(report.composition_summary.android_multimedia_camera_output_count, 1);
   assert.equal(report.composition_summary.supporting_main_article_count, 1);
-  assert.equal(report.composition_summary.non_fallback_reviewable_article_count, 3);
+  assert.equal(report.composition_summary.non_fallback_reviewable_article_count, 2);
   assert.equal(report.composition_summary.direct_aosp_camera_count, 1);
-  assert.equal(report.composition_summary.camera_driver_image_pipeline_count, 1);
+  assert.equal(report.composition_summary.camera_driver_image_pipeline_count, 0);
   assert.equal(report.publish_ready, true);
 });
 
@@ -126,7 +126,7 @@ test('multimedia plus SoC still fails publish-ready when supporting limit is exc
   assert.ok(publishReadyGateReasonCodes(summary).includes('publish_ready_supporting_main_over_limit'));
 });
 
-test('selection order keeps AOSP then tooling ahead of Android and drivers', () => {
+test('selection order keeps AOSP then tooling ahead of Android and omits drivers', () => {
   const report = buildShortlistReport('2026-05-10', [
     policyPrimaryCandidate(1),
     policyDriverCandidate(2),
@@ -137,7 +137,8 @@ test('selection order keeps AOSP then tooling ahead of Android and drivers', () 
   const orderedBuckets = report.shortlisted_candidates.map(item => item.relevance_bucket);
 
   assert.ok(orderedBuckets.indexOf('direct_aosp_camera') < orderedBuckets.indexOf('cpp_ai_tooling_fallback'));
-  assert.ok(orderedBuckets.indexOf('cpp_ai_tooling_fallback') < orderedBuckets.indexOf('camera_driver_image_pipeline'));
+  assert.ok(orderedBuckets.includes('cpp_ai_tooling_fallback'));
+  assert.ok(!orderedBuckets.includes('camera_driver_image_pipeline'));
 });
 
 test('broad platform terms remain fallback hints, not concrete component evidence', () => {

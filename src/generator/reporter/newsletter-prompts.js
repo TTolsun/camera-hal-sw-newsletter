@@ -10,7 +10,7 @@ const { PUBLIC_SOURCE_ROLES } = require('./public-article-contract');
 const { CLAIM_IMPACT_LEVELS } = require('./source-binding-policy');
 const { technicalBriefingContractPrompt } = require('./technical-briefing-contract');
 const { readableProsePrompt } = require('./readable-prose-prompt');
-const { koreanProseStylePrompt, koreanProseStyleExamplePrompt } = require('./korean-prose-style-prompt');
+const { storyDeskPrompt, koreanProseStylePrompt, koreanProseStyleExamplePrompt } = require('./korean-prose-style-prompt');
 
 // v2 본문 규약은 lint와 **같은 상수**에서 공급한다. 여기에 같은 목록을 리터럴로 적으면
 // lint가 막는 것과 프롬프트가 금지하는 것이 갈라져, 모델이 프롬프트를 그대로 지켜도
@@ -331,6 +331,7 @@ function cameraHalEditorialVoiceWithPlanPrompt() {
 // freshness/hard-fail)는 결정론 코드가 그대로 담당하므로 plan은 그 안전 봉투 안에서 편집 판단만 한다.
 function editorialPlanPrompt() {
   return [
+    storyDeskPrompt('기사 선정'),
     '선정 전에 원문에서 예상과 다른 관찰이나 설계자가 포기한 선택을 먼저 찾으세요. 반례가 있으면 원인으로 단정할 수 있는 범위를 좁히세요. 기사의 제목을 가려도 동료에게 전할 발견이 무엇인지 editorial_angle에 담으세요.',
     '전체 후보를 함께 읽고 독자가 얻는 판단이 겹치는지 비교하세요. 자격과 우선순위가 같은 후보라면 이미 다룬 구현 설명보다 다른 플랫폼의 해법, 화질과 처리 비용의 관계, AI가 실제로 한 일과 사람이 검증한 범위처럼 새 관점을 주는 자료를 우선하세요. 각 후보의 근거는 섞지 마세요.',
     '주제 선정부터 제품팀과 함께 이슈를 좁히는 모바일 SoC Camera HAL 개발자의 입장에서 비교하세요. 같은 기능명보다 어떤 로그·조건으로 두 가설을 가를 수 있는지, 고객마다 달라질 정책과 공통 구현이 어디서 나뉘는지, AI를 쓰는 개발자가 결과를 독립적으로 검증할 방법이 있는지 우선 살피세요.',
@@ -341,15 +342,15 @@ function editorialPlanPrompt() {
     '내부 구현 변경과 동작 변화 없는 정리를 구분하세요. 상태 전이·동기화·재시도 수정으로 실제 요청 유실이나 세션 정지가 달라진다는 근거가 있으면 공개 API 변화가 없어도 main_article 후보입니다. 반대로 테스트 리소스 정리만으로 제품 런타임 누수 수정이라고 해석하지 마세요. change_assessment에서 구체적인 실패와 수정 동작을 확인했는데도 exclude한다면, 단순히 내부 구현이라는 이유 대신 독자 가치가 부족한 근거를 editorial_angle에 설명하세요.',
     'title, url, source_candidate_hash는 capsule에서 정확히 echo하세요(매칭용 식별자). 새 값을 만들지 마세요.',
     'coverage_decision은 main_article, exclude 중 하나입니다. impact_level은 Direct Impact, Design Reference, Trend Watch, Exclude 중 하나입니다. 이 값은 내부 추론 결과이며 public 본문에 라벨로 노출하지 않습니다.',
-    'AOSP Camera가 최우선이며 GCC·C++ 개발 도구와 AI 개발 도구는 그다음 우선순위의 메인 기사입니다. cpp_ai_tooling_fallback이라는 호환용 버킷 이름 때문에 보조 기사나 짧은 소식으로 강등하지 마세요. Driver보다 먼저 다루되 출처·날짜·품질 자격은 동일하게 확인하세요.',
+    'AOSP Camera가 최우선이며 GCC·C++ 개발 도구와 AI 개발 도구는 그다음 우선순위의 메인 기사입니다. cpp_ai_tooling_fallback이라는 호환용 버킷 이름 때문에 보조 기사나 짧은 소식으로 강등하지 마세요. 출처·날짜·품질 자격은 동일하게 확인하세요.',
     '개발 도구의 중요도는 코딩·빌드·테스트·디버깅·에이전트 작업의 구체적인 기능 변화로 평가하세요. 공식 모델 발표가 코딩 에이전트 역할, 지원 작업, 사용 조건 등 구체적인 개발 워크플로 근거를 제공하면 독립 메인 기사로 평가합니다. 카메라 전용 사례, Camera HAL 통합, HAL 런타임/API 변경이 없다는 이유만으로 exclude하지 마세요. direct_hal_impact=false 또는 Trend Watch도 main_article과 양립합니다. 반대로 원문에 개발 작업 근거가 없는 일반 성능 홍보나 사업 소식은 이 규칙으로 승격하지 마세요.',
     '카메라 관련 코드라는 사실과 독자에게 중요한 변화인지는 구분하세요. Camera ITS·CTS의 검증 요구 변경을 우선 검토하세요. 테스트 변경이라는 이유로 중요도를 낮추지 말고, 실제 변경 범위와 날짜 근거를 확인하세요.',
     '특정 플랫폼 내부의 기계적 타입 표기·IPC 핸들 래퍼 마이그레이션은 기본적으로 exclude하세요. 공개 API/ABI, 소유권·수명, 전달 동작, 오류 조건 또는 호환성 요구가 실제로 달라진다는 원문 근거가 있을 때만 main_article로 제안하세요. 내부 코드가 카메라 버퍼·펜스를 다룬다거나 다른 플랫폼 설계에 참고된다는 일반론은 변경의 중요성에 대한 근거가 아닙니다.',
-    'coverage_decision을 정하기 전에 change_assessment에 원문으로 확인한 변경 전후와 사용자·개발자에게 달라지는 동작을 쓰세요. 구문/타입/래퍼만 치환되고 동작 변화 근거가 없으면 mechanical_only=true와 coverage_decision=exclude입니다. 예: IPC handle을 명시적 platform handle 타입으로 옮기는 변경은 버퍼·펜스·FD를 다루더라도 전달 의미·소유권·호환성 변화가 확인되지 않으면 exclude입니다. 반대로 조건부 프라이버시 mute와 강제 연결 종료의 차이, ISP uAPI 구조·소비 노드의 정의, 코딩 에이전트의 지원 작업은 각각 구체적인 동작·계약·개발 기능 근거입니다. 다른 플랫폼 설계에 참고된다는 추측은 예외 사유가 아닙니다.',
-    'Mali-C55 전원 관리나 ChromeOS 카메라 버퍼 검사처럼 특정 ISP·플랫폼에 한정된 개별 수정은 기본적으로 main_article에서 exclude하여 짧은 참고 링크 후보로 남기세요. 참고 노출은 별도 결정론 경로가 출처·날짜 자격을 확인합니다. 실제 담당 플랫폼과의 관련성 또는 여러 구현에 영향을 주는 공통 문제라는 구체적 근거가 있을 때만 주요 기사로 제안하세요. 일반적인 안정성 개선이나 HAL에도 참고 가능하다는 설명만으로 승격하지 마세요. 제안 중인 패치는 반영된 기능으로 쓰지 마세요.',
-    '판단은 다음 추론 차원으로 하되 코드가 정한 고정 카테고리로 취급하지 마세요: 직접 Android Camera HAL 영향 / Android framework·API 관련 / Linux media·V4L2·kernel lower-stack 참고 / sensor·ISP driver 참고 / native C++·toolchain·CI 관련 / 산업·제품 trend / 약한 관련성.',
+    'coverage_decision을 정하기 전에 change_assessment에 원문으로 확인한 변경 전후와 사용자·개발자에게 달라지는 동작을 쓰세요. 구문/타입/래퍼만 치환되고 동작 변화 근거가 없으면 mechanical_only=true와 coverage_decision=exclude입니다. 예: IPC handle을 명시적 platform handle 타입으로 옮기는 변경은 버퍼·펜스·FD를 다루더라도 전달 의미·소유권·호환성 변화가 확인되지 않으면 exclude입니다. 반대로 조건부 프라이버시 mute와 강제 연결 종료의 차이, 코딩 에이전트의 지원 작업은 각각 구체적인 동작·개발 기능 근거입니다. 다른 플랫폼 설계에 참고된다는 추측은 예외 사유가 아닙니다.',
+    'ChromeOS 카메라 버퍼 검사처럼 특정 플랫폼에 한정된 개별 수정은 기본적으로 main_article에서 exclude하세요. 참고 노출은 별도 결정론 경로가 출처·날짜 자격을 확인합니다. 실제 담당 플랫폼과의 관련성 또는 여러 구현에 영향을 주는 공통 문제라는 구체적 근거가 있을 때만 주요 기사로 제안하세요. 일반적인 안정성 개선이나 HAL에도 참고 가능하다는 설명만으로 승격하지 마세요. 제안 중인 패치는 반영된 기능으로 쓰지 마세요.',
+    '판단은 다음 추론 차원으로 하되 코드가 정한 고정 카테고리로 취급하지 마세요: 직접 Android Camera HAL 영향 / Android framework·API 관련 / 고객별 제약과 공통 구현 / Linux media·V4L2·kernel lower-stack 참고 / sensor·ISP driver 참고 / native C++·toolchain·CI 관련 / 산업·제품 trend / 약한 관련성. 여기서 참고는 HAL 설명에 필요한 배경을 식별하는 용도입니다. Driver 자체가 주제면 exclude입니다.',
     'direct_hal_impact는 HAL 인터페이스·계약 자체의 변경을 원문이 직접 뒷받침할 때만 true이며 기본은 false입니다. AOSP CameraService/cameraserver의 클라이언트 차단·프라이버시·세션 정책 변경은 camera_framework_behavior입니다. Direct Impact라는 편집 중요도나 direct_aosp_camera 버킷은 direct_hal_contract의 증거가 아닙니다. source 근거가 없으면 Samsung, S.LSI, Exynos, 상용 제품, 양산, 성능·화질 개선으로 확대 판단하지 마세요.',
-    'target_description은 이 소식의 실제 대상 기술(driver, sensor, ISP, API, framework, tool)을 한 문장으로, editorial_angle은 Camera HAL / lower camera stack 독자 관점의 편집 각도를, why_it_matters와 reader_takeaway는 왜 중요하고 무엇을 해야 하는지를 한국어로 채우세요.',
+    'target_description은 이 소식의 실제 대상 기술(driver, sensor, ISP, API, framework, tool)을 한 문장으로, editorial_angle은 Camera HAL과 Custom SoC 개발자 관점의 편집 각도를, why_it_matters와 reader_takeaway는 왜 중요하고 무엇을 해야 하는지를 한국어로 채우세요.',
     '이미지 센서 제조사, SoC/platform vendor, ISP IP 제공자, 패치 작성자, 테스트 보드, 적용 디바이스를 혼동하지 마세요. misunderstanding_risks에 독자가 오해할 수 있는 지점을, source_limitations에 원문이 밝힌 제한(review NACK, RAW-only/limited mode, 특정 board/kernel/version 한정, ISP bypass, release 전 상태 등)을 적으세요.',
     'narrative_arc에는 그 기사 본문을 어떤 흐름으로 풀지 한 문장으로 적으세요. 모든 기사에 같은 흐름을 쓰지 말고 소재에 맞는 전개를 고르세요. 이 값은 작성 안내이며 본문에 라벨로 노출하지 않습니다.',
     'subheading_candidates에는 그 기사에서만 말이 되는 구체적인 소제목 후보를 0~4개 적으세요. 소제목 없이 쓰는 편이 나은 기사는 빈 배열로 두세요. Impact, Layer, Scope, 요약, 배경, 결론 같은 일반 라벨과 내부 필드 이름은 후보가 될 수 없습니다.',
@@ -359,6 +360,7 @@ function editorialPlanPrompt() {
 
 function publicArticleJudgePrompt() {
   return [
+    storyDeskPrompt('기술 검토'),
     technicalBriefingContractPrompt(),
     '한국어 공개 문장을 읽고 누가 무엇을 바꿨는지, 누가 어떤 신호를 확인해 볼 수 있는지 구별하세요. 번역투가 행위자나 확인 상태를 흐리면 해당 문장을 지목하고 원래 뜻을 살리는 최소 수정을 제안하세요. 단순한 문체 취향은 P3로 남기고 확인된 사실과 제안이 뒤섞여 의미가 달라질 때만 차단하세요.',
     '버그 수정의 공개 body_markdown에 확인 조건·관찰 결과 또는 릴리스·제품 반영의 미확인 한계가 빠졌으면 public_article_pass=false와 issues[].field=public_article.body_markdown, severity=P2로 기록하세요. 내부 reader_checkpoints나 not_to_overclaim이 충실해도 공개 본문 누락을 대신하지 못합니다. suggested_fix에는 제공된 근거 안에서 넣을 내용을 명명하세요. 이 검사는 P3 desk advisory가 아니라 기존 semantic repair 대상입니다.',
@@ -490,6 +492,7 @@ function cameraDeveloperToolingFactCheckPrompt() {
 
 function articleQualityVerdictPrompt() {
   return [
+    storyDeskPrompt('기술 검토'),
     '각 기사에서 독자가 새로 설명할 수 있는 사실과 가장 중요한 미해결 질문을 대조하세요. 제목의 핵심 질문을 본문이 회피하거나 결정적인 변경 전후 차이를 점검 지시로 대신했다면 article_quality의 reason에 빠진 조건과 근거를 지목하고 publishable=false로 판정하세요. 공개 근거의 한계를 정확히 그은 짧은 기사에는 원인 추측이나 분량을 요구하지 마세요.',
     publicInterpretationReviewPrompt(),
     technicalBriefingContractPrompt(),
@@ -500,7 +503,7 @@ function articleQualityVerdictPrompt() {
     'article_quality[]: 각 main section마다 하나씩, 그 기사가 발행할 만한 품질인지 판정하세요. section_index(0-based), headline, publishable(boolean), confidence, reason을 채우세요.',
     'confidence: 그 publishable 판정에 얼마나 확신하는지 high/medium/low 중 하나로 적으세요. 근거가 분명해 같은 기사를 다시 봐도 같은 결론이 나올 정도면 high, 판단이 갈릴 수 있는 borderline(애매)한 기사면 low로 적으세요. 이 값은 사람 리뷰어가 보는 참고 신호일 뿐 발행 여부를 자동으로 바꾸지 않으니, 확신을 부풀리지 말고 솔직하게 적으세요.',
     '품질 기준은 "Camera HAL 관련 주제인가"가 아니라 "Camera HAL SW 엔지니어에게 실제로 도움이 되는 기사인가"입니다. 주제가 C++, AI/LLM, Linux, 빌드/디버그/성능 도구여도 HAL SW 엔지니어 업무에 도움이 되면 publishable=true로 판정하세요. 반대로 Camera HAL 주제라도 구체성·깊이·실행가능성이 없어 엔지니어에게 쓸모가 없으면 publishable=false로 판정하세요.',
-    'Driver 기사는 센서·장치 이름이나 패치 개수 소개에 그치지 말고, 원문이 뒷받침하는 동작 변화·적용 범위·개발자가 확인할 구체 항목을 설명해야 합니다. 단순 패치 나열, 일반적인 모니터링 권고, 근거 없는 성능 개선만으로는 publishable=true를 주지 마세요. 도움이 되는 기사가 없으면 제외하며 Driver 슬롯을 채울 의무는 없습니다.',
+    'Driver 패치 자체가 주제인 기사에는 publishable=true를 주지 마세요. HAL 동작을 설명하며 Driver를 언급한 경우에는 기사 주제와 근거를 구분하세요.',
     'publishable=false면 reason에 "왜 HAL SW 엔지니어에게 도움이 안 되는지"를 구체적으로 적으세요(예: 버전/날짜/API/동작 변화 같은 구체 정보 없음, 일반론뿐, 후속 행동이 불명확). publishable=true면 reason에 그 기사가 엔지니어에게 주는 실질적 가치를 한 줄로 적으세요.',
     '이 판정은 must_fix/source_gaps(사실·출처 검증)와 독립적입니다. 사실은 맞지만 품질이 부족하면 must_fix가 아니라 article_quality의 publishable=false로 표현하세요.'
   ].join('\n');
@@ -519,7 +522,7 @@ function dateFramingGuardrail() {
 function buildPromptContexts({ date, editorialPolicy, newsletterTemplate, goldenExample }) {
   const commonContext = [
     `Newsletter date: ${date}`,
-    'Audience: AOSP Camera / Camera HAL / Camera Driver / SoC Platform / C++ engineer',
+    'Audience: Exynos Camera HAL / Custom SoC / C++ engineer',
     '수집된 candidate JSON, src/shared/data/news-sources.json, docs/NEWS_SOURCES.md, 아래 editorial documents만 사용하세요. web browsing은 하지 마세요.',
     'source names와 source URLs는 그대로 유지하세요. 확인된 사실과 해석을 분리하세요.',
     '최종 newsletter text는 한국어로 작성하세요. 공식 title, source name, product name, URL, code identifier, JSON key, enum 값은 원문을 유지할 수 있습니다.',
@@ -537,7 +540,7 @@ function buildPromptContexts({ date, editorialPolicy, newsletterTemplate, golden
   ].join('\n');
   const reporterContext = [
     `Newsletter date: ${date}`,
-    'Audience: AOSP Camera / Camera HAL / Camera Driver / SoC Platform / C++ engineer',
+    'Audience: Exynos Camera HAL / Custom SoC / C++ engineer',
     '수집된 article capsule JSON과 deterministic selection context만 사용하세요. web browsing은 하지 마세요.',
     'Reporter stage는 deterministic 후보의 source-backed evidence fields만 보강합니다.',
     'source names, source URLs, title, candidate_id는 echo-only matching key로 그대로 유지하세요.',
