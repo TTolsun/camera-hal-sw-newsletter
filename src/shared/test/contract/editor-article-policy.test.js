@@ -1,12 +1,12 @@
 'use strict';
 
+const { repairEditorWithDiagnostics } = require('../../../generator/publish/editor-validation-diagnostics');
 const assert = require('node:assert/strict');
 const path = require('path');
 const test = require('node:test');
 
 const {
   EditorSemanticValidationError,
-  repairEditorOutputContract,
   validateEditorOutputContract
 } = require('../../../generator/editor/editor-output-contract');
 const { editorSchema } = require('../../../generator/render/newsletter-schema');
@@ -804,7 +804,7 @@ test('repairable claim binding failures are repaired without replacing articles'
   });
   let repairCalled = false;
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     reporter: reporterForClaimTests(url),
@@ -865,7 +865,7 @@ test('missing claims[] is deterministically backfilled from verified_facts witho
   });
   let repairCalled = false;
 
-  const result = await repairEditorOutputContract({
+  const result = await repairEditorWithDiagnostics({
     value: draft,
     date: DATE,
     reporter: reporterForClaimTests(url),
@@ -928,7 +928,7 @@ test('missing claims[] fails closed when no candidate evidence can bind the veri
   });
 
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       reporter,
@@ -1013,7 +1013,7 @@ test('blocked context surfaces as the next blocker after claims are satisfied', 
   let repairCalled = false;
 
   await assert.rejects(
-    repairEditorOutputContract({
+    repairEditorWithDiagnostics({
       value: draft,
       date: DATE,
       reporter,

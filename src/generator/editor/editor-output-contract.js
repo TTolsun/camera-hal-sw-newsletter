@@ -1,6 +1,4 @@
 const { ensureArray } = require('../../shared/common/value-coercion');
-const path = require('path');
-const { writeJson } = require('../../shared/common/common');
 const {
   articlePolicy,
   articleCountRangeText
@@ -1367,36 +1365,6 @@ function serializeEditorValidationError(error, extra = {}) {
   };
 }
 
-function diagnosticFileNames(attempt, phase = 'attempt') {
-  if (phase === 'repair') {
-    return {
-      invalid: `editor-invalid-repair-attempt-${attempt}.json`,
-      error: `editor-validation-error-repair-attempt-${attempt}.json`
-    };
-  }
-  return {
-    invalid: `editor-invalid-attempt-${attempt}.json`,
-    error: `editor-validation-error-attempt-${attempt}.json`
-  };
-}
-
-function writeEditorValidationDiagnostics({
-  newsroomDir,
-  attempt,
-  phase = 'attempt',
-  output,
-  error,
-  extra = {}
-}) {
-  const names = diagnosticFileNames(attempt, phase);
-  const invalidOutput = output === undefined
-    ? { unavailable: true }
-    : output;
-  writeJson(path.join(newsroomDir, names.invalid), invalidOutput);
-  writeJson(path.join(newsroomDir, names.error), serializeEditorValidationError(error, extra));
-  return names;
-}
-
 function sectionSourceSignature(editor) {
   return ensureArray(editor?.sections).map(section => ({
     headline: section?.headline || '',
@@ -1443,7 +1411,7 @@ async function repairEditorOutputContract({
   reporter = { candidates: [] },
   attempt = 1,
   stage = 'editor',
-  newsroomDir,
+  onInvalid,
   normalizeSection,
   strictClaims = false,
   requireStoryContract = false,
@@ -1482,9 +1450,8 @@ async function repairEditorOutputContract({
       stage,
       attempt
     };
-    if (newsroomDir) {
-      writeEditorValidationDiagnostics({
-        newsroomDir,
+    if (onInvalid) {
+      onInvalid({
         attempt,
         phase: 'attempt',
         output: invalidEditor,
@@ -1549,9 +1516,8 @@ async function repairEditorOutputContract({
       stage,
       attempt
     };
-    if (newsroomDir) {
-      writeEditorValidationDiagnostics({
-        newsroomDir,
+    if (onInvalid) {
+      onInvalid({
         attempt,
         phase: 'attempt',
         output: invalidEditor,
@@ -1633,9 +1599,8 @@ async function repairEditorOutputContract({
         ) {
           const newField = revalidationError.details?.field || revalidationError.field || '';
           if (newField !== repairField) {
-            if (newsroomDir) {
-              writeEditorValidationDiagnostics({
-                newsroomDir,
+            if (onInvalid) {
+              onInvalid({
                 attempt,
                 phase: 'repair',
                 output: deterministicRepair.editor,
@@ -1733,9 +1698,8 @@ async function repairEditorOutputContract({
         attempt,
         initial: initialDetails
       };
-      if (newsroomDir) {
-        writeEditorValidationDiagnostics({
-          newsroomDir,
+      if (onInvalid) {
+        onInvalid({
           attempt,
           phase: 'repair',
           output: repairedRaw,
@@ -1767,6 +1731,5 @@ module.exports = {
   selectedGroupCoverage,
   validateEditorArticlePolicy,
   validateEditorOutputContract,
-  validatePublicArticleContract,
-  writeEditorValidationDiagnostics
+  validatePublicArticleContract
 };
