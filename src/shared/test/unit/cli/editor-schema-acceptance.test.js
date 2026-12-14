@@ -8,7 +8,7 @@ const {
   redactReason,
   summarizeAcceptance
 } = require('../../../tooling/cli/check-editor-schema-acceptance');
-const { configuredModelsForGroup } = require('../../../llm/model-policy');
+const { configuredModelsForGroup } = require('../../../common/model-policy');
 const { LLM_STAGES } = require('../../../llm/stage-catalog');
 const { readRuntimeConfig } = require('../../../common/runtime-config');
 const geminiProvider = require('../../../llm/providers/gemini-provider');

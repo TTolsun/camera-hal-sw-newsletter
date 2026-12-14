@@ -15,7 +15,7 @@ const { validateTranslationParity } = require('../../validate/validate-translati
 const { buildHtml, buildMarkdown } = require('../../render/newsletter-renderer');
 const { translationSourceHash } = require('../../render/apply-translation');
 const { readRuntimeConfig } = require('../../../shared/common/runtime-config');
-const { configuredModelsForGroup } = require('../../../shared/llm/model-policy');
+const { configuredModelsForGroup } = require('../../../shared/common/model-policy');
 const { retentionCommitPlan } = require('../../publish/review-artifact-inventory');
 
 async function cleanReview(run, system, prompt) {

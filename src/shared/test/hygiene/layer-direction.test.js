@@ -9,6 +9,7 @@ const {
   parseRelativeRequires,
   layerOf,
   isProductionLayerFile,
+  violatesDirection,
   evaluate
 } = require('../../tooling/check-layer-direction');
 
@@ -24,13 +25,8 @@ function makeTempProject(t, files) {
   return root;
 }
 
-// check-layer-direction 의 위반 판정 로직(레이어 순위 비교)을 임시 트리에서 재현합니다.
-// 실제 모듈은 repo 루트에 고정되어 있어, 순수 규칙만 테스트하기 위한 작은 미러입니다.
 function violationsFor(repoRelativePath, specifierLayer) {
-  const fromLayer = layerOf(repoRelativePath);
-  const fromRank = LAYER_RANK[fromLayer];
-  const toRank = LAYER_RANK[specifierLayer];
-  return toRank > fromRank;
+  return violatesDirection(repoRelativePath, 'src/' + specifierLayer + '/target.js');
 }
 
 test('LAYER_RANK encodes one-way direction shared<collector<discovery<generator', () => {
@@ -133,4 +129,14 @@ test('the production layer baseline file is in sync (current is a subset of base
     [],
     `unexpected NEW reverse edges not in baseline:\n${added.join('\n')}`
   );
+});
+
+test('shared common cannot import operational code and domain modules cannot import the collection CLI', () => {
+  const common = 'src/shared/common/config.js';
+  for (const target of ['collect/collection-intent', 'domain/aosp-camera-scope', 'llm/llm-client', 'cli/collect-news-candidates']) {
+    assert.equal(violatesDirection(common, 'src/shared/' + target + '.js'), true);
+  }
+  assert.equal(violatesDirection(common, 'src/shared/common/model-policy.js'), false);
+  assert.equal(violatesDirection('src/discovery/seed-evidence.js', 'src/shared/cli/collect-news-candidates.js'), true);
+  assert.equal(violatesDirection('src/discovery/seed-evidence.js', 'src/shared/collect/raw-item-evidence.js'), false);
 });

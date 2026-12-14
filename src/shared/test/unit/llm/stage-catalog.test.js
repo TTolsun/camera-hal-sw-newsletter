@@ -16,7 +16,7 @@ const {
   stageRunIdentity,
   stageRunKey
 } = require('../../../llm/stage-catalog');
-const { LLM_STAGE_GROUPS } = require('../../../llm/model-policy');
+const { LLM_STAGE_GROUPS } = require('../../../common/model-policy');
 
 // #980이 고정한 label(+이후 추가된 stage의 label)을 catalog가 byte 단위로 그대로 만들어내는지 확인한다.
 // 이 목록이 catalog와 예전 자유 문자열 label 사이의 다리다. 여기가 어긋나면 #981의

@@ -26,7 +26,7 @@
 // "확인 못 함"으로 따로 셉니다.
 
 const { resolveProvider } = require('../../llm/providers/provider-registry');
-const { configuredModelsForGroup } = require('../../llm/model-policy');
+const { configuredModelsForGroup } = require('../../common/model-policy');
 const { readRuntimeConfig } = require('../../common/runtime-config');
 const {
   errorText,

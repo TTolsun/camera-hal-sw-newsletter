@@ -1,13 +1,7 @@
 // 편집 우선순위와 보조 기사 범위의 정본은 newsletter-policy.json이다.
 const { articlePolicy } = require('../config/newsletter-policy.json');
 // Android 분류는 하나로 통합하지만 보조 등급은 androidEvidenceKind로 구분한다.
-const BUCKETS = Object.freeze({
-  DIRECT_AOSP_CAMERA: 'direct_aosp_camera',
-  CAMERA_DRIVER_IMAGE_PIPELINE: 'camera_driver_image_pipeline',
-  CPP_AI_TOOLING_FALLBACK: 'cpp_ai_tooling_fallback',
-  ANDROID: 'android',
-  GENERIC_TECH_WATCHLIST: 'generic_tech_watchlist'
-});
+const { BUCKETS, ANDROID_SUPPORTING } = require('../common/camera-buckets');
 
 // 순위는 정렬에만 쓴다. 임계값으로 읽는 곳이 없어 값의 절대 크기가 아니라 순서만 의미가
 // 있고, 자격을 통과한 후보들 사이에서 deterministicCandidateSort 의 첫 기준이 된다.
@@ -39,9 +33,6 @@ const LEGACY_BUCKET_ALIASES = Object.freeze({
   soc_platform_signal: BUCKETS.ANDROID
 });
 
-// 구성 판정에서만 쓰는 실효 버킷. relevance_bucket 은 android 하나지만, 호당 1건 제한이
-// 걸리는 보조 등급은 그대로 유지해야 한다.
-const ANDROID_SUPPORTING = 'android_supporting';
 
 function compositionBucket(scope = {}) {
   const raw = typeof (scope.relevance_bucket || scope.relevanceBucket) === 'string'

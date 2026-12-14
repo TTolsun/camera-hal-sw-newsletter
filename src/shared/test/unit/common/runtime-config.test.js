@@ -21,7 +21,7 @@ const {
   configuredModels,
   configuredModelsForGroup,
   LLM_STAGE_GROUPS
-} = require('../../../llm/model-policy');
+} = require('../../../common/model-policy');
 
 const doctorConfigScript = path.join(__dirname, '..', '..', '..', '..', '..', 'src', 'shared', 'tooling', 'cli', 'doctor-config.js');
 

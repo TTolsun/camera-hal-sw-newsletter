@@ -1,3 +1,4 @@
+const { writeManualCandidateArtifacts } = require('../collect/manual-candidate-artifacts');
 const {
   SEED_PAGE_SOURCE_KIND,
   stripMarkup,
@@ -35,10 +36,7 @@ const {
   collectedNewsDir,
   newsroomDir
 } = require('../common/artifact-paths');
-const {
-  CANDIDATE_SCHEMA_VERSION,
-  writeManualCandidateArtifacts
-} = require('../common/candidate-artifacts');
+const { CANDIDATE_SCHEMA_VERSION } = require('../common/candidate-artifacts');
 const { parseManualSourceUrls } = require('../collect/collection-intent');
 const { ensureArray } = require('../common/value-coercion');
 const {

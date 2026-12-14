@@ -1,3 +1,4 @@
+const { writeManualCandidateArtifacts } = require('../../../collect/manual-candidate-artifacts');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -14,7 +15,6 @@ const {
 } = require('../../../common/artifact-paths');
 const {
   validateCandidateArtifact,
-  writeManualCandidateArtifacts,
   writeMergedCandidateArtifacts
 } = require('../../../common/candidate-artifacts');
 const {

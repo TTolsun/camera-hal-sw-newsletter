@@ -1,4 +1,4 @@
-const { configuredModelsForGroup } = require('../model-policy');
+const { configuredModelsForGroup } = require('../../common/model-policy');
 
 function providerNotImplemented() {
   const error = new Error('provider_not_implemented: openapi is a reserved LLM provider enum and has no production HTTP client in this issue.');

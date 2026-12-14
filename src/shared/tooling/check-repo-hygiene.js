@@ -147,7 +147,9 @@ function findRepoHygieneIssues(files, options = {}) {
     const filePath = normalizePath(inputPath);
     if (!filePath) continue;
 
-    if (isTrackedWorklogDocumentPath(filePath)) {
+    if (/^src\/shared\/common\/(?:cli|collect|llm|tooling|test)\//.test(filePath)) {
+      issues.push(issue(filePath, 'misplaced_common_module', 'keep executable, collection, LLM and test code outside shared/common'));
+    } else if (isTrackedWorklogDocumentPath(filePath)) {
       issues.push(issue(
         filePath,
         'tracked_worklog_document',
