@@ -212,7 +212,7 @@ const DROPPED_ARTICLE_HEADLINE = 'Legacy imx576 sensor driver rework lands in st
 
 function salvageInputsWithIssueLevelText({ summary, briefing, action_items }) {
   const keptA = section({ headline: 'CameraX SessionConfig API', url: 'https://example.com/camerax' });
-  const keptB = section({ headline: 'Camera driver memory-leak fix', url: 'https://example.com/driver' });
+  const keptB = section({ headline: 'Camera HAL memory-leak fix', url: 'https://example.com/hal' });
   const dropped = section({ headline: DROPPED_ARTICLE_HEADLINE, url: 'https://example.com/imx576' });
   const editor = {
     summary,
@@ -223,7 +223,7 @@ function salvageInputsWithIssueLevelText({ summary, briefing, action_items }) {
   const reporter = {
     candidates: [
       scopedCandidate('https://example.com/camerax', 'direct_aosp_camera', { final_selected: true, title: keptA.headline }),
-      scopedCandidate('https://example.com/driver', 'camera_driver_image_pipeline', { final_selected: true, title: keptB.headline }),
+      scopedCandidate('https://example.com/hal', 'direct_aosp_camera', { final_selected: true, title: keptB.headline }),
       scopedCandidate('https://example.com/imx576', 'direct_aosp_camera', { final_selected: true, title: DROPPED_ARTICLE_HEADLINE })
     ]
   };
@@ -341,7 +341,7 @@ function salvageInputsWithUnscrubbableResidue() {
     headline: 'CameraX SessionConfig API',
     sources: [{ title: `${SHARED_RESIDUE} v0.7 release notes`, url: 'https://example.com/camerax' }]
   });
-  const keptB = section({ headline: 'Camera driver memory-leak fix', url: 'https://example.com/driver' });
+  const keptB = section({ headline: 'Camera HAL memory-leak fix', url: 'https://example.com/hal' });
   const dropped = section({ headline: DROPPED_ARTICLE_HEADLINE, url: 'https://example.com/imx576' });
   // 떨어질 기사가 살아남은 기사의 source title과 같은 문구를 다룬다.
   dropped.api_or_component = SHARED_RESIDUE;
@@ -355,14 +355,14 @@ function salvageInputsWithUnscrubbableResidue() {
     action_items: ['스트림 조합 담당자를 지정해 2주 내 검증 항목을 재확인한다.'],
     references: [
       { title: `${SHARED_RESIDUE} v0.7 release notes`, url: 'https://example.com/camerax' },
-      { title: 'Driver source', url: 'https://example.com/driver' }
+      { title: 'HAL source', url: 'https://example.com/hal' }
     ],
     sections: [keptA, keptB, dropped]
   };
   const reporter = {
     candidates: [
       scopedCandidate('https://example.com/camerax', 'direct_aosp_camera', { final_selected: true, title: '후보 0' }),
-      scopedCandidate('https://example.com/driver', 'camera_driver_image_pipeline', { final_selected: true, title: '후보 1' }),
+      scopedCandidate('https://example.com/hal', 'direct_aosp_camera', { final_selected: true, title: '후보 1' }),
       scopedCandidate('https://example.com/imx576', 'direct_aosp_camera', { final_selected: true, title: DROPPED_ARTICLE_HEADLINE })
     ]
   };
@@ -460,9 +460,9 @@ test('#869: 기사 1건만 남고 briefing 3칸이 모두 떨어진 기사를 �
 // NEEDS_FIX가 되고 salvage가 null이 된다. 원래 발행되던 주간호가 통째로 막히는 형태다.
 test('#869: 대체 briefing 문장이 kept headline을 인용해 raw-copy 게이트를 깨우지 않는다', () => {
   const KEPT_A = 'CameraX SessionConfig API surfaces stream combination limits';
-  const KEPT_B = 'Camera driver memory leak fix lands for the ISP buffer queue';
+  const KEPT_B = 'Camera HAL memory leak fix lands for the ISP buffer queue';
   const keptA = section({ headline: KEPT_A, url: 'https://example.com/camerax' });
-  const keptB = section({ headline: KEPT_B, url: 'https://example.com/driver' });
+  const keptB = section({ headline: KEPT_B, url: 'https://example.com/hal' });
   const dropped = section({ headline: DROPPED_ARTICLE_HEADLINE, url: 'https://example.com/imx576' });
   const editor = {
     summary: '이번 호는 스트림 조합 회귀와 버퍼 누수 수정을 중심으로 정리했다.',
@@ -478,7 +478,7 @@ test('#869: 대체 briefing 문장이 kept headline을 인용해 raw-copy 게이
   const reporter = {
     candidates: [
       scopedCandidate('https://example.com/camerax', 'direct_aosp_camera', { final_selected: true, title: KEPT_A }),
-      scopedCandidate('https://example.com/driver', 'camera_driver_image_pipeline', { final_selected: true, title: KEPT_B }),
+      scopedCandidate('https://example.com/hal', 'direct_aosp_camera', { final_selected: true, title: KEPT_B }),
       scopedCandidate('https://example.com/imx576', 'direct_aosp_camera', { final_selected: true, title: DROPPED_ARTICLE_HEADLINE })
     ]
   };

@@ -404,11 +404,11 @@
       ]
     },
     {
-      "path": "selection/good/libcamera-driver-pipeline-main-candidate.json",
+      "path": "selection/bad/libcamera-driver-pipeline-main-candidate.json",
       "source": "curated",
-      "allowedUse": "good",
-      "expectedStatus": "PASS",
-      "protectedPolicy": "curated libcamera driver pipeline candidate can be a final main article input",
+      "allowedUse": "bad",
+      "expectedStatus": "EXCLUDE",
+      "protectedPolicy": "a dated Driver article is excluded even when its source is eligible",
       "generatedArtifact": false,
       "relatedRules": [
         "selection"

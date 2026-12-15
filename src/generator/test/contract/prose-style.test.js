@@ -10,7 +10,7 @@ const { buildNewsletterQualityReport } = require('../../quality/newsletter-quali
 const { buildQualityReportMarkdown } = require('../../quality/quality-markdown');
 const { createProseStyleTrace } = require('../../quality/prose-style-trace');
 const { koreanProseStylePrompt, koreanProseStyleExamplePrompt } = require('../../reporter/korean-prose-style-prompt');
-const { editorSystemPrompt, editorCompletionSystemPrompt, editorRepairPatchSystemPrompt, factCheckSystemPrompt } = require('../../publish/orchestrator-stage-prompts');
+const { editorialPlanSystemPrompt, reporterSystemPrompt, editorSystemPrompt, editorCompletionSystemPrompt, editorRepairPatchSystemPrompt, factCheckSystemPrompt } = require('../../publish/orchestrator-stage-prompts');
 const { repairEditorSemanticWithLlm } = require('../../publish/orchestrator-public-article-judge');
 const { LLM_STAGES, stageRun } = require('../../../shared/llm/stage-catalog');
 const { INTRO_LETTER_SYSTEM_INSTRUCTION, INTRO_LETTER_REVIEW_SYSTEM_INSTRUCTION } = require('../../editor/intro-letter');
@@ -44,6 +44,21 @@ test('카메라 용어 선호는 문맥별 검토 단서만 남기고 원고와 
   assert.deepEqual(before.deductions, after.deductions);
 });
 
+test('선정과 취재에는 저장소의 해당 단계 지침만 주고 독자 배경을 기술 근거로 쓰지 않는다', () => {
+  const plan = editorialPlanSystemPrompt();
+  const research = reporterSystemPrompt();
+  const check = factCheckSystemPrompt();
+  for (const prompt of [plan, research, check]) {
+    assert.match(prompt, /Exynos Camera HAL.*Custom SoC/);
+    assert.match(prompt, /독자 배경은 사실 근거가 아니다/);
+    assert.doesNotMatch(prompt, /npm\.cmd|camera-sw-writing:|humanizer:/);
+  }
+  assert.match(plan, /camera-sw-story-desk: 기사 선정[\s\S]*Driver 패치 자체가 주제인 기사는 제외/);
+  assert.match(research, /camera-sw-story-desk: 원문 취재/);
+  assert.doesNotMatch(research, /camera-sw-story-desk: 기사 선정/);
+  assert.match(check, /camera-sw-story-desk: 기술 검토/);
+});
+
 test('작성·보완·두 수정 경로와 소개글에는 Camera SW 지침 다음에 humanizer를 넣고 검증에는 넣지 않는다', async () => {
   const prompts = [editorSystemPrompt(), editorCompletionSystemPrompt(), editorRepairPatchSystemPrompt(),
     INTRO_LETTER_SYSTEM_INSTRUCTION];
@@ -53,12 +68,19 @@ test('작성·보완·두 수정 경로와 소개글에는 Camera SW 지침 다�
   }, { callLlmJson: async (_stage, system) => prompts.push(system) });
   assert.equal(prompts.length, 5);
   const preferences = require('../../../../.agents/skills/camera-sw-writing/references/preferences.json');
+  const writingRules = require('node:fs').readFileSync(
+    require.resolve('../../../../.agents/skills/camera-sw-writing/SKILL.md'), 'utf8'
+  ).split('## 한국어 기사 작성 기준')[1].split(/^## /m)[0].split(/\r?\n/).filter(line => line.startsWith('- '));
+  assert.ok(writingRules.length);
   assert.ok(preferences.some(item => item.preferred === 'Preview'));
   for (const prompt of prompts) {
     const start = prompt.indexOf('camera-sw-writing:');
     const end = prompt.indexOf('humanizer:');
-    assert.ok(start >= 0 && start < end);
+    const desk = prompt.indexOf('camera-sw-story-desk: 집필과 교정');
+    assert.ok(desk >= 0 && desk < start && start < end);
+    assert.match(prompt, /Exynos Camera HAL.*Custom SoC/);
     const writing = prompt.slice(start, end);
+    for (const rule of writingRules) assert.ok(writing.includes(rule), rule);
     for (const item of preferences) {
       for (const term of [item.preferred, item.scope, ...item.alternatives, ...item.exceptions]) {
         assert.ok(writing.includes(term), term);

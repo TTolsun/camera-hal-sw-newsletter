@@ -32,7 +32,7 @@ function mock(log, review = () => 'keep') {
         case 'technical': return { id, risk: 'RISK', evidence: 'EVIDENCE', instruction: '수치 확인' };
         case 'compare': return { id, focus: 'preserved', verdict: review(id), reason: '판단 근거', support: 'supported',
           accuracy: '25', depth: '23', relevance: '19', clarity: '13', interest: '12' };
-        default: return { ...article, id, headline: phase + id, claims: [], source_links: [], url: 'incorrect' };
+        default: return { ...article, id, headline: phase + id, plainExplanation: 'INTERNAL_ONLY', claims: [], source_links: [], url: 'incorrect' };
       }
     });
     return { articles: articles.reverse() };
@@ -111,8 +111,11 @@ test('both writing passes use the skills, and a still disputed revision cannot r
   assert.equal(result.articles.length, 0);
   for (const { phase, system } of log) {
     if (['write', 'chief', 'revise'].includes(phase)) {
-      assert.match(system, /camera-sw-writing:[\s\S]+humanizer:/);
+      assert.match(system, /camera-sw-story-desk: 집필과 교정[\s\S]+camera-sw-writing:[\s\S]+humanizer:/);
     } else assert.doesNotMatch(system, /camera-sw-writing:|humanizer:/);
+    if (phase === 'analysis') assert.match(system, /camera-sw-story-desk: 원문 취재/);
+    if (phase === 'technical' || phase === 'compare') assert.match(system, /camera-sw-story-desk: 기술 검토/);
+    if (phase === 'open' || phase === 'read') assert.doesNotMatch(system, /camera-sw-story-desk:/);
   }
   assert.match(editorialPlanPrompt(), /고객마다 달라질 정책/);
 });
@@ -218,7 +221,8 @@ test('invalid reader categories cannot silently count as a positive review', asy
 });
 
 test('readers must locate an explanation in the copy and flag the use case buried after the lead', async () => {
-  const normal = mock([]);
+  const log = [];
+  const normal = mock(log);
   const sources = deskSources(['a', 'b', 'c', 'd'].map(capsule), []);
   const plans = await planStories(normal, sources);
   const drafts = await writeStories(normal, sources, plans);
@@ -235,6 +239,10 @@ test('readers must locate an explanation in the copy and flag the use case burie
     return response;
   }, sources, plans, drafts);
   assert.equal(result.articles.length, 0);
+  const revision = log.find(step => step.phase === 'revise');
+  assert.deepEqual(revision.rows.filter(row => row.unexplained).map(row => [row.id, row.unexplained]),
+    [['story-0', '화면'], ['story-1', '화면'], ['story-2', '화면']]);
+  assert.doesNotMatch(JSON.stringify(log.filter(step => ['read', 'compare'].includes(step.phase))), /INTERNAL_ONLY/);
   assert.match(result.finalReviews[0].reason, /화면/);
   assert.match(result.finalReviews[3].reason, /둘째 문단/);
 });

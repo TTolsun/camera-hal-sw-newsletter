@@ -636,9 +636,9 @@ PR에서 다음 항목을 확인합니다.
 
 - 정본 출처(source of truth): `src/shared/config/newsletter-policy.json`
 - 주요 기사 수: 1-5
-- Driver / image pipeline 주요 기사: 주간호당 최대 2개. 구체적인 변경과 개발·검증에 도움이 되는 확인 항목이 있는 기사만 발행하며, 상한을 채우기 위한 기사는 추가하지 않습니다.
+- Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.
 - 수집 선별: 독립 메인 주제(cpp_ai_tooling_fallback)의 자격을 갖춘 후보가 있으면 주제별 1건을 후속 선정 입력에 보존합니다. 상한이 찼을 때는 더 낮은 편집 우선순위 후보만 대체하며, 최종 기사 선정·품질 검증은 그대로 적용합니다.
-- 주요 기사 편집 순서: `direct_aosp_camera` → `cpp_ai_tooling_fallback` → `android` → `camera_driver_image_pipeline`. GCC·C++ 개발 도구와 AI 개발 도구는 같은 우선순위의 메인 기사이며, 보조 기사 상한에 포함하지 않습니다.
+- 주요 기사 편집 순서: `direct_aosp_camera` → `cpp_ai_tooling_fallback` → `android`. GCC·C++ 개발 도구와 AI 개발 도구는 같은 우선순위의 메인 기사이며, 보조 기사 상한에 포함하지 않습니다.
 - 단일 기사 정책(one-article policy): 완전히 발행 가능한 주요 기사가 하나뿐이어도 공개 발행할 수 있습니다. 기사 수 상한은 위의 주요 기사 수(1-5)를 그대로 따릅니다.
 - 기사 수만으로 단일 기사 호가 품질 저하 또는 검토 전용으로 분류되지는 않습니다. 단, 하드 품질 게이트는 그대로 적용됩니다.
 - 보조 전용 정책(supporting-only policy): 보조 주요 버킷 기사 하나도 모든 하드 게이트를 통과하면 공개 가능 상태가 될 수 있습니다.
@@ -653,7 +653,7 @@ PR에서 다음 항목을 확인합니다.
 - 후보 풀 사전점검(candidate pool preflight): 발행 가능 후보 최소 1개; 예비 후보는 진단용으로만 사용; camera stack 후보 최소 0개
 - 선정 기간(selection windows): primary 7일; fallback 21일; reference 35일
 - 선정 기간 적용(selection window enforcement): 주요 선정은 강제 적용되며, fallback 기간 후보는 primary 기간 선정이 부족할 때에만 승격됩니다.
-- 지난 소식(Catch-up) 레인: 신규 선정이 3개 미만이면, 비어 있는 주요 슬롯을 `direct_aosp_camera`, `camera_driver_image_pipeline`, `android` 버킷에서 최대 35일 이내의 미게재 릴리스로 채웁니다. 호당 최대 2개이며 각각 한 번씩만 게재하고, 신규 콘텐츠를 밀어내지 않습니다.
+- 지난 소식(Catch-up) 레인: 신규 선정이 3개 미만이면, 비어 있는 주요 슬롯을 `direct_aosp_camera`, `android` 버킷에서 최대 35일 이내의 미게재 릴리스로 채웁니다. 호당 최대 2개이며 각각 한 번씩만 게재하고, 신규 콘텐츠를 밀어내지 않습니다.
 - 릴리스 캐치업(release-class) 레인: 릴리스 채널(collectionModeHint `release-note-watch`) 소스의 미게재 릴리스는, 신규 선정이 목표를 채운 주에도 주요 기사 최대치 아래 여유 슬롯을 호당 최대 1개까지 쓸 수 있습니다. 같은 품질 하한·중복·게재 이력 검사를 그대로 통과해야 하며, 신규 콘텐츠를 밀어내지 않습니다.
 - 홈페이지 헤드라인 정책(homepage headline policy): linear decay; 일별 감쇠 2 point(s)/day; 교체 마진(replacement margin) 5; 최소 헤드라인 점수(minimum headline score) 40; 최신호 포함 필수(latest inclusion required) true; 이력 최대(history max) 50
 - 발행 게이트(publish gate): PASS는 source gap이 없고, fact-check must_fix가 없으며, 차단성 감점(blocking deduction)이 없고, 모든 기사가 fact-checker에 의해 발행 가능으로 표시되어야 합니다. 수치 기반 품질 임계값은 없습니다.
@@ -795,9 +795,11 @@ AOSP·ChromeOS Gerrit 변경은 PolyGerrit HTML 대신 공식 REST metadata와 r
 
 ### 한국어 기사와 소개글의 용어
 
-편집 계획은 동급 후보 사이에서 제품팀과의 공동 진단, 고객별 설계 판단, AI 개발 결과 검증 등 독자가 실제로 할 수 있는 일을 비교합니다. 기존 주제도 새 근거로 판단이 달라지면 다룹니다. 선정 자격과 편성 제한은 기존 코드가 결정합니다.
+주간 자동 생성과 로컬 생성은 모두 저장소의 [camera-sw-story-desk](../.agents/skills/camera-sw-story-desk/SKILL.md)를 읽습니다. 개인 Codex에 설치한 스킬은 필요하지 않습니다. 편집 계획과 독립 재검토에서는 Exynos Camera HAL 개발자가 제품팀과 재현 조건을 좁힐 수 있는지, Custom SoC 고객별 요구와 공통 구현을 구분할 수 있는지, AI가 만든 결과를 검증할 수 있는지 비교합니다. 독자의 업무 배경을 실제 제품 적용이나 고객사 사례의 근거로 쓰지 않습니다.
 
-첫 작성에서 주 출처가 하나로 식별되고 허용 근거가 있는 기사는 원문의 데모나 재현 사례를 먼저 뽑습니다. 사례가 없으면 확인된 입력과 출력 또는 설계 선택에서 시작합니다. 이 장면을 첫 문장에 담고 동료에게 30초 안에 들려줄 설명을 씁니다. 기사마다 질문을 하나 고르고 답을 이해하는 데 필요한 배경과 판단을 바꿀 단서를 짚습니다. 집필할 때는 원자료와 대조해 도입에 실제 상황을, 요점에 업무상 의미를, 본문에 차이가 생기는 과정을 담습니다. 본문 작성·보완·수정과 소개글 생성에는 [camera-sw-writing](../.agents/skills/camera-sw-writing/SKILL.md)의 한국어 기사 작성 기준과 [humanizer](../.agents/skills/humanizer/SKILL.md)의 문장 점검·의미 보존 기준을 사용합니다. 근거 추출, 독자 답변, 사실 검증, 영어 번역에는 이 지침을 넣지 않습니다.
+주제 분류와 발행 정책을 먼저 적용합니다. Driver 주제는 후보를 추릴 때 제외하고, 후보 보충·주간 누적·참고 자료 구성에서도 제외합니다. HAL 동작을 설명하는 글에 Driver라는 단어가 나와도 그 이유만으로 제외하지 않습니다. 수집 기록과 과거 발행본은 그대로 둡니다.
+
+첫 작성에서 주 출처가 하나로 식별되고 허용 근거가 있는 기사는 원문의 데모나 재현 사례를 먼저 뽑습니다. 사례가 없으면 확인된 입력과 출력 또는 설계 선택에서 시작합니다. 이 장면을 첫 문장에 담고 동료에게 30초 안에 들려줄 설명을 씁니다. 기사마다 질문을 하나 고르고 답을 이해하는 데 필요한 배경과 판단을 바꿀 단서를 짚습니다. 집필할 때는 원자료와 대조해 도입에 실제 상황을, 요점에 업무상 의미를, 본문에 차이가 생기는 과정을 담습니다. 본문 작성·보완·수정과 소개글 생성에는 [camera-sw-writing](../.agents/skills/camera-sw-writing/SKILL.md)의 한국어 기사 작성 기준과 [humanizer](../.agents/skills/humanizer/SKILL.md)의 문장 점검·의미 보존 기준을 사용합니다. 원문 취재와 기술 검토에는 해당 단계의 기획 스킬 지침만 전달합니다. 두 독자 역할과 영어 번역에는 한국어 작성 지침을 주지 않습니다.
 
 기사 제목과 변경 요약에 맞는 [교정 사례](../.agents/skills/camera-sw-writing/references/edits.json)가 있으면 집필·편집·수정 요청에 교정 전후와 이유를 함께 보냅니다. 사례는 문체만 안내합니다. 실제 기사나 생성 결과를 자동으로 예시에 추가하지 않습니다.
 

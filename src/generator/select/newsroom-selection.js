@@ -364,7 +364,9 @@ function decorateCandidate(rawCandidate, newsletterDate, options = {}) {
     quality_flags: candidateQualityFlags(candidate),
     main_article_score_eligible: score_filter_reasons.length === 0,
     score_filter_reasons,
-    exclusion_reasons: exclusionReasons(candidate),
+    exclusion_reasons: hasDriverArticleCapacity([], { ...candidate, ...scope })
+      ? exclusionReasons(candidate)
+      : [...exclusionReasons(candidate), 'driver_topic_excluded'],
     normalized_url: normalizeUrl(candidateUrl(candidate)),
     url_hash: normalizedUrlHash(candidateUrl(candidate)),
     ai_slot_candidate: hasAiValue(candidate),
@@ -561,7 +563,8 @@ function reserveCandidates(shortlist, selected, options = {}) {
   const maxReserve = options.maxReserve ?? RESERVE_MAX_CANDIDATES;
   const selectedUrls = new Set(ensureArray(selected).map(candidate => candidate.normalized_url));
   const reserve = [];
-  const mainSelectionCandidates = ensureArray(shortlist).filter(isMainSelectionWindow);
+  const mainSelectionCandidates = ensureArray(shortlist).filter(candidate =>
+    isMainSelectionWindow(candidate) && hasDriverArticleCapacity([], candidate));
   const primaryReserveCandidates = mainSelectionCandidates.filter(candidate => text(candidate.freshness_window) === 'primary');
   const fallbackReserveCandidates = mainSelectionCandidates.filter(candidate => text(candidate.freshness_window) === 'fallback');
   for (const candidate of primaryReserveCandidates) {
@@ -1574,7 +1577,7 @@ function buildShortlistReport(date, collectedCandidates, options = {}) {
         referenceContextDays: selectionWindowPolicy.referenceContextDays,
         enforcement: 'main_selection_enforced'
       },
-      editorial_scope: 'AOSP Camera + Camera Driver + SoC Platform, with configured supporting main buckets allowed by Newsletter Policy.',
+      editorial_scope: 'Exynos Camera HAL and Custom SoC development, with supporting topics allowed by Newsletter Policy.',
       priority_order: articlePolicy.editorialPriority,
       supporting_main: `Supporting main buckets are allowed when the required Primary Camera Stack count is satisfied: ${articlePolicy.supportingMainBuckets.join(', ')}.`,
       forbidden_main: `Forbidden buckets are not promoted to main article selection: ${articlePolicy.forbiddenMainBuckets.join(', ')}.`

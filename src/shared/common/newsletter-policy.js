@@ -672,9 +672,11 @@ function renderNewsletterPolicyBlock(policy = getDefaultNewsletterPolicy()) {
     '',
     `- 정본 출처(source of truth): \`${POLICY_REL_PATH.replace(/\\/g, '/')}\``,
     `- 주요 기사 수: ${articleCountRangeText(policy)}`,
-    `- Driver / image pipeline 주요 기사: 주간호당 최대 ${articlePolicy.driverMainMaxAllowed}개. 구체적인 변경과 개발·검증에 도움이 되는 확인 항목이 있는 기사만 발행하며, 상한을 채우기 위한 기사는 추가하지 않습니다.`,
+    articlePolicy.driverMainMaxAllowed === 0
+      ? '- Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.'
+      : `- Driver / image pipeline 주요 기사: 주간호당 최대 ${articlePolicy.driverMainMaxAllowed}개. 구체적인 변경과 개발·검증에 도움이 되는 확인 항목이 있는 기사만 발행하며, 상한을 채우기 위한 기사는 추가하지 않습니다.`,
     `- 수집 선별: 독립 메인 주제(${articlePolicy.independentMainBuckets.join(', ')})의 자격을 갖춘 후보가 있으면 주제별 ${articlePolicy.collectionIndependentBucketMin}건을 후속 선정 입력에 보존합니다. 상한이 찼을 때는 더 낮은 편집 우선순위 후보만 대체하며, 최종 기사 선정·품질 검증은 그대로 적용합니다.`,
-    `- 주요 기사 편집 순서: ${articlePolicy.editorialPriority.filter(bucket => !articlePolicy.forbiddenMainBuckets.includes(bucket)).map(bucket => `\`${bucket}\``).join(' → ')}. GCC·C++ 개발 도구와 AI 개발 도구는 같은 우선순위의 메인 기사이며, 보조 기사 상한에 포함하지 않습니다.`,
+    `- 주요 기사 편집 순서: ${articlePolicy.editorialPriority.filter(bucket => !articlePolicy.forbiddenMainBuckets.includes(bucket) && (bucket !== BUCKETS.CAMERA_DRIVER_IMAGE_PIPELINE || articlePolicy.driverMainMaxAllowed > 0)).map(bucket => `\`${bucket}\``).join(' → ')}. GCC·C++ 개발 도구와 AI 개발 도구는 같은 우선순위의 메인 기사이며, 보조 기사 상한에 포함하지 않습니다.`,
     ...(oneArticlePolicyEnabled
       ? [
           // 이 문장은 최소 기사 수가 1이라는 뜻이지 상한이 1이라는 뜻이 아니다. 예전 표현("주요 기사

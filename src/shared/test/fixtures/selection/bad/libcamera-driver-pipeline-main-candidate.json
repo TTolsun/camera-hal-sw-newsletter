@@ -11,7 +11,7 @@
     "generic_ai_without_hal_connection": false
   },
   "expected": {
-    "status": "PASS"
+    "status": "EXCLUDE"
   },
   "candidate": {
     "title": "libcamera driver pipeline release improves frame routing",

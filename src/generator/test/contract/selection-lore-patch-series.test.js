@@ -4,13 +4,13 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const { candidatesAreDuplicate } = require('../../select/newsroom-selection');
-const { buildShortlistReport, policyDriverCandidate } = require('../../../shared/test/helpers/selection-builders');
+const { buildShortlistReport, policyPrimaryCandidate } = require('../../../shared/test/helpers/selection-builders');
 
 const LORE_LIST = 'https://lore.kernel.org/linux-media';
 const PATCHWORK_PATCH = 'https://patchwork.libcamera.org/patch';
 
 function loreSeriesCandidate(index, messageId, title, overrides = {}) {
-  return policyDriverCandidate(index, {
+  return policyPrimaryCandidate(index, {
     title,
     url: `${LORE_LIST}/${messageId}/`,
     source: 'lore.kernel.org',
@@ -20,7 +20,7 @@ function loreSeriesCandidate(index, messageId, title, overrides = {}) {
 }
 
 function patchworkSeriesCandidate(index, patchId, seriesId, title, overrides = {}) {
-  return policyDriverCandidate(index, {
+  return policyPrimaryCandidate(index, {
     title,
     url: `${PATCHWORK_PATCH}/${patchId}/`,
     source: 'libcamera Patchwork (patch review)',
@@ -43,16 +43,16 @@ test('candidatesAreDuplicate treats same-series lore patches as duplicates and d
 test('a lore.kernel.org patch series collapses to exactly one main candidate (the cover letter)', () => {
   // 동일 패치 시리즈의 cover letter + 3개 패치, 각기 다른 message-id URL과 다른 title.
   const cover = loreSeriesCandidate(0, '20260529-glymur_camss-v1-0-bee535396d22@oss.qualcomm.com',
-    'media: camss: glymur camera subsystem support (cover letter)');
+    'camera HAL: configure physical camera streams (cover letter)');
   const patch1 = loreSeriesCandidate(1, '20260529-glymur_camss-v1-1-bee535396d22@oss.qualcomm.com',
-    'media: camss: add CSID hardware version for glymur');
+    'camera HAL: support physical camera IDs');
   const patch2 = loreSeriesCandidate(2, '20260529-glymur_camss-v1-2-bee535396d22@oss.qualcomm.com',
-    'media: camss: wire up VFE for glymur image pipeline');
+    'camera HAL: validate output sizes');
   const patch3 = loreSeriesCandidate(3, '20260529-glymur_camss-v1-3-bee535396d22@oss.qualcomm.com',
-    'media: dt-bindings: camss document glymur bindings');
-  // 시리즈와 무관한 별도 후보 (다른 V4L2 드라이버 토픽).
-  const unrelated = policyDriverCandidate(9, {
-    title: 'media: i2c: imx sensor format negotiation fix',
+    'camera HAL: update stream documentation');
+  // 시리즈와 무관한 별도 후보 (다른 HAL 토픽).
+  const unrelated = policyPrimaryCandidate(9, {
+    title: 'camera HAL: timestamp validation',
     url: `${LORE_LIST}/20260527170531.999999-1-other.author@example.com/`,
     source: 'lore.kernel.org',
     published_date: '2026-05-27'
@@ -87,16 +87,16 @@ test('candidatesAreDuplicate treats same-series patchwork patches as duplicates 
 });
 
 test('a patchwork.libcamera.org patch series collapses to exactly one main candidate (#795)', () => {
-  // #793 재현: 한 libcamera software_isp RFC v7 시리즈 조각 3개가 각기 다른 patch URL·title로 도착.
+  // #793의 URL과 시리즈 번호로 HAL 패치 세 건의 중복 처리를 검증한다.
   // 같은 REST series id를 공유하므로 하나의 대표 main 기사로 묶여야 한다.
   const f1 = patchworkSeriesCandidate(0, 27346, 880,
-    '[RFC,v7,1/6] libcamera: software_isp: egl: Add filter parameter to createTexture2D()');
+    '[RFC,v7,1/6] android: camera HAL: record zoom settings');
   const f2 = patchworkSeriesCandidate(1, 27347, 880,
-    '[RFC,v7,2/6] libcamera: software_isp: Add LSC data to DebayerParams');
+    '[RFC,v7,2/6] android: camera HAL: apply zoom metadata');
   const f5 = patchworkSeriesCandidate(2, 27349, 880,
-    '[RFC,v7,5/6] libcamera: software_isp: Pass LSC availability to debayering');
-  const unrelated = policyDriverCandidate(9, {
-    title: 'media: i2c: imx camera sensor format negotiation fix',
+    '[RFC,v7,5/6] android: camera HAL: check crop regions');
+  const unrelated = policyPrimaryCandidate(9, {
+    title: 'camera HAL: capture callback ordering',
     url: `${LORE_LIST}/20260708170531.111111-1-other.author@example.com/`,
     source: 'lore.kernel.org',
     published_date: '2026-07-07'

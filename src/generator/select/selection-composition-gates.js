@@ -346,7 +346,7 @@ function selectionShortageHints(summary = {}, poolSummary = summary) {
   if (number(summary.android_count) === 0) {
     hints.push('No eligible Android candidate is available in this pool. Check collection results and selection exclusions; an empty bucket alone does not establish a parser defect.');
   }
-  if (number(summary.camera_driver_image_pipeline_count) === 0) {
+  if (articlePolicy.driverMainMaxAllowed > 0 && number(summary.camera_driver_image_pipeline_count) === 0) {
     hints.push('No eligible camera driver candidate is available in this pool. Check dated Linux camera, V4L2, libcamera, sensor and ISP signals and their exclusion reasons.');
   }
   if (number(summary.soc_platform_signal_count) === 0) {

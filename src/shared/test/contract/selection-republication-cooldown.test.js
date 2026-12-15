@@ -9,6 +9,7 @@ const test = require('node:test');
 const {
   buildShortlistReport,
   policyDriverCandidate,
+  policySupportingCandidate,
   policyPrimaryCandidate
 } = require('../helpers/selection-builders');
 const { buildSelectionReport } = require('../../../generator/publish/orchestrator-report-builders');
@@ -447,8 +448,7 @@ const PARSER_REPAIR_HINT = /No eligible direct_aosp_camera candidate/;
 function mixedBucketCandidates() {
   return [
     policyPrimaryCandidate(0, { title: 'CameraX release notes update' }),
-    policyDriverCandidate(1, { title: 'V4L2 sensor driver rework' }),
-    policyDriverCandidate(2, { title: 'libcamera IPA module refresh' })
+    policySupportingCandidate(1, { title: 'LLVM diagnostics for native tests' })
   ];
 }
 

@@ -74,6 +74,8 @@ test('policy review receives actual persisted url_hash capsules and can reject a
   require.cache[instrKey] = { id: instrKey, filename: instrKey, loaded: true, exports: {
     callLlmJson: async (stage, system, input) => {
       calls += 1;
+      assert.match(system, /camera-sw-story-desk: 기사 선정/);
+      assert.match(system, /Exynos Camera HAL.*Custom SoC/);
       if (calls === 1) return { editorial_plans: [plan] };
       assert.deepEqual(JSON.parse(input).items[0].capsules, [capsule]);
       return { reviews: [{ review_id: 'r1', coverage_decision: 'exclude', reason: 'No change in transfer semantics.' }] };

@@ -1,6 +1,6 @@
 'use strict';
 
-const { koreanWritingChecklists } = require('../reporter/korean-prose-style-prompt');
+const { storyDeskPrompt, koreanWritingChecklists } = require('../reporter/korean-prose-style-prompt');
 const { lintBodyMarkdown, parseBodyBlocks } = require('../reporter/public-body-markdown');
 const { guideBlocks } = require('../reporter/reader-guides');
 const edits = require('../../../.agents/skills/camera-sw-writing/references/edits.json');
@@ -65,6 +65,7 @@ async function request(call, phase, rows, fields, instruction, allowCompletion =
 async function planStories(call, sources) {
   if (!sources.length) return [];
   const facts = await request(call, 'analysis', sources, ['example', 'observation', 'mechanism', 'limits'], [
+    storyDeskPrompt('원문 취재'),
     '기술 분석입니다. 기사로 쓰지 마세요. 이 자료만 사용합니다. 제목에서 구현을 추측하지 마세요.',
     '먼저 자료 끝까지 훑어 실제 데모, 이름이 붙은 사용 예, 구체적인 재현 사례를 찾으세요. example에는 그중 독자가 눈앞에 그릴 수 있는 행동과 결과가 함께 나오는 짧은 원문을 번역 없이 연속으로 복사하세요. 제품 소개나 내부 동작 요약을 고르지 마세요. 사례가 없다면 실제 입력과 출력 또는 설계 선택이 담긴 근거를 고르세요.',
     'observation에 실제 조건과 증상, mechanism에 정상 대조군과 달라지는 분기·값을 기록합니다.',
@@ -72,6 +73,7 @@ async function planStories(call, sources) {
     'limits에 제보자의 추정, 단위 테스트 기댓값, 실기기 측정, 병합과 배포를 구별하세요. 모르면 미확인이라고 적으세요.'
   ].join('\n'));
   const plans = await request(call, 'plan', facts, ['openingLine', 'question', 'premise', 'spoken', 'answer'], [
+    storyDeskPrompt('집필과 교정'),
     '옆자리의 모바일 SoC Camera HAL 개발자는 카메라를 잘 알지만 이 변경은 처음 봅니다. 그 동료에게 30초 동안 들려줄 이야기 하나를 고르세요.',
     'openingLine은 example을 한 문장으로 들려주는 실제 기사 첫 줄입니다. 데모가 있으면 그 예시에서 사람이 하는 행동과 기기가 반응하는 순간을 보여 주세요. 데모 이름을 살리세요. 여러 조건은 공통 목적이나 개수로 묶고 전체 목록은 본문에 남기세요. 구현 방식, 추상적인 장점, API 출시 소식으로 시작하지 마세요. 사용 예가 없는 기술 변경은 확인된 조건과 결과만 씁니다.',
     'question에는 이 사례에서 실제로 궁금해질 질문 하나를 쓰세요. 같은 입력에서 달라진 결과, 고객별로 달라지는 선택, AI에 맡기던 작업에서 사라진 수고 등 자료가 뒷받침하는 차이를 찾으세요. 서로 독립적인 기능을 한 질문으로 묶지 마세요.',
@@ -142,6 +144,7 @@ async function chiefEdit(call, sources, plans, drafts) {
   const attached = attach(sources, plans, drafts);
   const rows = attached.map(({ id, source, article }) => ({ id, source, article }));
   const findings = await request(call, 'technical', rows, ['risk', 'evidence', 'instruction'], [
+    storyDeskPrompt('기술 검토'),
     'Camera HAL 엔지니어입니다. 가장 틀리기 쉬운 주장 하나씩을 골라 source에서 입증 가능한 최소 범위와 대조하세요.',
     '제목·요약·체크리스트도 검토합니다. source의 기획 의도는 근거가 아닙니다. 기사에서 근거보다 강하게 말한 구절을 risk에, 원자료의 근거와 한계를 evidence에, 필요한 수정만 instruction에 적으세요.',
     '측정과 단위 테스트 기댓값, 특정 업체 사례와 일반 규칙, 오류명과 원인, 관찰된 선후와 인과, 앱의 요청과 최종 출력, 가상 사례와 직접 경험을 구분하세요.',
@@ -181,9 +184,11 @@ function scoreReview(row, opening, reading, article) {
   if (opening.opening !== 'clear') problems.push([opening.opening, opening.impression, opening.curiosity]);
   if (reading.entry === 'buried_scene') problems.push(['도입보다 구체적인 장면이 뒤에 나옴', reading.scene]);
   const prose = proseFields.map(k => article[k]);
-  if (reading.explanation === '없음' || !prose.some(text => text.includes(reading.explanation)) ||
-      !prose.some(text => text.includes(reading.hurdle)) || reading.hurdle === reading.explanation) {
-    problems.push(['이 표현을 처음 보는 독자가 이해할 설명을 찾지 못함', reading.hurdle]);
+  const missingExplanation = reading.explanation === '없음' || !prose.some(text => text.includes(reading.explanation)) ||
+    !prose.some(text => text.includes(reading.hurdle)) || reading.hurdle === reading.explanation;
+  if (missingExplanation) {
+    problems.push(['이 표현을 처음 보는 독자가 이해할 설명을 찾지 못함', reading.hurdle,
+      '이 표현을 가리고 원문에서 확인한 역할부터 한 문장으로 설명하세요. 누가 어디에 둔 값인지, 그 값이 어떤 결과를 바꾸는지 쓰세요. 부수적인 명칭이면 그 동작과 예외는 남기고 명칭을 덜어내세요.']);
   }
   if (reading.understanding !== 'clear' || reading.payoff !== 'specific') {
     problems.push([reading.understanding, reading.payoff, reading.answer, reading.friction]);
@@ -195,6 +200,7 @@ function scoreReview(row, opening, reading, article) {
   const verdict = row.support === 'unsupported' || problems.length ? 'revise' : row.verdict;
   const reason = [...problems.map(parts => parts.join(' / ')), row.reason].join('\n');
   return { id: row.id, verdict, reason, support: row.support, scores, opening, reading,
+    ...(missingExplanation ? { unexplained: reading.hurdle } : {}),
     total: Object.values(scores).reduce((sum, n) => sum + n, 0) };
 }
 
@@ -204,6 +210,7 @@ async function reviewStories(call, sources, plans, drafts) {
   const openings = await request(call, 'open', drafts.map(({ id, headline, lead }) =>
     ({ id, headline, lead })), ['impression', 'curiosity', 'opening'], [
     '다른 팀의 Camera HAL 개발자로서 제목과 도입만 읽으세요. 배경지식으로 빈칸을 채우지 마세요.',
+    '기술 이슈에서는 어떤 조건에서 관찰한 값과 기대한 값이 어떻게 다른지도 구체적인 장면입니다. 파일에 잘못 기록된 값, 로그나 콜백에서 확인한 차이를 읽었다면 추가로 화면 증상이나 사용자 피해를 요구하지 마세요. 단지 오류가 발생했다는 말뿐이고 관찰 결과가 없으면 unclear_scene입니다.',
     'impression에는 실제로 누가 어떤 일을 하다 무엇을 볼지를 구현 이름과 원문의 낯선 전문어 없이 한 문장으로 말하세요. 기능 소개라면 구체적인 사용 장면, 결함이라면 관측된 증상이 필요합니다. 구현 설명만 있고 쓰임새가 안 보이면 빠진 상황을 쓰세요.',
     'curiosity에는 본문에서 답을 얻고 싶은 질문 하나를 쓰세요. 다음 줄을 읽을 이유가 없으면 반복되는 문구나 이유를 쓰세요.',
     'opening은 상황이 안 그려지면 unclear_scene, 도입까지 같은 말이면 repetition, 더 알아볼 이유가 없으면 no_question, 상황과 구체적인 궁금증이 생기면 clear입니다. 질문형 제목을 요구하지 마세요.'
@@ -225,6 +232,7 @@ async function reviewStories(call, sources, plans, drafts) {
   const reviews = await request(call, 'compare', bound.map(({ id, source, article, plan }, i) => ({
     id, source, article, opening: openings[i], reading: readings[i], example: plan.example, question: plan.question, expected: plan.answer
   })), ['focus', 'support', 'verdict', 'reason', ...Object.keys(scoreCaps)], [
+    storyDeskPrompt('기술 검토'),
     '기술 데스크입니다. 사실 근거는 source뿐입니다. question과 expected는 기획 가설입니다. 틀린 가설은 버리세요. 개별 문장과 독자 답변을 원자료와 대조하세요.',
     'example을 source에서 먼저 확인하세요. 실제 데모나 재현 조건이 있는데 lead에서 구체적인 행동과 결과가 사라지고 일반적인 작동 원리만 남았으면 focus는 lost입니다. 무엇을 앞으로 옮길지 reason에 적으세요. 같은 상황을 살렸거나 예시에 근거가 없으면 preserved입니다.',
     '원문에 없는 과거 장애나 소요 시간, 선택 사항을 필수 조치로 바꾼 요점은 unsupported입니다. 성능 수치의 대상과 한정어가 빠져 범위가 넓어지거나 독립된 두 사실을 조건과 결과로 연결해도 unsupported입니다.',
@@ -253,20 +261,28 @@ async function editStories(call, sources, plans, drafts, reviews) {
   const byId = new Map(reviews?.map(row => [row.id, row]));
   const inputs = attach(sources, plans, drafts)
     .filter(row => !reviews || byId.get(row.id)?.verdict === 'revise')
-    .map(({ id, source, article, plan }) => ({
-      id, source, article, plan: narrative(plan), styleExample: styleExample(source), feedback: byId.get(id)?.reason
-    }));
+    .map(({ id, source, article, plan }) => {
+      const review = byId.get(id);
+      return {
+        id, source, article, plan: narrative(plan), styleExample: styleExample(source), feedback: review?.reason,
+        ...(review?.unexplained ? { unexplained: review.unexplained } : {})
+      };
+    });
   if (!inputs.length) return drafts;
-  const revisions = await request(call, reviews ? 'revise' : 'polish', inputs, proseFields, [
+  const explainFirst = inputs.some(row => row.unexplained);
+  const fields = explainFirst ? ['plainExplanation', ...proseFields] : proseFields;
+  const revisions = await request(call, reviews ? 'revise' : 'polish', inputs, fields, [
     writingInstructions(),
     reviews ? 'feedback은 독자 반응과 검토 의견입니다. 독자의 추측이나 오독을 원고에 추가하지 마세요. source와 대조해 문제가 생긴 부분만 다시 쓰세요. 문단 순서가 문제면 뒤에 숨은 사용 장면이나 배경을 앞으로 옮기세요. 이미 도입에 나온 증상을 반복하지 마세요. 낯선 말은 문맥에서 하는 일을 풀어 주고 불필요하면 덜어내세요. 설명을 뒷받침할 근거가 없으면 지어내지 마세요. 문제 없는 부분은 보존하세요.' :
       '독립 교열입니다. 초안을 소리 내 읽고, 독자가 다른 팀에 바로 설명할 수 있게 고쳐 쓰세요. 설명을 생략해 짧게 만들지 마세요.',
     'source만 사실 근거입니다. plan이나 초안의 추측을 사실로 옮기지 마세요. API 이름과 부정, 조건, 예외, 수치, 병합 범위를 대조하세요.',
     '핵심이 드러나는 장면을 먼저 쓰세요. 한 문장에 조건이 겹치면 둘로 나누세요. 한 문단은 보통 두세 문장입니다. 소제목은 구체적인 분기점에서 쓰세요.',
     'Camera HAL 관점은 독자가 제품팀에 돌려줄 질문이나 비교할 값 한 쌍이면 충분합니다. 일반적인 점검 지시로 끝내지 마세요.',
+    explainFirst ? '가장 먼저 plainExplanation을 쓰세요. unexplained에 적힌 표현과 다른 구현 명칭을 쓰지 않고, 그 기능이 평소 무엇을 정하는지 동료에게 한 문장으로 말하세요. 그 문장을 본문 해당 대목에 먼저 쓰고, 그 뒤에 이 사례에서 어떤 결과가 달라지는지 별도 문장으로 설명하세요. 역할을 원문에서 알 수 없다면 부수적인 명칭을 빼고 확인된 동작만 남기세요. 코드 이름이 꼭 필요할 때만 정확히 표기하세요. unexplained가 없는 기사에는 plainExplanation에 해당없음을 쓰세요.' : '',
     '초안에 표나 체크리스트 등 구조화된 블록이 있으면 그 형식과 내용을 유지하세요. source의 focus는 설명 방식 제안일 뿐 증거가 아닙니다.'
   ].join('\n'));
-  const changes = new Map(revisions.map(row => [row.id, row]));
+  // 독립 독자는 본문만 보고 설명을 찾아야 한다. 교정용 메모를 원고나 독자 요청에 넘기지 않는다.
+  const changes = new Map(revisions.map(({ plainExplanation, ...row }) => [row.id, row]));
   return drafts.map(draft => changes.get(draft.id) || draft);
 }
 

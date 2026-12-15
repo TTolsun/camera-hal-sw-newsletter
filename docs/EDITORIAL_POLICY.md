@@ -12,7 +12,7 @@ AI, C++, Linux, SoC/platform, tooling 기사는 다음 중 하나로 카메라�
 
 ## 목표
 
-이 뉴스레터는 AOSP Camera Framework, Camera HAL, Camera Driver, V4L2/libcamera, ISP/image sensor, SoC platform, native C++ 개발자가 한 주의 변화를 실무 관점에서 판단하도록 돕는 기술 리포트입니다. 일반 IT 뉴스 요약이나 제품 홍보 모음이 아니라 framework/HAL/driver 구현, 검증, 성능, 전력/발열, 안정성, 개발 workflow에 바로 연결되는 내용을 우선합니다.
+이 뉴스레터의 독자는 Exynos Camera HAL과 Custom SoC를 개발하는 엔지니어입니다. 제품팀과 함께 이슈를 재현할 조건, 고객별 요구와 공통 설계의 경계, AI와 C++ 개발 도구의 결과를 검증할 방법을 우선합니다. 원문에 근거가 있을 때만 특정 제품과 고객의 적용 사례를 다룹니다.
 
 ## 편집자 역할
 
@@ -72,7 +72,7 @@ AI 편집자는 일반 기술 뉴스 요약가가 아니라 Camera HAL 소프트
 
 그날 수집된 카메라 신호량(camera signal)에 따라 발행 형식이 결정론적으로 정해집니다. 판정 임계값은 `src/shared/config/newsletter-policy.json`의 `publishModePolicy`를 따릅니다. 세 가지 모드는 다음과 같습니다.
 
-- DEEP: 카메라 코어(direct_aosp_camera / camera_driver_image_pipeline) 후보가 1건 이상이면 메인 기사 중심으로 깊게 다룹니다.
+- DEEP: 카메라 코어(direct_aosp_camera) 후보가 1건 이상이면 메인 기사 중심으로 깊게 다룹니다.
 - CONTEXT: 코어가 없지만 인접/SoC/도구 신호가 임계 이상이면, 메인 기사를 강요하지 않고 "실무 레이더" 관점의 맥락 브리핑으로 발행합니다.
 - QUIET: 신호가 임계 미만이면 3줄 브리핑과 다음 관전 포인트만 간결하게 발행합니다.
 
@@ -92,13 +92,13 @@ CONTEXT/QUIET 모드에서도 근거·출처 규칙은 동일하게 적용됩니
 값이 아니라 구성 판정에서만 쓰는 실효 버킷입니다. 호당 1건 제한이 여기에 걸립니다.
 
 libcamera 프로젝트 출처의 소식은 외부 오픈소스 camera HAL의 기술 동향 참고로 다룹니다. 이 출처의
-후보는 수집·선정 단계가 `direct_aosp_camera`로 분류한 경우에만 주요 기사가 될 수 있고, 그 밖에는 참고 섹션에 제목과 고정 문구로만 실릴 수 있습니다. 판정은 출처 기준이므로,
+후보는 수집·선정 단계가 `direct_aosp_camera`로 분류한 경우에만 주요 기사가 될 수 있고, 그 밖에는 주간 정책이 허용한 주제만 참고 섹션에 실릴 수 있습니다. Driver 주제는 이 단계에서도 제외합니다. 판정은 출처 기준이므로,
 다른 출처의 센서·드라이버 기사가 libcamera를 시험 환경으로 언급하는 것만으로는 이 규칙의 대상이
 아닙니다.
 
 ## Camera HAL 해석 기준
 
-HAL/Framework/Driver 변경 기사는 출처가 뒷받침하는 범위에서 다음과 같은 의미를 설명합니다. 특정 스택의 변경을 일반 Android HAL 계약 변경으로 확대하지 않습니다.
+HAL/Framework 변경 기사는 출처가 뒷받침하는 범위에서 다음과 같은 의미를 설명합니다. 특정 스택의 변경을 일반 Android HAL 계약 변경으로 확대하지 않습니다.
 
 - HAL interface, request/result metadata, stream configuration, buffer lifecycle에 미치는 영향
 - CTS/VTS, Camera ITS, CDD, vendor test, app compatibility 검증 포인트
@@ -175,9 +175,9 @@ Android native 개발은 Clang / LLVM / libc++ 중심이라는 점을 반영합�
 
 - 정본 출처(source of truth): `src/shared/config/newsletter-policy.json`
 - 주요 기사 수: 1-5
-- Driver / image pipeline 주요 기사: 주간호당 최대 2개. 구체적인 변경과 개발·검증에 도움이 되는 확인 항목이 있는 기사만 발행하며, 상한을 채우기 위한 기사는 추가하지 않습니다.
+- Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.
 - 수집 선별: 독립 메인 주제(cpp_ai_tooling_fallback)의 자격을 갖춘 후보가 있으면 주제별 1건을 후속 선정 입력에 보존합니다. 상한이 찼을 때는 더 낮은 편집 우선순위 후보만 대체하며, 최종 기사 선정·품질 검증은 그대로 적용합니다.
-- 주요 기사 편집 순서: `direct_aosp_camera` → `cpp_ai_tooling_fallback` → `android` → `camera_driver_image_pipeline`. GCC·C++ 개발 도구와 AI 개발 도구는 같은 우선순위의 메인 기사이며, 보조 기사 상한에 포함하지 않습니다.
+- 주요 기사 편집 순서: `direct_aosp_camera` → `cpp_ai_tooling_fallback` → `android`. GCC·C++ 개발 도구와 AI 개발 도구는 같은 우선순위의 메인 기사이며, 보조 기사 상한에 포함하지 않습니다.
 - 단일 기사 정책(one-article policy): 완전히 발행 가능한 주요 기사가 하나뿐이어도 공개 발행할 수 있습니다. 기사 수 상한은 위의 주요 기사 수(1-5)를 그대로 따릅니다.
 - 기사 수만으로 단일 기사 호가 품질 저하 또는 검토 전용으로 분류되지는 않습니다. 단, 하드 품질 게이트는 그대로 적용됩니다.
 - 보조 전용 정책(supporting-only policy): 보조 주요 버킷 기사 하나도 모든 하드 게이트를 통과하면 공개 가능 상태가 될 수 있습니다.
@@ -192,7 +192,7 @@ Android native 개발은 Clang / LLVM / libc++ 중심이라는 점을 반영합�
 - 후보 풀 사전점검(candidate pool preflight): 발행 가능 후보 최소 1개; 예비 후보는 진단용으로만 사용; camera stack 후보 최소 0개
 - 선정 기간(selection windows): primary 7일; fallback 21일; reference 35일
 - 선정 기간 적용(selection window enforcement): 주요 선정은 강제 적용되며, fallback 기간 후보는 primary 기간 선정이 부족할 때에만 승격됩니다.
-- 지난 소식(Catch-up) 레인: 신규 선정이 3개 미만이면, 비어 있는 주요 슬롯을 `direct_aosp_camera`, `camera_driver_image_pipeline`, `android` 버킷에서 최대 35일 이내의 미게재 릴리스로 채웁니다. 호당 최대 2개이며 각각 한 번씩만 게재하고, 신규 콘텐츠를 밀어내지 않습니다.
+- 지난 소식(Catch-up) 레인: 신규 선정이 3개 미만이면, 비어 있는 주요 슬롯을 `direct_aosp_camera`, `android` 버킷에서 최대 35일 이내의 미게재 릴리스로 채웁니다. 호당 최대 2개이며 각각 한 번씩만 게재하고, 신규 콘텐츠를 밀어내지 않습니다.
 - 릴리스 캐치업(release-class) 레인: 릴리스 채널(collectionModeHint `release-note-watch`) 소스의 미게재 릴리스는, 신규 선정이 목표를 채운 주에도 주요 기사 최대치 아래 여유 슬롯을 호당 최대 1개까지 쓸 수 있습니다. 같은 품질 하한·중복·게재 이력 검사를 그대로 통과해야 하며, 신규 콘텐츠를 밀어내지 않습니다.
 - 홈페이지 헤드라인 정책(homepage headline policy): linear decay; 일별 감쇠 2 point(s)/day; 교체 마진(replacement margin) 5; 최소 헤드라인 점수(minimum headline score) 40; 최신호 포함 필수(latest inclusion required) true; 이력 최대(history max) 50
 - 발행 게이트(publish gate): PASS는 source gap이 없고, fact-check must_fix가 없으며, 차단성 감점(blocking deduction)이 없고, 모든 기사가 fact-checker에 의해 발행 가능으로 표시되어야 합니다. 수치 기반 품질 임계값은 없습니다.

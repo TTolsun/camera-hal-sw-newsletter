@@ -6,7 +6,7 @@ const test = require('node:test');
 const { articlePolicy } = require('../../common/newsletter-policy');
 const {
   buildShortlistReport,
-  policyDriverCandidate
+  policyPrimaryCandidate
 } = require('../helpers/selection-builders');
 const { buildSelectionReport } = require('../../../generator/publish/orchestrator-report-builders');
 const { selectionStatusExtra } = require('../../../generator/publish/orchestrator-status-builders');
@@ -22,15 +22,15 @@ const ISSUE_DATE = '2026-05-10';
 
 // 제목이 서로 비슷하면 shortlist의 near-duplicate dedup이 먼저 걸러 슬롯 경쟁까지 오지 않는다.
 const DISTINCT_TITLES = [
-  'V4L2 sensor driver rework',
-  'libcamera IPA module refresh',
+  'CameraX HDR negotiation',
+  'Camera2 foreground privacy',
   'Camera HAL buffer manager change',
-  'ISP tuning parameter contract',
-  'CSI-2 receiver frame routing fix'
+  'Session lifecycle change',
+  'Capture timestamp correction'
 ];
 
-function fullWeekOfDriverCandidates() {
-  return DISTINCT_TITLES.map((title, index) => policyDriverCandidate(index, { title }));
+function fullWeekOfCameraCandidates() {
+  return DISTINCT_TITLES.map((title, index) => policyPrimaryCandidate(index, { title }));
 }
 
 // 실측 모양 그대로: 메일링 리스트 소스, cross_check_required_but_missing 하나만 blocker.
@@ -42,7 +42,7 @@ function fullWeekOfDriverCandidates() {
 function sourcePolicyBlockedTopScorer() {
   const buildBotReport = 'tree/branch: git://linuxtv.org/sailus/media_tree.git ipu6 branch HEAD: 6f6d9729 ' +
     'elapsed time: 4351m configs tested: 43 configs skipped: 0 The following configs have been built successfully.';
-  return policyDriverCandidate(90, {
+  return policyPrimaryCandidate(90, {
     title: '[sailus-media-tree:ipu6] BUILD SUCCESS 6f6d9729301fbf8fadff3c1822cdd730ef6cd213',
     url: 'https://lore.kernel.org/linux-media/202609071453.Wr61Aa3p-lkp@intel.com/',
     source: 'lore.kernel.org linux-media list (Intel IPU)',
@@ -78,7 +78,7 @@ function sourcePolicyBlockedTopScorer() {
 
 test('a source-policy-blocked candidate never takes a deterministic main slot even as the top scorer', () => {
   const blocked = sourcePolicyBlockedTopScorer();
-  const report = buildShortlistReport(ISSUE_DATE, [blocked, ...fullWeekOfDriverCandidates()], {});
+  const report = buildShortlistReport(ISSUE_DATE, [blocked, ...fullWeekOfCameraCandidates()], {});
 
   const selectedUrls = report.selected_articles.map(article => article.url);
   assert.ok(
@@ -87,8 +87,8 @@ test('a source-policy-blocked candidate never takes a deterministic main slot ev
   );
   assert.equal(
     report.selected_articles.length,
-    articlePolicy.driverMainMaxAllowed,
-    '차단 후보가 빠져도 출처를 확인한 Driver 2건을 선택한다'
+    articlePolicy.mainArticleCount.max,
+    '차단 후보가 빠져도 검증한 HAL 후보로 채운다'
   );
   assert.ok(
     report.reserve_candidates.some(candidate => candidate.url === blocked.url),
@@ -101,7 +101,7 @@ test('the committed selection report says why the blocked top scorer stayed in r
   // eligible_candidate_urls는 shortlist 전체라 차단 후보를 그대로 담는다 — 그 목록을 좁히면
   // eligible_candidate_count와의 길이 계약(selection-eligible-candidate-urls.test.js)이 깨진다.
   const blocked = sourcePolicyBlockedTopScorer();
-  const shortlist = buildShortlistReport(ISSUE_DATE, [blocked, ...fullWeekOfDriverCandidates()], {});
+  const shortlist = buildShortlistReport(ISSUE_DATE, [blocked, ...fullWeekOfCameraCandidates()], {});
   const selectionReport = buildSelectionReport(ISSUE_DATE, shortlist, selectionStatusExtra(shortlist));
 
   // 진단 행의 url은 normalized_url이다(투영이 정규화 후 값을 우선한다).
@@ -122,7 +122,7 @@ test('the committed selection report says why the blocked top scorer stayed in r
 test('a candidate without any source-policy verdict is still main-selectable (explicit false only)', () => {
   // 공유 fixture 빌더와 discovery 경로 후보(실측 09-14: 71건 중 31건)는 이 플래그를 싣지 않는다.
   // 술어가 `!== true`면 이들이 전부 main에서 빠져 로컬과 프로덕션이 갈라진다.
-  const bare = policyDriverCandidate(91, { title: 'IPU6 CSI-2 receiver reset sequence' });
+  const bare = policyPrimaryCandidate(91, { title: 'CameraX Preview shutdown' });
   assert.equal(bare.main_article_source_allowed, undefined);
 
   const report = buildShortlistReport(ISSUE_DATE, [bare], {});

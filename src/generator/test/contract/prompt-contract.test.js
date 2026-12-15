@@ -302,22 +302,22 @@ test('editorial voice prompt is writer-only: editor and completion compose it, f
   const usageCount = (stagePrompts.match(/cameraHalEditorialVoice(WithPlan)?Prompt\(/g) || []).length;
   assert.equal(usageCount, 2, `editorial voice should be composed exactly in editor + completion, got ${usageCount}`);
 
-  const editorStart = stagePrompts.indexOf('당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI editor입니다.');
+  const editorStart = stagePrompts.indexOf('당신은 Camera HAL SW Newsletter의 AI editor입니다.');
   const editorEnd = stagePrompts.indexOf('schema와 일치하는 JSON만 반환하세요.', editorStart);
   // editor는 plan을 항상 받으므로 plan 전제 voice(WithPlan)를 쓴다.
   assert.match(stagePrompts.slice(editorStart, editorEnd), /cameraHalEditorialVoiceWithPlanPrompt\(/);
 
-  const completionStart = stagePrompts.indexOf('당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI completion editor입니다.');
+  const completionStart = stagePrompts.indexOf('당신은 Camera HAL SW Newsletter의 AI completion editor입니다.');
   const completionEnd = stagePrompts.indexOf('schema와 일치하는 JSON만 반환하세요.', completionStart);
   // completion은 plan을 받지 않으므로 full voice를 쓴다.
   assert.match(stagePrompts.slice(completionStart, completionEnd), /cameraHalEditorialVoicePrompt\(/);
 
   // 검증 LLM(fact-checker)·patch-only repair에는 톤 조각을 넣지 않는다 — must_fix 요구는 불변.
-  const factCheckStart = stagePrompts.indexOf('당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI fact checker입니다.');
+  const factCheckStart = stagePrompts.indexOf('당신은 Camera HAL SW Newsletter의 AI fact checker입니다.');
   const factCheckEnd = stagePrompts.indexOf('schema와 일치하는 JSON만 반환하세요.', factCheckStart);
   assert.doesNotMatch(stagePrompts.slice(factCheckStart, factCheckEnd), /cameraHalEditorialVoice(WithPlan)?Prompt\(/);
 
-  const repairStart = stagePrompts.indexOf('당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI repair editor입니다.');
+  const repairStart = stagePrompts.indexOf('당신은 Camera HAL SW Newsletter의 AI repair editor입니다.');
   const repairEnd = stagePrompts.indexOf('schema와 일치하는 {patches:[...]} JSON만 반환하세요.', repairStart);
   assert.doesNotMatch(stagePrompts.slice(repairStart, repairEnd), /cameraHalEditorialVoice(WithPlan)?Prompt\(/);
 });
@@ -373,7 +373,7 @@ test('initial editor prompt excludes repair-only claim guidance', () => {
   assert.doesNotMatch(articleClaimContractPrompt(), /Repair|이전 invalid output|재사용/);
 
   const source = promptHostSource();
-  const editorAnchor = '당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI editor입니다.';
+  const editorAnchor = '당신은 Camera HAL SW Newsletter의 AI editor입니다.';
   const start = source.indexOf(editorAnchor);
   assert.notEqual(start, -1, `Missing editor stage anchor`);
   const end = source.indexOf('schema와 일치하는 JSON만 반환하세요.', start);
@@ -496,7 +496,7 @@ test('LLM reporter prompt stays evidence-only and avoids editor/public bloat', (
     path.join(__dirname, '..', '..', 'publish', 'orchestrator-stage-prompts.js'),
     'utf8'
   );
-  const start = stagePrompts.indexOf('당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI reporter입니다.');
+  const start = stagePrompts.indexOf('당신은 Camera HAL SW Newsletter의 AI reporter입니다.');
   assert.notEqual(start, -1);
   const end = stagePrompts.indexOf('schema와 일치하는 JSON만 반환하세요.', start);
   assert.notEqual(end, -1);
@@ -550,9 +550,9 @@ test('LLM fact-check prompts map findings to schema fields and allow camera deve
   const source = promptHostSource();
 
   assert.doesNotMatch(source, /flag하세요/);
-  assertStagePromptUsesFactCheckHelpers(source, '당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI fact checker입니다.');
-  assertStagePromptUsesFactCheckHelpers(source, '당신은 repaired AOSP Camera / Driver / SoC Platform Newsletter draft의 AI fact checker입니다.');
-  assertStagePromptUsesFactCheckHelpers(source, '당신은 completed AOSP Camera / Driver / SoC Platform Newsletter draft의 AI fact checker입니다.');
+  assertStagePromptUsesFactCheckHelpers(source, '당신은 Camera HAL SW Newsletter의 AI fact checker입니다.');
+  assertStagePromptUsesFactCheckHelpers(source, '당신은 repaired Camera HAL SW Newsletter draft의 AI fact checker입니다.');
+  assertStagePromptUsesFactCheckHelpers(source, '당신은 completed Camera HAL SW Newsletter draft의 AI fact checker입니다.');
   assert.match(source, /must_fix\[\]/);
   assert.match(source, /source_gaps\[\]/);
   assert.match(source, /recommended_fixes\[\]/);
@@ -574,9 +574,9 @@ test('LLM fact-check prompts map findings to schema fields and allow camera deve
 test('every fact-check stage carries the fake-must-fix scope guardrail', () => {
   const source = promptHostSource();
   const factCheckStageAnchors = [
-    '당신은 AOSP Camera / Driver / SoC Platform Newsletter의 AI fact checker입니다.',
-    '당신은 repaired AOSP Camera / Driver / SoC Platform Newsletter draft의 AI fact checker입니다.',
-    '당신은 completed AOSP Camera / Driver / SoC Platform Newsletter draft의 AI fact checker입니다.'
+    '당신은 Camera HAL SW Newsletter의 AI fact checker입니다.',
+    '당신은 repaired Camera HAL SW Newsletter draft의 AI fact checker입니다.',
+    '당신은 completed Camera HAL SW Newsletter draft의 AI fact checker입니다.'
   ];
   for (const anchor of factCheckStageAnchors) {
     const start = source.indexOf(anchor);

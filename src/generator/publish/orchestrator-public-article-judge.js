@@ -46,7 +46,7 @@ async function repairEditorSemanticWithLlm({
   return callLlmJson(
     derivedStageRun(editorStage, DERIVED_STAGE_KINDS.SEMANTIC_REPAIR),
     [
-      'AOSP Camera / Driver / SoC Platform Newsletter editor JSON draft를 repair하세요.',
+      'Camera HAL SW Newsletter editor JSON draft를 repair하세요.',
       '같은 schema와 일치하는 complete editor JSON object 하나를 반환하세요.',
       'Editor semantic validation error JSON에 표시된 validation error만 수정하세요.',
       koreanWritingChecklists(),
