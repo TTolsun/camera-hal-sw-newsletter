@@ -51,6 +51,12 @@ function normalizeBudgetConfig(config = {}) {
   };
 }
 
+// 비용 리포트는 모든 시도를 담지만 예산 리포트의 calls에는 응답을 받은 시도만 남긴다.
+function responseCalls(diagnostics) {
+  const calls = diagnostics?.cost_report?.calls;
+  return Array.isArray(calls) ? calls.filter(call => call.response_received !== false) : [];
+}
+
 // stage_counts는 stage id로 묶는다(#993). 예산 config가 같은 어휘를 쓰므로 defaultStageCounts가
 // 까는 키와 정확히 맞는다.
 //
@@ -58,9 +64,8 @@ function normalizeBudgetConfig(config = {}) {
 // 않는다. quality attempt는 발행 파이프라인의 재시도 회차인데 예산은 run 단위 총량 문제라
 // 나눌 이유가 없다. 대신 #982가 모든 항목에 실어 둔 stage_id 필드를 읽는다 -- 키를 파싱하지
 // 않는다.
-function diagnosticStageCounts(diagnostics = {}) {
+function diagnosticStageCounts(diagnostics = {}, calls = responseCalls(diagnostics)) {
   const modelUsage = diagnostics.model_usage || {};
-  const calls = Array.isArray(diagnostics.cost_report?.calls) ? diagnostics.cost_report.calls : [];
   const counts = {};
 
   function bucket(key) {
@@ -178,8 +183,8 @@ function createGeminiUsageBudget({
     },
 
     mergeDiagnostics(diagnostics) {
-      stageCounts = mergeStageCounts(stageCounts, diagnosticStageCounts(diagnostics));
-      costCalls = Array.isArray(diagnostics?.cost_report?.calls) ? diagnostics.cost_report.calls.slice() : [];
+      costCalls = responseCalls(diagnostics);
+      stageCounts = mergeStageCounts(stageCounts, diagnosticStageCounts(diagnostics, costCalls));
     },
 
     report({ date = '' } = {}) {

@@ -25,7 +25,7 @@ const JUDGE_STAGE_ID = LLM_STAGES.POST_GENERATION_QUALITY_JUDGE.id;
 // cost-report.md의 Stage 칸은 사람이 읽는 label을 쓴다.
 const JUDGE_LABEL_PATTERN = /\| post-generation public quality judge \|/;
 
-function fakeProvider({ verdict, costUsd = 0.01, models = ['fake-judge-model'], rawText = null, onRequest = () => {} }) {
+function fakeProvider({ verdict, costUsd = 0.01, models = ['fake-judge-model'], rawText = null, onRequest = () => {}, apiError }) {
   return {
     id: 'fake',
     displayName: 'Fake',
@@ -36,7 +36,10 @@ function fakeProvider({ verdict, costUsd = 0.01, models = ['fake-judge-model'], 
     createModelContext() { return {}; },
     describeModelContext() { return ''; },
     buildRequest(input) { onRequest(input); return { request: { model: input.model }, thinkingBudget: null }; },
-    async execute() { return { text: rawText ?? JSON.stringify(verdict) }; },
+    async execute() {
+      if (apiError) throw apiError;
+      return { text: rawText ?? JSON.stringify(verdict) };
+    },
     textFromResponse(response) { return response.text; },
     usageMetadataFromResponse() { return { usage_metadata_present: true }; },
     estimateCallCost() {
@@ -189,6 +192,24 @@ test('같은 날짜로 judge를 두 번 돌려도 judge 호출은 한 건만 남
   assert.equal(judgeCalls(report).length, 1);
   assert.equal(report.calls.length, 3);
   assert.equal(report.totals.estimated_cost_usd, 0.06);
+});
+
+test('응답 없는 judge 재시도도 합산하고 재실행 시 미측정 사유까지 교체한다', async () => {
+  const rootDir = setupRoot();
+  const apiError = Object.assign(new Error('service unavailable'), { status: 503 });
+  await assert.rejects(runJudge(rootDir, passVerdict, { apiError }), /API failed for all configured models/);
+  const failed = readTmpReport(rootDir);
+  assert.equal(failed.totals.estimated_cost_usd, 0.05);
+  assert.equal(failed.totals.cost_coverage_percent, 50);
+  assert.deepEqual(failed.totals.unmeasured_reasons, { api_error: 2 });
+  assert.match(fs.readFileSync(markdownReportPath(rootDir), 'utf8'), /Cost coverage: 50% \(2\/4\)/);
+
+  await runJudge(rootDir, passVerdict);
+  const retried = readTmpReport(rootDir);
+  assert.equal(retried.totals.request_count, 3);
+  assert.equal(retried.totals.cost_coverage_percent, 100);
+  assert.deepEqual(retried.totals.unmeasured_reasons, {});
+  assert.doesNotMatch(fs.readFileSync(markdownReportPath(rootDir), 'utf8'), /api_error|partial/);
 });
 
 test('generate 리포트의 날짜가 다르면 합치지도 덮어쓰지도 않는다', async () => {

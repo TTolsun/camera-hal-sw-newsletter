@@ -4,11 +4,16 @@
 const fs = require('fs');
 const path = require('path');
 const { buildCostReport, buildCostReportMarkdown } = require('../../shared/llm/llm-client');
+const { formatCostCoverage, formatEstimatedCost } = require('../../shared/llm/llm-cost');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const { newsroomDir: artifactNewsroomDir } = require('../../shared/common/artifact-paths');
 
 function costReportTmpPath(rootDir) {
   return path.join(rootDir, '.tmp', 'newsroom-cost-report.json');
+}
+
+function costSummary({ totals }) {
+  return `Estimated LLM API cost (USD): ${formatEstimatedCost(totals)}, coverage: ${formatCostCoverage(totals)}.`;
 }
 
 function writeCostReportFiles(report, date, rootDir) {
@@ -54,11 +59,12 @@ function mergeStageCallsIntoCostReport({ date, stageId, calls, rootDir }) {
   for (const warning of ensureArray(report.warnings)) {
     console.warn(`[cost] ${warning}`);
   }
-  console.log(`[cost] Added ${ensureArray(calls).length} ${stageId} call(s); estimated LLM API cost is now ${report.totals.estimated_cost_usd?.toFixed(6) ?? 'n/a'} USD (${report.totals.unmeasured_request_count} unmeasured) across ${report.totals.request_count || 0} request(s).`);
+  console.log(`[cost] Added ${ensureArray(calls).length} ${stageId} call(s). ${costSummary(report)}`);
   return report;
 }
 
 module.exports = {
+  costSummary,
   mergeStageCallsIntoCostReport,
   writeCostReportFiles
 };

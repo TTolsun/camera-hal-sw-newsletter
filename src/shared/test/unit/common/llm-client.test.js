@@ -115,10 +115,28 @@ test('callWithTimeout with timeoutMs<=0 disables the ceiling (passthrough)', () 
 
 test('callLlmJson abandons a hanging model and falls through to the next fallback', async () => {
   const client = loadLlmClient({ GEMINI_CALL_TIMEOUT_MS: '40' });
+  const late = Promise.withResolvers();
   const provider = fakeProvider(({ modelName }) =>
-    modelName === 'hang-model' ? new Promise(() => {}) : Promise.resolve(okResponse));
+    modelName === 'hang-model' ? late.promise : Promise.resolve(okResponse));
   const result = await client.callLlmJson(run('REPORTER'), 'system', 'prompt', {}, { provider });
   assert.deepEqual(result, { result: 'ok' });
+  late.resolve(okResponse);
+  await late.promise;
+  const calls = client.getLlmCostCalls();
+  assert.deepEqual(calls.map(c => [c.model, c.response_received, c.unmeasured_reason, c.estimated_cost_usd]), [
+    ['hang-model', false, 'timeout', null], ['ok-model', true, 'missing_usage', null]
+  ]);
+  assert.equal(calls[0].prompt_tokens, null);
+  assert.equal(client.buildCostReport({ calls }).totals.cost_coverage_percent, 0);
+});
+
+test('a pricing failure keeps the response and cannot trigger a second request', async () => {
+  const client = loadLlmClient();
+  const provider = fakeProvider(async () => okResponse);
+  provider.estimateCallCost = () => { throw new Error('pricing unavailable'); };
+  const result = await client.callLlmJson(run('REPORTER'), 'system', 'prompt', {}, { provider });
+  assert.deepEqual(result, { result: 'ok' });
+  assert.deepEqual(client.getLlmCostCalls().map(c => c.unmeasured_reason), ['measurement_error']);
 });
 
 test('callLlmJson throws after every fallback model times out', async () => {

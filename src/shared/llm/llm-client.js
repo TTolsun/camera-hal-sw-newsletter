@@ -4,7 +4,8 @@ const { readRuntimeConfig } = require('../common/runtime-config');
 const { createDiagnosticsState, activeDiagnostics } = require('./llm-diagnostics');
 const {
   buildCostReport: buildLlmCostReport,
-  buildCostReportMarkdown
+  buildCostReportMarkdown,
+  normalizeCostCall
 } = require('./llm-cost');
 const {
   LlmCallTimeoutError,
@@ -90,13 +91,33 @@ function retryDelay(attempt, error) {
   return effectiveRetryDelaysMs[attempt - 1] ?? effectiveRetryDelaysMs[effectiveRetryDelaysMs.length - 1];
 }
 
-function recordUsageMetadata(run, provider, modelName, attempt, response, requestState = {}, routing = {}, requestedAt) {
-  const usage = provider.usageMetadataFromResponse(response);
-  const cost = provider.estimateCallCost(modelName, usage, requestedAt);
+function recordCost(call, received, usage, cost) {
+  diagnostics().recordCostCall(normalizeCostCall({
+    ...call,
+    response_received: received,
+    usage_metadata_present: usage?.usage_metadata_present ?? false,
+    unmeasured_reason: cost.unmeasured_reason,
+    prompt_tokens: cost.prompt_tokens ?? null,
+    output_tokens: cost.output_tokens ?? null,
+    thinking_tokens: cost.thinking_tokens ?? null,
+    cached_tokens: cost.cached_tokens ?? null,
+    total_tokens: cost.total_tokens ?? null,
+    billable_input_tokens: cost.billable_input_tokens ?? null,
+    billable_output_tokens: cost.billable_output_tokens ?? null,
+    estimated_cost_usd: cost.estimated_cost_usd ?? null,
+    pricing_usd_per_million: cost.pricing_usd_per_million ?? null,
+    pricing_source: cost.pricing_source ?? call.pricing_source,
+    pricing_warning: cost.pricing_warning || ''
+  }));
+}
+
+async function executeAttempt(run, provider, context, requestState, modelName, routing, attempt) {
   const thinkingBudget = requestState.thinkingBudget || {};
   const fallbackIndex = Number.isInteger(routing.fallback_index) ? routing.fallback_index : null;
-  diagnostics().recordCostCall({
+  const requestedAt = new Date().toISOString();
+  const call = {
     provider: provider.id,
+    pricing_source: provider.pricingSource || null,
     requested_at: requestedAt,
     ...stageRunIdentity(run),
     stage_group: routing.stage_group,
@@ -113,23 +134,38 @@ function recordUsageMetadata(run, provider, modelName, attempt, response, reques
     global_override_applied: routing.global_override_applied === true,
     attempt,
     pro_model: provider.isProModel(modelName),
-    usage_metadata_present: usage.usage_metadata_present,
-    prompt_tokens: cost.prompt_tokens,
-    output_tokens: cost.output_tokens,
-    thinking_tokens: cost.thinking_tokens,
     thinking_budget_requested: thinkingBudget.requested ?? null,
     thinking_budget_applied: thinkingBudget.applied ?? null,
     thinking_budget_note: thinkingBudget.note || '',
-    thinking_level: thinkingBudget.thinkingLevel || null,
-    cached_tokens: cost.cached_tokens,
-    total_tokens: cost.total_tokens,
-    billable_input_tokens: cost.billable_input_tokens,
-    billable_output_tokens: cost.billable_output_tokens,
-    estimated_cost_usd: cost.estimated_cost_usd,
-    pricing_usd_per_million: cost.pricing_usd_per_million,
-    pricing_source: cost.pricing_source,
-    pricing_warning: cost.pricing_warning
-  });
+    thinking_level: thinkingBudget.thinkingLevel || null
+  };
+  // 응답을 기다리는 구간만 감싼다. 응답 뒤 JSON 파싱이 실패해도 비용은 이미 한 번 기록됐다.
+  diagnostics().recordRequest(run, modelName);
+  let response;
+  try {
+    response = await callWithTimeout(
+      provider.execute({ context, request: requestState.request, modelName, stage: run.label }),
+      runtimeConfig.geminiCallTimeoutMs,
+      run.label,
+      modelName
+    );
+  } catch (error) {
+    const reason = error instanceof LlmCallTimeoutError ? 'timeout' :
+      isQuotaError(error, retryableStatuses) ? 'quota_error' : 'api_error';
+    recordCost(call, false, null, { unmeasured_reason: reason });
+    throw error;
+  }
+  let usage;
+  let cost;
+  try {
+    usage = provider.usageMetadataFromResponse(response);
+    cost = provider.estimateCallCost(modelName, usage, requestedAt);
+  } catch {
+    // 비용 산정 실패로 정상 응답을 버리거나 유료 요청을 재시도하지 않는다.
+    cost = { unmeasured_reason: 'measurement_error' };
+  }
+  recordCost(call, true, usage, cost);
+  return response;
 }
 
 function routingForAttempt(baseRouting, modelName, modelIndex) {
@@ -149,16 +185,8 @@ async function generateContentJsonWithRetry(run, provider, context, requestState
   let lastError;
   for (let attempt = 1; attempt <= maxRetries + 1; attempt += 1) {
     try {
-      diagnostics().recordRequest(run, modelName);
       console.log(`[${stage}] ${provider.displayName} request attempt ${attempt}/${maxRetries + 1} using model ${modelName}.`);
-      const requestedAt = new Date().toISOString();
-      const response = await callWithTimeout(
-        provider.execute({ context, request: requestState.request, modelName, stage }),
-        runtimeConfig.geminiCallTimeoutMs,
-        stage,
-        modelName
-      );
-      recordUsageMetadata(run, provider, modelName, attempt, response, requestState, routing, requestedAt);
+      const response = await executeAttempt(run, provider, context, requestState, modelName, routing, attempt);
       const text = provider.textFromResponse(response);
       const json = extractJson(text, stage, provider.displayName);
       diagnostics().recordSuccess(run, modelName);

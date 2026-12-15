@@ -11,17 +11,28 @@ function roundUsd(value) {
   return Number(value.toFixed(8));
 }
 
+// 이전 리포트의 호출도 judge 병합 시 같은 기준으로 판정한다.
+function normalizeCostCall(call) {
+  const amount = call.estimated_cost_usd;
+  let reason = call.unmeasured_reason;
+  if (!reason && call.response_received === false) reason = 'api_error';
+  if (!reason && call.usage_metadata_present === false) reason = 'missing_usage';
+  if (!reason && (!Number.isFinite(amount) || amount < 0)) reason = 'unknown_cost';
+  return { ...call, estimated_cost_usd: reason ? null : amount, unmeasured_reason: reason || null };
+}
+
 function emptyCostTotals() {
   return {
     request_count: 0,
     unmeasured_request_count: 0,
-    prompt_tokens: 0,
-    output_tokens: 0,
-    thinking_tokens: 0,
-    cached_tokens: 0,
-    total_tokens: 0,
-    billable_input_tokens: 0,
-    billable_output_tokens: 0,
+    unmeasured_reasons: {},
+    prompt_tokens: null,
+    output_tokens: null,
+    thinking_tokens: null,
+    cached_tokens: null,
+    total_tokens: null,
+    billable_input_tokens: null,
+    billable_output_tokens: null,
     estimated_cost_usd: 0
   };
 }
@@ -37,24 +48,41 @@ function addCostTotals(target, call) {
     'billable_input_tokens',
     'billable_output_tokens'
   ]) {
-    target[field] += number(call[field]);
+    if (Number.isSafeInteger(call[field]) && call[field] >= 0) {
+      target[field] = (target[field] ?? 0) + call[field];
+    }
   }
-  if (hasCost(call)) {
-    target.estimated_cost_usd += call.estimated_cost_usd;
-  } else {
+  const reason = call.unmeasured_reason;
+  if (reason) {
     target.unmeasured_request_count += 1;
+    target.unmeasured_reasons[reason] = (target.unmeasured_reasons[reason] || 0) + 1;
+  } else {
+    target.estimated_cost_usd += call.estimated_cost_usd;
   }
-}
-
-function hasCost(call) {
-  return call.usage_metadata_present !== false && Number.isFinite(call.estimated_cost_usd) && call.estimated_cost_usd >= 0;
 }
 
 function finalizeCostTotals(totals) {
+  const count = totals.request_count;
+  const measured = count - totals.unmeasured_request_count;
   return {
     ...totals,
-    estimated_cost_usd: totals.unmeasured_request_count === totals.request_count ? null : roundUsd(totals.estimated_cost_usd)
+    measured_request_count: measured,
+    cost_coverage_percent: count ? Number((100 * measured / count).toFixed(2)) : null,
+    estimated_cost_usd: measured ? roundUsd(totals.estimated_cost_usd) : null
   };
+}
+
+function formatCostCoverage(totals) {
+  if (!totals.request_count) return 'n/a (0/0)';
+  return `${totals.cost_coverage_percent}% (${totals.measured_request_count}/${totals.request_count})`;
+}
+
+function formatEstimatedCost({ estimated_cost_usd: amount, unmeasured_request_count: excluded }) {
+  if (!Number.isFinite(amount)) return 'n/a';
+  // 가격표의 작은 단가도 JSON에 보존한 8자리까지 표시한다.
+  const short = amount.toFixed(6);
+  const usd = Number(short) === amount ? short : amount.toFixed(8);
+  return usd + (excluded ? ' (partial)' : '');
 }
 
 function groupedCostTotals(calls, field) {
@@ -87,7 +115,7 @@ function pricingSourceForCalls(calls, fallback = null) {
 
 function buildCostReport({
   date = '',
-  calls = [],
+  calls: rawCalls = [],
   warnCostUsd = 0.15,
   maxCostUsd = 0.25,
   generatedAt = new Date().toISOString(),
@@ -96,10 +124,11 @@ function buildCostReport({
 } = {}) {
   const totals = emptyCostTotals();
   const warnings = [];
-  for (const call of ensureArray(calls)) {
+  const calls = ensureArray(rawCalls).map(normalizeCostCall);
+  for (const call of calls) {
     addCostTotals(totals, call);
     if (call.pricing_warning) warnings.push(call.pricing_warning);
-    if (call.usage_metadata_present === false) {
+    if (call.unmeasured_reason === 'missing_usage') {
       warnings.push(`No usage metadata for ${callDisplayName(call)} using ${call.model || 'unknown'}.`);
     }
   }
@@ -110,7 +139,7 @@ function buildCostReport({
   if (maxCostUsd > 0 && finalTotals.estimated_cost_usd >= maxCostUsd) {
     warnings.push(`Estimated LLM cost ${finalTotals.estimated_cost_usd} USD reached NEWSROOM_MAX_COST_USD ${maxCostUsd} USD. This PR is warning-only.`);
   }
-  const proCalls = ensureArray(calls).filter(call => call.provider === 'gemini' && call.pro_model === true);
+  const proCalls = calls.filter(call => call.provider === 'gemini' && call.pro_model === true);
   if (proCalls.length > 0) {
     warnings.push(`Gemini Pro model call recorded in ${proCalls.length} call(s) while Pro policy is disabled.`);
   }
@@ -130,14 +159,16 @@ function buildCostReport({
     by_provider: groupedCostTotals(calls, 'provider'),
     by_stage: groupedCostTotals(calls, 'stage_key'),
     by_model: groupedCostTotals(calls, 'model'),
-    calls: ensureArray(calls),
+    calls,
     warnings: [...new Set(warnings)]
   };
 }
 
 function buildCostReportMarkdown(report) {
-  const totals = report.totals || emptyCostTotals();
+  const totals = report.totals || finalizeCostTotals(emptyCostTotals());
   const calls = ensureArray(report.calls);
+  const reasons = Object.entries(totals.unmeasured_reasons || {})
+    .map(([reason, count]) => `${reason} (${count})`).join(', ') || 'none';
   const callRows = calls.map(call => [
     `| ${call.provider || 'unknown'} `,
     ` ${callDisplayName(call)} `,
@@ -156,8 +187,9 @@ function buildCostReportMarkdown(report) {
     ` ${call.thinking_level ?? call.thinking_budget_applied ?? 'n/a'} `,
     ` ${call.cached_tokens ?? 'n/a'} `,
     ` ${call.pro_model === true ? 'yes' : 'no'} `,
-    ` ${hasCost(call) ? call.estimated_cost_usd.toFixed(6) : 'n/a'} |`
-  ].join('|')).join('\n') || '| none | none | none | none | none | none | none | none | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no | 0.000000 |';
+    ` ${formatEstimatedCost(call)} `,
+    ` ${call.unmeasured_reason || '-'} |`
+  ].join('|')).join('\n');
   const warnings = ensureArray(report.warnings).map(item => `- ${item}`).join('\n') || '- none';
   const proPolicy = report.pro_policy || {};
   const proPolicyStatus = proPolicy.status || 'n/a';
@@ -171,19 +203,21 @@ function buildCostReportMarkdown(report) {
 - Max threshold USD: ${report.max_threshold_usd}
 - Pro policy: ${proPolicyStatus}
 - Request count: ${totals.request_count || 0}
-- Prompt tokens: ${totals.prompt_tokens || 0}
-- Output tokens: ${totals.output_tokens || 0}
-- Thinking tokens: ${totals.thinking_tokens || 0}
-- Cached tokens: ${totals.cached_tokens || 0}
-- Total tokens: ${totals.total_tokens || 0}
-- Estimated cost USD: ${totals.estimated_cost_usd?.toFixed(6) ?? 'n/a'}
+- Prompt tokens: ${totals.prompt_tokens ?? 'n/a'}
+- Output tokens: ${totals.output_tokens ?? 'n/a'}
+- Thinking tokens: ${totals.thinking_tokens ?? 'n/a'}
+- Cached tokens: ${totals.cached_tokens ?? 'n/a'}
+- Total tokens: ${totals.total_tokens ?? 'n/a'}
+- Estimated cost USD: ${formatEstimatedCost(totals)}
+- Cost coverage: ${formatCostCoverage(totals)}
 - Requests excluded from cost: ${totals.unmeasured_request_count || 0}
+- Exclusion reasons: ${reasons}
 
 ## Calls
 
-| Provider | Stage | Group | Primary | Attempt Model | Resolved By | Fallbacks | Model | Attempt | Prompt | Output | Thinking | Requested Budget | Applied Budget | Cached | Pro | Estimated USD |
-| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-${callRows}
+${calls.length ? `| Provider | Stage | Group | Primary | Attempt Model | Resolved By | Fallbacks | Model | Attempt | Prompt | Output | Thinking | Requested Budget | Applied Budget | Cached | Pro | Estimated USD | Exclusion reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
+${callRows}` : 'No requests.'}
 
 ## Warnings
 
@@ -196,6 +230,9 @@ module.exports = {
   buildCostReport,
   buildCostReportMarkdown,
   ensureArray,
+  formatCostCoverage,
+  formatEstimatedCost,
+  normalizeCostCall,
   number,
   roundUsd
 };

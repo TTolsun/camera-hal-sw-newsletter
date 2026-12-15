@@ -209,6 +209,25 @@ test('calls는 stage_counts와 같은 누적 진단에서 나와 성공 응답 �
   assert.deepEqual(report.calls, [proposalCall, linkedCall]);
 });
 
+test('응답이 없는 비용 기록은 요청 한도에는 반영하고 성공 응답에서는 제외한다', () => {
+  const budget = createGeminiUsageBudget({ config: config() });
+  const response = { stage_id: 'source_discovery', response_received: true, unmeasured_reason: 'missing_usage' };
+  budget.mergeDiagnostics({
+    model_usage: { 'source_discovery#0': usageEntry('source_discovery', { m: { requests: 3, api_errors: 2 } }) },
+    cost_report: { calls: [
+      { stage_id: 'source_discovery', response_received: false, unmeasured_reason: 'timeout' },
+      { stage_id: 'source_discovery', response_received: false, unmeasured_reason: 'api_error' },
+      response
+    ] }
+  });
+  const report = budget.report();
+  assert.equal(budget.canRequest('source_discovery').ok, false);
+  assert.equal(report.requested_attempt_count, 3);
+  assert.equal(report.failed_attempt_count, 2);
+  assert.equal(report.successful_response_count, 1);
+  assert.deepEqual(report.calls, [response]);
+});
+
 test('LLM 호출이 없으면 calls는 비어 있고 성공 응답 합계도 0이다', () => {
   const budget = createGeminiUsageBudget({ config: config() });
   const report = budget.report({ date: '2026-09-28' });
