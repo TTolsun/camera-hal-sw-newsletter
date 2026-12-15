@@ -6,7 +6,7 @@ const path = require('path');
 const { writeJson } = require('../../shared/common/common');
 const { readRuntimeConfig } = require('../../shared/common/runtime-config');
 const { getLastLlmModelForStage, buildCostReport, getLlmCostCalls } = require('../../shared/llm/llm-client');
-const { writeCostReportFiles } = require('./cost-report-writer');
+const { costSummary, writeCostReportFiles } = require('./cost-report-writer');
 const { LLM_STAGES } = require('../../shared/llm/stage-catalog');
 const { toEditorDraftArtifact } = require('../../shared/domain/newsletter-domain-normalize');
 const { buildMarkdown, buildFactCheckMarkdown } = require('../render/newsletter-renderer');
@@ -134,7 +134,7 @@ function writeCostReport(date, rootDir = root) {
   for (const warning of ensureArray(report.warnings)) {
     console.warn(`[cost] ${warning}`);
   }
-  console.log(`[cost] Estimated LLM API cost: ${report.totals.estimated_cost_usd?.toFixed(6) ?? 'n/a'} USD (${report.totals.unmeasured_request_count} unmeasured) across ${report.totals.request_count || 0} request(s).`);
+  console.log(`[cost] ${costSummary(report)}`);
   return report;
 }
 

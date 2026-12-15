@@ -117,9 +117,11 @@ function estimateCallCost(model, usage, asOf = new Date()) {
     cached_tokens: usage?.cached_tokens === undefined ? 0 : usage.cached_tokens,
     total_tokens: usage?.total_tokens ?? null
   };
+  const invalidCache = valid(tokens.prompt_tokens) && tokens.cached_tokens > tokens.prompt_tokens;
   if (usage?.usage_metadata_present === false || ![tokens.prompt_tokens, tokens.output_tokens,
-    tokens.thinking_tokens, tokens.cached_tokens].every(valid) || tokens.cached_tokens > tokens.prompt_tokens) {
+    tokens.thinking_tokens, tokens.cached_tokens].every(valid) || invalidCache) {
     return { ...tokens, billable_input_tokens: null, billable_output_tokens: null, estimated_cost_usd: null,
+      unmeasured_reason: invalidCache ? 'invalid_usage' : 'missing_usage',
       pricing_usd_per_million: null, pricing_source: PRICING_SOURCE_URL, pricing_warning: 'Incomplete Gemini token usage.' };
   }
   const pricing = findPricing(model, tokens.prompt_tokens, asOf);
@@ -131,6 +133,7 @@ function estimateCallCost(model, usage, asOf = new Date()) {
       billable_input_tokens: billableInputTokens,
       billable_output_tokens: billableOutputTokens,
       estimated_cost_usd: null,
+      unmeasured_reason: 'unknown_pricing',
       pricing_usd_per_million: null,
       pricing_source: PRICING_SOURCE_URL,
       pricing_warning: `No local Gemini pricing entry for model ${model || 'unknown'}.`

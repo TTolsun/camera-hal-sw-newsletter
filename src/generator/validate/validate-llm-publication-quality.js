@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { LLM_STAGES, stageRun } = require('../../shared/llm/stage-catalog');
+const { withLlmDiagnostics } = require('../../shared/llm/llm-diagnostics');
 const {
   callLlmJson,
   getLlmCostCalls,
@@ -195,7 +196,11 @@ function recordJudgeCost(date) {
   }
 }
 
-async function validateLlmPublicationQuality(options = {}) {
+function validateLlmPublicationQuality(options = {}) {
+  return withLlmDiagnostics(() => runJudge(options));
+}
+
+async function runJudge(options) {
   const date = options.date || targetDate();
   if (!date) {
     console.log('No post-generation newsletter date selected; skipped LLM publication quality validation.');

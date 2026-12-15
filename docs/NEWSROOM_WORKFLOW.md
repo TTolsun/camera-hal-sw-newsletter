@@ -380,9 +380,14 @@ generator는 `articles/content/newsroom/YYYY-MM-DD/summary-cache-report.json`, `
 
 ## Cost Report
 
-비용 artifact는 provider-neutral한 LLM 비용 리포트입니다. Gemini provider에서는 Gemini usage metadata와 local pricing table로 estimated cost를 계산하고, internal provider는 pricing table이 없으면 `estimated_cost_usd=null`과 pricing warning을 남깁니다.
+생성기는 LLM 호출 비용을 `.tmp/newsroom-cost-report.json`과 `articles/content/newsroom/YYYY-MM-DD/cost-report.md`에 기록합니다. Gemini 비용은 응답의 사용량과 요청 시점의 로컬 가격표로 추정합니다. 실제 청구액은 공급자 명세에서 확인하세요.
 
-Gemini 호출이 응답을 반환하면(JSON 파싱에 실패한 응답 포함) generator는 response usage metadata를 stage/model/attempt 단위로 기록합니다. 비용 리포트는 `.tmp/newsroom-cost-report.json`과 `articles/content/newsroom/YYYY-MM-DD/cost-report.md`에 남으며, prompt tokens, output tokens, thinking tokens, cached tokens, total tokens, estimated cost를 포함합니다.
+공통 LLM 클라이언트가 `provider.execute`를 호출할 때마다 한 건으로 셉니다. 같은 모델로 재시도하거나 다른 모델로 전환한 시도도 각각 포함합니다. SDK 내부의 재시도는 별도로 세지 않습니다. JSON 파싱이 실패해도 응답에서 비용을 산정할 수 있으면 한 번 합산합니다. 응답을 받지 못하면 `response_received=false`로 기록하며, 호출 예산 리포트의 성공 응답 수에서는 제외합니다.
+
+- 전체와 공급자별·단계별·모델별 측정률(`cost_coverage_percent`)은 비용을 산정한 시도 수(`measured_request_count`)를 전체 시도 수(`request_count`)로 나눈 백분율입니다. 호출이 없으면 비용과 측정률 모두 `n/a`입니다. 호출은 있지만 모두 미측정이면 비용은 `n/a`, 측정률은 0%입니다. 사용량이 확인된 0달러는 측정 건수에 포함합니다.
+- 미측정 시도의 `estimated_cost_usd`는 `null`입니다. `unmeasured_reasons`에서 시간 초과(`timeout`), 할당량 오류(`quota_error`), 기타 API 오류(`api_error`), 사용량 누락·오류(`missing_usage`, `invalid_usage`), 가격 미등록(`unknown_pricing`), 계산 실패(`measurement_error`), 사유 불명(`unknown_cost`) 건수를 확인합니다.
+- 일부만 측정되면 금액에 `(partial)`을 표시합니다. 비용 경고는 이 부분 합계에 기존 기준을 적용하며 발행을 차단하지 않습니다. 경고가 없어도 미측정 시도의 과금 여부는 알 수 없습니다.
+- 토큰 수는 항목별로 확인된 값만 더합니다. 예를 들어 응답에 총 토큰 수만 있으면 총합에는 반영하지만 입력과 출력 토큰 수를 추정하지 않습니다. 해당 항목에 확인된 값이 한 건도 없으면 JSON에 `null`, 표에 `n/a`로 표시합니다.
 
 post-generation judge(`npm run validate:post-generation`)는 generate와 다른 프로세스에서 돌기 때문에, judge 호출 뒤 판정 통과·실패와 관계없이 generate가 남긴 `.tmp/newsroom-cost-report.json`에 자기 호출을 더해 두 파일을 다시 씁니다. 같은 stage의 이전 judge 호출은 빼고 더하므로 다시 돌려도 쌓이지 않습니다. `.tmp` 리포트가 없거나 날짜가 다르면 judge 호출만으로 불완전한 리포트를 쓰지 않도록 건너뛰고 경고만 남깁니다.
 
@@ -769,7 +774,7 @@ newsroom pipeline이 생성하는 artifact는 4가지 retention grade로 분류�
 
 기본 경로는 번역 1회와 대조 1회입니다. 재번역과 재검토가 모두 필요하면 최대 4회 요청하며 공급자의 통신 재시도는 별도입니다. 대조 비용도 번역 비용 보고서에 합산합니다. 과거 번역을 읽어 검증하거나 이미 번역된 최신 호를 건너뛸 때는 추가 모델 호출이 없습니다.
 
-`translation.en.json`과 `translation-cost-report.md`는 해당 주간호의 `issue.json` 옆에 커밋합니다. 원문·번역 제목 대조표, 원본 해시, 실제 호출 모델, 추정 비용, 검사 결과는 PR 본문에도 표시합니다. prompt와 응답은 `.tmp/translation/`에만 기록하며 Actions의 `translation-debug-<run_id>` artifact로 14일간 보존합니다.
+`translation.en.json`과 `translation-cost-report.md`는 해당 주간호의 `issue.json` 옆에 커밋합니다. 원문·번역 제목 대조표, 원본 해시, 실제 호출 모델, 추정 비용과 측정률, 검사 결과는 PR 본문에도 표시합니다. 번역 비용은 이번 실행의 번역과 한영 대조 호출만 집계합니다. CLI에서 번역이나 대조가 실패하면 `.tmp/translation/translation-cost-report.md`를 확인하세요. prompt와 응답은 `.tmp/translation/`에만 기록하며 Actions의 `translation-debug-<run_id>` artifact로 14일간 보존합니다.
 
 번역 브랜치는 `newsroom-translation/<weekly_key>`입니다. 동일 원본 해시의 열린 번역 PR이 있으면 API를 다시 호출하지 않습니다. `force_retranslate`는 이 생략을 해제합니다. 번역 후 PR을 만들기 전에 현재 `main`의 커밋과 원본 해시를 다시 확인하며, 변경되었으면 재실행을 요구합니다. PR 생성은 `NEWSROOM_PR_TOKEN`을 우선 사용하고 없으면 `github.token`을 사용합니다. 기본 토큰으로 만든 PR은 후속 PR 검증이 자동 실행되지 않을 수 있으므로 번역 workflow 자체에서 `npm run test && npm run validate`를 반드시 실행합니다.
 

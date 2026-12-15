@@ -134,6 +134,53 @@ test('unconfigured generation routes each stage and falls back from an Editor 50
   assert.equal(client.getGeminiModelUsage(run('EDITOR')), 'gemini-3.5-flash-lite');
 });
 
+test('an API error, quota rejection, invalid JSON and fallback success each count once', async () => {
+  const client = loadClient({
+    GEMINI_MODEL: 'gemini-2.5-flash',
+    GEMINI_FALLBACK_MODELS: 'gemini-2.5-flash-lite',
+    GEMINI_MAX_RETRIES: '1'
+  });
+  const usageMetadata = { promptTokenCount: 1000, candidatesTokenCount: 200 };
+  const GoogleGenAI = fakeGemini([
+    Object.assign(new Error('private error detail'), { status: 503 }),
+    Object.assign(new Error('quota'), { status: 429 }),
+    { text: 'invalid', usageMetadata },
+    { text: '{"ok":true}', usageMetadata }
+  ]);
+  await client.callGeminiJson(run('EDITOR'), 'system', 'prompt', {}, { GoogleGenAI });
+  const calls = client.getGeminiCostCalls();
+  assert.equal(calls.length, GoogleGenAI.requests.length);
+  assert.deepEqual(calls.map(c => [c.attempt, c.fallback_index, c.response_received, c.unmeasured_reason]), [
+    [1, null, false, 'api_error'], [2, null, false, 'quota_error'], [1, 0, true, null], [2, 0, true, null]
+  ]);
+  const report = client.buildCostReport({ calls });
+  assert.equal(report.totals.cost_coverage_percent, 50);
+  assert.equal(report.totals.estimated_cost_usd, 2 * calls[3].estimated_cost_usd);
+  assert.ok(report.totals.estimated_cost_usd > 0);
+  assert.deepEqual(report.totals.unmeasured_reasons, { api_error: 1, quota_error: 1 });
+  assert.doesNotMatch(JSON.stringify(report), /private error detail/);
+});
+
+test('totalTokenCount alone is excluded from the cost table even when a measured zero follows', async () => {
+  const client = loadClient({ GEMINI_MODEL: 'gemini-2.5-flash' });
+  const GoogleGenAI = fakeGemini([
+    { text: '{}', usageMetadata: { totalTokenCount: 5000 } },
+    { text: '{}', usageMetadata: { promptTokenCount: 0, candidatesTokenCount: 0 } }
+  ]);
+  for (const name of ['EDITOR', 'REPORTER']) await client.callGeminiJson(run(name), '', '', {}, { GoogleGenAI });
+  const calls = client.getGeminiCostCalls();
+  assert.deepEqual(calls.map(c => c.estimated_cost_usd), [null, 0]);
+  const report = client.buildCostReport({ calls });
+  const markdown = client.buildCostReportMarkdown(report);
+  assert.equal(report.totals.total_tokens, 5000);
+  assert.equal(report.totals.estimated_cost_usd, 0);
+  assert.match(markdown, /Estimated cost USD: 0\.000000 \(partial\)/);
+  assert.match(markdown, /Requests excluded from cost: 1/);
+  assert.equal(costReportRow(markdown, calls[0].label)['Estimated USD'], 'n/a');
+  assert.equal(costReportRow(markdown, calls[0].label)['Exclusion reason'], 'missing_usage');
+  assert.equal(costReportRow(markdown, calls[1].label)['Estimated USD'], '0.000000');
+});
+
 test('invalid JSON throws a normal parse error without calling process.exit', () => {
   const client = loadClient();
   const originalExit = process.exit;

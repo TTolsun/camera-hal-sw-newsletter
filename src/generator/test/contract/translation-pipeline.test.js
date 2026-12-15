@@ -16,6 +16,7 @@ const { buildHtml, buildMarkdown } = require('../../render/newsletter-renderer')
 const { translationSourceHash } = require('../../render/apply-translation');
 const { readRuntimeConfig } = require('../../../shared/common/runtime-config');
 const { configuredModelsForGroup } = require('../../../shared/common/model-policy');
+const { activeDiagnostics, withLlmDiagnostics } = require('../../../shared/llm/llm-diagnostics');
 const { retentionCommitPlan } = require('../../publish/review-artifact-inventory');
 
 async function cleanReview(run, system, prompt) {
@@ -242,6 +243,37 @@ test('two invalid responses write no public artifacts or index changes', async t
   assert.match(fs.readFileSync(path.join(root, 'translation-cost-report.md'), 'utf8'), /Estimated cost USD/);
   assert.equal(fs.readFileSync(path.join(root, 'articles/data/newsletters-weekly.json'), 'utf8'), before);
   assert.equal(fs.existsSync(path.join(target.dir, 'translation.en.json')), false);
+});
+
+test('translation cost coverage is scoped to this run on both failure and success', async t => {
+  const { root, target, overlay } = sample(t);
+  const failure = { model: 'primary', response_received: false, unmeasured_reason: 'timeout', estimated_cost_usd: null };
+  await withLlmDiagnostics(async outer => {
+    outer.recordCostCall({ model: 'unrelated', estimated_cost_usd: 1 });
+    await assert.rejects(translateNewsletter(root, target, {
+      debugDir: root,
+      call: async () => {
+        activeDiagnostics().recordCostCall(failure);
+        throw new Error('translation failed');
+      }
+    }), /translation failed/);
+    const debug = fs.readFileSync(path.join(root, 'translation-cost-report.md'), 'utf8');
+    assert.match(debug, /Cost coverage: 0% \(0\/1\)/);
+    assert.match(debug, /Exclusion reasons: timeout \(1\)/);
+    const result = await translateNewsletter(root, target, {
+      reviewCall: cleanReview,
+      call: async () => {
+        activeDiagnostics().recordCostCall(failure);
+        activeDiagnostics().recordCostCall({ model: 'fallback', estimated_cost_usd: 0.01 });
+        return modelTranslationInput(overlay);
+      }
+    });
+    assert.match(result.body, /부분 합계.*0\.01 USD.*50% \(1\/2\)/);
+    const published = fs.readFileSync(path.join(target.dir, 'translation-cost-report.md'), 'utf8');
+    assert.match(published, /Estimated cost USD: 0\.010000 \(partial\)/);
+    assert.doesNotMatch(published, /unrelated/);
+    assert.equal(outer.costCalls().length, 1);
+  });
 });
 
 test('CLI writes both matching English entries and parity passes without touching Korean output', async t => {
