@@ -7,14 +7,14 @@
 - Warning threshold USD: 0.5
 - Max threshold USD: 0.7
 - Pro policy: disabled
-- Request count: 22
-- Prompt tokens: 299402
-- Output tokens: 29579
-- Thinking tokens: 19721
+- Request count: 23
+- Prompt tokens: 310778
+- Output tokens: 29700
+- Thinking tokens: 20533
 - Cached tokens: 0
-- Total tokens: 348702
-- Estimated cost USD: 0.39127415
-- Cost coverage: 100% (22/22)
+- Total tokens: 361011
+- Estimated cost USD: 0.39278495
+- Cost coverage: 100% (23/23)
 - Requests excluded from cost: 0
 - Exclusion reasons: none
 
@@ -44,6 +44,7 @@
 | gemini | article-source-review attempt 1/2 | factcheck | gemini-3.8-flash | gemini-3.8-flash | code_default | gemini-3.5-flash-lite, gemini-2.5-flash-lite | gemini-3.8-flash | 1 | 13460 | 1182 | 1764 | 2048 | MEDIUM | 0 | no | 0.02114250 | - |
 | gemini | intro-letter | reporter | gemini-3.8-flash | gemini-3.8-flash | code_default | gemini-3.5-flash-lite, gemini-2.5-flash-lite | gemini-3.8-flash | 1 | 3055 | 153 | 0 | 0 | LOW | 0 | no | 0.002865 | - |
 | gemini | intro-letter-review | factcheck | gemini-3.8-flash | gemini-3.8-flash | code_default | gemini-3.5-flash-lite, gemini-2.5-flash-lite | gemini-3.8-flash | 1 | 1224 | 19 | 645 | 2048 | MEDIUM | 0 | no | 0.003408 | - |
+| gemini | post-generation public quality judge | judge | gemini-2.5-flash-lite | gemini-2.5-flash-lite | code_default | gemini-3.5-flash-lite | gemini-2.5-flash-lite | 1 | 11376 | 121 | 812 | 1024 | 1024 | 0 | no | 0.00151080 | - |
 
 ## Warnings
 
