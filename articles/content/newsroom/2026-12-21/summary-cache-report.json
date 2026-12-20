@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "generated_at": "2026-12-20T16:44:34.962Z",
+  "cache_root": "cache/news-summary",
+  "totals": {
+    "candidate_count": 5,
+    "hit_count": 0,
+    "miss_count": 5,
+    "by_url_hit_count": 0,
+    "by_content_hit_count": 0,
+    "legacy_hit_count": 0
+  },
+  "reasons": [
+    {
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "count": 5
+    }
+  ],
+  "entries": [
+    {
+      "title": "CameraX 1.8.0-alpha01 – DNG metadata from consecutive RAW captures",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "source": "CameraX Release Notes",
+      "published_date": "December 16, 2026",
+      "cache_key": {
+        "normalized_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+        "url_hash": "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+        "published_date": "December 16, 2026",
+        "content_hash": "ed055c028ae9a9ff8068cad3be83f0faa0dd2c29239bb03a0f9fe5a7663af617"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Add physical parameter support to Camera2 requests - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-17",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+        "url_hash": "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+        "published_date": "2026-12-17",
+        "content_hash": "3b6e48e475f56c48d7535625457e94c354fe91ed8e5f8fc33d1a61646d284bf7"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "CameraPipe shutdown crash on API 31–33: late PreviewRequestHandler callback reaches a stopped HandlerExecutor",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-18",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+        "url_hash": "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+        "published_date": "2026-12-18",
+        "content_hash": "06723bd8f1b288008d1b5babb50549638cf0715125f13694e911ea116264f635"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Perfetto v60",
+      "url": "https://perfetto.dev/blog/perfetto-v60",
+      "source": "Perfetto Blog",
+      "published_date": "2026-12-18",
+      "cache_key": {
+        "normalized_url": "https://perfetto.dev/blog/perfetto-v60",
+        "url_hash": "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+        "published_date": "2026-12-18",
+        "content_hash": "8a54984b352c6357f1f7e8699a8efd41406fe616505137044a79734be4a21741"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Fix BT.2020 tag on UHD SDR direct-path video - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-16",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+        "url_hash": "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1",
+        "published_date": "2026-12-16",
+        "content_hash": "b0bc90e688fd5a5248ab8c156a9f2cff4b0da37da202126f810c68d331cd61aa"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    }
+  ]
+}

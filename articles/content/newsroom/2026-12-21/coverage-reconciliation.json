@@ -1,0 +1,64 @@
+{
+  "deterministic_selected": [
+    "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+    "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+    "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+    "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+    "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1"
+  ],
+  "reconciled_selected": [
+    "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+    "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+    "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+    "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+    "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1"
+  ],
+  "changes": [],
+  "deterministic_selected_group_keys": [
+    "article:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+    "article:https://perfetto.dev/blog/perfetto-v60",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+  ],
+  "demoted_group_keys": [],
+  "demoted_groups": [],
+  "editorial_plan_scored_candidates": [
+    {
+      "candidate_key": "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://perfetto.dev/blog/perfetto-v60",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    }
+  ],
+  "promoted_group_keys": []
+}

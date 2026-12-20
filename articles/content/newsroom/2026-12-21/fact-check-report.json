@@ -1,0 +1,554 @@
+{
+  "status": "PASS",
+  "must_fix": [],
+  "recommended_fixes": [
+    "Section 1 (멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결): Gerrit 원문(Change 4520836)에 따르면 3A 키 가드(PhysicalParameters.kt 내 REQUEST_3A_KEYS)가 포함되어 있으므로, 3A 파라미터 제약 관련 배경을 본문에 추가하면 실무 엔지니어의 디버깅에 더욱 유용합니다."
+  ],
+  "source_gaps": [],
+  "source_gap_count": 0,
+  "article_quality": [
+    {
+      "section_index": 0,
+      "headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "CameraX 1.8.0-alpha01에서 동일하게 바인딩된 ImageCapture 인스턴스를 통한 연속 RAW 캡처 시 두 번째 이후 DNG 파일이 첫 번째 캡처의 메타데이터(타임스탬프, 노출 시간, ISO, 화이트 밸런스)를 그대로 유지하던 결함을 수정함.",
+        "article_explanation": "공개 본문은 동일 바인딩 ImageCapture 인스턴스에서 연속 RAW 촬영 시 첫 장의 메타데이터가 후속 DNG 파일에 고정되던 현상, 각 프레임 메타데이터가 독립 패키징되도록 변경된 동작, OS 프레임워크/HAL이 아닌 CameraX 라이브러리 레벨의 적용 범위, 연사 테스트 시 DNG 태그 점검 및 라이브러리 의존성 갱신 필요성을 명확히 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:lead:0",
+              "0:body_markdown:0",
+              "0:body_markdown:1"
+            ],
+            "reason": "동일 인스턴스 연속 RAW 캡처 시 메타데이터 고정 결함과 수정 후 독립 패키징 동작, 라이브러리 차원의 범위를 명확히 명시함.",
+            "verified_passages": [
+              {
+                "id": "0:lead:0",
+                "text": "동일한 ImageCapture 인스턴스로 RAW 사진을 연달아 촬영하면 두 번째 이후 DNG 파일에도 첫 번째 촬영 시점의 타임스탬프와 노출 시간, ISO, 화이트 밸런스가 그대로 찍혀 나오는 현상이 있었습니다. 조도나 구도가 바뀌어도 연속 촬영 파일의 메타데이터가 첫 프레임 값으로 고정되던 결함이 CameraX 1.8.0-alpha01에서 해결되었습니다."
+              },
+              {
+                "id": "0:body_markdown:0",
+                "text": "카메라 파이프라인에서 ImageCapture는 세션에 한 번 바인딩된 뒤 반복되는 사진 촬영 요청을 순차적으로 처리합니다. 이때 RAW 캡처 결과물을 DNG 파일로 저장하는 과정에서, 후속 파일 헤더에 각 프레임의 노출과 감도 정보를 새로 채우지 못하고 첫 장 정보를 그대로 복사하던 결함이 있었습니다. 이로 인해 두 번째 장부터는 센서가 측정한 실제 노출 시간이나 감도, 화이트 밸런스가 반영되지 못하고 첫 장의 정보가 그대로 기록되었습니다."
+              },
+              {
+                "id": "0:body_markdown:1",
+                "text": "CameraX 1.8.0-alpha01 릴리스는 동일한 ImageCapture 인스턴스에 묶인 연속 RAW 촬영 경로를 수정했습니다. 이제 각 프레임의 결과 메타데이터가 후속 DNG 파일 헤더에 독립적으로 패키징됩니다. 이번 변경은 동일 인스턴스 기반의 연속 RAW 캡처에 국한된 라이브러리 차원의 수정이며, 안드로이드 OS 프레임워크나 카메라 HAL 인터페이스 변경은 포함하지 않습니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:2"
+            ],
+            "reason": "연사 테스트 환경에서 DNG 태그 갱신 여부를 확인하고, 미갱신 시 HAL 의심 전 앱 라이브러리 버전부터 대조하라는 구체적 점검 절차를 제시함.",
+            "condition_passage": "0:body_markdown:2",
+            "signal_passage": "0:body_markdown:2",
+            "interpretation_passage": "0:body_markdown:2",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:2",
+                "text": "따라서 연사 테스트 중 DNG 파일의 EXIF 태그가 바뀌지 않는 현상을 만난다면, 하위 드라이버나 HAL 출력 결과를 의심하기 전에 앱에 링크된 CameraX 라이브러리 버전부터 대조해야 합니다. 앱 프로젝트가 1.8.0-alpha01 이상 버전을 참조하도록 갱신해야 해당 수정이 적용됩니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:1",
+              "0:body_markdown:2"
+            ],
+            "reason": "OS 프레임워크나 HAL 인터페이스 변경이 아닌 CameraX 라이브러리 차원의 릴리스임을 밝히고, 앱 종속성 갱신이 필요함을 명시함.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:1",
+                "text": "CameraX 1.8.0-alpha01 릴리스는 동일한 ImageCapture 인스턴스에 묶인 연속 RAW 촬영 경로를 수정했습니다. 이제 각 프레임의 결과 메타데이터가 후속 DNG 파일 헤더에 독립적으로 패키징됩니다. 이번 변경은 동일 인스턴스 기반의 연속 RAW 캡처에 국한된 라이브러리 차원의 수정이며, 안드로이드 OS 프레임워크나 카메라 HAL 인터페이스 변경은 포함하지 않습니다."
+              },
+              {
+                "id": "0:body_markdown:2",
+                "text": "따라서 연사 테스트 중 DNG 파일의 EXIF 태그가 바뀌지 않는 현상을 만난다면, 하위 드라이버나 HAL 출력 결과를 의심하기 전에 앱에 링크된 CameraX 라이브러리 버전부터 대조해야 합니다. 앱 프로젝트가 1.8.0-alpha01 이상 버전을 참조하도록 갱신해야 해당 수정이 적용됩니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:1"
+            ],
+            "reason": "원문의 수정 내용을 넘어서는 HAL 성능 개선이나 프레임워크 보증을 주장하지 않고, 동일 인스턴스 RAW 연속 촬영의 DNG 메타데이터 패키징 수정으로 한정함.",
+            "source_behavior": "동일 바인딩된 ImageCapture 인스턴스의 연속 RAW 캡처에서 DNG 파일이 첫 번째 캡처의 타임스탬프, 노출 시간, ISO, 화이트 밸런스를 유지하던 문제를 수정함.",
+            "article_behavior": "동일 인스턴스 기반 연속 RAW 캡처 경로에서 각 프레임 메타데이터가 독립 패키징되도록 수정되었으며 OS/HAL 변경은 없음을 설명함.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:1",
+                "text": "CameraX 1.8.0-alpha01 릴리스는 동일한 ImageCapture 인스턴스에 묶인 연속 RAW 촬영 경로를 수정했습니다. 이제 각 프레임의 결과 메타데이터가 후속 DNG 파일 헤더에 독립적으로 패키징됩니다. 이번 변경은 동일 인스턴스 기반의 연속 RAW 캡처에 국한된 라이브러리 차원의 수정이며, 안드로이드 OS 프레임워크나 카메라 HAL 인터페이스 변경은 포함하지 않습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "0:body_markdown:2"
+            ],
+            "reason": "테스트 관찰 신호(DNG EXIF 태그 고정)를 독자가 수행할 조건부 확인 절차로 제시하였으며, HAL 오류로 단정하지 않고 라이브러리 버전 대조를 유도함.",
+            "verified_passages": [
+              {
+                "id": "0:body_markdown:2",
+                "text": "따라서 연사 테스트 중 DNG 파일의 EXIF 태그가 바뀌지 않는 현상을 만난다면, 하위 드라이버나 HAL 출력 결과를 의심하기 전에 앱에 링크된 CameraX 라이브러리 버전부터 대조해야 합니다. 앱 프로젝트가 1.8.0-alpha01 이상 버전을 참조하도록 갱신해야 해당 수정이 적용됩니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "release-note:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01"
+        ]
+      },
+      "reason": "공식 릴리스 노트 근거를 정확히 반영하여 RAW 캡처 시 메타데이터 갱신 문제의 원인과 HAL 경계를 명확히 설명함. / 공식 릴리스 노트를 바탕으로 동일 ImageCapture 인스턴스 연속 RAW DNG 메타데이터 고정 결함과 상위 라이브러리 차원의 수정 범위를 왜곡 없이 설명함. / 공식 릴리스 노트를 바탕으로 동일 ImageCapture 인스턴스 연속 RAW DNG 메타데이터 고정 결함과 상위 라이브러리 차원의 수정 범위를 왜곡 없이 설명함."
+    },
+    {
+      "section_index": 1,
+      "headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "API 28 이상 환경의 Camera2Pipe에서 개별 물리 카메라 파라미터를 다중 인자 createCaptureRequest 및 CaptureRequest.Builder.setPhysicalCameraKey로 전달하고, 재처리 요청이거나 API 28 미만인 경우 경고 로그와 함께 물리 캡처 키를 무시하도록 처리함.",
+        "article_explanation": "적용 조건(API 28 이상 및 스트림 그래프 물리 출력 구성), 변경 전후(논리 파라미터 우선 적용 후 물리 파라미터 오버라이드 및 일반 요청의 단일 인자 경로 유지), 관찰 대상(디버그 로그의 물리 카메라 ID 및 파라미터 맵, 무시 시 경고 로그), 반영 한계(androidx-main 병합 확인, 배포 라이브러리 및 상용 빌드 미반영)를 공개 본문에서 모두 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:lead:0",
+              "1:body_markdown:1",
+              "1:body_markdown:2"
+            ],
+            "reason": "API 28 이상 환경의 적용 범위와 Api28Compat 도입을 통한 물리 파라미터 반영, 단일 인자 및 재처리 예외 분기가 공개 본문에 상세히 설명됨.",
+            "verified_passages": [
+              {
+                "id": "1:lead:0",
+                "text": "멀티 카메라 환경에서 개별 물리 렌즈마다 다른 설정을 적용하려 해도 요청 빌더에 전달되지 않던 제약이 개선되었습니다. API 28 이상에서 논리 카메라 설정을 먼저 반영한 뒤 개별 물리 센서 파라미터로 덮어쓰는 구조가 Camera2Pipe에 병합되었습니다."
+              },
+              {
+                "id": "1:body_markdown:1",
+                "text": "기존 Camera2Pipe 파이프라인에서는 이러한 개별 파라미터 연결 경로가 미흡했습니다. 이번 패치에서는 Api28Compat 래퍼를 도입해 CameraDevice.createCaptureRequest에 물리 카메라 ID 집합을 전달하고, CaptureRequest.Builder.setPhysicalCameraKey로 개별 물리 설정을 연결하도록 구현했습니다. 스트림 그래프에 물리 센서 출력이 구성된 경우 다중 인자 빌더를 생성해 논리 키를 먼저 채운 뒤 물리 센서 키로 덮어씁니다."
+              },
+              {
+                "id": "1:body_markdown:2",
+                "text": "예외 분기도 명확히 정리했습니다. 재처리(reprocessing) 요청이거나 API 28 미만 환경인 경우에는 물리 CaptureRequest 키를 적용할 수 없으므로 경고 로그를 남기고 해당 키를 무시합니다. 물리 파라미터가 비어 있는 일반 요청은 기존 단일 인자 생성 경로를 그대로 유지해 불필요한 오버헤드를 막았습니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "API 28 이상 물리 출력 구성 입력, 요청 빌더 디버그 로그 관찰 신호, 경고 발생 시 재처리나 플랫폼 버전 점검이라는 판단 흐름을 완결해 제시함.",
+            "condition_passage": "1:body_markdown:3",
+            "signal_passage": "1:body_markdown:3",
+            "interpretation_passage": "1:body_markdown:3",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "현재 이 변경은 안드로이드X 오픈소스 메인 브랜치에 소스 코드로 병합된 상태만 확인되며, 배포 라이브러리 버전이나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다. 실무에서 개별 물리 렌즈 제어가 필요한 멀티 카메라 파이프라인을 점검한다면, API 28 이상 환경에서 물리 출력을 구성한 뒤 요청 빌더 디버그 로그에 대상 물리 카메라 식별자와 파라미터 맵이 출력되는지 확인하는 방법을 제안합니다. 만약 물리 파라미터를 지정했음에도 경고 로그와 함께 값이 무시되거나 단일 인자 경로로만 처리된다면 재처리 요청 여부나 플랫폼 버전을 먼저 점검해야 합니다. 이는 소스 코드를 바탕으로 제안하는 확인 절차이며 실제 상용 기기에서 수행된 시험 결과는 아닙니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "androidx-main 브랜치에 소스 코드로 병합된 상태만 확인되며 배포 라이브러리 버전 및 상용 기기 제품 빌드 반영 여부는 확인되지 않았음을 명시함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "현재 이 변경은 안드로이드X 오픈소스 메인 브랜치에 소스 코드로 병합된 상태만 확인되며, 배포 라이브러리 버전이나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다. 실무에서 개별 물리 렌즈 제어가 필요한 멀티 카메라 파이프라인을 점검한다면, API 28 이상 환경에서 물리 출력을 구성한 뒤 요청 빌더 디버그 로그에 대상 물리 카메라 식별자와 파라미터 맵이 출력되는지 확인하는 방법을 제안합니다. 만약 물리 파라미터를 지정했음에도 경고 로그와 함께 값이 무시되거나 단일 인자 경로로만 처리된다면 재처리 요청 여부나 플랫폼 버전을 먼저 점검해야 합니다. 이는 소스 코드를 바탕으로 제안하는 확인 절차이며 실제 상용 기기에서 수행된 시험 결과는 아닙니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:lead:0",
+              "1:body_markdown:1",
+              "1:body_markdown:2"
+            ],
+            "reason": "Camera2Pipe 요청 빌더 레벨의 물리 키 전달 및 재처리/구버전 예외 처리 한계를 정확히 명시하며 HAL 단독 성공이나 비현실적 보장으로 과장하지 않음.",
+            "source_behavior": "API 28+에서 다중 인자 createCaptureRequest 및 setPhysicalCameraKey를 적용하고, 재처리 요청이거나 pre-API 28 환경에서는 경고 로그를 남기고 물리 CaptureRequest 키를 무시함.",
+            "article_behavior": "Camera2Pipe의 Api28Compat 래퍼 도입과 논리 키 후 물리 키 오버라이드, 재처리/구버전 무시 분기를 충실히 전달함.",
+            "verified_passages": [
+              {
+                "id": "1:lead:0",
+                "text": "멀티 카메라 환경에서 개별 물리 렌즈마다 다른 설정을 적용하려 해도 요청 빌더에 전달되지 않던 제약이 개선되었습니다. API 28 이상에서 논리 카메라 설정을 먼저 반영한 뒤 개별 물리 센서 파라미터로 덮어쓰는 구조가 Camera2Pipe에 병합되었습니다."
+              },
+              {
+                "id": "1:body_markdown:1",
+                "text": "기존 Camera2Pipe 파이프라인에서는 이러한 개별 파라미터 연결 경로가 미흡했습니다. 이번 패치에서는 Api28Compat 래퍼를 도입해 CameraDevice.createCaptureRequest에 물리 카메라 ID 집합을 전달하고, CaptureRequest.Builder.setPhysicalCameraKey로 개별 물리 설정을 연결하도록 구현했습니다. 스트림 그래프에 물리 센서 출력이 구성된 경우 다중 인자 빌더를 생성해 논리 키를 먼저 채운 뒤 물리 센서 키로 덮어씁니다."
+              },
+              {
+                "id": "1:body_markdown:2",
+                "text": "예외 분기도 명확히 정리했습니다. 재처리(reprocessing) 요청이거나 API 28 미만 환경인 경우에는 물리 CaptureRequest 키를 적용할 수 없으므로 경고 로그를 남기고 해당 키를 무시합니다. 물리 파라미터가 비어 있는 일반 요청은 기존 단일 인자 생성 경로를 그대로 유지해 불필요한 오버헤드를 막았습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "1:body_markdown:3"
+            ],
+            "reason": "제안된 디버그 로그 점검 절차가 소스 코드 분석을 바탕으로 한 편집 제안이며 실제 상용 기기에서 수행된 시험 결과가 아님을 분명히 구분함.",
+            "verified_passages": [
+              {
+                "id": "1:body_markdown:3",
+                "text": "현재 이 변경은 안드로이드X 오픈소스 메인 브랜치에 소스 코드로 병합된 상태만 확인되며, 배포 라이브러리 버전이나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다. 실무에서 개별 물리 렌즈 제어가 필요한 멀티 카메라 파이프라인을 점검한다면, API 28 이상 환경에서 물리 출력을 구성한 뒤 요청 빌더 디버그 로그에 대상 물리 카메라 식별자와 파라미터 맵이 출력되는지 확인하는 방법을 제안합니다. 만약 물리 파라미터를 지정했음에도 경고 로그와 함께 값이 무시되거나 단일 인자 경로로만 처리된다면 재처리 요청 여부나 플랫폼 버전을 먼저 점검해야 합니다. 이는 소스 코드를 바탕으로 제안하는 확인 절차이며 실제 상용 기기에서 수행된 시험 결과는 아닙니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:a74223cd3189ff8a2687",
+          "source-body:7444bb6b97aa88fce391"
+        ]
+      },
+      "reason": "멀티 카메라 요청 빌더의 물리 파라미터 처리 원리와 재처리/API 레벨 분기 조건을 충실하게 설명하여 Exynos 멀티 카메라 담당자에게 유용한 인사이트를 제공함. / 원문의 Camera2Pipe 물리 파라미터 요청 빌더 변경 내용과 예외 처리 분기를 충실히 서술하고 점검 제안과 반영 한계를 명확히 분리함. / 원문의 Camera2Pipe 물리 파라미터 요청 빌더 변경 내용과 예외 처리 분기를 충실히 서술하고 점검 제안과 반영 한계를 명확히 분리함."
+    },
+    {
+      "section_index": 2,
+      "headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "AndroidX Camera2 Pipe의 HandlerExecutor에서 Handler.post()가 false를 반환할 때 RejectedExecutionException을 던지는 대신 경고 로그를 남기고 작업을 버리도록 수정",
+        "article_explanation": "API 31~33 환경에서 CameraExtensionSessionImpl의 자체 HandlerThread와 CameraPipe 종료 시점 차이로 발생하던 비정상 종료 원인을 밝히고, 예외 투척에서 작업 드롭 및 경고 로깅으로 변경된 전후 동작과 로그캣 기반 확인 절차 및 브랜치 병합 상태를 충실히 설명함",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:lead:0",
+              "2:body_markdown:0",
+              "2:body_markdown:1",
+              "2:body_markdown:2"
+            ],
+            "reason": "API 31-33 확장 세션 종료 시점이라는 적용 범위와, RejectedExecutionException 발생으로 인한 크래시에서 로그 기록 후 작업 드롭으로의 동작 변화를 명확히 설명함",
+            "verified_passages": [
+              {
+                "id": "2:lead:0",
+                "text": "API 31에서 33까지의 단말에서 CameraPipe.shutdown()을 호출해 확장 세션을 정리할 때 앱 프로세스가 갑자기 종료되는 문제가 발생했습니다. 파이프라인 스레드가 먼저 멈춘 뒤 프레임워크 내부 스레드에서 지연 전달된 PreviewRequestHandler 콜백이 처리되지 못한 탓입니다."
+              },
+              {
+                "id": "2:body_markdown:0",
+                "text": "비동기 작업을 안드로이드 핸들러 스레드로 전달해 실행해 주는 HandlerExecutor는 스레드가 이미 닫힌 상태에서 새 작업이 들어오면 작업을 큐에 넣지 못합니다. 이때 Handler.post()는 false를 반환합니다. 기존 구현은 이 반환값을 확인했을 때 RejectedExecutionException 예외를 던졌습니다. 하지만 프레임워크 호출 스레드가 이 예외를 따로 잡지 않아 프로세스 비정상 종료로 이어졌습니다."
+              },
+              {
+                "id": "2:body_markdown:1",
+                "text": "원인은 특정 안드로이드 버전의 내부 스레드 생명주기 차이에 있었습니다. API 31에서 33까지의 환경에서 CameraExtensionSessionImpl은 자체 HandlerThread를 따로 운영합니다. 카메라와 확장 세션이 닫힌 뒤 CameraPipe의 관리 스레드가 먼저 정지되었는데, 프레임워크 스레드가 비동기로 처리 중이던 지연 Preview 콜백을 이미 정지된 실행기로 넘기면서 충돌이 일어났습니다."
+              },
+              {
+                "id": "2:body_markdown:2",
+                "text": "이번 패치는 Handler.post()가 실패할 때 예외를 발생시키는 대신 경고 로그를 남기고 작업을 버리도록 변경했습니다. HandlerExecutorTest.kt 단위 테스트에서도 루퍼가 종료된 후 전달된 작업이 예외 없이 드롭됨을 검증했습니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:4"
+            ],
+            "reason": "API 31-33 환경에서 확장 세션 종료를 반복하는 조건, 강제 종료 대신 Log.warn 확인이라는 신호, 경고 없이 종료될 경우 다른 디스패처 계층 점검이라는 해석을 명시함",
+            "condition_passage": "2:body_markdown:4",
+            "signal_passage": "2:body_markdown:4",
+            "interpretation_passage": "2:body_markdown:4",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:4",
+                "text": "동일 이슈를 추적할 때는 API 31에서 33까지의 환경에서 확장 세션을 닫는 테스트를 반복 수행하며 Logcat을 확인합니다. 수정이 반영되었다면 강제 종료 대신 핸들러 종료 및 작업 드롭을 알리는 Log.warn 경고 로그가 남습니다. 만약 경고 없이 프로세스가 즉시 종료된다면 프레임워크 콜백 스레드가 아닌 다른 디스패처 계층의 예외를 먼저 점검해야 합니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:3"
+            ],
+            "reason": "androidx-main 브랜치 병합 완료 상태와 공식 라이브러리 릴리스 및 상용 제품 빌드 반영 미확인 한계를 명확히 분리하여 설명함",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:3",
+                "text": "다만 이 수정은 androidx-main 브랜치 병합만 확인되었으며, 배포 라이브러리 출시나 상용 기기 제품 빌드 포함 여부는 미확인 상태입니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:2"
+            ],
+            "reason": "실제 변경된 HandlerExecutor의 post 실패 처리 범위 내에서 경고 로그 및 작업 드롭만 보장하며 과장된 성공을 단정하지 않음",
+            "source_behavior": "Handler.post() 실패 시 RejectedExecutionException 던짐을 중단하고 경고 로그를 남기며 작업을 드롭함",
+            "article_behavior": "루퍼 종료 후 전달된 작업을 예외 발생 없이 드롭하고 경고 로그를 남김",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:2",
+                "text": "이번 패치는 Handler.post()가 실패할 때 예외를 발생시키는 대신 경고 로그를 남기고 작업을 버리도록 변경했습니다. HandlerExecutorTest.kt 단위 테스트에서도 루퍼가 종료된 후 전달된 작업이 예외 없이 드롭됨을 검증했습니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "2:body_markdown:4"
+            ],
+            "reason": "독자가 수행할 로그캣 점검 절차를 확인 제안으로 서술하고 기기 실측 결과로 왜곡하지 않음",
+            "verified_passages": [
+              {
+                "id": "2:body_markdown:4",
+                "text": "동일 이슈를 추적할 때는 API 31에서 33까지의 환경에서 확장 세션을 닫는 테스트를 반복 수행하며 Logcat을 확인합니다. 수정이 반영되었다면 강제 종료 대신 핸들러 종료 및 작업 드롭을 알리는 Log.warn 경고 로그가 남습니다. 만약 경고 없이 프로세스가 즉시 종료된다면 프레임워크 콜백 스레드가 아닌 다른 디스패처 계층의 예외를 먼저 점검해야 합니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:a6b1caeaf794405a0cb0"
+        ]
+      },
+      "reason": "확장 세션 종료 시 상위 프레임워크 크래시의 원인과 방어 기전을 명확히 규명하여 HAL/확장 세션 연동 디버깅에 실질적 도움을 줌. / 원문의 변경 범위(API 31-33 환경의 확장 세션 종료 시 예외 대신 드롭 및 경고 로그), 변경 전후 동작, 관찰 신호, 반영 한계가 사실에 부합하게 정확히 기술되었습니다. / 원문의 변경 범위(API 31-33 환경의 확장 세션 종료 시 예외 대신 드롭 및 경고 로그), 변경 전후 동작, 관찰 신호, 반영 한계가 사실에 부합하게 정확히 기술되었습니다."
+    },
+    {
+      "section_index": 3,
+      "headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "Perfetto v60.0에서 TraceBufferV2를 기본 트레이스 버퍼로 전면 적용해 파일 출력 시 유휴 데이터 소스 누락과 링 버퍼 순환 후 이벤트 중복 문제를 해결하고, 읽기 후 미사용 메모리 반환을 통해 24시간 트레이스 기준 점유 메모리를 대폭 절감함.",
+        "article_explanation": "적용 조건(파일 출력 장시간 트레이스 및 링 버퍼 순환 조건), 변경 전후(유휴 소스 드롭 방지 및 덮어쓰기 후 중복 노출 수정, 읽기 후 메모리 반환), 관찰 대상(파일 출력 트레이스와 링 버퍼 트레이스 조건별 이벤트 누락 및 타임스탬프 겹침 점검), 반영 한계(프로파일러 내부 버퍼 메모리에만 국한되며 Camera HAL API/런타임 계약과 무관, v1 임시 지정 가능 및 27Q2 제거 예정)를 명확히 대조해 설명함.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:0",
+              "3:body_markdown:1"
+            ],
+            "reason": "TraceBufferV1의 두 가지 독립 결함(파일 출력 중 유휴 소스 누락, 링 버퍼 래핑 후 중복)과 TraceBufferV2의 수정 원리 및 메모리 반환 동작을 명확히 대조했습니다.",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:0",
+                "text": "트레이싱 서비스는 기록된 이벤트를 최종 파일로 쓰거나 분석 엔진으로 보내기 전까지 메모리 버퍼에 보관합니다. 기존 TraceBufferV1은 두 가지 독립된 조건에서 한계를 드러냈습니다. 파일로 직접 기록하는 장시간 트레이스 도중 한동안 유휴 상태였던 데이터 소스의 기록을 도중에 잃어버리는 현상과, 고정 크기 버퍼가 꽉 차서 맨 앞으로 돌아와 덮어쓰는 링 버퍼 순환 과정에서 동일 이벤트가 타임라인에 중복 노출되는 현상이 각각 발생했습니다."
+              },
+              {
+                "id": "3:body_markdown:1",
+                "text": "TraceBufferV2는 이 두 결함을 분리해 수정했습니다. 파일 출력 트레이스에서 유휴 데이터 소스가 누락되는 문제를 막고, 링 버퍼 순환 구간의 중복 처리 로직을 재작성했습니다. 이와 함께 데이터 읽기가 끝날 때마다 사용하지 않는 메모리를 운영체제에 즉시 반환하도록 설계되었습니다. 공식 발표에 따르면 안드로이드 스마트폰 기준 24시간 트레이스 시험에서 10 MiB 버퍼 크기로 설정했을 때 실제 버퍼 점유 메모리는 약 2 MiB 수준으로 유지되었습니다. SDK의 미사용 스레드별 데이터 소스 상태 할당 메모리 역시 26 KB에서 288 B로 줄었습니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:3"
+            ],
+            "reason": "파일 출력 트레이스와 링 버퍼 트레이스 기록 조건을 각각 분리해 관찰할 신호(스레드 데이터 유실 vs 타임스탬프 중복)와 버퍼 버전 대조를 통한 판정 방향을 구체적으로 제시했습니다.",
+            "condition_passage": "3:body_markdown:3",
+            "signal_passage": "3:body_markdown:3",
+            "interpretation_passage": "3:body_markdown:3",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:3",
+                "text": "타임라인 이상을 진단할 때는 파일 출력 트레이스와 링 버퍼 트레이스 조건을 구별해 비교해야 합니다. 장시간 파일 저장 중 간헐적 스레드 데이터가 끊겼다면 파일 출력 누락에 해당하고, 링 버퍼 순환 후 타임스탬프가 겹쳤다면 버퍼 순환 중복에 해당하므로 기록 조건을 바꿔 가며 버퍼 버전을 대조해 원인을 가릴 수 있습니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:lead:0",
+              "3:body_markdown:2"
+            ],
+            "reason": "공개 릴리스인 Perfetto v60.0에서의 기본 적용 상태와 함께 문제 시 v1 폴백 설정 가능 여부 및 2027년 2분기 v1 완전 제거 일정을 분명히 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "3:lead:0",
+                "text": "장시간 시스템 추적 중 특정 데이터 소스의 기록이 끊기거나 순환 버퍼에서 이벤트가 겹쳐 보였다면 트레이스 버퍼 동작을 확인해야 합니다. Perfetto v60.0은 TraceBufferV2를 기본 버퍼로 전면 적용해 파일 출력 중 유휴 데이터 소스 누락과 링 버퍼 순환 후 중복 문제를 해결했습니다."
+              },
+              {
+                "id": "3:body_markdown:2",
+                "text": "이번 최적화는 프로파일러 자체의 트레이스 버퍼 메모리에만 적용되며 Camera HAL API나 카메라 런타임 메모리 계약과는 직접 관련이 없습니다. 기존 수집 파이프라인에서 호환성 문제가 생길 경우 버퍼 설정에서 v1 타입을 지정해 임시로 되돌릴 수 있으며, v1 버퍼는 2027년 2분기에 완전히 제거될 예정입니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:2"
+            ],
+            "reason": "버퍼 메모리 절감 및 동작 수정이 프로파일러 자체 버퍼에만 국한되며 Camera HAL API나 카메라 런타임 메모리 계약과는 직접 관련이 없음을 명시해 효과 범위를 엄격히 한정했습니다.",
+            "source_behavior": "Perfetto tracing service v60에서 TraceBufferV2를 기본으로 사용하여 파일 기록 중 idle 데이터 소스 drop 및 링 버퍼 순환 시 이벤트 duplication을 방지하고 메모리를 반환함.",
+            "article_behavior": "수정 효과가 트레이서 버퍼 자체에 국한되며 Camera HAL API나 카메라 런타임 메모리 계약과는 무관함을 밝히고 조건별 차이를 설명함.",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:2",
+                "text": "이번 최적화는 프로파일러 자체의 트레이스 버퍼 메모리에만 적용되며 Camera HAL API나 카메라 런타임 메모리 계약과는 직접 관련이 없습니다. 기존 수집 파이프라인에서 호환성 문제가 생길 경우 버퍼 설정에서 v1 타입을 지정해 임시로 되돌릴 수 있으며, v1 버퍼는 2027년 2분기에 완전히 제거될 예정입니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "3:body_markdown:3"
+            ],
+            "reason": "타임라인 이상 발생 시 독자가 점검할 비교 조건(파일 출력 대 링 버퍼 순환)을 현장 진단 제안으로 분리하고 결과를 과장하지 않았습니다.",
+            "verified_passages": [
+              {
+                "id": "3:body_markdown:3",
+                "text": "타임라인 이상을 진단할 때는 파일 출력 트레이스와 링 버퍼 트레이스 조건을 구별해 비교해야 합니다. 장시간 파일 저장 중 간헐적 스레드 데이터가 끊겼다면 파일 출력 누락에 해당하고, 링 버퍼 순환 후 타임스탬프가 겹쳤다면 버퍼 순환 중복에 해당하므로 기록 조건을 바꿔 가며 버퍼 버전을 대조해 원인을 가릴 수 있습니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:b84c0421ba4ce2397563"
+        ]
+      },
+      "reason": "장시간 카메라 스트리밍 및 발열/메모리 프로파일링 시 필수적인 네이티브 트레이싱 도구의 신뢰성 개선 사항을 구체적으로 전달함. / 원문의 TraceBufferV2 수정 원리와 수치(10 MiB 설정 시 2 MiB 유지, 미사용 스레드 상태 할당 26 KB에서 288 B로 감소), 진단 분기 및 릴리스 적용 한계가 왜곡 없이 충실히 기술되었습니다. / 원문의 TraceBufferV2 수정 원리와 수치(10 MiB 설정 시 2 MiB 유지, 미사용 스레드 상태 할당 26 KB에서 288 B로 감소), 진단 분기 및 릴리스 적용 한계가 왜곡 없이 충실히 기술되었습니다."
+    },
+    {
+      "section_index": 4,
+      "headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+      "publishable": true,
+      "confidence": "high",
+      "source_review": {
+        "core_change": "CameraX는 특정 기기(Motorola Edge 30, Xiaomi Redmi Note 8)에서 Camera HAL이 버퍼 데이터스페이스를 지정하지 않아 MediaCodec이 UHD 기본값인 BT.2020으로 왜곡 처리하는 문제를 해결하기 위해, OpenGL 처리가 없는 UHD SDR 직결 경로에 ENCODER_DATA_SPACE_BT709를 강제 할당하는 CameraHalNotSetDataSpaceQuirk를 추가했습니다.",
+        "article_explanation": "공개 본문은 OpenGL 미사용 직결 녹화 시 UHD 해상도 조건에서 발생하는 BT.2020 태그 및 붉은 색상 왜곡의 기전을 설명하고, 신규 Quirk가 적용되는 해상도 임계값과 대상 기기, 예외 범위를 명시했습니다. 또한 androidx-main 브랜치 병합 상태와 제품 반영 미확인 한계를 명시하고, 파일의 COLOR_STANDARD 태그 및 HAL 출력 버퍼 데이터스페이스 점검 방안을 적절한 관찰 제안으로 구분해 전달했습니다.",
+        "material_omissions": [],
+        "unaddressed_source_conflicts": [],
+        "briefing_checks": {
+          "scope_and_behavior": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:lead:0",
+              "4:body_markdown:0",
+              "4:body_markdown:1"
+            ],
+            "reason": "Motorola Edge 30 및 Xiaomi Redmi Note 8 단말에서 OpenGL 없는 UHD SDR 직결 녹화 시 발생하는 왜곡 기전과, Quirk를 통해 BT.709 데이터스페이스를 강제 할당하는 변경 전후 동작을 명확히 설명했습니다.",
+            "verified_passages": [
+              {
+                "id": "4:lead:0",
+                "text": "Motorola Edge 30이나 Redmi Note 8에서 OpenGL 처리 없이 카메라 버퍼를 비디오 인코더로 직결해 UHD SDR 영상을 녹화하면 화면이 붉게 왜곡되어 재생되는 문제가 발생했습니다. CameraX는 해당 기기와 UHD SDR 조건에서 인코더 데이터스페이스를 BT.709로 명시하도록 전용 쿼크를 병합했습니다."
+              },
+              {
+                "id": "4:body_markdown:0",
+                "text": "카메라 서피스에서 비디오 인코더로 OpenGL 후처리 없이 프레임을 직접 넘길 때, 버퍼의 색역과 감마 특성을 규정하는 데이터스페이스가 비어 있으면 프레임워크는 UHD 해상도 입력 버퍼의 기본 색공간을 BT.2020으로 간주합니다. 이때 특정 단말의 Camera HAL이 출력 버퍼에 데이터스페이스를 명시하지 않고 넘기면, 8비트 SDR 영상에 광색역 태그가 붙어 재생 시 붉은 색상 왜곡이 생깁니다."
+              },
+              {
+                "id": "4:body_markdown:1",
+                "text": "CameraX는 Gerrit 변경 4517655를 통해 CameraHalNotSetDataSpaceQuirk를 추가했습니다. 너비 3840 이상, 높이 3840 이상, 또는 면적이 3840 곱하기 1634 이상인 UHD 조건에서 OpenGL 처리가 없고 색공간이 미지정된 SDR 인코딩 경로에 한해 ENCODER_DATA_SPACE_BT709를 강제로 할당합니다. Motorola Edge 30과 Xiaomi Redmi Note 8이 적용 대상으로 등록되었으며, 1080p 이하 해상도, HDR 녹화, OpenGL 후처리 경로, 색공간 기지정 환경은 기존 동작을 유지합니다."
+              }
+            ]
+          },
+          "public_verification": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:3"
+            ],
+            "reason": "OpenGL 미사용 UHD SDR 직결 녹화 실행이라는 조건, 녹화 파일의 MediaFormat COLOR_STANDARD 태그 관찰 신호, 태그 확인 시 해석 및 HAL 출력 버퍼 대조 판단을 실무 점검 제안으로 제공했습니다.",
+            "condition_passage": "4:body_markdown:3",
+            "signal_passage": "4:body_markdown:3",
+            "interpretation_passage": "4:body_markdown:3",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:3",
+                "text": "실무에서는 OpenGL 처리를 끈 상태로 UHD SDR 직결 녹화를 수행한 뒤 추출된 파일의 MediaFormat COLOR_STANDARD 태그를 관찰할 수 있습니다. 태그가 BT.709로 기록되고 정상 색감으로 재생된다면 보정이 동작한 것입니다. 다만 단순 경고 부재나 BT.709 태그 확인만으로 하위 HAL 패치 적용 여부나 원인을 단정해서는 안 되며, 카메라 출력 버퍼 자체에 HAL이 데이터스페이스를 명시하고 있는지 단계별로 대조해야 합니다."
+              }
+            ]
+          },
+          "release_limitations": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:2"
+            ],
+            "reason": "androidx-main 브랜치에 병합된 상태만 확인되었으며 실제 배포 라이브러리 출시 및 상용 제품 빌드 반영 여부는 미확인 상태임을 명확히 구분했습니다.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:2",
+                "text": "이번 조치는 HAL 드라이버 자체의 버퍼 큐잉 로직을 수정한 것이 아니라 프레임워크 상위에서 특정 기기 동작을 우회한 변경입니다. 또한 androidx-main 브랜치 병합만 확인되었으며 실제 라이브러리 출시 여부와 제품 빌드 포함 여부는 미확인 상태입니다."
+              }
+            ]
+          },
+          "effect_boundaries": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:1",
+              "4:body_markdown:2"
+            ],
+            "reason": "이번 변경이 Camera HAL 드라이버 내부 수정이 아닌 프레임워크 상위의 Quirk 우회 조치임을 명시하고, 1080p 이하 및 HDR 등 비적용 경로의 동작 유지를 정확히 한정했습니다.",
+            "source_behavior": "hasGlProcessing이 false이고 dataSpace가 미지정된 UHD SDR 직결 인코딩 설정에 한해 ENCODER_DATA_SPACE_BT709를 강제 할당하며, 비UHD 해상도나 HDR, 기지정 데이터스페이스, GL 처리 경로는 기존 동작을 유지함.",
+            "article_behavior": "OpenGL 처리가 없고 데이터스페이스가 미지정된 UHD SDR 직결 경로에 한해 BT.709를 할당하며, 1080p 이하 해상도나 HDR, OpenGL 처리 경로는 기존 동작을 유지하는 상위 우회 조치임을 설명함.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:1",
+                "text": "CameraX는 Gerrit 변경 4517655를 통해 CameraHalNotSetDataSpaceQuirk를 추가했습니다. 너비 3840 이상, 높이 3840 이상, 또는 면적이 3840 곱하기 1634 이상인 UHD 조건에서 OpenGL 처리가 없고 색공간이 미지정된 SDR 인코딩 경로에 한해 ENCODER_DATA_SPACE_BT709를 강제로 할당합니다. Motorola Edge 30과 Xiaomi Redmi Note 8이 적용 대상으로 등록되었으며, 1080p 이하 해상도, HDR 녹화, OpenGL 후처리 경로, 색공간 기지정 환경은 기존 동작을 유지합니다."
+              },
+              {
+                "id": "4:body_markdown:2",
+                "text": "이번 조치는 HAL 드라이버 자체의 버퍼 큐잉 로직을 수정한 것이 아니라 프레임워크 상위에서 특정 기기 동작을 우회한 변경입니다. 또한 androidx-main 브랜치 병합만 확인되었으며 실제 라이브러리 출시 여부와 제품 빌드 포함 여부는 미확인 상태입니다."
+              }
+            ]
+          },
+          "diagnostic_attribution": {
+            "applicable": true,
+            "satisfied": true,
+            "evidence_passage_ids": [
+              "4:body_markdown:3"
+            ],
+            "reason": "COLOR_STANDARD 태그 확인은 보정 동작 여부를 확인하기 위한 현장 검증 제안이며, 단순 태그 확인만으로 하위 HAL 수정으로 단정할 수 없음을 명시하여 사실과 제안을 엄격히 구분했습니다.",
+            "verified_passages": [
+              {
+                "id": "4:body_markdown:3",
+                "text": "실무에서는 OpenGL 처리를 끈 상태로 UHD SDR 직결 녹화를 수행한 뒤 추출된 파일의 MediaFormat COLOR_STANDARD 태그를 관찰할 수 있습니다. 태그가 BT.709로 기록되고 정상 색감으로 재생된다면 보정이 동작한 것입니다. 다만 단순 경고 부재나 BT.709 태그 확인만으로 하위 HAL 패치 적용 여부나 원인을 단정해서는 안 되며, 카메라 출력 버퍼 자체에 HAL이 데이터스페이스를 명시하고 있는지 단계별로 대조해야 합니다."
+              }
+            ]
+          }
+        },
+        "reviewed_evidence_ids": [
+          "source-body:7371dd040247b630f20a",
+          "source-body:5398d0a74df647bbc8ca"
+        ]
+      },
+      "reason": "Camera HAL 버퍼 메타데이터 누락이 상위 미디어 파이프라인(MediaCodec)과 충돌하는 대표적 인터페이스 결함을 다루어 Exynos HAL 엔지니어에게 매우 높은 실무적 가치를 제공함. / 원문의 버그 발생 조건, 쿼크 우회 로직의 세부 임계값, 적용 대상 기기와 예외 조건, 릴리스 한계 및 현장 확인 절차를 왜곡 없이 정확히 기술했습니다. / 원문의 버그 발생 조건, 쿼크 우회 로직의 세부 임계값, 적용 대상 기기와 예외 조건, 릴리스 한계 및 현장 확인 절차를 왜곡 없이 정확히 기술했습니다."
+    }
+  ],
+  "final_comment": "모든 기사가 원문의 변경 사실, 버전, 조건, 예외 분기 및 HAL/프레임워크 경계를 엄격히 준수하여 작성되었습니다. 과장된 성능 주장이나 diff 생략 범위를 넘는 테스트 단정이 없으며, 검증 절차 역시 소스 코드에 기반한 제안으로 명확히 한정되어 발행 기준(PASS)을 충족합니다."
+}

@@ -1,5 +1,113 @@
 [
   {
+    "weeklyKey": "2026-W52",
+    "weekStartDate": "2026-12-21",
+    "weekEndDate": "2026-12-27",
+    "date": "2026-12-21",
+    "title": "2026 W52",
+    "summary": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유\n멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결\n세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어\nPerfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소\nUHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+    "html": "newsletters/2026-W52/index.html",
+    "md": "newsletters/2026-W52/newsletter.md",
+    "tags": [
+      "Android",
+      "C++"
+    ],
+    "article_count": 5,
+    "article_images": [
+      "https://developer.android.com/static/images/social/android-developers.png",
+      "https://perfetto.dev/blog/media/perfetto-v60/cover.png"
+    ],
+    "reader_brief": {
+      "schema_version": 1,
+      "locale": "ko",
+      "intro": "이번 호에서는 카메라 파이프라인과 프로파일러 동작을 다룬 소식을 모았습니다. CameraX 1.8.0-alpha01의 RAW 연사 DNG 메타데이터 고정 수정과 UHD SDR 직결 녹화 시 발생하는 색 왜곡 대응 쿼크 추가를 살펴봅니다. 아울러 Camera2Pipe의 물리 렌즈 파라미터 연결 구조와 CameraPipe.shutdown() 호출 중 발생하던 Preview 콜백 종료 문제 처리 내역을 정리했습니다. 마지막으로 TraceBufferV2를 기본 적용해 장시간 추적 중 데이터 누락과 중복을 줄인 Perfetto v60.0 변경 사항까지 함께 확인해 보시기 바랍니다.",
+      "items": [
+        {
+          "id": "url:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "href": "newsletters/2026-W52/index.html#article-raw-dng",
+          "headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+          "lead": "동일한 ImageCapture 인스턴스로 RAW 사진을 연달아 촬영하면 두 번째 이후 DNG 파일에도 첫 번째 촬영 시점의 타임스탬프와 노출 시간, ISO, 화이트 밸런스가 그대로 찍혀 나오는 현상이 있었습니다. 조도나 구도가 바뀌어도 연속 촬영 파일의 메타데이터가 첫 프레임 값으로 고정되던 결함이 CameraX 1.8.0-alpha01에서 해결되었습니다.",
+          "takeaway": "RAW 연사 메타데이터 고정 시 HAL 출력 전에 상위 라이브러리의 DNG 패키징 결함부터 대조합니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "https://developer.android.com/static/images/social/android-developers.png",
+            "alt": "연속 RAW 캡처 시 첫 장의 메타데이터가 고정되던 DNG 결함 수정",
+            "is_fallback": false
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+          "href": "newsletters/2026-W52/index.html#article-5d1uqs",
+          "headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+          "lead": "멀티 카메라 환경에서 개별 물리 렌즈마다 다른 설정을 적용하려 해도 요청 빌더에 전달되지 않던 제약이 개선되었습니다. API 28 이상에서 논리 카메라 설정을 먼저 반영한 뒤 개별 물리 센서 파라미터로 덮어쓰는 구조가 Camera2Pipe에 병합되었습니다.",
+          "takeaway": "API 28 이상 멀티 카메라 환경에서 물리 파라미터 요청 시 디버그 로그에 해당 물리 카메라 식별자와 파라미터 맵이 기록되는지 대조합니다. 무시 경고가 발생하면 재처리 요청 여부를 먼저 점검해야 하며, 배포 라이브러리 반영 여부는 별도 확인이 필요합니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+          "href": "newsletters/2026-W52/index.html#article-preview",
+          "headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+          "lead": "API 31에서 33까지의 단말에서 CameraPipe.shutdown()을 호출해 확장 세션을 정리할 때 앱 프로세스가 갑자기 종료되는 문제가 발생했습니다. 파이프라인 스레드가 먼저 멈춘 뒤 프레임워크 내부 스레드에서 지연 전달된 PreviewRequestHandler 콜백이 처리되지 못한 탓입니다.",
+          "takeaway": "API 31에서 33까지의 확장 세션 종료 시 예외 크래시 대신 지연 콜백 드롭 경고 로그가 남는지 대조합니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://perfetto.dev/blog/perfetto-v60",
+          "href": "newsletters/2026-W52/index.html#article-perfetto-v60-tracebufferv2",
+          "headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+          "lead": "장시간 시스템 추적 중 특정 데이터 소스의 기록이 끊기거나 순환 버퍼에서 이벤트가 겹쳐 보였다면 트레이스 버퍼 동작을 확인해야 합니다. Perfetto v60.0은 TraceBufferV2를 기본 버퍼로 전면 적용해 파일 출력 중 유휴 데이터 소스 누락과 링 버퍼 순환 후 중복 문제를 해결했습니다.",
+          "takeaway": "파일 출력 중 유휴 소스 누락과 링 버퍼 순환 후 중복을 구별해 프로파일러 버퍼 문제를 분리합니다.",
+          "tags": [
+            "C++"
+          ],
+          "image": {
+            "src": "https://perfetto.dev/blog/media/perfetto-v60/cover.png",
+            "alt": "Perfetto v60, 기본 버퍼를 TraceBufferV2로 전환해 장시간 추적 안정화",
+            "is_fallback": false
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+          "href": "newsletters/2026-W52/index.html#article-uhd-sdr-bt-2020",
+          "headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+          "lead": "Motorola Edge 30이나 Redmi Note 8에서 OpenGL 처리 없이 카메라 버퍼를 비디오 인코더로 직결해 UHD SDR 영상을 녹화하면 화면이 붉게 왜곡되어 재생되는 문제가 발생했습니다. CameraX는 해당 기기와 UHD SDR 조건에서 인코더 데이터스페이스를 BT.709로 명시하도록 전용 쿼크를 병합했습니다.",
+          "takeaway": "UHD 직결 녹화 색 왜곡 시 HAL 출력 버퍼의 데이터스페이스 명시 여부부터 대조합니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/android.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        }
+      ]
+    },
+    "lead_article_image": "https://developer.android.com/static/images/social/android-developers.png",
+    "public_contract_version": "story-v2",
+    "coverage_week_key": "2026-W51",
+    "coverage_start_date": "2026-12-14",
+    "coverage_end_date": "2026-12-20",
+    "coverage_mode": "iso_week",
+    "generation_anchor_date": "2026-12-21"
+  },
+  {
     "weeklyKey": "2026-W51",
     "weekStartDate": "2026-12-14",
     "weekEndDate": "2026-12-20",

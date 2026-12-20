@@ -7,6 +7,102 @@
   },
   "articles": [
     {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "title": "Fix BT.2020 tag on UHD SDR direct-path video - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "newsletter_date": "2026-12-21",
+      "newsletter_url": "newsletters/2026-W52/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-21",
+      "newsletter_article_date": "2026-12-21",
+      "cooldown_until": "2027-01-11",
+      "first_exposed_at": "2026-12-21",
+      "last_exposed_at": "2026-12-21",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://perfetto.dev/blog/perfetto-v60",
+      "title": "Perfetto v60",
+      "source_url": "https://perfetto.dev/blog/perfetto-v60",
+      "newsletter_date": "2026-12-21",
+      "newsletter_url": "newsletters/2026-W52/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-21",
+      "newsletter_article_date": "2026-12-21",
+      "cooldown_until": "2027-01-11",
+      "first_exposed_at": "2026-12-21",
+      "last_exposed_at": "2026-12-21",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "title": "Add physical parameter support to Camera2 requests - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "newsletter_date": "2026-12-21",
+      "newsletter_url": "newsletters/2026-W52/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-21",
+      "newsletter_article_date": "2026-12-21",
+      "cooldown_until": "2027-01-11",
+      "first_exposed_at": "2026-12-21",
+      "last_exposed_at": "2026-12-21",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "title": "CameraX 1.8.0-alpha01 – DNG metadata from consecutive RAW captures",
+      "source_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "newsletter_date": "2026-12-21",
+      "newsletter_url": "newsletters/2026-W52/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-21",
+      "newsletter_article_date": "2026-12-21",
+      "cooldown_until": "2027-01-11",
+      "first_exposed_at": "2026-12-21",
+      "last_exposed_at": "2026-12-21",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "title": "CameraPipe shutdown crash on API 31–33: late PreviewRequestHandler callback reaches a stopped HandlerExecutor",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "newsletter_date": "2026-12-21",
+      "newsletter_url": "newsletters/2026-W52/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-21",
+      "first_exposed_at": "2026-12-21",
+      "last_exposed_at": "2026-12-21",
+      "exposure_count": 2,
+      "exposure_types": [
+        "homepage_headline",
+        "newsletter_article"
+      ],
+      "newsletter_article_date": "2026-12-21",
+      "cooldown_until": "2027-01-11"
+    },
+    {
       "article_identity_key": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.345",
       "title": "v2.1.345 · Claude Code",
       "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.345",
