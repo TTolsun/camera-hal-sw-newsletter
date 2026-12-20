@@ -105,7 +105,95 @@
     "coverage_start_date": "2026-12-14",
     "coverage_end_date": "2026-12-20",
     "coverage_mode": "iso_week",
-    "generation_anchor_date": "2026-12-21"
+    "generation_anchor_date": "2026-12-21",
+    "en": {
+      "title": "2026 W52",
+      "summary": "Why consecutive RAW captures reused the first shot’s DNG metadata\nHow Camera2Pipe applies per-camera settings in a multi-camera request\nPreventing crashes from late Preview callbacks during session shutdown\nHow Perfetto v60 fixes missing and duplicate events with TraceBufferV2\nWhy direct UHD SDR recordings could carry the wrong BT.2020 tag",
+      "reader_brief": {
+        "schema_version": 1,
+        "locale": "en",
+        "intro": "This week, we look at how CameraX 1.8.0-alpha01 fixes stale DNG metadata in consecutive RAW captures and how CameraX handles color distortion in direct UHD SDR recordings. We also follow per-camera settings through Camera2Pipe and examine why a late Preview callback could crash an app during CameraPipe.shutdown(). Finally, Perfetto v60.0 makes TraceBufferV2 the default to prevent missing and duplicate events in long traces.",
+        "items": [
+          {
+            "id": "url:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+            "href": "en/newsletters/2026-W52/index.html#article-why-consecutive-raw-captures-reused-the-first-shot-s-dng-metadata",
+            "headline": "Why consecutive RAW captures reused the first shot’s DNG metadata",
+            "lead": "When taking consecutive RAW photos with the same ImageCapture instance, the second and subsequent DNG files retained the timestamp, exposure time, ISO, and white balance from the first capture. CameraX 1.8.0-alpha01 fixes this defect, where consecutive capture metadata remained frozen at initial values even after lighting or framing changed.",
+            "takeaway": "If DNG files keep the first shot’s metadata during a RAW burst, check how CameraX packages the files before investigating HAL output.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "https://developer.android.com/static/images/social/android-developers.png",
+              "alt": "Fix for DNG defect where metadata froze to the first frame during consecutive RAW captures",
+              "is_fallback": false
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+            "href": "en/newsletters/2026-W52/index.html#article-how-camera2pipe-applies-per-camera-settings-in-a-multi-camera-request",
+            "headline": "How Camera2Pipe applies per-camera settings in a multi-camera request",
+            "lead": "In a multi-camera setup, settings for individual physical cameras could fail to reach the request builder. Camera2Pipe has merged a change for API 28 and higher that applies logical camera settings first, followed by overrides for each physical camera.",
+            "takeaway": "On API 28 or higher, check the debug logs for the target physical camera IDs and parameter maps. If a warning says the settings were ignored, check for a reprocessing request first. Verify separately whether the library release includes the change.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+            "href": "en/newsletters/2026-W52/index.html#article-preventing-crashes-from-late-preview-callbacks-during-session-shutdown",
+            "headline": "Preventing crashes from late Preview callbacks during session shutdown",
+            "lead": "Apps crashed unexpectedly on devices running API 31 through 33 when cleaning up extension sessions during CameraPipe.shutdown() calls. The crash occurred because delayed PreviewRequestHandler callbacks from internal framework threads were delivered to an already stopped pipeline executor.",
+            "takeaway": "On API 31 through 33, check Logcat when closing extension sessions. A late callback should trigger a warning about a dropped task instead of crashing the app.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://perfetto.dev/blog/perfetto-v60",
+            "href": "en/newsletters/2026-W52/index.html#article-how-perfetto-v60-fixes-missing-and-duplicate-events-with-tracebufferv2",
+            "headline": "How Perfetto v60 fixes missing and duplicate events with TraceBufferV2",
+            "lead": "If data source events drop during long system traces or duplicate across ring-buffer wrap-arounds, check the trace buffer behavior. Perfetto v60.0 adopts TraceBufferV2 as its default buffer, resolving dropped idle data sources in file-output traces and duplicate events during ring-buffer wrap-arounds.",
+            "takeaway": "Check when the anomaly appears. A source can go missing during file writes, while an event can appear twice after the ring buffer wraps.",
+            "tags": [
+              "C++"
+            ],
+            "image": {
+              "src": "https://perfetto.dev/blog/media/perfetto-v60/cover.png",
+              "alt": "Perfetto v60 stabilizes long traces by switching the default buffer to TraceBufferV2",
+              "is_fallback": false
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+            "href": "en/newsletters/2026-W52/index.html#article-why-direct-uhd-sdr-recordings-could-carry-the-wrong-bt-2020-tag",
+            "headline": "Why direct UHD SDR recordings could carry the wrong BT.2020 tag",
+            "lead": "Recording UHD SDR video directly from camera buffers to a video encoder without OpenGL processing on a Motorola Edge 30 or Redmi Note 8 caused reddish color distortion during playback. CameraX has merged a dedicated quirk that explicitly sets the encoder data space to BT.709 under UHD SDR conditions on affected devices.",
+            "takeaway": "If colors look wrong in a direct UHD SDR recording, first check whether the camera HAL sets the data space on output buffers.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/android.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          }
+        ]
+      },
+      "html": "en/newsletters/2026-W52/index.html",
+      "md": "en/newsletters/2026-W52/newsletter.md"
+    }
   },
   {
     "weeklyKey": "2026-W51",
