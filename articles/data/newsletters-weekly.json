@@ -859,33 +859,33 @@
     "generation_anchor_date": "2026-11-23",
     "en": {
       "title": "2026 W48",
-      "summary": "CameraX 1.7.0 Release: Camera2Interop V2 Stabilized and Direct Physical Camera Binding\nCamera2 Pipe 3A Control Change: Unsupported Modes Return SUBMIT_FAILED Immediately\nSamsung SM-F971 ZSL Disabled: Prevents Stalling During Physical Lens Zoom Transitions\nOppo Find N3 Flip Physical Camera Exclusion: Resolves Stalling When Targeting Specific Lenses\nPreventing Frame Collisions Before Video Recording: Suspending Encoder Input Surface",
+      "summary": "CameraX 1.7.0 release: Camera2Interop V2 stabilized and direct physical camera binding supported\nCamera2 Pipe 3A control update: Unsupported modes return SUBMIT_FAILED immediately upon request\nCameraX disables ZSL on Samsung SM-F971 to prevent freezes during physical lens zoom switches\nCameraX hides physical camera IDs on OPPO Find N3 Flip to resolve freezes with specific lens targets\nPreventing frame collisions before video recording starts: Encoder input surface suspended",
       "reader_brief": {
         "schema_version": 1,
         "locale": "en",
-        "intro": "This week's newsletter covers significant updates to higher-level frameworks, including the CameraX 1.7.0 release and Camera2 Pipe 3A control changes. Notably, CameraX 1.7.0 stabilizes Camera2Interop V2, supporting direct physical camera binding. Cases like ZSL disabling on the Samsung SM-F971 device and the exclusion of physical cameras on the Oppo Find N3 Flip illustrate HAL and driver-level issues on specific devices. We also report on the temporary suspension of the encoder input surface to prevent frame collisions before video recording starts.",
+        "intro": "This week's newsletter covers important framework-level updates, including the CameraX 1.7.0 release and changes to Camera2 Pipe 3A control. In particular, CameraX 1.7.0 stabilizes Camera2Interop V2 to support direct binding to physical cameras. Samsung SM-F971 ZSL disabling and OPPO Find N3 Flip physical camera exposure exclusion show HAL- and driver-level issues encountered on specific devices. In addition, we cover suspending the encoder input surface before video recording starts to prevent frame collisions.",
         "items": [
           {
             "id": "url:https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
             "href": "en/newsletters/2026-W48/index.html#article-camerax-1-7-0-release-camera2interop-v2-stabilized-and-direct-physical-camera-bi",
-            "headline": "CameraX 1.7.0 Release: Camera2Interop V2 Stabilized and Direct Physical Camera Binding",
-            "lead": "CameraX 1.7.0 has been officially released, and Camera2Interop V2 has transitioned to a stable state by default. Developers can now directly select and bind physical cameras from the higher-level app interface without additional opt-in.",
-            "takeaway": "Although not a direct HAL change, the higher-level framework now directly connects UseCase objects to physical streams under logical cameras. Prior checks are needed to ensure that vendor pipelines do not omit OutputConfiguration configurations per physical camera or fail to return metadata during physical lens switching.",
+            "headline": "CameraX 1.7.0 release: Camera2Interop V2 stabilized and direct physical camera binding supported",
+            "lead": "CameraX 1.7.0 has been officially released, transitioning Camera2Interop V2 to a default stabilized state. Developers can now directly select and bind physical cameras through the higher-level application interface without an additional opt-in.",
+            "takeaway": "While not a direct HAL modification, the higher-level framework now begins attaching UseCase instances directly to physical streams under a logical camera. Vendor pipeline teams must verify in advance that physical camera OutputConfiguration setup and metadata return paths do not encounter missing entries.",
             "tags": [
               "Camera HAL"
             ],
             "image": {
               "src": "https://developer.android.com/static/images/social/android-developers.png",
-              "alt": "CameraX 1.7.0 Release: Camera2Interop V2 Stabilization and Physical Camera Binding Support",
+              "alt": "CameraX 1.7.0 release: Camera2Interop V2 stabilization and direct physical camera binding support",
               "is_fallback": false
             }
           },
           {
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4439488",
-            "href": "en/newsletters/2026-W48/index.html#article-camera2-pipe-3a-control-change-unsupported-modes-return-submit-failed-immediatel",
-            "headline": "Camera2 Pipe 3A Control Change: Unsupported Modes Return SUBMIT_FAILED Immediately",
-            "lead": "If a camera app requests auto-exposure or focus modes not supported by the device, the request will immediately fail instead of lingering in an internal queue. The AndroidX Camera2 Pipe library has merged a validation branch that blocks unnecessary requests from reaching the lower stack.",
-            "takeaway": "Although not a contract change to the HAL or driver itself, the higher-level framework now strictly compares requested 3A capabilities against those declared in CameraMetadata. If supported modes are incorrectly declared in CameraCharacteristics, 3A control will immediately fail in higher-level apps, requiring validation of vendor tags and static metadata consistency.",
+            "href": "en/newsletters/2026-W48/index.html#article-camera2-pipe-3a-control-update-unsupported-modes-return-submit-failed-immediatel",
+            "headline": "Camera2 Pipe 3A control update: Unsupported modes return SUBMIT_FAILED immediately upon request",
+            "lead": "When a camera app requests auto-exposure or focus modes unsupported by a device, the pipeline now fails immediately instead of lingering in internal queues. The AndroidX Camera2 Pipe library merged validation branching to intercept unnecessary requests before they reach the lower stack.",
+            "takeaway": "Although this is not a contract change in the HAL or driver itself, the higher-level framework strictly validates requests against 3A capabilities declared in CameraMetadata. Declaring incorrect supported modes in CameraCharacteristics will cause 3A control to fail immediately in higher-level applications, making it essential to verify vendor tag and static metadata consistency.",
             "tags": [
               "Camera HAL"
             ],
@@ -897,10 +897,10 @@
           },
           {
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4441195",
-            "href": "en/newsletters/2026-W48/index.html#article-samsung-sm-f971-zsl-disabled-prevents-stalling-during-physical-lens-zoom-transit",
-            "headline": "Samsung SM-F971 ZSL Disabled: Prevents Stalling During Physical Lens Zoom Transitions",
-            "lead": "To prevent the screen from freezing when zooming on Samsung SM-F971 devices, the Zero Shutter Lag feature has been disabled. This is a workaround for an issue where vendor pipeline callbacks were interrupted during reprocessing sessions.",
-            "takeaway": "This is an example of a conflict between the reprocessing stream within the vendor HAL and the multi-camera SAT transition logic. Vendor HAL driver buffer management should be checked to ensure that the vendor HAL does not miss frame result callbacks or stall during flush when switching physical lenses in a reprocessing session.",
+            "href": "en/newsletters/2026-W48/index.html#article-camerax-disables-zsl-on-samsung-sm-f971-to-prevent-freezes-during-physical-lens-",
+            "headline": "CameraX disables ZSL on Samsung SM-F971 to prevent freezes during physical lens zoom switches",
+            "lead": "Zero Shutter Lag has been disabled on Samsung SM-F971 devices to prevent viewfinder freezes when switching camera zoom. This bypasses an issue where vendor pipeline callbacks stalled during reprocessing sessions.",
+            "takeaway": "This highlights a collision between reprocessing streams inside a vendor HAL and multi-camera SAT transition logic. HAL driver buffer management must be reviewed to ensure the vendor HAL does not drop frame result callbacks or stall during flushes when switching physical lenses in reprocessing sessions.",
             "tags": [
               "Camera HAL"
             ],
@@ -912,10 +912,10 @@
           },
           {
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4440995",
-            "href": "en/newsletters/2026-W48/index.html#article-oppo-find-n3-flip-physical-camera-exclusion-resolves-stalling-when-targeting-spe",
-            "headline": "Oppo Find N3 Flip Physical Camera Exclusion: Resolves Stalling When Targeting Specific Lenses",
-            "lead": "A problem where the camera service would forcibly terminate on Oppo Find N3 Flip devices when directly specifying a particular physical camera to open a stream has been resolved. A patch has been merged at the library level to exclude these physical lens IDs from the exposure list.",
-            "takeaway": "This demonstrates that the vendor HAL's streaming node and session flush logic can deadlock when configuring specific physical sensor streams under a logical camera. Vendor HAL development teams should carefully review the session termination sequence and watchdog timeout points when branching physical streams.",
+            "href": "en/newsletters/2026-W48/index.html#article-camerax-hides-physical-camera-ids-on-oppo-find-n3-flip-to-resolve-freezes-with-s",
+            "headline": "CameraX hides physical camera IDs on OPPO Find N3 Flip to resolve freezes with specific lens targets",
+            "lead": "An issue where the camera service terminated abruptly when opening streams targeting specific physical cameras on the OPPO Find N3 Flip has been resolved. A patch was merged to exclude these physical lens IDs from the exposed list at the library level.",
+            "takeaway": "This case illustrates that vendor HAL streaming nodes and session flush logic can deadlock when configuring streams for specific physical sensors under a logical camera. Vendor HAL development teams must carefully inspect session teardown sequences and watchdog timeout triggers during physical stream branching.",
             "tags": [
               "Camera HAL"
             ],
@@ -927,10 +927,10 @@
           },
           {
             "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4400407",
-            "href": "en/newsletters/2026-W48/index.html#article-preventing-frame-collisions-before-video-recording-suspending-encoder-input-surf",
-            "headline": "Preventing Frame Collisions Before Video Recording: Suspending Encoder Input Surface",
-            "lead": "If camera buffers are delivered to the encoder just before the record button is pressed, errors can occur at the start of video. The AndroidX Video library has changed its behavior to safely discard incoming frames before the encoder starts.",
-            "takeaway": "Although not an interface change to the Camera HAL itself, this is a significant synchronization improvement for the downstream path where camera frame buffers are delivered to the video encoder via a Surface. It is useful for understanding the impact of drop behavior before codec start when the camera pipeline pushes frames to the encoder surface.",
+            "href": "en/newsletters/2026-W48/index.html#article-preventing-frame-collisions-before-video-recording-starts-encoder-input-surface-",
+            "headline": "Preventing frame collisions before video recording starts: Encoder input surface suspended",
+            "lead": "Delivering camera buffers to the encoder before the recording button takes effect can cause errors at the start of video recording. The AndroidX Video library has changed its behavior to safely drop frames arriving before the encoder starts.",
+            "takeaway": "While not a Camera HAL interface change, this represents an important synchronization improvement in the downstream path where camera frame buffers pass through Surface into the video encoder. It clarifies how dropping frames prior to codec startup affects camera pipelines pushing frames into encoder surfaces.",
             "tags": [
               "Android"
             ],
