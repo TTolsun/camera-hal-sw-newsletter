@@ -16,7 +16,13 @@ function facts(text) {
       if (versions.size === 1) ranges.set(id, [...versions][0]);
     }
     for (const range of versions) values.add(range);
-    for (const [, level] of block.matchAll(/\bAPI\s*(?:level\s*|레벨\s*)?(\d{1,3})\b/gi)) values.add('API ' + level);
+    // Compare a range as one fact, even when only one endpoint repeats "API".
+    // Require 까지 after 에서 so "API 35에서 16:9" stays a level and an aspect ratio.
+    const api = /\bAPI\s*(?:levels?\s*|레벨\s*)?(\d{1,3})\b(?:\s*(?:(?:[~–—-]|to\b|through\b|부터)\s*(?:API\s*(?:levels?\s*|레벨\s*)?)?(\d{1,3})\b(?![:.]\d)|에서\s*(?:API\s*)?(\d{1,3})\s*까지))?/gi;
+    for (const [, from, end, koreanEnd] of block.matchAll(api)) {
+      const to = end || koreanEnd;
+      values.add(to ? 'API ' + from + '-' + to : 'API ' + from);
+    }
     const normalized = block
       .replace(/(오전|오후)\s*(\d{1,2})시/g, (_, period, h) =>
         (Number(h) % 12 + (period === '오후' ? 12 : 0)) + '시')

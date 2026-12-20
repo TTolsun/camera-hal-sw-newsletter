@@ -15,6 +15,17 @@ test('timezones, API levels and aspect ratios survive Korean to English notation
   assert.deepEqual(factDifferences('오후 3시 20분과 22분(한국 시간)', '15:20 and 15:22 KST'), []);
 });
 
+test('API ranges preserve both endpoints and cannot become a list of individual levels', () => {
+  const source = 'API 31에서 33까지의 확장 세션';
+  for (const range of ['API 31 through API 33', 'API levels 31–33', 'API level 31 to 33', 'API 31부터 33까지']) {
+    assert.deepEqual(factDifferences(source, range), []);
+  }
+  for (const changed of ['API 31', 'API 31 and API 32', 'API 31 and API 33', 'API 31–34', 'API 32–33']) {
+    assert.ok(factDifferences(source, changed).length, changed);
+  }
+  assert.deepEqual(factDifferences('API 35에서 16:9', '16:9 on API 35'), []);
+});
+
 test('CVE checks detect extra identifiers and swapped Android ranges with the same set of tokens', () => {
   const source = 'CVE-2025-1234는 Android 12~14 대상입니다.\n\nCVE-2025-5678은 Android 12–15 대상입니다.';
   const correct = 'CVE-2025-1234 affects Android 12 through 14.\n\nCVE-2025-5678 affects Android 12–15.';

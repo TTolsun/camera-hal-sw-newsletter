@@ -30,6 +30,35 @@ test('translation retains full gates and PR-only publishing with scoped paths an
   assert.match(workflow, /if: always\(\)[\s\S]*actions\/upload-artifact@v7/);
 });
 
+test('translation keeps optional credentials out of checkout, source checks and branch updates', () => {
+  const [early, publication] = workflow.split('      - name: Check optional translation PR credential');
+  assert.match(early, /actions\/checkout@v7\s+with:\s+ref: main\s+persist-credentials: false/);
+  assert.doesNotMatch(early, /NEWSROOM_PR_TOKEN/);
+  assert.match(publication, /branch-token: \$\{\{ github\.token \}\}/);
+  assert.ok(publication.includes("token: ${{ steps.pr-auth.outputs.fallback == 'true' && github.token || secrets.NEWSROOM_PR_TOKEN || github.token }}"));
+});
+
+test('PR access errors select the built-in token without exposing credentials or masking outages', async () => {
+  const step = workflow.split('name: Check optional translation PR credential')[1].split('      - name: Create translation PR')[0];
+  const script = step.split('          script: |\n')[1];
+  const run = new (Object.getPrototypeOf(async function () {}).constructor)('core', 'github', 'context', script);
+  for (const status of [200, 401, 403, 404, 500]) {
+    const outputs = {};
+    const warnings = [];
+    const core = { setOutput: (key, value) => { outputs[key] = value; }, warning: text => warnings.push(text) };
+    const github = { rest: { pulls: { list: async () => {
+      if (status !== 200) throw Object.assign(new Error('sensitive detail'), { status });
+    } } } };
+    const result = run(core, github, { repo: { owner: 'owner', repo: 'repo' } });
+    if (status === 500) await assert.rejects(result, { status });
+    else await result;
+    const fallback = [401, 403, 404].includes(status);
+    assert.deepEqual(outputs, fallback ? { fallback: 'true' } : {});
+    assert.equal(warnings.length, Number(fallback));
+    assert.doesNotMatch(warnings.join(' '), /sensitive detail/);
+  }
+});
+
 test('open PR hash dedup happens before translation and main is rechecked before PR creation', () => {
   assert.ok(workflow.indexOf('overlay.source_hash === process.env.SOURCE_HASH') < workflow.indexOf('name: Translate and render'));
   assert.match(workflow, /state: 'open', base: 'main'/);
