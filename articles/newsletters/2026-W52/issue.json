@@ -1,0 +1,1407 @@
+{
+  "date": "2026-12-21",
+  "public_contract_version": "story-v2",
+  "generation_contract_version": 2,
+  "title": "2026 W51 (12.14 ~ 12.20)",
+  "summary": "이번 호에서는 카메라 파이프라인과 프로파일러 동작을 다룬 소식을 모았습니다. CameraX 1.8.0-alpha01의 RAW 연사 DNG 메타데이터 고정 수정과 UHD SDR 직결 녹화 시 발생하는 색 왜곡 대응 쿼크 추가를 살펴봅니다. 아울러 Camera2Pipe의 물리 렌즈 파라미터 연결 구조와 CameraPipe.shutdown() 호출 중 발생하던 Preview 콜백 종료 문제 처리 내역을 정리했습니다. 마지막으로 TraceBufferV2를 기본 적용해 장시간 추적 중 데이터 누락과 중복을 줄인 Perfetto v60.0 변경 사항까지 함께 확인해 보시기 바랍니다.",
+  "briefing": [
+    "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+    "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+    "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+    "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+    "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가"
+  ],
+  "sections": [
+    {
+      "category": "Camera Framework",
+      "headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+      "what_changed": "CameraX 1.8.0-alpha01 릴리스에서 동일한 ImageCapture 인스턴스에 바인딩된 상태로 연속 RAW 촬영을 수행할 때, 후속 DNG 파일들에 첫 번째 캡처의 타임스탬프, 노출 시간, ISO, 화이트 밸런스 메타데이터가 그대로 복사되어 기록되던 결함(b/577393722)이 수정되었습니다.",
+      "confirmed_facts": [
+        "2026년 12월 16일 발표된 CameraX 1.8.0-alpha01 릴리스 노트의 External Contribution 섹션에 명시됨",
+        "동일한 ImageCapture 인스턴스에 바인딩된 상태에서 연속 RAW 캡처를 수행할 때 후속 DNG 파일에 첫 번째 캡처의 메타데이터(timestamp, exposure time, ISO, white balance)가 복사되던 문제(b/577393722)를 해결함",
+        "해당 수정은 Change-Id Iec240을 통해 반영됨"
+      ],
+      "evidence_summary": "공식 릴리스 노트(CameraX 1.8.0-alpha01, 2026-12-16)에 근거하며 동일 ImageCapture 인스턴스로 연속 RAW 캡처 시 DNG 작성 메타데이터 캐싱 결함이 수정되었음을 확인함.",
+      "specificity_checks": [
+        "릴리스 버전: CameraX 1.8.0-alpha01",
+        "릴리스 날짜: 2026년 12월 16일 (December 16, 2026)",
+        "구성 요소: androidx.camera:camera-core / ImageCapture DNG 메타데이터 생성 레이어",
+        "동작 변화: 연속 RAW 캡처 시 DNG 파일 메타데이터(timestamp, exposure time, ISO, white balance) 갱신 보장"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+        "Evidence ID: sx:dbee208b8c74c218:49a4a766b5cc:2468128821a0bec3",
+        "Primary source: 공식 릴리스 노트의 External Contribution 항목(Change-Id: Iec240, Bug: b/577393722)을 확인함.",
+        "Linked evidence: unresolved - 상세 커밋 diff 전문은 수집 범위에 포함되지 않음.",
+        "Primary source: CameraX 1.8.0-alpha01의 날짜가 명시된 릴리스 항목에서 인용한 발췌를 확인함."
+      ],
+      "public_article": {
+        "headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+        "lead": "동일한 ImageCapture 인스턴스로 RAW 사진을 연달아 촬영하면 두 번째 이후 DNG 파일에도 첫 번째 촬영 시점의 타임스탬프와 노출 시간, ISO, 화이트 밸런스가 그대로 찍혀 나오는 현상이 있었습니다. 조도나 구도가 바뀌어도 연속 촬영 파일의 메타데이터가 첫 프레임 값으로 고정되던 결함이 CameraX 1.8.0-alpha01에서 해결되었습니다.",
+        "body_markdown": "카메라 파이프라인에서 ImageCapture는 세션에 한 번 바인딩된 뒤 반복되는 사진 촬영 요청을 순차적으로 처리합니다. 이때 RAW 캡처 결과물을 DNG 파일로 저장하는 과정에서, 후속 파일 헤더에 각 프레임의 노출과 감도 정보를 새로 채우지 못하고 첫 장 정보를 그대로 복사하던 결함이 있었습니다. 이로 인해 두 번째 장부터는 센서가 측정한 실제 노출 시간이나 감도, 화이트 밸런스가 반영되지 못하고 첫 장의 정보가 그대로 기록되었습니다.\n\nCameraX 1.8.0-alpha01 릴리스는 동일한 ImageCapture 인스턴스에 묶인 연속 RAW 촬영 경로를 수정했습니다. 이제 각 프레임의 결과 메타데이터가 후속 DNG 파일 헤더에 독립적으로 패키징됩니다. 이번 변경은 동일 인스턴스 기반의 연속 RAW 캡처에 국한된 라이브러리 차원의 수정이며, 안드로이드 OS 프레임워크나 카메라 HAL 인터페이스 변경은 포함하지 않습니다.\n\n따라서 연사 테스트 중 DNG 파일의 EXIF 태그가 바뀌지 않는 현상을 만난다면, 하위 드라이버나 HAL 출력 결과를 의심하기 전에 앱에 링크된 CameraX 라이브러리 버전부터 대조해야 합니다. 앱 프로젝트가 1.8.0-alpha01 이상 버전을 참조하도록 갱신해야 해당 수정이 적용됩니다.",
+        "camera_hal_takeaway": "RAW 연사 메타데이터 고정 시 HAL 출력 전에 상위 라이브러리의 DNG 패키징 결함부터 대조합니다.",
+        "reader_checkpoints": [
+          "동일 ImageCapture 객체로 연속 RAW 촬영 시 DNG 파일별 타임스탬프와 노출 파라미터가 독립적으로 분기되는지 확인",
+          "하위 HAL CaptureResult 메타데이터 정상 출력 여부와 상위 라이브러리 버전 분리 점검"
+        ],
+        "source_links": [
+          {
+            "title": "CameraX 1.8.0-alpha01 Release Notes",
+            "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+            "publisher": "Google Android Developers",
+            "source_role": "primary",
+            "checked_at": "2026-12-21"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AndroidX CameraX 1.8.0-alpha01 릴리스 노트",
+        "editorial_story": {
+          "not_to_overclaim": "Camera HAL3 인터페이스 규격이나 드라이버 레벨의 메타데이터 생성 계약 변경으로 확대 해석하지 말 것",
+          "editor_take": "HAL이 정상 메타데이터를 반환해도 프레임워크 DNG 작성기에서 이전 샷 값이 재사용될 수 있음을 보여주는 대표 사례입니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "CameraX 1.8.0-alpha01 릴리스에서 동일한 ImageCapture 인스턴스에 바인딩된 상태로 연속 RAW 캡처를 수행할 때 후속 DNG 파일에 첫 번째 캡처의 메타데이터(timestamp, exposure time, ISO, white balance)가 그대로 복사되던 결함(b/577393722, Change-Id: Iec240)이 수정되었습니다."
+        ],
+        "background_context": "CameraX의 ImageCapture는 RAW 캡처 요청 시 Camera2의 TotalCaptureResult에서 타임스탬프와 노출 파라미터를 읽어 DngCreator에 전달합니다. 이때 인스턴스 수준의 캐시가 적절히 무효화되지 않으면 이전 프레임의 메타데이터가 후속 파일에 고정되는 현상이 발생할 수 있습니다.",
+        "hal_driver_impact": "Camera HAL과 센서 드라이버가 전달하는 메타데이터 규약 자체는 동일하며, 상위 라이브러리가 매 프레임의 CaptureResult를 올바르게 DNG 헤더에 매핑하도록 보장합니다.",
+        "action_items": [
+          "연속 RAW 촬영 테스트 시 생성된 DNG 파일들의 EXIF 태그(ExposureTime, Photomechanic ISO 등)가 매 샷마다 갱신되는지 확인합니다."
+        ],
+        "team_share_points": "연속 RAW 촬영 시 발생하는 메타데이터 고정 이슈는 하위 HAL 장애가 아닌 상위 ImageCapture DNG 작성 계층의 캐시 갱신 결함이었습니다.",
+        "do_not_claim": [
+          "Camera HAL3 인터페이스나 드라이버 레벨의 메타데이터 생성 규약 변경으로 확장 해석하지 말 것",
+          "RAW 캡처 시 발생하는 ISP 센서 튜닝 또는 DNG 파일 인코더 외 다른 출력 스트림에 적용된 수정으로 확대하지 말 것"
+        ]
+      },
+      "hal_signal_capsule": {
+        "why_now": "CameraX 1.8.0-alpha01 공식 배포를 통해 연속 RAW 촬영 시 DNG 메타데이터가 고정되던 오랜 이슈의 수정 코드가 공개되었습니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "check_within_2_weeks": "연속 RAW 촬영 파이프라인에서 생성된 DNG 파일들의 메타데이터 갱신 상태 점검",
+        "impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "do_not_overstate": [
+          "Camera HAL3 드라이버 메타데이터 인터페이스 규격이 변경된 것은 아닙니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "claim-camerax-dng-1",
+          "text": "CameraX 1.8.0-alpha01 릴리스에서 동일한 ImageCapture 인스턴스에 바인딩된 상태로 연속 RAW 캡처를 수행할 때 후속 DNG 파일에 첫 번째 캡처의 메타데이터(timestamp, exposure time, ISO, white balance)가 그대로 복사되던 결함(b/577393722, Change-Id: Iec240)이 수정되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "sx:dbee208b8c74c218:49a4a766b5cc:2468128821a0bec3"
+          ],
+          "source_urls": [
+            "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01"
+          ],
+          "impact_level": "app_api_or_framework_adjacent",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "동일 ImageCapture 바인딩 상태에서 연속 RAW 촬영 시 DNG 파일별 메타데이터 갱신 확인"
+      ],
+      "action_hints": [
+        "연속 RAW 촬영 시 각 프레임의 EXIF 정보 비교 검증"
+      ],
+      "action_items": [
+        "연속 RAW 촬영 테스트 시 생성된 DNG 파일들의 EXIF 태그가 매 샷마다 갱신되는지 확인합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "framework_release",
+      "imageCandidates": [
+        {
+          "url": "https://developer.android.com/static/images/social/android-developers.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 31847
+        },
+        {
+          "url": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/android/images/lockup.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "Android Developers",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 5562
+        },
+        {
+          "url": "https://www.gstatic.com/images/icons/material/product/2x/youtube_48dp.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "YouTube",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 2833
+        },
+        {
+          "url": "https://developer.android.com/static/images/social/android-developers.png?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 31847
+        },
+        {
+          "url": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/android/images/lockup.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "Android Developers",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 5562
+        },
+        {
+          "url": "https://developer.android.com/_static/images/translated.svg?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/svg+xml",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 1760
+        }
+      ],
+      "selectedImage": "https://developer.android.com/static/images/social/android-developers.png",
+      "imageSource": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "imageAttribution": "CameraX Release Notes",
+      "imageAlt": "연속 RAW 캡처 시 첫 장의 메타데이터가 고정되던 DNG 결함 수정",
+      "imageLicenseStatus": "unknown",
+      "imageUsageDecisionReason": "적절한 16:9 또는 4:3 비율의 본문 관련 기술 이미지가 제공되지 않아 제외함.",
+      "sources": [
+        {
+          "title": "CameraX 1.8.0-alpha01 – DNG metadata from consecutive RAW captures",
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01"
+        }
+      ],
+      "actionability_level": "medium",
+      "camera_pipeline_link": "Camera2 TotalCaptureResult -> DngCreator 메타데이터 매핑 경로",
+      "effective_actionability_level": "medium",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "source_candidate_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+      "article_group_key": "article:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "direct_aosp_camera",
+      "editorial_priority": 1,
+      "aosp_camera_directness": 3,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": true,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "short",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "CameraX API, compatibility workaround, app-side camera behavior change 확인",
+      "resolvedImage": {
+        "url": "https://developer.android.com/static/images/social/android-developers.png",
+        "src": "https://developer.android.com/static/images/social/android-developers.png",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": false,
+        "reason": ""
+      },
+      "image_recovery": {
+        "article_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 4,
+        "valid_count": 3,
+        "outcome": "available"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "Camera Framework",
+      "headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+      "what_changed": "Camera2Pipe 요청 생성 및 Camera2RequestMetadata 처리 시 API 28+ 환경에서 개별 물리 카메라 파라미터를 CaptureRequest.Builder.setPhysicalCameraKey로 전달할 수 있도록 연동되었습니다. 물리 파라미터가 없는 요청은 빠른 단일 인자 경로를 유지하며, 리프로세싱 요청 및 API 28 미만에서는 물리 키 설정을 무시하고 경고 로그를 남깁니다.",
+      "confirmed_facts": [
+        "Gerrit 체인지 4520836(androidx-main, revision e0af236cb90e476e1623cb54b6a8cf79a69689af)이 MERGED 상태로 제출됨",
+        "Api28Compat을 통해 CameraDevice.createCaptureRequest(int, physicalCameraIdSet) 및 CaptureRequest.Builder.setPhysicalCameraKey 호출을 래핑함",
+        "StreamGraph 상에 실제 물리 출력이 구성된 카메라 ID에 대해서만 물리 키를 수집 및 적용하도록 PhysicalParameters.getConfiguredPhysicalCameras 검사를 수행함",
+        "논리 키를 먼저 적용한 후 물리 키를 덮어쓰는 4계층 병합 규칙을 구현함",
+        "리프로세싱 요청이거나 API 28 미만 환경인 경우 물리 CaptureRequest 파라미터는 무시되고 경고 로그가 기록됨"
+      ],
+      "evidence_summary": "Gerrit 체인지 4520836 메타데이터 및 선택된 diff 파일(Camera2CaptureSequenceProcessor.kt, FakeCameraDeviceWrapper.kt, ApiCompat.kt)에 근거하여 멀티 카메라 요청 생성 시 물리 키 주입 및 조건부 분기를 확인함.",
+      "specificity_checks": [
+        "Gerrit 체인지: 4520836 (MERGED, 2026-12-17 UTC 제출)",
+        "브랜치 및 컴포넌트: androidx-main, camera-camera2-pipe / Camera2CaptureSequenceProcessor.kt",
+        "적용 API 수준: Android 9(API 28) 이상",
+        "동작 변화: 논리 요청 생성 시 물리 카메라 ID 목록 전달 및 setPhysicalCameraKey를 통한 물리 파라미터 주입"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+        "Evidence ID: source-body:a74223cd3189ff8a2687",
+        "Evidence ID: source-body:7444bb6b97aa88fce391",
+        "Primary source: 변경 4520836의 원문 메타데이터에서 status=MERGED를 확인함. 커밋 메시지를 열람했으며 패치 전문은 제공되지 않음."
+      ],
+      "public_article": {
+        "headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+        "lead": "멀티 카메라 환경에서 개별 물리 렌즈마다 다른 설정을 적용하려 해도 요청 빌더에 전달되지 않던 제약이 개선되었습니다. API 28 이상에서 논리 카메라 설정을 먼저 반영한 뒤 개별 물리 센서 파라미터로 덮어쓰는 구조가 Camera2Pipe에 병합되었습니다.",
+        "body_markdown": "물리 센서 키는 멀티 카메라를 구성하는 개별 물리 렌즈마다 서로 다른 노출이나 초점 같은 촬영 설정을 전달하기 위해 요청에 지정하는 전용 제어값입니다. 광각과 망원처럼 여러 렌즈가 하나의 논리 카메라 장치로 묶여 동작할 때, 전체 공통 설정과 별개로 특정 물리 렌즈에만 독립적인 설정을 적용해야 하는 상황에서 쓰입니다.\n\n기존 Camera2Pipe 파이프라인에서는 이러한 개별 파라미터 연결 경로가 미흡했습니다. 이번 패치에서는 Api28Compat 래퍼를 도입해 CameraDevice.createCaptureRequest에 물리 카메라 ID 집합을 전달하고, CaptureRequest.Builder.setPhysicalCameraKey로 개별 물리 설정을 연결하도록 구현했습니다. 스트림 그래프에 물리 센서 출력이 구성된 경우 다중 인자 빌더를 생성해 논리 키를 먼저 채운 뒤 물리 센서 키로 덮어씁니다.\n\n예외 분기도 명확히 정리했습니다. 재처리(reprocessing) 요청이거나 API 28 미만 환경인 경우에는 물리 CaptureRequest 키를 적용할 수 없으므로 경고 로그를 남기고 해당 키를 무시합니다. 물리 파라미터가 비어 있는 일반 요청은 기존 단일 인자 생성 경로를 그대로 유지해 불필요한 오버헤드를 막았습니다.\n\n현재 이 변경은 안드로이드X 오픈소스 메인 브랜치에 소스 코드로 병합된 상태만 확인되며, 배포 라이브러리 버전이나 상용 기기 제품 빌드 반영 여부는 확인되지 않았습니다. 실무에서 개별 물리 렌즈 제어가 필요한 멀티 카메라 파이프라인을 점검한다면, API 28 이상 환경에서 물리 출력을 구성한 뒤 요청 빌더 디버그 로그에 대상 물리 카메라 식별자와 파라미터 맵이 출력되는지 확인하는 방법을 제안합니다. 만약 물리 파라미터를 지정했음에도 경고 로그와 함께 값이 무시되거나 단일 인자 경로로만 처리된다면 재처리 요청 여부나 플랫폼 버전을 먼저 점검해야 합니다. 이는 소스 코드를 바탕으로 제안하는 확인 절차이며 실제 상용 기기에서 수행된 시험 결과는 아닙니다.",
+        "camera_hal_takeaway": "API 28 이상 멀티 카메라 환경에서 물리 파라미터 요청 시 디버그 로그에 해당 물리 카메라 식별자와 파라미터 맵이 기록되는지 대조합니다. 무시 경고가 발생하면 재처리 요청 여부를 먼저 점검해야 하며, 배포 라이브러리 반영 여부는 별도 확인이 필요합니다.",
+        "reader_checkpoints": [
+          "API 28 이상 멀티 카메라 환경에서 요청 빌더 디버그 로그를 통해 물리 파라미터 맵의 정상 반영 여부 점검",
+          "재처리 요청 또는 API 28 미만 환경에서 물리 파라미터 무시 경고 로그 발생 여부와 배포 상태 확인"
+        ],
+        "source_links": [
+          {
+            "title": "AOSP Gerrit Change 4520836",
+            "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+            "publisher": "AOSP Gerrit",
+            "source_role": "primary",
+            "checked_at": "2026-12-21"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AOSP Gerrit 체인지 4520836 (androidx-main)",
+        "editorial_story": {
+          "not_to_overclaim": "Android OS 전체 HAL 규격 변경이 아니며 오픈소스 병합 외 배포 라이브러리 및 제품 빌드 반영은 미확인임",
+          "editor_take": "물리 카메라별 튜닝 파라미터를 프레임워크 요청 빌더에서 정식 지원하도록 구조를 정리한 패치입니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "Gerrit 체인지 4520836을 통해 Camera2Pipe 요청 생성 시 API 28+ 환경에서 개별 물리 카메라 파라미터를 전달하도록 Api28Compat 연동 및 4계층 병합 로직이 구현되었습니다.",
+          "물리 파라미터가 없는 요청은 단일 인자 경로를 유지하며, 리프로세싱 요청 및 API 28 미만에서는 물리 파라미터가 무시되고 경고 로그가 남습니다."
+        ],
+        "background_context": "논리적 멀티 카메라 환경에서는 동일한 캡처 요청 내에서도 광각과 망원 등 개별 센서에 서로 다른 노출이나 제어 파라미터를 적용해야 할 때가 있습니다. CameraPipe는 최신 요청 파이프라인에서 이를 지원하기 위해 API 28 래퍼를 구성했습니다.",
+        "hal_driver_impact": "Camera HAL3 인터페이스 변경은 아니며, 프레임워크가 전달하는 CaptureRequest 내 물리 카메라별 파라미터가 HAL 파이프라인으로 온전히 전달될 수 있는 경로를 확보했습니다.",
+        "action_items": [
+          "API 28 이상 멀티 카메라 세션에서 물리 파라미터 요청 시 디버그 로그에 물리 카메라 ID별 맵이 기록되는지 확인하고, 무시 경고가 발생하면 재처리 요청 여부를 대조합니다."
+        ],
+        "team_share_points": "Camera2Pipe에서 API 28+ 물리 카메라 파라미터 연동이 지원되므로 멀티 카메라 세션의 개별 렌즈 제어 경로가 안정화되었습니다.",
+        "do_not_claim": [
+          "Android OS 전체 HAL 계약이나 HIDL/AIDL 인터페이스 규격이 변경된 것이 아니라 CameraX Camera2Pipe 내부 요청 빌더 구현임",
+          "리프로세싱 요청에는 물리 카메라별 CaptureRequest 파라미터가 지원되지 않고 경고와 함께 무시됨",
+          "API 28(Android 9) 미만 기기에서는 물리 캡처 키 설정이 적용되지 않음"
+        ]
+      },
+      "hal_signal_capsule": {
+        "why_now": "Camera2Pipe가 멀티 카메라 물리 렌즈 파라미터 주입 인터페이스를 정식 병합하여 프레임워크 요청 전달 경로가 완성되었습니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "check_within_2_weeks": "멀티 카메라 스트림 세션에서 물리 렌즈별 파라미터 설정 및 리프로세싱 예외 처리 확인",
+        "impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "do_not_overstate": [
+          "HAL3 규격 자체가 변경된 것이 아니며 리프로세싱 요청에서는 물리 키가 무시됩니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "claim-camera2pipe-physical-1",
+          "text": "Gerrit 체인지 4520836을 통해 Camera2Pipe 요청 생성 시 API 28+ 환경에서 개별 물리 카메라 파라미터를 전달하도록 Api28Compat 연동 및 4계층 병합 로직이 구현되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:a74223cd3189ff8a2687",
+            "source-body:7444bb6b97aa88fce391"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "claim-camera2pipe-physical-2",
+          "text": "물리 파라미터가 없는 요청은 단일 인자 경로를 유지하며, 리프로세싱 요청 및 API 28 미만에서는 물리 파라미터가 무시되고 경고 로그가 남습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:a74223cd3189ff8a2687"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "멀티 카메라 구성 시 개별 물리 카메라 키 분기 전달 여부 확인"
+      ],
+      "action_hints": [
+        "리프로세싱 요청 시 물리 키 무시 경고 로그 동작 점검"
+      ],
+      "action_items": [
+        "API 28+ 멀티 카메라 환경에서 물리 카메라 파라미터가 설정된 요청이 인입될 때 HAL 디버그 로그에서 각 물리 센서 설정값이 정상 분기되는지 점검합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "framework_patch",
+      "imageCandidates": [
+        {
+          "url": "https://developer.android.com/static/images/social/android-developers.png?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 31847
+        },
+        {
+          "url": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/android/images/lockup.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "Android Developers",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 5562
+        },
+        {
+          "url": "https://developer.android.com/_static/images/translated.svg?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/svg+xml",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 1760
+        }
+      ],
+      "selectedImage": "",
+      "imageSource": "",
+      "imageAttribution": "",
+      "imageAlt": "",
+      "imageLicenseStatus": "none",
+      "imageUsageDecisionReason": "패치 소스 특성상 이미지가 제공되지 않음.",
+      "sources": [
+        {
+          "title": "Add physical parameter support to Camera2 requests - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836"
+        }
+      ],
+      "actionability_level": "medium",
+      "camera_pipeline_link": "Camera2CaptureSequenceProcessor -> CaptureRequest.Builder.setPhysicalCameraKey",
+      "effective_actionability_level": "medium",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "direct_aosp_camera",
+      "editorial_priority": 1,
+      "aosp_camera_directness": 3,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": true,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "AndroidX CameraPipe·Camera Extensions의 병합된 변경을 수집합니다. submitted 날짜와 리비전별 원문으로 동작 변경을 확인하며, 라이브러리 릴리스나 제품 반영으로 해석하지 않습니다. 목록·상세 수집 상한에 걸리면 전체 기간을 조사했다고 표현하지 않습니다.",
+      "resolvedImage": {
+        "url": "../../assets/images/fallback/android.svg",
+        "src": "../../assets/images/fallback/android.svg",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": true,
+        "reason": "no selected image; local fallback visual used"
+      },
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "Camera Framework",
+      "headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+      "what_changed": "CameraPipe 종료(shutdown) 시점에 Handler.post()가 false를 반환할 때 RejectedExecutionException을 발생시키지 않고 경고 로그만 남긴 뒤 작업을 안전하게 폐기(drop)하도록 수정되었습니다.",
+      "confirmed_facts": [
+        "Gerrit 체인지 4407417(androidx-main, revision dd375bc32a5e4478d7e3b718d463b233d333a94a)이 MERGED 상태로 제출됨",
+        "API 31-33 환경에서 CameraExtensionSessionImpl이 자체 내부 HandlerThread를 실행하며, 셧다운 중 지연 전달된 PreviewRequestHandler 콜백이 처리되지 않아 RejectedExecutionException으로 앱이 비정상 종료되던 버그(b/579868990)를 해결함",
+        "HandlerExecutor.kt에서 handler.post() 실패 시 예외 대신 Log.warn을 출력하고 커맨드를 폐기하도록 수정함",
+        "신규 추가된 HandlerExecutorTest.kt에서 execute_afterLooperQuit_dropsCommandWithoutThrowing() 테스트를 통해 루퍼 종료 후 예외 없이 커맨드가 실행되지 않음(executed == false)을 검증함"
+      ],
+      "evidence_summary": "Gerrit 체인지 4407417의 전체 diff 및 커밋 메시지를 통해 API 31-33 확장 세션 종료 시점의 스레드 레이스 컨디션과 HandlerExecutor 예외 방어 로직을 확인함.",
+      "specificity_checks": [
+        "Gerrit 체인지: 4407417 (MERGED, 2026-12-18 UTC 제출)",
+        "영향 대상: Android 12~13 (API 31~33) 환경의 CameraExtensionSession 연동 경로",
+        "수정 파일: HandlerExecutor.kt, HandlerExecutorTest.kt",
+        "동작 변화: Handler.post 실패 시 RejectedExecutionException 발생 대신 경고 로그 및 작업 폐기"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+        "Evidence ID: source-body:a6b1caeaf794405a0cb0",
+        "Primary source: 변경 4407417의 원문 메타데이터에서 status=MERGED를 확인함. 커밋 메시지와 패치 전문을 열람함."
+      ],
+      "public_article": {
+        "headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+        "lead": "API 31에서 33까지의 단말에서 CameraPipe.shutdown()을 호출해 확장 세션을 정리할 때 앱 프로세스가 갑자기 종료되는 문제가 발생했습니다. 파이프라인 스레드가 먼저 멈춘 뒤 프레임워크 내부 스레드에서 지연 전달된 PreviewRequestHandler 콜백이 처리되지 못한 탓입니다.",
+        "body_markdown": "비동기 작업을 안드로이드 핸들러 스레드로 전달해 실행해 주는 HandlerExecutor는 스레드가 이미 닫힌 상태에서 새 작업이 들어오면 작업을 큐에 넣지 못합니다. 이때 Handler.post()는 false를 반환합니다. 기존 구현은 이 반환값을 확인했을 때 RejectedExecutionException 예외를 던졌습니다. 하지만 프레임워크 호출 스레드가 이 예외를 따로 잡지 않아 프로세스 비정상 종료로 이어졌습니다.\n\n원인은 특정 안드로이드 버전의 내부 스레드 생명주기 차이에 있었습니다. API 31에서 33까지의 환경에서 CameraExtensionSessionImpl은 자체 HandlerThread를 따로 운영합니다. 카메라와 확장 세션이 닫힌 뒤 CameraPipe의 관리 스레드가 먼저 정지되었는데, 프레임워크 스레드가 비동기로 처리 중이던 지연 Preview 콜백을 이미 정지된 실행기로 넘기면서 충돌이 일어났습니다.\n\n이번 패치는 Handler.post()가 실패할 때 예외를 발생시키는 대신 경고 로그를 남기고 작업을 버리도록 변경했습니다. HandlerExecutorTest.kt 단위 테스트에서도 루퍼가 종료된 후 전달된 작업이 예외 없이 드롭됨을 검증했습니다.\n\n다만 이 수정은 androidx-main 브랜치 병합만 확인되었으며, 배포 라이브러리 출시나 상용 기기 제품 빌드 포함 여부는 미확인 상태입니다.\n\n동일 이슈를 추적할 때는 API 31에서 33까지의 환경에서 확장 세션을 닫는 테스트를 반복 수행하며 Logcat을 확인합니다. 수정이 반영되었다면 강제 종료 대신 핸들러 종료 및 작업 드롭을 알리는 Log.warn 경고 로그가 남습니다. 만약 경고 없이 프로세스가 즉시 종료된다면 프레임워크 콜백 스레드가 아닌 다른 디스패처 계층의 예외를 먼저 점검해야 합니다.",
+        "camera_hal_takeaway": "API 31에서 33까지의 확장 세션 종료 시 예외 크래시 대신 지연 콜백 드롭 경고 로그가 남는지 대조합니다.",
+        "reader_checkpoints": [
+          "API 31-33 기기에서 확장 세션 반복 종료 시 앱 크래시 발생 여부 점검",
+          "루퍼 정지 후 지연 유입된 태스크 폐기 시 남는 경고 로그 확인"
+        ],
+        "source_links": [
+          {
+            "title": "AOSP Gerrit Change 4407417",
+            "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+            "publisher": "AOSP Gerrit",
+            "source_role": "primary",
+            "checked_at": "2026-12-21"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AOSP Gerrit 체인지 4407417 (androidx-main)",
+        "editorial_story": {
+          "not_to_overclaim": "Camera HAL 또는 드라이버 레벨의 종료 시퀀스나 버퍼 반환 계약이 변경된 것은 아님",
+          "editor_take": "상위 계층 스레드 셧다운 레이스 컨디션에서 발생하는 크래시를 안전하게 완화한 패치입니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "Gerrit 체인지 4407417을 통해 CameraPipe 셧다운 시점에 Handler.post()가 false를 반환할 때 RejectedExecutionException 대신 경고 로그를 남기고 작업을 폐기하도록 수정되었습니다.",
+          "단위 테스트 HandlerExecutorTest.kt에서 looper.quit() 이후 execute 호출 시 예외 없이 작업이 실행되지 않음(executed == false)을 검증했습니다."
+        ],
+        "background_context": "API 31–33 환경의 CameraExtensionSessionImpl은 별도의 HandlerThread를 유지하므로 세션 릴리스 과정에서 CameraPipe의 디스패처가 먼저 닫힐 경우 처리되지 못한 콜백이 유입될 위험이 있습니다.",
+        "hal_driver_impact": "Camera HAL 드라이버의 스트림 정지 규약 변경은 아니며, 상위 프레임워크가 지연 콜백을 안전하게 수거함으로써 세션 해제 구간의 시스템 크래시를 예방합니다.",
+        "action_items": [
+          "확장 세션을 사용하는 카메라 앱의 teardown 테스트에서 비정상 종료 로그가 사라졌는지 확인합니다."
+        ],
+        "team_share_points": "확장 세션 종료 중 지연 유입된 Preview 콜백으로 인한 API 31–33 크래시가 HandlerExecutor 폐기 로직으로 방어되었습니다.",
+        "do_not_claim": [
+          "Camera HAL 또는 드라이버 레벨의 종료 시퀀스나 버퍼 반환 계약이 변경된 것은 아님",
+          "모든 API 버전이 아닌 API 31–33 상의 CameraExtensionSessionImpl 스레드 라이프사이클 비동기 처리 문제에 국한됨"
+        ]
+      },
+      "hal_signal_capsule": {
+        "why_now": "확장 세션 teardown 시 발생하는 런타임 비정상 종료를 차단하는 프레임워크 방어 로직이 Gerrit에 병합되었습니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camera_test_owner"
+        ],
+        "check_within_2_weeks": "API 31-33 기기 대상 확장 세션 종료 시 크래시 재현 여부 점검",
+        "impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "do_not_overstate": [
+          "HAL 버퍼 릴리스 시퀀스나 드라이버 계약이 수정된 것은 아닙니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "claim-handler-executor-1",
+          "text": "Gerrit 체인지 4407417을 통해 CameraPipe 셧다운 시점에 Handler.post()가 false를 반환할 때 RejectedExecutionException 대신 경고 로그를 남기고 작업을 폐기하도록 수정되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:a6b1caeaf794405a0cb0"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "claim-handler-executor-2",
+          "text": "단위 테스트 HandlerExecutorTest.kt에서 looper.quit() 이후 execute 호출 시 예외 없이 작업이 실행되지 않음(executed == false)을 검증했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:a6b1caeaf794405a0cb0"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417"
+          ],
+          "impact_level": "no_hal_runtime_impact",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "확장 세션 반복 종료 시 RejectedExecutionException 발생 여부 점검"
+      ],
+      "action_hints": [
+        "API 31-33 단말 세션 teardown 스트레스 테스트 수행"
+      ],
+      "action_items": [
+        "확장 세션을 사용하는 카메라 앱의 teardown 테스트에서 비정상 종료 로그가 사라졌는지 확인합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "framework_patch",
+      "imageCandidates": [
+        {
+          "url": "https://developer.android.com/static/images/social/android-developers.png?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 31847
+        },
+        {
+          "url": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/android/images/lockup.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "Android Developers",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 5562
+        },
+        {
+          "url": "https://developer.android.com/_static/images/translated.svg?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/svg+xml",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 1760
+        }
+      ],
+      "selectedImage": "",
+      "imageSource": "",
+      "imageAttribution": "",
+      "imageAlt": "",
+      "imageLicenseStatus": "none",
+      "imageUsageDecisionReason": "패치 소스 특성상 이미지가 제공되지 않음.",
+      "sources": [
+        {
+          "title": "CameraPipe shutdown crash on API 31–33: late PreviewRequestHandler callback reaches a stopped HandlerExecutor",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417"
+        }
+      ],
+      "actionability_level": "medium",
+      "camera_pipeline_link": "CameraPipe HandlerExecutor -> CameraExtensionSessionImpl callback",
+      "effective_actionability_level": "medium",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "cts_vts_its_cdd",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camera_test_owner"
+      ],
+      "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "direct_aosp_camera",
+      "editorial_priority": 1,
+      "aosp_camera_directness": 3,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": true,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "short",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "AndroidX CameraPipe·Camera Extensions의 병합된 변경을 수집합니다. submitted 날짜와 리비전별 원문으로 동작 변경을 확인하며, 라이브러리 릴리스나 제품 반영으로 해석하지 않습니다. 목록·상세 수집 상한에 걸리면 전체 기간을 조사했다고 표현하지 않습니다.",
+      "resolvedImage": {
+        "url": "../../assets/images/fallback/android.svg",
+        "src": "../../assets/images/fallback/android.svg",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": true,
+        "reason": "no selected image; local fallback visual used"
+      },
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "Native Tooling & Debugging",
+      "headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+      "what_changed": "Perfetto v60.0에서 기본 트레이스 버퍼가 TraceBufferV2로 전면 전환되었습니다. 장시간 파일 기록 트레이스 시 유휴 상태 데이터 소스의 유실 현상과 링 버퍼 랩어라운드 후 이벤트 중복이 제거되었으며, 읽기 작업 후 미사용 메모리를 시스템에 반환하도록 최적화되었습니다.",
+      "confirmed_facts": [
+        "2026년 12월 18일 공식 블로그를 통해 Perfetto v60.0 릴리스가 발표됨",
+        "기본 트레이스 버퍼 백엔드가 TraceBufferV2로 전환되어 장시간 파일 기록 시 유휴 데이터 소스의 데이터 누락 문제를 해결함",
+        "링 버퍼 트레이스에서 버퍼 랩어라운드 이후 동일 이벤트가 중복 표시되던 현상을 제거함",
+        "안드로이드 폰 24시간 트레이스 측정 기준 10 MiB 설정 버퍼의 실제 상주 메모리가 약 2 MiB 수준으로 감소함을 Perfetto 팀이 보고함",
+        "SDK 레벨에서 트레이싱을 시작한 스레드에만 per-thread 상태 메모리를 할당해 미사용 스레드 오버헤드를 약 26 KB에서 288 B로 축소함",
+        "기존 TraceBufferV1은 설정에서 buffer_type { v1 {} }로 임시 롤백 가능하나 27Q2에 삭제될 예정임"
+      ],
+      "evidence_summary": "Perfetto 공식 블로그(2026-12-18) 발표 자료에 근거하여 TraceBufferV2 기본 전환 및 메모리 절감 수치와 호환성 옵션을 확인함.",
+      "specificity_checks": [
+        "버전: Perfetto v60.0",
+        "발표일: 2026년 12월 18일 (2026-12-18)",
+        "구성 요소: Perfetto Tracing Service / TraceBufferV2",
+        "동작 변화: 장시간 트레이스 데이터 유실 방지, 중복 이벤트 제거, 비활성 메모리 시스템 반환"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://perfetto.dev/blog/perfetto-v60",
+        "Evidence ID: source-body:b84c0421ba4ce2397563",
+        "Primary source: 공식 블로그 릴리스 공지에서 TraceBufferV2 전환 및 벤치마크 보고 수치를 확인함."
+      ],
+      "public_article": {
+        "headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+        "lead": "장시간 시스템 추적 중 특정 데이터 소스의 기록이 끊기거나 순환 버퍼에서 이벤트가 겹쳐 보였다면 트레이스 버퍼 동작을 확인해야 합니다. Perfetto v60.0은 TraceBufferV2를 기본 버퍼로 전면 적용해 파일 출력 중 유휴 데이터 소스 누락과 링 버퍼 순환 후 중복 문제를 해결했습니다.",
+        "body_markdown": "트레이싱 서비스는 기록된 이벤트를 최종 파일로 쓰거나 분석 엔진으로 보내기 전까지 메모리 버퍼에 보관합니다. 기존 TraceBufferV1은 두 가지 독립된 조건에서 한계를 드러냈습니다. 파일로 직접 기록하는 장시간 트레이스 도중 한동안 유휴 상태였던 데이터 소스의 기록을 도중에 잃어버리는 현상과, 고정 크기 버퍼가 꽉 차서 맨 앞으로 돌아와 덮어쓰는 링 버퍼 순환 과정에서 동일 이벤트가 타임라인에 중복 노출되는 현상이 각각 발생했습니다.\n\nTraceBufferV2는 이 두 결함을 분리해 수정했습니다. 파일 출력 트레이스에서 유휴 데이터 소스가 누락되는 문제를 막고, 링 버퍼 순환 구간의 중복 처리 로직을 재작성했습니다. 이와 함께 데이터 읽기가 끝날 때마다 사용하지 않는 메모리를 운영체제에 즉시 반환하도록 설계되었습니다. 공식 발표에 따르면 안드로이드 스마트폰 기준 24시간 트레이스 시험에서 10 MiB 버퍼 크기로 설정했을 때 실제 버퍼 점유 메모리는 약 2 MiB 수준으로 유지되었습니다. SDK의 미사용 스레드별 데이터 소스 상태 할당 메모리 역시 26 KB에서 288 B로 줄었습니다.\n\n이번 최적화는 프로파일러 자체의 트레이스 버퍼 메모리에만 적용되며 Camera HAL API나 카메라 런타임 메모리 계약과는 직접 관련이 없습니다. 기존 수집 파이프라인에서 호환성 문제가 생길 경우 버퍼 설정에서 v1 타입을 지정해 임시로 되돌릴 수 있으며, v1 버퍼는 2027년 2분기에 완전히 제거될 예정입니다.\n\n타임라인 이상을 진단할 때는 파일 출력 트레이스와 링 버퍼 트레이스 조건을 구별해 비교해야 합니다. 장시간 파일 저장 중 간헐적 스레드 데이터가 끊겼다면 파일 출력 누락에 해당하고, 링 버퍼 순환 후 타임스탬프가 겹쳤다면 버퍼 순환 중복에 해당하므로 기록 조건을 바꿔 가며 버퍼 버전을 대조해 원인을 가릴 수 있습니다.",
+        "camera_hal_takeaway": "파일 출력 중 유휴 소스 누락과 링 버퍼 순환 후 중복을 구별해 프로파일러 버퍼 문제를 분리합니다.",
+        "reader_checkpoints": [
+          "장시간 카메라 프로파일링 시 TraceBufferV2 적용 후 이벤트 누락 여부 확인",
+          "버퍼 점유 메모리 감소 효과 및 V1 롤백 옵션(27Q2 제거 예정) 인지"
+        ],
+        "source_links": [
+          {
+            "title": "Perfetto v60 Release Blog",
+            "url": "https://perfetto.dev/blog/perfetto-v60",
+            "publisher": "Perfetto Team",
+            "source_role": "primary",
+            "checked_at": "2026-12-21"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "Perfetto 공식 블로그 (v60.0 릴리스)",
+        "editorial_story": {
+          "not_to_overclaim": "카메라 전용 API나 카메라 HAL 런타임 코드가 변경된 것이 아님",
+          "editor_take": "카메라 파이프라인의 장시간 디버깅 시 트레이싱 오버헤드를 줄여줄 반가운 도구 갱신입니다."
+        },
+        "decision_metadata": {
+          "impact": "Medium",
+          "scope": [
+            "Tooling",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test"
+          ],
+          "overclaim_risk": "High"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "Perfetto v60.0에서 TraceBufferV2가 기본 버퍼로 설정되어 장시간 트레이스 시 유휴 데이터 소스 유실 및 링 버퍼 중복 이벤트를 방지하도록 재작성되었습니다.",
+          "Perfetto 팀은 안드로이드 24시간 트레이스 측정에서 10 MiB 설정 버퍼가 약 2 MiB 수준의 메모리를 점유했다고 밝혔으며, TraceBufferV1은 27Q2에 삭제될 예정입니다."
+        ],
+        "background_context": "카메라 HAL과 디스플레이 서브시스템의 복합적인 프레임 지연을 추적할 때는 수 시간 이상 트레이스를 실행하는 경우가 많습니다. 기존 트레이스 버퍼는 간헐적으로 깨어나는 센서나 드라이버 스레드의 이벤트를 놓치거나 메모리를 불필요하게 점유하는 한계가 있었습니다.",
+        "hal_driver_impact": "카메라 HAL 런타임 코드가 바뀐 것은 아니지만, 네이티브 디버깅 도구의 신뢰성이 높아져 ISP, 프레임 드롭, 메모리 누수 분석 시 왜곡 없는 타임라인을 얻을 수 있습니다.",
+        "action_items": [
+          "장시간 카메라 스트리밍 프로파일링 스크립트에 Perfetto v60 바이너리를 적용해 데이터 유실 여부를 검증합니다."
+        ],
+        "team_share_points": "Perfetto v60의 TraceBufferV2 도입으로 장시간 카메라 시스템 프로파일링 시 메모리 부담과 이벤트 누락이 크게 줄어듭니다.",
+        "do_not_claim": [
+          "카메라 전용 API나 카메라 HAL 런타임 코드가 변경된 것이 아님",
+          "성능 및 메모리 절감 수치(10 MiB -> 2 MiB 등)는 Perfetto 팀의 블로그 발표 수치임"
+        ]
+      },
+      "hal_signal_capsule": {
+        "why_now": "Perfetto v60.0 공식 블로그를 통해 TraceBufferV2 기본 전환 및 메모리 최적화 소식이 공개되었습니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_test_owner",
+          "performance_thermal_owner",
+          "native_tooling_owner"
+        ],
+        "check_within_2_weeks": "장시간 카메라 스트리밍 트레이싱 스크립트에 v60 적용 및 프로파일링 안정성 평가",
+        "impact_axes": [
+          "native_tooling_workflow",
+          "performance_latency_frame_drop",
+          "thermal_power_memory_pressure"
+        ],
+        "do_not_overstate": [
+          "HAL 런타임이나 드라이버 자체 코드가 수정된 것은 아니며 디버깅 도구의 개선입니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "claim-perfetto-v60-1",
+          "text": "Perfetto v60.0에서 TraceBufferV2가 기본 버퍼로 설정되어 장시간 트레이스 시 유휴 데이터 소스 유실 및 링 버퍼 중복 이벤트를 방지하도록 재작성되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:b84c0421ba4ce2397563"
+          ],
+          "source_urls": [
+            "https://perfetto.dev/blog/perfetto-v60"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "claim-perfetto-v60-2",
+          "text": "Perfetto 팀은 안드로이드 24시간 트레이스 측정에서 10 MiB 설정 버퍼가 약 2 MiB 수준의 메모리를 점유했다고 밝혔으며, TraceBufferV1은 27Q2에 삭제될 예정입니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:b84c0421ba4ce2397563"
+          ],
+          "source_urls": [
+            "https://perfetto.dev/blog/perfetto-v60"
+          ],
+          "impact_level": "performance_latency_thermal",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "장시간 카메라 트레이스 시 데이터 소스 유실 여부 확인"
+      ],
+      "action_hints": [
+        "장시간 스트리밍 프로파일링 환경에 Perfetto v60 적용 검토"
+      ],
+      "action_items": [
+        "장시간 카메라 스트리밍 프로파일링 스크립트에 Perfetto v60 바이너리를 적용해 데이터 유실 여부를 검증합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "tooling_release",
+      "imageCandidates": [
+        {
+          "url": "https://perfetto.dev/blog/media/perfetto-v60/cover.png",
+          "sourceUrl": "https://perfetto.dev/blog/perfetto-v60",
+          "articleUrl": "https://perfetto.dev/blog/perfetto-v60",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Perfetto Blog",
+          "validationStatus": "ok",
+          "contentLength": 11347
+        },
+        {
+          "url": "https://perfetto.dev/assets/brand.png",
+          "sourceUrl": "https://perfetto.dev/blog/perfetto-v60",
+          "articleUrl": "https://perfetto.dev/blog/perfetto-v60",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Perfetto Blog",
+          "validationStatus": "ok",
+          "contentLength": 6643
+        },
+        {
+          "url": "https://perfetto.dev/blog/media/perfetto-v60/process-state.png",
+          "sourceUrl": "https://perfetto.dev/blog/perfetto-v60",
+          "articleUrl": "https://perfetto.dev/blog/perfetto-v60",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "Android process states",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Perfetto Blog",
+          "validationStatus": "ok",
+          "contentLength": 230098
+        },
+        {
+          "url": "https://developer.android.com/static/images/social/android-developers.png?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 31847
+        },
+        {
+          "url": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/android/images/lockup.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "Android Developers",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 5562
+        },
+        {
+          "url": "https://developer.android.com/_static/images/translated.svg?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/svg+xml",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 1760
+        }
+      ],
+      "selectedImage": "https://perfetto.dev/blog/media/perfetto-v60/cover.png",
+      "imageSource": "https://perfetto.dev/blog/perfetto-v60",
+      "imageAttribution": "Perfetto Blog",
+      "imageAlt": "Perfetto v60, 기본 버퍼를 TraceBufferV2로 전환해 장시간 추적 안정화",
+      "imageLicenseStatus": "unknown",
+      "imageUsageDecisionReason": "블로그 릴리스 공지에 적합한 16:9/4:3 이미지가 없음.",
+      "sources": [
+        {
+          "title": "Perfetto v60",
+          "url": "https://perfetto.dev/blog/perfetto-v60"
+        }
+      ],
+      "actionability_level": "low",
+      "camera_pipeline_link": "시스템 디버깅 및 장시간 카메라 스트리밍 트레이싱 워크플로",
+      "effective_actionability_level": "low",
+      "hal_impact_axes": [
+        "native_tooling_workflow",
+        "performance_latency_frame_drop",
+        "thermal_power_memory_pressure"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_test_owner",
+        "performance_thermal_owner",
+        "native_tooling_owner"
+      ],
+      "source_candidate_url": "https://perfetto.dev/blog/perfetto-v60",
+      "camera_change_layers": [],
+      "source_candidate_hash": "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+      "article_group_key": "article:https://perfetto.dev/blog/perfetto-v60",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "cpp_ai_tooling_fallback",
+      "editorial_priority": 2,
+      "aosp_camera_directness": 0,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 3,
+      "counts_as_primary_camera_topic": false,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "short",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "Perfetto native profiling and Android tracing release notes.",
+      "resolvedImage": {
+        "url": "https://perfetto.dev/blog/media/perfetto-v60/cover.png",
+        "src": "https://perfetto.dev/blog/media/perfetto-v60/cover.png",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": false,
+        "reason": ""
+      },
+      "image_recovery": {
+        "article_url": "https://perfetto.dev/blog/perfetto-v60",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 6,
+        "valid_count": 3,
+        "outcome": "available"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "Camera Multimedia",
+      "headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+      "what_changed": "OpenGL 처리를 거치지 않는 UHD 해상도 SDR 다이렉트 비디오 녹화 시, 엔코더 데이터스페이스가 지정되지 않았을 때 CameraHalNotSetDataSpaceQuirk를 통해 강제로 ENCODER_DATA_SPACE_BT709를 지정하도록 수정되었습니다. 대상 기기는 Motorola Edge 30과 Xiaomi Redmi Note 8입니다.",
+      "confirmed_facts": [
+        "Gerrit 체인지 4517655(androidx-main, revision 7b51f0225af909c7e49d79829632329730ac9f71)가 MERGED 상태로 제출됨",
+        "Motorola Edge 30 및 Xiaomi Redmi Note 8에서 MediaCodec이 미지정 UHD 입력 서피스 기본값을 HAL_DATASPACE_BT2020_ITU로 간주하고, 카메라 HAL이 큐에 들어가는 버퍼 데이터스페이스를 재정의하지 않아 8비트 SDR 녹화물이 BT.2020으로 태깅되어 재생 시 붉은 색감 왜곡이 발생함(b/575331404)",
+        "UHD 판정 임계치는 너비 >= 3840, 높이 >= 3840, 또는 너비*높이 >= 3840*1634(frameworks/av ColorUtils 로직과 일치)임",
+        "신규 클래스 CameraHalNotSetDataSpaceQuirk를 추가하고 VideoConfigUtil.workaroundDataSpaceIfRequired에서 GL 처리가 없고 데이터스페이스가 미지정일 때 ENCODER_DATA_SPACE_BT709를 명시적으로 설정하도록 연동함",
+        "적용 범위는 실증 확인된 motorola edge 30, redmi note 8 기기에만 한정되며, HDR 녹화, 비-UHD 해상도, GL 파이프라인 경유 시에는 동작을 변경하지 않음"
+      ],
+      "evidence_summary": "Gerrit 체인지 4517655의 전체 diff 및 단위 테스트(CameraHalNotSetDataSpaceQuirkTest, VideoConfigUtilTest)를 통해 UHD SDR 직결 녹화 시 BT.709 강제 지정 쿼크 구현과 동작 조건을 확인함.",
+      "specificity_checks": [
+        "Gerrit 체인지: 4517655 (MERGED, 2026-12-16 UTC 제출)",
+        "영향 기기: Motorola Edge 30, Xiaomi Redmi Note 8",
+        "판정 임계치: 너비 >= 3840, 높이 >= 3840, 또는 면적 >= 3840 * 1634",
+        "동작 변화: 미지정 UHD SDR 다이렉트 녹화 시 인코더 데이터스페이스를 ENCODER_DATA_SPACE_BT709로 강제 설정"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+        "Evidence ID: source-body:7371dd040247b630f20a",
+        "Evidence ID: source-body:5398d0a74df647bbc8ca",
+        "Primary source: 변경 4517655의 원문 메타데이터에서 status=MERGED를 확인함. 커밋 메시지와 패치 전문을 열람함."
+      ],
+      "public_article": {
+        "headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+        "lead": "Motorola Edge 30이나 Redmi Note 8에서 OpenGL 처리 없이 카메라 버퍼를 비디오 인코더로 직결해 UHD SDR 영상을 녹화하면 화면이 붉게 왜곡되어 재생되는 문제가 발생했습니다. CameraX는 해당 기기와 UHD SDR 조건에서 인코더 데이터스페이스를 BT.709로 명시하도록 전용 쿼크를 병합했습니다.",
+        "body_markdown": "카메라 서피스에서 비디오 인코더로 OpenGL 후처리 없이 프레임을 직접 넘길 때, 버퍼의 색역과 감마 특성을 규정하는 데이터스페이스가 비어 있으면 프레임워크는 UHD 해상도 입력 버퍼의 기본 색공간을 BT.2020으로 간주합니다. 이때 특정 단말의 Camera HAL이 출력 버퍼에 데이터스페이스를 명시하지 않고 넘기면, 8비트 SDR 영상에 광색역 태그가 붙어 재생 시 붉은 색상 왜곡이 생깁니다.\n\nCameraX는 Gerrit 변경 4517655를 통해 CameraHalNotSetDataSpaceQuirk를 추가했습니다. 너비 3840 이상, 높이 3840 이상, 또는 면적이 3840 곱하기 1634 이상인 UHD 조건에서 OpenGL 처리가 없고 색공간이 미지정된 SDR 인코딩 경로에 한해 ENCODER_DATA_SPACE_BT709를 강제로 할당합니다. Motorola Edge 30과 Xiaomi Redmi Note 8이 적용 대상으로 등록되었으며, 1080p 이하 해상도, HDR 녹화, OpenGL 후처리 경로, 색공간 기지정 환경은 기존 동작을 유지합니다.\n\n이번 조치는 HAL 드라이버 자체의 버퍼 큐잉 로직을 수정한 것이 아니라 프레임워크 상위에서 특정 기기 동작을 우회한 변경입니다. 또한 androidx-main 브랜치 병합만 확인되었으며 실제 라이브러리 출시 여부와 제품 빌드 포함 여부는 미확인 상태입니다.\n\n실무에서는 OpenGL 처리를 끈 상태로 UHD SDR 직결 녹화를 수행한 뒤 추출된 파일의 MediaFormat COLOR_STANDARD 태그를 관찰할 수 있습니다. 태그가 BT.709로 기록되고 정상 색감으로 재생된다면 보정이 동작한 것입니다. 다만 단순 경고 부재나 BT.709 태그 확인만으로 하위 HAL 패치 적용 여부나 원인을 단정해서는 안 되며, 카메라 출력 버퍼 자체에 HAL이 데이터스페이스를 명시하고 있는지 단계별로 대조해야 합니다.",
+        "camera_hal_takeaway": "UHD 직결 녹화 색 왜곡 시 HAL 출력 버퍼의 데이터스페이스 명시 여부부터 대조합니다.",
+        "reader_checkpoints": [
+          "직결 녹화 경로에서 HAL이 버퍼 데이터스페이스를 재정의하지 않을 때 발생하는 인코더 충돌 이해",
+          "대상 기기(Motorola Edge 30, Redmi Note 8)의 UHD SDR 조건에 한정된 쿼크 적용 범위 확인"
+        ],
+        "source_links": [
+          {
+            "title": "AOSP Gerrit Change 4517655",
+            "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+            "publisher": "AOSP Gerrit",
+            "source_role": "primary",
+            "checked_at": "2026-12-21"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AOSP Gerrit 체인지 4517655 (androidx-main)",
+        "editorial_story": {
+          "not_to_overclaim": "전체 단말 공통의 색공간 정책 변경이 아니며 확인된 대상 2개 모델에 한정된 쿼크 우회책임",
+          "editor_take": "HAL이 버퍼 메타데이터 작성을 소홀히 했을 때 상위 멀티미디어 파이프라인에서 어떤 왜곡이 생기는지 보여주는 사례입니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "Gerrit 체인지 4517655를 통해 Motorola Edge 30 및 Xiaomi Redmi Note 8에서 OpenGL을 거치지 않는 UHD SDR 직결 녹화 시 인코더 데이터스페이스를 ENCODER_DATA_SPACE_BT709로 강제하는 CameraHalNotSetDataSpaceQuirk가 추가되었습니다.",
+          "UHD 판정 조건은 너비 >= 3840, 높이 >= 3840, 또는 너비*높이 >= 3840*1634이며, 비-UHD 해상도나 HDR 녹화 및 GL 처리 경로에서는 동작을 변경하지 않습니다."
+        ],
+        "background_context": "카메라에서 비디오 인코더로 서피스를 직접 연결할 때 인코더의 데이터스페이스가 비어 있으면 MediaCodec은 UHD 입력에 대해 BT.2020을 기본값으로 할당할 수 있습니다. HAL이 버퍼 레벨에서 이를 재정의하지 않으면 SDR 비디오에 광색역 태그가 붙어 재생 왜곡이 일어납니다.",
+        "hal_driver_impact": "Camera HAL API 규격 변경은 아니지만, HAL이 출력 그래픽 버퍼의 데이터스페이스를 채우지 않았을 때 발생하는 후속 미디어 파이프라인 결함과 이를 보정하는 프레임워크의 동작을 보여줍니다.",
+        "action_items": [
+          "자체 SoC 플랫폼의 Camera HAL이 UHD SDR 직결 녹화 버퍼에 HAL_DATASPACE_BT709를 명시적으로 세팅하고 있는지 버퍼 큐잉 로그를 점검합니다."
+        ],
+        "team_share_points": "카메라 HAL이 버퍼 데이터스페이스를 지정하지 않아 발생한 UHD SDR의 BT.2020 오태깅 문제가 CameraX 쿼크로 우회 처리되었습니다.",
+        "do_not_claim": [
+          "전체 단말 공통의 기본 색공간 변경이 아니며 대상 2개 모델에 한정된 쿼크(Quirk) 우회책임",
+          "카메라 HAL의 버퍼 메타데이터 작성 API 자체가 변경된 것이 아니라 제조사 HAL 미설정 결함에 대한 앱 프레임워크 차원의 보정임"
+        ]
+      },
+      "hal_signal_capsule": {
+        "why_now": "특정 기기에서 UHD SDR 직결 녹화 시 발생하는 색상 왜곡 결함을 해결하는 쿼크 패치가 androidx-main에 병합되었습니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "check_within_2_weeks": "UHD SDR 직결 녹화 스트림에서 Camera HAL이 버퍼 데이터스페이스를 명시하고 있는지 점검",
+        "impact_axes": [
+          "camerax_app_compatibility",
+          "framework_hal_contract",
+          "stream_buffer_metadata"
+        ],
+        "do_not_overstate": [
+          "안드로이드 전체 기기의 색공간 정책이 바뀐 것이 아니며 특정 2개 기기에 국한된 우회 로직입니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "claim-video-dataspace-1",
+          "text": "Gerrit 체인지 4517655를 통해 Motorola Edge 30 및 Xiaomi Redmi Note 8에서 OpenGL을 거치지 않는 UHD SDR 직결 녹화 시 인코더 데이터스페이스를 ENCODER_DATA_SPACE_BT709로 강제하는 CameraHalNotSetDataSpaceQuirk가 추가되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:7371dd040247b630f20a",
+            "source-body:5398d0a74df647bbc8ca"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+          ],
+          "impact_level": "app_api_or_framework_adjacent",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "claim-video-dataspace-2",
+          "text": "UHD 판정 조건은 너비 >= 3840, 높이 >= 3840, 또는 너비*높이 >= 3840*1634이며, 비-UHD 해상도나 HDR 녹화 및 GL 처리 경로에서는 동작을 변경하지 않습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:7371dd040247b630f20a",
+            "source-body:5398d0a74df647bbc8ca"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+          ],
+          "impact_level": "app_api_or_framework_adjacent",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "UHD 직결 녹화 버퍼에 데이터스페이스 메타데이터 명시 여부 확인"
+      ],
+      "action_hints": [
+        "4K SDR 직결 비디오 녹화 결과물의 MediaFormat 색공간 태그 검증"
+      ],
+      "action_items": [
+        "자체 SoC 플랫폼의 Camera HAL이 UHD SDR 직결 녹화 버퍼에 HAL_DATASPACE_BT709를 명시적으로 세팅하고 있는지 버퍼 큐잉 로그를 점검합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "framework_patch",
+      "imageCandidates": [
+        {
+          "url": "https://developer.android.com/static/images/social/android-developers.png?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 31847
+        },
+        {
+          "url": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/android/images/lockup.png",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "Android Developers",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 5562
+        },
+        {
+          "url": "https://developer.android.com/_static/images/translated.svg?hl=fa",
+          "sourceUrl": "https://developer.android.com/jetpack/androidx/releases/camera",
+          "articleUrl": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "sourceKind": "article-img",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/svg+xml",
+          "licenseStatus": "unknown",
+          "attribution": "CameraX Release Notes",
+          "validationStatus": "ok",
+          "contentLength": 1760
+        }
+      ],
+      "selectedImage": "",
+      "imageSource": "",
+      "imageAttribution": "",
+      "imageAlt": "",
+      "imageLicenseStatus": "none",
+      "imageUsageDecisionReason": "패치 소스 특성상 이미지가 제공되지 않음.",
+      "sources": [
+        {
+          "title": "Fix BT.2020 tag on UHD SDR direct-path video - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+        }
+      ],
+      "actionability_level": "medium",
+      "camera_pipeline_link": "Camera GraphicBuffer -> MediaCodec InputSurface dataspace",
+      "effective_actionability_level": "medium",
+      "hal_impact_axes": [
+        "camerax_app_compatibility",
+        "framework_hal_contract",
+        "stream_buffer_metadata"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "android",
+      "editorial_priority": 3,
+      "aosp_camera_directness": 0,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": false,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "short",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "AndroidX CameraPipe·Camera Extensions의 병합된 변경을 수집합니다. submitted 날짜와 리비전별 원문으로 동작 변경을 확인하며, 라이브러리 릴리스나 제품 반영으로 해석하지 않습니다. 목록·상세 수집 상한에 걸리면 전체 기간을 조사했다고 표현하지 않습니다.",
+      "resolvedImage": {
+        "url": "../../assets/images/fallback/android.svg",
+        "src": "../../assets/images/fallback/android.svg",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": true,
+        "reason": "no selected image; local fallback visual used"
+      },
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "coverage_type": "fresh"
+    }
+  ],
+  "action_items": [
+    "연속 RAW 촬영 테스트 시 생성된 DNG 파일들의 EXIF 태그가 매 샷마다 갱신되는지 확인합니다.",
+    "API 28+ 멀티 카메라 환경에서 물리 카메라 파라미터가 설정된 요청이 인입될 때 HAL 디버그 로그에서 각 물리 센서 설정값이 정상 분기되는지 점검합니다.",
+    "확장 세션을 사용하는 카메라 앱의 teardown 테스트에서 비정상 종료 로그가 사라졌는지 확인합니다.",
+    "장시간 카메라 스트리밍 프로파일링 스크립트에 Perfetto v60 바이너리를 적용해 데이터 유실 여부를 검증합니다.",
+    "자체 SoC 플랫폼의 Camera HAL이 UHD SDR 직결 녹화 버퍼에 HAL_DATASPACE_BT709를 명시적으로 세팅하고 있는지 버퍼 큐잉 로그를 점검합니다."
+  ],
+  "references": [
+    {
+      "title": "CameraX 1.8.0-alpha01 – DNG metadata from consecutive RAW captures",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01"
+    },
+    {
+      "title": "Add physical parameter support to Camera2 requests - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836"
+    },
+    {
+      "title": "CameraPipe shutdown crash on API 31–33: late PreviewRequestHandler callback reaches a stopped HandlerExecutor",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417"
+    },
+    {
+      "title": "Perfetto v60",
+      "url": "https://perfetto.dev/blog/perfetto-v60"
+    },
+    {
+      "title": "Fix BT.2020 tag on UHD SDR direct-path video - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+    }
+  ],
+  "explicitly_demoted_groups": [],
+  "hard_blocked_groups": [],
+  "selected_group_count": 5,
+  "rendered_group_count": 5,
+  "explicitly_demoted_group_count": 0,
+  "hard_blocked_group_count": 0,
+  "selected_representative_group_keys": [
+    "article:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+    "article:https://perfetto.dev/blog/perfetto-v60",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+  ],
+  "rendered_group_keys": [
+    "article:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+    "article:https://perfetto.dev/blog/perfetto-v60",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+  ],
+  "explicitly_demoted_group_keys": [],
+  "hard_blocked_group_keys": [],
+  "publish_mode": "DEEP",
+  "reference_articles": [],
+  "tags": [
+    "Android",
+    "C++"
+  ],
+  "coverage_week_key": "2026-W51",
+  "coverage_start_date": "2026-12-14",
+  "coverage_end_date": "2026-12-20",
+  "coverage_mode": "iso_week",
+  "generation_anchor_date": "2026-12-21",
+  "intro_letter": "이번 호에서는 카메라 파이프라인과 프로파일러 동작을 다룬 소식을 모았습니다. CameraX 1.8.0-alpha01의 RAW 연사 DNG 메타데이터 고정 수정과 UHD SDR 직결 녹화 시 발생하는 색 왜곡 대응 쿼크 추가를 살펴봅니다. 아울러 Camera2Pipe의 물리 렌즈 파라미터 연결 구조와 CameraPipe.shutdown() 호출 중 발생하던 Preview 콜백 종료 문제 처리 내역을 정리했습니다. 마지막으로 TraceBufferV2를 기본 적용해 장시간 추적 중 데이터 누락과 중복을 줄인 Perfetto v60.0 변경 사항까지 함께 확인해 보시기 바랍니다.",
+  "intro_letter_source_hash": "sha256:ac26776bc13f0d8b31a5ddece39fbc4c0bb32d46f2bfdcffb718fb9440433745",
+  "weekly_key": "2026-W52",
+  "week_start_date": "2026-12-21",
+  "week_end_date": "2026-12-27"
+}

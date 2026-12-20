@@ -1,0 +1,1793 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "score": 94,
+  "max_score": 100,
+  "threshold": 60,
+  "status": "PASS",
+  "summary": "Safety checks passed and the fact-checker found every article useful to a Camera HAL SW engineer. Editor review is ready.",
+  "deductions": [
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: action_hint.",
+      "location": "briefing 1",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: action_hint.",
+      "location": "briefing 2",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: what_happened, reader_perspective, action_hint.",
+      "location": "briefing 3",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    }
+  ],
+  "unpublishable_articles": [],
+  "article_results": [
+    {
+      "index": 1,
+      "headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+      "category": "Camera Framework",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "CameraX 1.8.0-alpha01 – DNG metadata from consecutive RAW captures",
+          "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01"
+        }
+      ],
+      "review_version": {
+        "body": "ba41716a8755d9b4977d16eabbe77504f2bd37931996005526b9efdd4ae83758",
+        "sources": "4bd31f7eba1fc71684bbc0c8672b0a5a8f4f9dd7f616f9796504a276fb178719",
+        "evidence": "d6f894f5d4d9933067b03ee6b71b1a26336da442cc96991ea65460e063ebdc70"
+      },
+      "source_candidate_hash": "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+      "article_group_key": "article:https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [
+          "do_not_claim"
+        ],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": true,
+        "limitation_visibility": "guardrail-only"
+      },
+      "scope_count": {
+        "index": 1,
+        "headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+        "source_candidate_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+        "source_candidate_hash": "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "medium",
+      "effective_actionability_level": "medium",
+      "hard_fail_reasons": [],
+      "soft_deductions": []
+    },
+    {
+      "index": 2,
+      "headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+      "category": "Camera Framework",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Add physical parameter support to Camera2 requests - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836"
+        }
+      ],
+      "review_version": {
+        "body": "5997bd78b0ac624e727b59c542faac72c819ed0f8b532d9f1f3564dab9a21a32",
+        "sources": "7ef12cfd64460f8bc8c6f6864374727c136fd5cced787bb7d67a07fd0454ce9d",
+        "evidence": "d4e04896fb345108971508c91a1240809e6870766a4c87f9a3017de265af5fc8"
+      },
+      "source_candidate_hash": "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [
+          "do_not_claim"
+        ],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": true,
+        "limitation_visibility": "guardrail-only"
+      },
+      "scope_count": {
+        "index": 2,
+        "headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+        "source_candidate_hash": "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "medium",
+      "effective_actionability_level": "medium",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+      "category": "Camera Framework",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "CameraPipe shutdown crash on API 31–33: late PreviewRequestHandler callback reaches a stopped HandlerExecutor",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417"
+        }
+      ],
+      "review_version": {
+        "body": "c11e363458578437f1e24ab4de744337a5c332f22f260b8ce2b26ad84c65e9b5",
+        "sources": "98d87e6a0d9a12bdc5a8bac10fbaae783f0fef9240f4953605ac6c906ff7f6ac",
+        "evidence": "9b026f67e8933acd1c187505c8c52f51a8788bc523e82ea9b7345d0cd76c7ef6"
+      },
+      "source_candidate_hash": "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [
+          "do_not_claim"
+        ],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": true,
+        "limitation_visibility": "guardrail-only"
+      },
+      "scope_count": {
+        "index": 3,
+        "headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+        "source_candidate_hash": "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "cts_vts_its_cdd",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "medium",
+      "effective_actionability_level": "medium",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+      "category": "Native Tooling & Debugging",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Perfetto v60",
+          "url": "https://perfetto.dev/blog/perfetto-v60"
+        }
+      ],
+      "review_version": {
+        "body": "6652f877b8c109a7af8d24fb492f4154a7c9e7ff1c32955a64c53d7b1a053173",
+        "sources": "dcea269fe64eea59371097a3b12f1a4dc055fe9a558abc52c8bf01a425f83b9c",
+        "evidence": "4cf929e26c3ebd96a9eb1a675dc075084a3b9645667f1b77997fe1b7d2e4488f"
+      },
+      "source_candidate_hash": "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+      "article_group_key": "article:https://perfetto.dev/blog/perfetto-v60",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [
+          "do_not_claim"
+        ],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": true,
+        "limitation_visibility": "guardrail-only"
+      },
+      "scope_count": {
+        "index": 4,
+        "headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+        "source_candidate_url": "https://perfetto.dev/blog/perfetto-v60",
+        "source_candidate_hash": "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+        "relevance_bucket": "cpp_ai_tooling_fallback",
+        "editorial_priority": 2,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "tooling_support",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "cpp_ai_tooling_fallback is an independent main article, not a camera or supporting topic.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "tooling_support",
+      "hal_impact_axes": [
+        "native_tooling_workflow",
+        "performance_latency_frame_drop",
+        "thermal_power_memory_pressure"
+      ],
+      "actionability_level": "low",
+      "effective_actionability_level": "low",
+      "hard_fail_reasons": [],
+      "soft_deductions": []
+    },
+    {
+      "index": 5,
+      "headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+      "category": "Camera Multimedia",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Fix BT.2020 tag on UHD SDR direct-path video - platform/frameworks/support",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+        }
+      ],
+      "review_version": {
+        "body": "7c578342debd13d58eaf78d74e62734a2edcb8e48e60d65def97a60ebdf8c4ae",
+        "sources": "b3a28aad5e38a994c2600841d1f6c9b5f86cc0efec659b89c8974e74acabd8e7",
+        "evidence": "a719e2ccbc31ef91cf40bbc9c5d7000c0c63e3a9700f008bef404f92d781c60a"
+      },
+      "source_candidate_hash": "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [
+          "do_not_claim"
+        ],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": true,
+        "limitation_visibility": "guardrail-only"
+      },
+      "scope_count": {
+        "index": 5,
+        "headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+        "source_candidate_hash": "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1",
+        "relevance_bucket": "android",
+        "editorial_priority": 3,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": true,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "framework_adjacent",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "android counts toward supporting_main_article_count, not primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": "Supporting bucket is allowed by Newsletter Policy but is not a Primary Camera Stack topic."
+      },
+      "guardrail_impact_class": "framework_adjacent",
+      "hal_impact_axes": [
+        "camerax_app_compatibility",
+        "framework_hal_contract",
+        "stream_buffer_metadata"
+      ],
+      "actionability_level": "medium",
+      "effective_actionability_level": "medium",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    }
+  ],
+  "claim_validation_summary": {
+    "status": "available",
+    "bound_claims": 9,
+    "total_claims": 9,
+    "derived_evidence_mapping_count": 0,
+    "overclaim_risk": "low",
+    "available_article_count": 5,
+    "not_available_article_count": 0
+  },
+  "claim_results": [
+    {
+      "article_index": 1,
+      "article_headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+      "claim_id": "claim-camerax-dng-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "CameraX 1.8.0-alpha01 릴리스에서 동일한 ImageCapture 인스턴스에 바인딩된 상태로 연속 RAW 캡처를 수행할 때 후속 DNG 파일에 첫 번째 캡처의 메타데이터(timestamp, exposure time, ISO, white balance)가 그대로 복사되던 결함(b/577393722, Change-Id: Iec240)이 수정되었습니다.",
+      "evidence_ids": [
+        "sx:dbee208b8c74c218:49a4a766b5cc:2468128821a0bec3"
+      ],
+      "resolved_evidence_ids": [
+        "sx:dbee208b8c74c218:49a4a766b5cc:2468128821a0bec3"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "sx:dbee208b8c74c218:49a4a766b5cc:2468128821a0bec3",
+          "resolved_evidence_id": "sx:dbee208b8c74c218:49a4a766b5cc:2468128821a0bec3",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+      "claim_id": "claim-camera2pipe-physical-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "Gerrit 체인지 4520836을 통해 Camera2Pipe 요청 생성 시 API 28+ 환경에서 개별 물리 카메라 파라미터를 전달하도록 Api28Compat 연동 및 4계층 병합 로직이 구현되었습니다.",
+      "evidence_ids": [
+        "source-body:a74223cd3189ff8a2687",
+        "source-body:7444bb6b97aa88fce391"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:a74223cd3189ff8a2687",
+        "source-body:7444bb6b97aa88fce391"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:a74223cd3189ff8a2687",
+          "resolved_evidence_id": "source-body:a74223cd3189ff8a2687",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:7444bb6b97aa88fce391",
+          "resolved_evidence_id": "source-body:7444bb6b97aa88fce391",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+      "claim_id": "claim-camera2pipe-physical-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "물리 파라미터가 없는 요청은 단일 인자 경로를 유지하며, 리프로세싱 요청 및 API 28 미만에서는 물리 파라미터가 무시되고 경고 로그가 남습니다.",
+      "evidence_ids": [
+        "source-body:a74223cd3189ff8a2687"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:a74223cd3189ff8a2687"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:a74223cd3189ff8a2687",
+          "resolved_evidence_id": "source-body:a74223cd3189ff8a2687",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+      "claim_id": "claim-handler-executor-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "Gerrit 체인지 4407417을 통해 CameraPipe 셧다운 시점에 Handler.post()가 false를 반환할 때 RejectedExecutionException 대신 경고 로그를 남기고 작업을 폐기하도록 수정되었습니다.",
+      "evidence_ids": [
+        "source-body:a6b1caeaf794405a0cb0"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:a6b1caeaf794405a0cb0"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:a6b1caeaf794405a0cb0",
+          "resolved_evidence_id": "source-body:a6b1caeaf794405a0cb0",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+      "claim_id": "claim-handler-executor-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "no_hal_runtime_impact",
+      "overclaim_risk": "low",
+      "text": "단위 테스트 HandlerExecutorTest.kt에서 looper.quit() 이후 execute 호출 시 예외 없이 작업이 실행되지 않음(executed == false)을 검증했습니다.",
+      "evidence_ids": [
+        "source-body:a6b1caeaf794405a0cb0"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:a6b1caeaf794405a0cb0"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:a6b1caeaf794405a0cb0",
+          "resolved_evidence_id": "source-body:a6b1caeaf794405a0cb0",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+      "claim_id": "claim-perfetto-v60-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "native_tooling_workflow",
+      "overclaim_risk": "low",
+      "text": "Perfetto v60.0에서 TraceBufferV2가 기본 버퍼로 설정되어 장시간 트레이스 시 유휴 데이터 소스 유실 및 링 버퍼 중복 이벤트를 방지하도록 재작성되었습니다.",
+      "evidence_ids": [
+        "source-body:b84c0421ba4ce2397563"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:b84c0421ba4ce2397563"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:b84c0421ba4ce2397563",
+          "resolved_evidence_id": "source-body:b84c0421ba4ce2397563",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://perfetto.dev/blog/perfetto-v60"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+      "claim_id": "claim-perfetto-v60-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "performance_latency_thermal",
+      "overclaim_risk": "low",
+      "text": "Perfetto 팀은 안드로이드 24시간 트레이스 측정에서 10 MiB 설정 버퍼가 약 2 MiB 수준의 메모리를 점유했다고 밝혔으며, TraceBufferV1은 27Q2에 삭제될 예정입니다.",
+      "evidence_ids": [
+        "source-body:b84c0421ba4ce2397563"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:b84c0421ba4ce2397563"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:b84c0421ba4ce2397563",
+          "resolved_evidence_id": "source-body:b84c0421ba4ce2397563",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://perfetto.dev/blog/perfetto-v60"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+      "claim_id": "claim-video-dataspace-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "Gerrit 체인지 4517655를 통해 Motorola Edge 30 및 Xiaomi Redmi Note 8에서 OpenGL을 거치지 않는 UHD SDR 직결 녹화 시 인코더 데이터스페이스를 ENCODER_DATA_SPACE_BT709로 강제하는 CameraHalNotSetDataSpaceQuirk가 추가되었습니다.",
+      "evidence_ids": [
+        "source-body:7371dd040247b630f20a",
+        "source-body:5398d0a74df647bbc8ca"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:7371dd040247b630f20a",
+        "source-body:5398d0a74df647bbc8ca"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:7371dd040247b630f20a",
+          "resolved_evidence_id": "source-body:7371dd040247b630f20a",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:5398d0a74df647bbc8ca",
+          "resolved_evidence_id": "source-body:5398d0a74df647bbc8ca",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+      "claim_id": "claim-video-dataspace-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "UHD 판정 조건은 너비 >= 3840, 높이 >= 3840, 또는 너비*높이 >= 3840*1634이며, 비-UHD 해상도나 HDR 녹화 및 GL 처리 경로에서는 동작을 변경하지 않습니다.",
+      "evidence_ids": [
+        "source-body:7371dd040247b630f20a",
+        "source-body:5398d0a74df647bbc8ca"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:7371dd040247b630f20a",
+        "source-body:5398d0a74df647bbc8ca"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:7371dd040247b630f20a",
+          "resolved_evidence_id": "source-body:7371dd040247b630f20a",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:5398d0a74df647bbc8ca",
+          "resolved_evidence_id": "source-body:5398d0a74df647bbc8ca",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    }
+  ],
+  "uncovered_facts": [],
+  "hal_signal_quality_summary": {
+    "schema_version": 1,
+    "main_article_count": 5,
+    "strong_signal_count": 5,
+    "usable_signal_count": 0,
+    "weak_signal_count": 0,
+    "watchlist_only_count": 0,
+    "blocked_source_gap_count": 0,
+    "article_count_with_hal_signal_capsule": 5,
+    "article_count_without_hal_signal_capsule": 0,
+    "main_articles_with_owner_metric_log": 2,
+    "main_articles_with_concrete_action": 5,
+    "fallback_main_article_count": 1,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "generic_signal_hard_blocker_count": 0,
+    "hal_signal_hard_blocker_count": 0,
+    "hard_blocker_reason_code_counts": {},
+    "hal_impact_axis_counts": {
+      "framework_hal_contract": 4,
+      "stream_buffer_metadata": 4,
+      "camerax_app_compatibility": 4,
+      "cts_vts_its_cdd": 1,
+      "native_tooling_workflow": 1,
+      "performance_latency_frame_drop": 1,
+      "thermal_power_memory_pressure": 1
+    },
+    "actionability_level_counts": {
+      "measurable_test": 3,
+      "owner_metric_log": 2
+    },
+    "effective_actionability_level_counts": {
+      "measurable_test": 3,
+      "owner_metric_log": 2
+    },
+    "signal_quality_status_counts": {
+      "strong_signal": 5
+    }
+  },
+  "main_article_signal_checks": [
+    {
+      "index": 1,
+      "title": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 3,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "CameraX Release Notes (official, high, score 77): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "Do not claim direct Camera HAL API or vendor HAL contract changes unless the release note explicitly says so.",
+        "Do not use artifact version tables as behavior-change evidence.",
+        "Camera HAL3 드라이버 메타데이터 인터페이스 규격이 변경된 것은 아닙니다."
+      ],
+      "soc_signal_type": "",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "Camera2 TotalCaptureResult -> DngCreator 메타데이터 매핑 경로",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 2,
+      "title": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "owner_metric_log",
+      "effective_actionability_level": "owner_metric_log",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 5,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "HAL3 규격 자체가 변경된 것이 아니며 리프로세싱 요청에서는 물리 키가 무시됩니다."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "Camera2CaptureSequenceProcessor -> CaptureRequest.Builder.setPhysicalCameraKey",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 3,
+      "title": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "cts_vts_its_cdd",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camera_test_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 78): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "HAL 버퍼 릴리스 시퀀스나 드라이버 계약이 수정된 것은 아닙니다."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "CameraPipe HandlerExecutor -> CameraExtensionSessionImpl callback",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 4,
+      "title": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+      "url": "https://perfetto.dev/blog/perfetto-v60",
+      "relevance_bucket": "cpp_ai_tooling_fallback",
+      "hal_impact_axes": [
+        "native_tooling_workflow",
+        "performance_latency_frame_drop",
+        "thermal_power_memory_pressure"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_test_owner",
+        "performance_thermal_owner",
+        "native_tooling_owner"
+      ],
+      "actionability_level": "owner_metric_log",
+      "effective_actionability_level": "owner_metric_log",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 7,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "Perfetto Blog (official, medium, score 54): cpp_ai_tooling_fallback (C++, LLVM, Clang, GCC, sanitizer, native performance, build/test tooling, AI coding tools, on-device AI, or LLM agent workflow evidence. Matched 2 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "HAL 런타임이나 드라이버 자체 코드가 수정된 것은 아니며 디버깅 도구의 개선입니다."
+      ],
+      "soc_signal_type": "isp_image_pipeline",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "시스템 디버깅 및 장시간 카메라 스트리밍 트레이싱 워크플로",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 5,
+      "title": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+      "relevance_bucket": "android",
+      "hal_impact_axes": [
+        "camerax_app_compatibility",
+        "framework_hal_contract",
+        "stream_buffer_metadata"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 72): android (Android platform evidence with a camera-impact path: compatibility, graphics buffer, Surface, media framework, power, thermal, scheduler, memory pressure, or security; Android camera-output and multimedia signals such as APV, Ultra HDR, HDR video, MediaCodec, Media3, MediaRecorder, MediaProvider, MediaStore, Photo Picker, preview output, gallery/media access, video call camera path, camera/audio sync, or captured image/video result behavior; and public SoC platform evidence with concrete ISP, image pipeline, camera performance, sensor, media pipeline, video capture, camera thermal, latency, or power impact. Matched 8 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "안드로이드 전체 기기의 색공간 정책이 바뀐 것이 아니며 특정 2개 기기에 국한된 우회 로직입니다."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "Camera GraphicBuffer -> MediaCodec InputSurface dataspace",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    }
+  ],
+  "metrics": {
+    "article_count": 5,
+    "briefing_count": 3,
+    "camera_article_count": 3,
+    "legacy_regex_camera_article_count": 5,
+    "expanded_scope_article_count": 5,
+    "direct_aosp_camera_count": 3,
+    "camera_driver_image_pipeline_count": 0,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 1,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 1,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_count": 3,
+    "supporting_main_article_count": 1,
+    "forbidden_main_article_count": 0,
+    "fallback_relevance_count": 1,
+    "publishable_scope_count": 5,
+    "composition_mode": "FALLBACK_COMPOSITION",
+    "section_count_details": [
+      {
+        "index": 1,
+        "headline": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+        "source_candidate_url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+        "source_candidate_hash": "dbee208b8c74c2187c2e793cae347e18f3194121c06b57ae7aa3f093079ac83a",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 2,
+        "headline": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+        "source_candidate_hash": "23d2b827a9ffe9d405a80d1d513a1db19f724fb69f7786dda004f9fc51ddb8a5",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 3,
+        "headline": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+        "source_candidate_hash": "352800893816722024f0947bdefc4c996a1f9751d433d8ede2330ad84ebd8e09",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 4,
+        "headline": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+        "source_candidate_url": "https://perfetto.dev/blog/perfetto-v60",
+        "source_candidate_hash": "736196cc2d9443c6d9879e5f1a3cef04fb224316086dd51c7dc45e0b394b3ac2",
+        "relevance_bucket": "cpp_ai_tooling_fallback",
+        "editorial_priority": 2,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "tooling_support",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "cpp_ai_tooling_fallback is an independent main article, not a camera or supporting topic.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 5,
+        "headline": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+        "source_candidate_hash": "8ae4dfcea7844015701ea892864e050a03e7c9d97aa0b36094a20235ac270cb1",
+        "relevance_bucket": "android",
+        "editorial_priority": 3,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": true,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "framework_adjacent",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "android counts toward supporting_main_article_count, not primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": "Supporting bucket is allowed by Newsletter Policy but is not a Primary Camera Stack topic."
+      }
+    ],
+    "relevance_bucket_counts": {
+      "direct_aosp_camera": 3,
+      "camera_driver_image_pipeline": 0,
+      "android": 0,
+      "android_supporting": 1,
+      "cpp_ai_tooling_fallback": 1,
+      "generic_tech_watchlist": 0
+    },
+    "topic_tier_distribution": {
+      "direct_camera": 3,
+      "supporting": 1,
+      "fallback": 1,
+      "watchlist": 0
+    },
+    "topic_tier_distribution_source": "relevance_bucket",
+    "topic_tier_bucket_map": {
+      "direct_camera": [
+        "direct_aosp_camera",
+        "camera_driver_image_pipeline",
+        "android"
+      ],
+      "supporting": [
+        "android_supporting"
+      ],
+      "fallback": [
+        "cpp_ai_tooling_fallback"
+      ],
+      "watchlist": [
+        "generic_tech_watchlist"
+      ]
+    },
+    "ai_article_count": 0,
+    "fact_check_status": "PASS",
+    "must_fix_count": 0,
+    "source_gap_count": 0,
+    "stale_claim_status": "PASS",
+    "stale_claim_removed_count": 0,
+    "stale_claim_hard_failure_count": 0,
+    "source_integrity_violation_count": 0,
+    "blocking_deduction_count": 0,
+    "blocking_deduction_categories": [],
+    "hard_fail_count": 0,
+    "soft_deduction_count": 6,
+    "article_gate_counts": {
+      "PASS": 5,
+      "DEMOTE": 0,
+      "FAIL": 0
+    },
+    "article_section_contract": {
+      "complete_count": 5,
+      "incomplete_count": 0,
+      "missing_key_counts": {
+        "verified_facts": 0,
+        "background_context": 0,
+        "hal_driver_impact": 0,
+        "action_items": 0,
+        "team_share_points": 0
+      },
+      "optional_key_counts": {
+        "do_not_claim": 5
+      },
+      "limitation_visibility_counts": {
+        "guardrail-only": 5
+      },
+      "summaries": [
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [
+            "do_not_claim"
+          ],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": true,
+          "limitation_visibility": "guardrail-only"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [
+            "do_not_claim"
+          ],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": true,
+          "limitation_visibility": "guardrail-only"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [
+            "do_not_claim"
+          ],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": true,
+          "limitation_visibility": "guardrail-only"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [
+            "do_not_claim"
+          ],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": true,
+          "limitation_visibility": "guardrail-only"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [
+            "do_not_claim"
+          ],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": true,
+          "limitation_visibility": "guardrail-only"
+        }
+      ]
+    },
+    "claim_validation_summary": {
+      "status": "available",
+      "bound_claims": 9,
+      "total_claims": 9,
+      "derived_evidence_mapping_count": 0,
+      "overclaim_risk": "low",
+      "available_article_count": 5,
+      "not_available_article_count": 0
+    },
+    "derived_evidence_mapping_count": 0,
+    "uncovered_fact_count": 0,
+    "hal_signal_quality_summary": {
+      "schema_version": 1,
+      "main_article_count": 5,
+      "strong_signal_count": 5,
+      "usable_signal_count": 0,
+      "weak_signal_count": 0,
+      "watchlist_only_count": 0,
+      "blocked_source_gap_count": 0,
+      "article_count_with_hal_signal_capsule": 5,
+      "article_count_without_hal_signal_capsule": 0,
+      "main_articles_with_owner_metric_log": 2,
+      "main_articles_with_concrete_action": 5,
+      "fallback_main_article_count": 1,
+      "android_multimedia_camera_output_count": 0,
+      "soc_platform_signal_count": 0,
+      "generic_signal_hard_blocker_count": 0,
+      "hal_signal_hard_blocker_count": 0,
+      "hard_blocker_reason_code_counts": {},
+      "hal_impact_axis_counts": {
+        "framework_hal_contract": 4,
+        "stream_buffer_metadata": 4,
+        "camerax_app_compatibility": 4,
+        "cts_vts_its_cdd": 1,
+        "native_tooling_workflow": 1,
+        "performance_latency_frame_drop": 1,
+        "thermal_power_memory_pressure": 1
+      },
+      "actionability_level_counts": {
+        "measurable_test": 3,
+        "owner_metric_log": 2
+      },
+      "effective_actionability_level_counts": {
+        "measurable_test": 3,
+        "owner_metric_log": 2
+      },
+      "signal_quality_status_counts": {
+        "strong_signal": 5
+      }
+    },
+    "main_article_signal_checks": [
+      {
+        "index": 1,
+        "title": "연속 RAW 촬영에서 두 번째 DNG 메타데이터가 멈추던 이유",
+        "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 3,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "CameraX Release Notes (official, high, score 77): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "Do not claim direct Camera HAL API or vendor HAL contract changes unless the release note explicitly says so.",
+          "Do not use artifact version tables as behavior-change evidence.",
+          "Camera HAL3 드라이버 메타데이터 인터페이스 규격이 변경된 것은 아닙니다."
+        ],
+        "soc_signal_type": "",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "Camera2 TotalCaptureResult -> DngCreator 메타데이터 매핑 경로",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 2,
+        "title": "멀티 카메라 요청 빌더에 개별 물리 렌즈 파라미터 연결",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "owner_metric_log",
+        "effective_actionability_level": "owner_metric_log",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 5,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 90): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "HAL3 규격 자체가 변경된 것이 아니며 리프로세싱 요청에서는 물리 키가 무시됩니다."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "Camera2CaptureSequenceProcessor -> CaptureRequest.Builder.setPhysicalCameraKey",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 3,
+        "title": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "cts_vts_its_cdd",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camera_test_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 78): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 2 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "HAL 버퍼 릴리스 시퀀스나 드라이버 계약이 수정된 것은 아닙니다."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "CameraPipe HandlerExecutor -> CameraExtensionSessionImpl callback",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 4,
+        "title": "Perfetto v60, TraceBufferV2 기본 전환으로 유실과 중복 해소",
+        "url": "https://perfetto.dev/blog/perfetto-v60",
+        "relevance_bucket": "cpp_ai_tooling_fallback",
+        "hal_impact_axes": [
+          "native_tooling_workflow",
+          "performance_latency_frame_drop",
+          "thermal_power_memory_pressure"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_test_owner",
+          "performance_thermal_owner",
+          "native_tooling_owner"
+        ],
+        "actionability_level": "owner_metric_log",
+        "effective_actionability_level": "owner_metric_log",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 7,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "Perfetto Blog (official, medium, score 54): cpp_ai_tooling_fallback (C++, LLVM, Clang, GCC, sanitizer, native performance, build/test tooling, AI coding tools, on-device AI, or LLM agent workflow evidence. Matched 2 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "HAL 런타임이나 드라이버 자체 코드가 수정된 것은 아니며 디버깅 도구의 개선입니다."
+        ],
+        "soc_signal_type": "isp_image_pipeline",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "시스템 디버깅 및 장시간 카메라 스트리밍 트레이싱 워크플로",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 5,
+        "title": "UHD SDR 직결 녹화 시 BT.2020 색공간 왜곡을 막는 쿼크 추가",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+        "relevance_bucket": "android",
+        "hal_impact_axes": [
+          "camerax_app_compatibility",
+          "framework_hal_contract",
+          "stream_buffer_metadata"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 72): android (Android platform evidence with a camera-impact path: compatibility, graphics buffer, Surface, media framework, power, thermal, scheduler, memory pressure, or security; Android camera-output and multimedia signals such as APV, Ultra HDR, HDR video, MediaCodec, Media3, MediaRecorder, MediaProvider, MediaStore, Photo Picker, preview output, gallery/media access, video call camera path, camera/audio sync, or captured image/video result behavior; and public SoC platform evidence with concrete ISP, image pipeline, camera performance, sensor, media pipeline, video capture, camera thermal, latency, or power impact. Matched 8 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "안드로이드 전체 기기의 색공간 정책이 바뀐 것이 아니며 특정 2개 기기에 국한된 우회 로직입니다."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "Camera GraphicBuffer -> MediaCodec InputSurface dataspace",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      }
+    ],
+    "top_deduction_categories": [
+      {
+        "category": "editorial-story",
+        "count": 3
+      },
+      {
+        "category": "image-fallback",
+        "count": 3
+      }
+    ],
+    "candidate_exclusion_summary": [],
+    "prose_style": {
+      "reference_only": true,
+      "terminology_hints": [],
+      "long_sentence_threshold": 120,
+      "article_count": 5,
+      "sentence_count": 71,
+      "avg_sentence_length": 78.4,
+      "avg_sentence_length_with_inline_code": 78.4,
+      "long_sentence_count": 6,
+      "long_sentence_ratio": 0.085,
+      "lead_count": 5,
+      "purpose_clause_lead_count": 0,
+      "purpose_clause_lead_ratio": 0,
+      "translationese_counts": {
+        "about": 0,
+        "through": 1,
+        "in_terms_of": 0,
+        "double_passive": 0,
+        "for_purpose": 1,
+        "comma_after_connective": 8
+      },
+      "stages": [
+        {
+          "attempt": 1,
+          "stage": "draft",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 74.6,
+              "avg_sentence_length_with_inline_code": 74.6,
+              "long_sentence_count": 1,
+              "sentence_count": 12
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 79.7,
+              "avg_sentence_length_with_inline_code": 79.7,
+              "long_sentence_count": 2,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 72.8,
+              "avg_sentence_length_with_inline_code": 72.8,
+              "long_sentence_count": 2,
+              "sentence_count": 18
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 67,
+              "avg_sentence_length_with_inline_code": 67,
+              "long_sentence_count": 0,
+              "sentence_count": 17
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 93.8,
+              "avg_sentence_length_with_inline_code": 93.8,
+              "long_sentence_count": 3,
+              "sentence_count": 16
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 1,
+          "stage": "reader_review",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 80,
+              "avg_sentence_length_with_inline_code": 80,
+              "long_sentence_count": 0,
+              "sentence_count": 11
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 79.7,
+              "avg_sentence_length_with_inline_code": 79.7,
+              "long_sentence_count": 2,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 69.6,
+              "avg_sentence_length_with_inline_code": 69.6,
+              "long_sentence_count": 0,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.2,
+              "avg_sentence_length_with_inline_code": 75.2,
+              "long_sentence_count": 2,
+              "sentence_count": 15
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 89.9,
+              "avg_sentence_length_with_inline_code": 89.9,
+              "long_sentence_count": 2,
+              "sentence_count": 13
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 1,
+          "stage": "editor",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 80,
+              "avg_sentence_length_with_inline_code": 80,
+              "long_sentence_count": 0,
+              "sentence_count": 11
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 79.7,
+              "avg_sentence_length_with_inline_code": 79.7,
+              "long_sentence_count": 2,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 69.6,
+              "avg_sentence_length_with_inline_code": 69.6,
+              "long_sentence_count": 0,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.2,
+              "avg_sentence_length_with_inline_code": 75.2,
+              "long_sentence_count": 2,
+              "sentence_count": 15
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 89.9,
+              "avg_sentence_length_with_inline_code": 89.9,
+              "long_sentence_count": 2,
+              "sentence_count": 13
+            }
+          ],
+          "skipped": 0
+        },
+        {
+          "attempt": 1,
+          "stage": "final",
+          "articles": [
+            {
+              "article_id": 1,
+              "section_index": 0,
+              "lead_sentences": 2,
+              "avg_sentence_length": 80,
+              "avg_sentence_length_with_inline_code": 80,
+              "long_sentence_count": 0,
+              "sentence_count": 11
+            },
+            {
+              "article_id": 2,
+              "section_index": 1,
+              "lead_sentences": 2,
+              "avg_sentence_length": 79.7,
+              "avg_sentence_length_with_inline_code": 79.7,
+              "long_sentence_count": 2,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 3,
+              "section_index": 2,
+              "lead_sentences": 2,
+              "avg_sentence_length": 69.6,
+              "avg_sentence_length_with_inline_code": 69.6,
+              "long_sentence_count": 0,
+              "sentence_count": 16
+            },
+            {
+              "article_id": 4,
+              "section_index": 3,
+              "lead_sentences": 2,
+              "avg_sentence_length": 75.2,
+              "avg_sentence_length_with_inline_code": 75.2,
+              "long_sentence_count": 2,
+              "sentence_count": 15
+            },
+            {
+              "article_id": 5,
+              "section_index": 4,
+              "lead_sentences": 2,
+              "avg_sentence_length": 89.9,
+              "avg_sentence_length_with_inline_code": 89.9,
+              "long_sentence_count": 2,
+              "sentence_count": 13
+            }
+          ],
+          "skipped": 0
+        }
+      ]
+    }
+  },
+  "editorial_evidence": {
+    "version": 1,
+    "advisory": true,
+    "articles": [
+      {
+        "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+        "headline_chars": 34,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4520836",
+        "headline_chars": 30,
+        "reviewed_sources": 2,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+        "headline_chars": 32,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://perfetto.dev/blog/perfetto-v60",
+        "headline_chars": 45,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
+        "headline_chars": 40,
+        "reviewed_sources": 2,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      }
+    ],
+    "sources": []
+  }
+}

@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "updated_at": "2026-12-14T00:00:00+09:00",
+  "updated_at": "2026-12-21T00:00:00+09:00",
   "current_headline": {
-    "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
-    "title": "HLG10 Preview와 Ultra HDR 캡처 동시 구성이 거부되었던 이유",
-    "summary": "HLG10 Preview와 Ultra HDR ImageCapture를 함께 구성할 때 사전 지원 여부를 묻는 CameraInfo.isSessionConfigSupported가 지원하지 않는다고 잘못 안내하는 현상이 있었습니다. 정작 카메라 세션에 직접 바인딩하면 문제없이 열리기도 해 사전 질의 결과와 실제 동작 사이에 불일치가 생겼습니다.",
-    "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
-    "newsletter_date": "2026-12-14",
-    "newsletter_url": "newsletters/2026-W51/index.html",
-    "selected_at": "2026-12-14",
+    "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+    "title": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어",
+    "summary": "API 31에서 33까지의 단말에서 CameraPipe.shutdown()을 호출해 확장 세션을 정리할 때 앱 프로세스가 갑자기 종료되는 문제가 발생했습니다. 파이프라인 스레드가 먼저 멈춘 뒤 프레임워크 내부 스레드에서 지연 전달된 PreviewRequestHandler 콜백이 처리되지 못한 탓입니다.",
+    "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+    "newsletter_date": "2026-12-21",
+    "newsletter_url": "newsletters/2026-W52/index.html",
+    "selected_at": "2026-12-21",
     "base_score": 100,
     "current_score": 100,
-    "last_scored_at": "2026-12-14",
+    "last_scored_at": "2026-12-21",
     "date_evidence": {
-      "date": "2026-12-11",
+      "date": "2026-12-18",
       "date_field": "published_date",
       "evidence_level": "watch",
       "publish_ready_date_evidence": true
@@ -40,11 +40,56 @@
       "category": "direct_aosp_camera",
       "source_name": "AndroidX Gerrit Camera"
     },
-    "newsletter_article_url": "newsletters/2026-W51/index.html#article-hlg10-preview-ultra-hdr",
-    "image_url": "assets/images/fallback/newsletter-default.svg",
-    "image_alt": "HLG10 Preview와 Ultra HDR 캡처 동시 구성이 거부되었던 이유"
+    "newsletter_article_url": "newsletters/2026-W52/index.html#article-preview",
+    "image_url": "assets/images/fallback/android.svg",
+    "image_alt": "세션 종료 중 늦게 도착한 Preview 콜백 크래시 방어 image"
   },
   "headline_history": [
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "title": "HLG10 Preview와 Ultra HDR 캡처 동시 구성이 거부되었던 이유",
+      "summary": "HLG10 Preview와 Ultra HDR ImageCapture를 함께 구성할 때 사전 지원 여부를 묻는 CameraInfo.isSessionConfigSupported가 지원하지 않는다고 잘못 안내하는 현상이 있었습니다. 정작 카메라 세션에 직접 바인딩하면 문제없이 열리기도 해 사전 질의 결과와 실제 동작 사이에 불일치가 생겼습니다.",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4459368",
+      "newsletter_date": "2026-12-14",
+      "newsletter_url": "newsletters/2026-W51/index.html",
+      "selected_at": "2026-12-14",
+      "base_score": 100,
+      "current_score": 100,
+      "last_scored_at": "2026-12-14",
+      "date_evidence": {
+        "date": "2026-12-11",
+        "date_field": "published_date",
+        "evidence_level": "watch",
+        "publish_ready_date_evidence": true
+      },
+      "quality_flags": {
+        "source_gap_risk": false,
+        "fact_check_must_fix_unresolved": false,
+        "stale_claim_hard_failure": false,
+        "blocked_source": false
+      },
+      "score_breakdown": {
+        "base_score": 100,
+        "official_source_bonus": 8,
+        "camera_bucket_bonus": 6,
+        "driver_or_soc_bonus": 0,
+        "fallback_penalty": 0,
+        "generic_topic_penalty": 0,
+        "source_gap_penalty": 0,
+        "watch_page_penalty": 0,
+        "minimum_headline_score": 40,
+        "total": 100
+      },
+      "snapshot": {
+        "category": "direct_aosp_camera",
+        "source_name": "AndroidX Gerrit Camera"
+      },
+      "newsletter_article_url": "newsletters/2026-W51/index.html#article-hlg10-preview-ultra-hdr",
+      "image_url": "assets/images/fallback/newsletter-default.svg",
+      "image_alt": "HLG10 Preview와 Ultra HDR 캡처 동시 구성이 거부되었던 이유",
+      "replaced_at": "2026-12-21",
+      "replacement_reason": "latest_camera_hal_article"
+    },
     {
       "article_identity_key": "url:https://security.samsungmobile.com/securityUpdate.smsb?month=12&year=2026",
       "title": "삼성 12월 보안 공지에서 카메라 관련 수정 6건의 영향 버전 확인하기",
