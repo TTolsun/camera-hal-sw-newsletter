@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
-          token: ${{ secrets.NEWSROOM_PR_TOKEN || github.token }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -65,7 +65,6 @@ jobs:
           SOURCE_HASH: ${{ steps.target.outputs.source_hash }}
           FORCE: ${{ inputs.force_retranslate }}
         with:
-          github-token: ${{ secrets.NEWSROOM_PR_TOKEN || github.token }}
           script: |
             core.setOutput('skip', 'false');
             if (process.env.FORCE === 'true') return;
@@ -101,7 +100,6 @@ jobs:
           WEEKLY_KEY: ${{ steps.target.outputs.weekly_key }}
           SOURCE_HASH: ${{ steps.target.outputs.source_hash }}
         with:
-          github-token: ${{ secrets.NEWSROOM_PR_TOKEN || github.token }}
           script: |
             const { execFileSync } = require('node:child_process');
             const { createHash } = require('node:crypto');
@@ -117,11 +115,26 @@ jobs:
               if (error.status !== 404) throw error;
               await github.rest.issues.createLabel({ ...context.repo, name: 'translation', color: '0e8a16', description: 'English newsletter translation for human review' });
             }
+      - name: Check optional translation PR credential
+        if: steps.target.outputs.weekly_key != '' && steps.pending.outputs.skip != 'true'
+        id: pr-auth
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ secrets.NEWSROOM_PR_TOKEN || github.token }}
+          script: |
+            try {
+              await github.rest.pulls.list({ ...context.repo, per_page: 1 });
+            } catch (error) {
+              if (![401, 403, 404].includes(error.status)) throw error;
+              core.warning(`PR credential check returned HTTP ${error.status}. Using GITHUB_TOKEN. Check NEWSROOM_PR_TOKEN and verify PR checks manually.`);
+              core.setOutput('fallback', 'true');
+            }
       - name: Create translation PR
         if: steps.target.outputs.weekly_key != '' && steps.pending.outputs.skip != 'true'
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.NEWSROOM_PR_TOKEN || github.token }}
+          branch-token: ${{ github.token }}
+          token: ${{ steps.pr-auth.outputs.fallback == 'true' && github.token || secrets.NEWSROOM_PR_TOKEN || github.token }}
           base: main
           branch: newsroom-translation/${{ steps.target.outputs.weekly_key }}
           title: '[Translation] Camera HAL / SW Newsletter - ${{ steps.target.outputs.weekly_key }} (en)'

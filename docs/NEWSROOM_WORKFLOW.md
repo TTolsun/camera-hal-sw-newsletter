@@ -776,7 +776,9 @@ newsroom pipeline이 생성하는 artifact는 4가지 retention grade로 분류�
 
 `translation.en.json`과 `translation-cost-report.md`는 해당 주간호의 `issue.json` 옆에 커밋합니다. 원문·번역 제목 대조표, 원본 해시, 실제 호출 모델, 추정 비용과 측정률, 검사 결과는 PR 본문에도 표시합니다. 번역 비용은 이번 실행의 번역과 한영 대조 호출만 집계합니다. CLI에서 번역이나 대조가 실패하면 `.tmp/translation/translation-cost-report.md`를 확인하세요. prompt와 응답은 `.tmp/translation/`에만 기록하며 Actions의 `translation-debug-<run_id>` artifact로 14일간 보존합니다.
 
-번역 브랜치는 `newsroom-translation/<weekly_key>`입니다. 동일 원본 해시의 열린 번역 PR이 있으면 API를 다시 호출하지 않습니다. `force_retranslate`는 이 생략을 해제합니다. 번역 후 PR을 만들기 전에 현재 `main`의 커밋과 원본 해시를 다시 확인하며, 변경되었으면 재실행을 요구합니다. PR 생성은 `NEWSROOM_PR_TOKEN`을 우선 사용하고 없으면 `github.token`을 사용합니다. 기본 토큰으로 만든 PR은 후속 PR 검증이 자동 실행되지 않을 수 있으므로 번역 workflow 자체에서 `npm run test && npm run validate`를 반드시 실행합니다.
+번역 브랜치는 `newsroom-translation/<weekly_key>`입니다. 동일 원본 해시의 열린 번역 PR이 있으면 번역 API를 다시 호출하지 않습니다. `force_retranslate`는 이 생략을 해제합니다. 번역 후 PR을 만들기 전에 현재 `main`의 커밋과 원본 해시를 다시 확인하며, 변경되었으면 재실행을 요구합니다.
+
+체크아웃, 열린 PR 조회, 원본 검증, 라벨 관리와 번역 브랜치 갱신에는 `github.token`을 사용합니다. PR을 만들 때만 `NEWSROOM_PR_TOKEN`을 우선합니다. 이 시크릿이 없거나 PR 목록 조회에서 HTTP 401·403·404가 반환되면 `github.token`을 사용합니다. 조회 성공은 쓰기 권한을 보장하지 않습니다. 인증 경고가 나오면 시크릿의 만료 여부와 저장소 접근 권한을 확인하세요. 기본 토큰으로 PR을 만들려면 저장소의 Actions 설정에서 PR 생성을 허용해야 합니다. 후속 PR 검증이 자동 실행되지 않을 수 있으므로 번역 workflow 자체에서 `npm run test && npm run validate`를 반드시 실행합니다.
 
 2026-W19부터 2026-W39까지의 주간호는 원문과 대조하여 사람이 검토한 수동 번역입니다. 이 과거 호에는 `force_retranslate` 또는 CLI의 `--force`를 사용하지 않습니다. 사용하면 검토된 수동 번역을 아직 검토하지 않은 Gemini 번역으로 덮어씁니다. 날짜 호(`newsletters/YYYY-MM-DD/`)는 번역하지 않습니다.
 
