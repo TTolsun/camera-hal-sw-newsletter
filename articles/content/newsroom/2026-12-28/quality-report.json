@@ -1,0 +1,3077 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "score": 93,
+  "max_score": 100,
+  "threshold": 60,
+  "status": "PASS",
+  "summary": "Safety checks passed and the fact-checker found every article useful to a Camera HAL SW engineer. Editor review is ready.",
+  "deductions": [
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: action_hint.",
+      "location": "briefing 1",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: what_happened.",
+      "location": "briefing 2",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "editorial-story",
+      "points": 1,
+      "reason": "Briefing bullet misses story structure elements: reader_perspective.",
+      "location": "briefing 3",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    },
+    {
+      "category": "image-fallback",
+      "points": 1,
+      "reason": "Article image uses a local fallback visual.",
+      "location": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "blocking": false,
+      "severity": "soft",
+      "reason_code": "",
+      "dedupe_key": ""
+    }
+  ],
+  "unpublishable_articles": [],
+  "article_results": [
+    {
+      "index": 1,
+      "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4529611",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+        }
+      ],
+      "review_version": {
+        "body": "9db4b47b93b8ed4fd09dd715b1be3ca8c27a45db4151240a398a0d1e8b215d28",
+        "sources": "74a5141aabbc1bbfd1ed31b361f8354d438aa702259dada0793bd67cfd2b7914",
+        "evidence": "66bb457ed12bc99f654a4e5c31b1333e9df2b67aaf10e0ac80844e0d0695beff"
+      },
+      "source_candidate_hash": "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 1,
+        "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+        "source_candidate_hash": "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "",
+      "effective_actionability_level": "",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4530151",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+        }
+      ],
+      "review_version": {
+        "body": "e132d387d595b1dfd0f022c5b5423d5afc46c3fcd4f1fb9bf26d72322a5433c1",
+        "sources": "7622042e20299a4bab3674ded554ae9a460249c37a99b8bf66b0419421cc88f9",
+        "evidence": "db88454886f04b23a3067f885ff8e840b17c3fe3484fbbfaea1ccc7a261c8ae4"
+      },
+      "source_candidate_hash": "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 2,
+        "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+        "source_candidate_hash": "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "",
+      "effective_actionability_level": "",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4456738",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+        }
+      ],
+      "review_version": {
+        "body": "1ea86259e5df35f5551703923cde9d15abcae1a5044cd9c6186e793b050840b0",
+        "sources": "f6fb05390d852fa5120b2c134d017b83daef60cd73cded850821fdf6d4e855f1",
+        "evidence": "04ea9e7eb28918af6d958ce1364a3d81a7405de946d3ce98273d2733a9835741"
+      },
+      "source_candidate_hash": "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 3,
+        "headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+        "source_candidate_hash": "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "",
+      "effective_actionability_level": "",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "category": "direct_aosp_camera",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4528274",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+        }
+      ],
+      "review_version": {
+        "body": "d5582af0fe9523b29ba1287de72ca831dbe9a6cae51053f5d77eb6f54e607a5a",
+        "sources": "cffa1573d6276cb5188daf14178294fe7cbfe293d483068134c77c7eb894900b",
+        "evidence": "4741c5604de471663faf587d8b45fcc9a4347cf1a43af5a3e85ff7625e7b56a7"
+      },
+      "source_candidate_hash": "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 4,
+        "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+        "source_candidate_hash": "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "direct_hal_contract",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "actionability_level": "",
+      "effective_actionability_level": "",
+      "hard_fail_reasons": [],
+      "soft_deductions": [
+        {
+          "category": "image-fallback",
+          "points": 1,
+          "reason": "Article image uses a local fallback visual."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "category": "cpp_ai_tooling_fallback",
+      "status": "PASS",
+      "repair_action": "preserve",
+      "sources": [
+        {
+          "title": "Claude Code Changelog - v2.1.354",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+        }
+      ],
+      "review_version": {
+        "body": "180893c0862381fef6154cb520524806351efb77dfea747f19f30ea0fd50bc11",
+        "sources": "c905347d48d5174c01714d8dc5f7f7ce2cb704a24cbc705fc9ecabbca6a90de3",
+        "evidence": "e7109f1a61a4d5f586206226809ddd4aeeec5daf51012e3d05b84a0b93acd98f"
+      },
+      "source_candidate_hash": "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3",
+      "article_group_key": "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "section_contract": {
+        "complete": true,
+        "missing_keys": [],
+        "missing_required_keys": [],
+        "present_optional_keys": [],
+        "unexpected_keys": [],
+        "has_limitations": false,
+        "has_watch_items": false,
+        "has_do_not_claim": false,
+        "limitation_visibility": "none"
+      },
+      "scope_count": {
+        "index": 5,
+        "headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+        "source_candidate_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+        "source_candidate_hash": "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3",
+        "relevance_bucket": "cpp_ai_tooling_fallback",
+        "editorial_priority": 2,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "tooling_support",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "cpp_ai_tooling_fallback is an independent main article, not a camera or supporting topic.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      "guardrail_impact_class": "tooling_support",
+      "hal_impact_axes": [
+        "native_tooling_workflow"
+      ],
+      "actionability_level": "",
+      "effective_actionability_level": "",
+      "hard_fail_reasons": [],
+      "soft_deductions": []
+    }
+  ],
+  "claim_validation_summary": {
+    "status": "available",
+    "bound_claims": 25,
+    "total_claims": 25,
+    "derived_evidence_mapping_count": 0,
+    "overclaim_risk": "low",
+    "available_article_count": 5,
+    "not_available_article_count": 0
+  },
+  "claim_results": [
+    {
+      "article_index": 1,
+      "article_headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "claim_id": "c4529611-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "기존 setupAsync()는 5,000ms 타임아웃 시 false를 반환하고 서피스 감시를 중단하여 카메라가 OPENING 또는 PENDING_OPEN 상태에서 정체되었습니다.",
+      "evidence_ids": [
+        "source-body:c3d51990ecd3fe68223b"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:c3d51990ecd3fe68223b"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:c3d51990ecd3fe68223b",
+          "resolved_evidence_id": "source-body:c3d51990ecd3fe68223b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "claim_id": "c4529611-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "수정된 로직은 타임아웃 발생 후에도 LAZY 코루틴으로 lateSetupDeferred를 가동하여 지연 도착하는 서피스를 백그라운드에서 계속 대기합니다.",
+      "evidence_ids": [
+        "source-body:d7745959c2a21cdbb719"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:d7745959c2a21cdbb719"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:d7745959c2a21cdbb719",
+          "resolved_evidence_id": "source-body:d7745959c2a21cdbb719",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "claim_id": "c4529611-3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "지연 서피스가 유효하게 도착해 CameraGraph 구성이 완료되면 onTimeoutRecovered 콜백을 통해 CameraStateAdapter의 stale ERROR_STREAM_CONFIG 에러를 소멸시키고 OPENING 또는 OPEN 상태로 복구합니다.",
+      "evidence_ids": [
+        "source-body:c3d51990ecd3fe68223b",
+        "source-body:d7745959c2a21cdbb719"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:c3d51990ecd3fe68223b",
+        "source-body:d7745959c2a21cdbb719"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:c3d51990ecd3fe68223b",
+          "resolved_evidence_id": "source-body:c3d51990ecd3fe68223b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:d7745959c2a21cdbb719",
+          "resolved_evidence_id": "source-body:d7745959c2a21cdbb719",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "claim_id": "c4529611-4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "이미 closed/stale 처리된 그래프이거나 치명적 하드웨어 에러(ERROR_CAMERA_FATAL_ERROR)가 발생한 경우에는 복구 대상에서 제외됩니다.",
+      "evidence_ids": [
+        "source-body:f8a6c572b565496ea041"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:f8a6c572b565496ea041"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:f8a6c572b565496ea041",
+          "resolved_evidence_id": "source-body:f8a6c572b565496ea041",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 1,
+      "article_headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "claim_id": "c4529611-5",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "변경 4529611은 androidx-main 브랜치에 2026-12-21 UTC로 병합되었습니다.",
+      "evidence_ids": [
+        "source-body:c3d51990ecd3fe68223b"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:c3d51990ecd3fe68223b"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:c3d51990ecd3fe68223b",
+          "resolved_evidence_id": "source-body:c3d51990ecd3fe68223b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "claim_id": "c4530151-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "기존 CameraGraphConfigProvider는 setPhysicalCameraId가 지정된 물리 스트림에 대해서도 논리 카메라의 메타데이터를 기준으로 검증하여, 물리 센서가 미지원 시 stream use case 1 not supported 오류가 발생했습니다.",
+      "evidence_ids": [
+        "source-body:2f1146e0952ee9d00c9e"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:2f1146e0952ee9d00c9e"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:2f1146e0952ee9d00c9e",
+          "resolved_evidence_id": "source-body:2f1146e0952ee9d00c9e",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "claim_id": "c4530151-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "수정 후 CameraGraphConfigProvider.resolveSessionStreamUseCases는 대상 물리 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 직접 조회(중복 조회는 캐시로 제거)하여 지원 여부를 확인합니다.",
+      "evidence_ids": [
+        "source-body:da4ae07a71b67c061b75"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:da4ae07a71b67c061b75"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:da4ae07a71b67c061b75",
+          "resolved_evidence_id": "source-body:da4ae07a71b67c061b75",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "claim_id": "c4530151-3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "세션 내 스트림 중 하나라도 물리 카메라에서 미지원되는 non-DEFAULT 유스케이스를 요청하거나, DEFAULT/미지정과 non-DEFAULT가 혼용된 경우 전체 세션의 stream use case를 null(DEFAULT)로 안전하게 폴백합니다.",
+      "evidence_ids": [
+        "source-body:da4ae07a71b67c061b75",
+        "source-body:ed0f641edd50818c5474"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:da4ae07a71b67c061b75",
+        "source-body:ed0f641edd50818c5474"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:da4ae07a71b67c061b75",
+          "resolved_evidence_id": "source-body:da4ae07a71b67c061b75",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:ed0f641edd50818c5474",
+          "resolved_evidence_id": "source-body:ed0f641edd50818c5474",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "claim_id": "c4530151-4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "StreamUseCaseUtil에서 모든 UseCase에 SCALER_AVAILABLE_STREAM_USE_CASES_DEFAULT(0)가 명시된 경우 정상 수용하도록 isValidCamera2InteropOverride 판정을 수정했습니다.",
+      "evidence_ids": [
+        "source-body:2112a2ee5b5e3a220848"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:2112a2ee5b5e3a220848"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:2112a2ee5b5e3a220848",
+          "resolved_evidence_id": "source-body:2112a2ee5b5e3a220848",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 2,
+      "article_headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "claim_id": "c4530151-5",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "변경 4530151은 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다.",
+      "evidence_ids": [
+        "source-body:2f1146e0952ee9d00c9e"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:2f1146e0952ee9d00c9e"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:2f1146e0952ee9d00c9e",
+          "resolved_evidence_id": "source-body:2f1146e0952ee9d00c9e",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "claim_id": "c4456738-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "DisplayP3IntegrationRobolectricTest에서 VideoCapture와 Display P3 explicit SessionConfig 바인딩 시 CameraUseCaseAdapter.CameraException 발생 및 'VideoCapture does not support explicit session color space' 메시지로 거부됨을 검증했습니다.",
+      "evidence_ids": [
+        "source-body:a863a47120fe868f80fe"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:a863a47120fe868f80fe"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:a863a47120fe868f80fe",
+          "resolved_evidence_id": "source-body:a863a47120fe868f80fe",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "claim_id": "c4456738-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "cts_vts_its_cdd",
+      "overclaim_risk": "low",
+      "text": "DisplayP3DeviceTest는 Android U(API 34) 이상 환경에서 CameraCharacteristics와 DynamicRange.SDR의 Display P3 지원 여부를 대조하도록 구성되었습니다.",
+      "evidence_ids": [
+        "source-body:90855a1a0df6b349d753"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:90855a1a0df6b349d753"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:90855a1a0df6b349d753",
+          "resolved_evidence_id": "source-body:90855a1a0df6b349d753",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "claim_id": "c4456738-3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "stream_buffer_metadata",
+      "overclaim_risk": "low",
+      "text": "캡처된 JPEG 파일의 APP2 세그먼트(0xFFE2) 내 ICC 프로파일 파싱을 통해 CICP 태그(ColourPrimaries 12) 및 D50 변환 primaries(rXYZ, gXYZ, bXYZ) 일치 여부를 검증하는 로직이 추가되었습니다.",
+      "evidence_ids": [
+        "source-body:90855a1a0df6b349d753"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:90855a1a0df6b349d753"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:90855a1a0df6b349d753",
+          "resolved_evidence_id": "source-body:90855a1a0df6b349d753",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "claim_id": "c4456738-4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "stream_buffer_metadata",
+      "overclaim_risk": "low",
+      "text": "ImageAnalysis YUV_420_888 및 RGBA_8888 프레임과 비트맵의 ColorSpace.DISPLAY_P3 전달, 그리고 PreviewView PERFORMANCE 모드 렌더링 검증이 포함되었습니다.",
+      "evidence_ids": [
+        "source-body:a6b11990539b921ff190"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:a6b11990539b921ff190"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:a6b11990539b921ff190",
+          "resolved_evidence_id": "source-body:a6b11990539b921ff190",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 3,
+      "article_headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "claim_id": "c4456738-5",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "app_api_or_framework_adjacent",
+      "overclaim_risk": "low",
+      "text": "변경 4456738은 androidx-main 브랜치에 2026-12-23 UTC로 병합되었습니다.",
+      "evidence_ids": [
+        "source-body:90855a1a0df6b349d753"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:90855a1a0df6b349d753"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:90855a1a0df6b349d753",
+          "resolved_evidence_id": "source-body:90855a1a0df6b349d753",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "claim_id": "c4528274-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "API 35에서 OutputConfiguration(Size, Class)으로 MediaCodec/MediaRecorder 클래스를 지정할 수 있지만 Camera2는 이들에 대해 deferred 생성을 지원하지 않아 createCaptureSession 전 addSurface가 없으면 IllegalArgumentException이 발생했습니다.",
+      "evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:e02c298d0963ff66da7b",
+          "resolved_evidence_id": "source-body:e02c298d0963ff66da7b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "claim_id": "c4528274-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "기존에는 API 35 이상에서 OutputType.isLazilyConfigurable()이 MEDIA_CODEC과 MEDIA_RECORDER에 대해 true를 반환하여 SurfaceGraph가 실제 인코더 surface 도착 전 세션 생성을 시도하는 크래시 문제가 있었습니다.",
+      "evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:e02c298d0963ff66da7b",
+          "resolved_evidence_id": "source-body:e02c298d0963ff66da7b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "claim_id": "c4528274-3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "수정 후 OutputType.isLazilyConfigurable()은 SURFACE_TEXTURE와 SURFACE_VIEW에 대해서만 true를 반환하도록 API 35+ 분기를 제거했습니다.",
+      "evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:e02c298d0963ff66da7b",
+          "resolved_evidence_id": "source-body:e02c298d0963ff66da7b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "claim_id": "c4528274-4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "Streams.kt의 SimpleOutputConfig에 internal val outputType: OutputType 필드를 보존하여 비지연 호출자 및 쿼리가 구성된 타입을 검사할 수 있도록 유지했습니다.",
+      "evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:e02c298d0963ff66da7b",
+          "resolved_evidence_id": "source-body:e02c298d0963ff66da7b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 4,
+      "article_headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "claim_id": "c4528274-5",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "camera_framework_behavior",
+      "overclaim_risk": "low",
+      "text": "변경 4528274는 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다.",
+      "evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "resolved_evidence_ids": [
+        "source-body:e02c298d0963ff66da7b"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "source-body:e02c298d0963ff66da7b",
+          "resolved_evidence_id": "source-body:e02c298d0963ff66da7b",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "claim_id": "cclaude-1",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "native_tooling_workflow",
+      "overclaim_risk": "low",
+      "text": "Claude Code v2.1.354가 2026-12-21 19:35 UTC에 공식 릴리스되었습니다.",
+      "evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "resolved_evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "resolved_evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "resolved_evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "claim_id": "cclaude-2",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "native_tooling_workflow",
+      "overclaim_risk": "low",
+      "text": "기본 모델로 1M 컨텍스트를 지원하는 Claude Opus 5.6(claude-opus-5-6) 및 Sonnet 5.6(claude-sonnet-5-6)이 추가되었습니다.",
+      "evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "resolved_evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "resolved_evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "resolved_evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "claim_id": "cclaude-3",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "native_tooling_workflow",
+      "overclaim_risk": "low",
+      "text": "백그라운드 세션 삭제 시 uncommitted 변경사항이 남아 있던 다른 세션의 워크트리까지 함께 삭제되던 버그가 수정되었습니다.",
+      "evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "resolved_evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "resolved_evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "resolved_evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "claim_id": "cclaude-4",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "native_tooling_workflow",
+      "overclaim_risk": "low",
+      "text": "여러 서브에이전트가 동시에 종료될 때 워크트리와 브랜치가 잔여물로 남던 현상이 수정되었습니다.",
+      "evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "resolved_evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "resolved_evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "resolved_evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    },
+    {
+      "article_index": 5,
+      "article_headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "claim_id": "cclaude-5",
+      "claim_type": "fact",
+      "status": "bound",
+      "impact_level": "native_tooling_workflow",
+      "overclaim_risk": "low",
+      "text": "샌드박스 환경에서 프롬프트 승인 전까지 접근을 차단하는 sandbox.filesystem.ask 설정이 도입되었습니다.",
+      "evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "resolved_evidence_ids": [
+        "candidate:1609549fe24c1d29:source-summary",
+        "source-body:cdb64ca4ba8df7b85869"
+      ],
+      "invalid_evidence_ids": [],
+      "blocked_evidence_ids": [],
+      "source_mismatched_evidence_ids": [],
+      "evidence_statuses": [
+        {
+          "evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "resolved_evidence_id": "candidate:1609549fe24c1d29:source-summary",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        },
+        {
+          "evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "resolved_evidence_id": "source-body:cdb64ca4ba8df7b85869",
+          "status": "allowed",
+          "raw_status": "allowed",
+          "normalized_status": "allowed"
+        }
+      ],
+      "source_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+      ],
+      "bound": true,
+      "derived_evidence_mapping": false,
+      "issues": []
+    }
+  ],
+  "uncovered_facts": [],
+  "hal_signal_quality_summary": {
+    "schema_version": 1,
+    "main_article_count": 5,
+    "strong_signal_count": 5,
+    "usable_signal_count": 0,
+    "weak_signal_count": 0,
+    "watchlist_only_count": 0,
+    "blocked_source_gap_count": 0,
+    "article_count_with_hal_signal_capsule": 5,
+    "article_count_without_hal_signal_capsule": 0,
+    "main_articles_with_owner_metric_log": 2,
+    "main_articles_with_concrete_action": 5,
+    "fallback_main_article_count": 1,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "generic_signal_hard_blocker_count": 0,
+    "hal_signal_hard_blocker_count": 0,
+    "hard_blocker_reason_code_counts": {},
+    "hal_impact_axis_counts": {
+      "framework_hal_contract": 4,
+      "stream_buffer_metadata": 4,
+      "camerax_app_compatibility": 4,
+      "native_tooling_workflow": 1
+    },
+    "actionability_level_counts": {
+      "measurable_test": 3,
+      "owner_metric_log": 2
+    },
+    "effective_actionability_level_counts": {
+      "measurable_test": 3,
+      "owner_metric_log": 2
+    },
+    "signal_quality_status_counts": {
+      "strong_signal": 5
+    }
+  },
+  "main_article_signal_checks": [
+    {
+      "index": 1,
+      "title": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 60): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "카메라 HAL 내부의 버퍼 타임아웃이나 하드웨어 stall 복구가 아니며 상위 어댑터의 Surface 생명주기 복구에 한정됩니다."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 2,
+      "title": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 4,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "HAL 드라이버 자체의 스트림 유스케이스 지원 규격 변경이 아니며 CameraX의 메타데이터 조회 및 폴백 로직입니다."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 3,
+      "title": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "owner_metric_log",
+      "effective_actionability_level": "owner_metric_log",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 5,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 3 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "CameraX 코어 런타임이나 HAL3 규격 자체의 변경이 아니며 coretestapp 검증 스위트 추가입니다."
+      ],
+      "soc_signal_type": "isp_image_pipeline",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 4,
+      "title": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "relevance_bucket": "direct_aosp_camera",
+      "hal_impact_axes": [
+        "framework_hal_contract",
+        "stream_buffer_metadata",
+        "camerax_app_compatibility"
+      ],
+      "reader_owners": [
+        "camera_hal_owner",
+        "camera_framework_owner",
+        "camerax_app_compat_owner"
+      ],
+      "actionability_level": "measurable_test",
+      "effective_actionability_level": "measurable_test",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 3,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "Camera2 API 35의 OutputConfiguration 규격 폐기가 아니며 Camera2-pipe의 내부 지연 구성 대상 축소입니다."
+      ],
+      "soc_signal_type": "platform_signal",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    },
+    {
+      "index": 5,
+      "title": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "relevance_bucket": "cpp_ai_tooling_fallback",
+      "hal_impact_axes": [
+        "native_tooling_workflow"
+      ],
+      "reader_owners": [
+        "native_tooling_owner",
+        "camera_hal_owner"
+      ],
+      "actionability_level": "owner_metric_log",
+      "effective_actionability_level": "owner_metric_log",
+      "actionability_upgrade_reason": "",
+      "signal_quality_status": "strong_signal",
+      "concrete_action_signal_count": 6,
+      "fallback_promotion_allowed": true,
+      "fallback_promotion_reason": "Claude Code Changelog (official, medium, score 32): cpp_ai_tooling_fallback (C++, LLVM, Clang, GCC, sanitizer, native performance, build/test tooling, AI coding tools, on-device AI, or LLM agent workflow evidence. Matched 1 article-level signal(s) from article_text.)",
+      "fallback_guard_notes": [
+        "카메라 런타임 동작이나 디바이스 드라이버 변경이 아니며 호스트 개발 CLI 도구 릴리스입니다."
+      ],
+      "soc_signal_type": "accelerator_camera_workload",
+      "soc_signal_source_allowed": true,
+      "camera_pipeline_link": "",
+      "has_hal_signal_capsule": true,
+      "hal_signal_capsule_complete": true,
+      "hal_signal_capsule_missing_keys": [],
+      "hard_blockers": [],
+      "hard_blocker_reason_codes": []
+    }
+  ],
+  "metrics": {
+    "article_count": 5,
+    "briefing_count": 3,
+    "camera_article_count": 4,
+    "legacy_regex_camera_article_count": 5,
+    "expanded_scope_article_count": 5,
+    "direct_aosp_camera_count": 4,
+    "camera_driver_image_pipeline_count": 0,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 1,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_count": 4,
+    "supporting_main_article_count": 0,
+    "forbidden_main_article_count": 0,
+    "fallback_relevance_count": 0,
+    "publishable_scope_count": 5,
+    "composition_mode": "NORMAL",
+    "section_count_details": [
+      {
+        "index": 1,
+        "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+        "source_candidate_hash": "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 2,
+        "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+        "source_candidate_hash": "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 3,
+        "headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+        "source_candidate_hash": "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 4,
+        "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+        "source_candidate_hash": "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+        "relevance_bucket": "direct_aosp_camera",
+        "editorial_priority": 1,
+        "counts_as_primary_camera_topic": true,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "direct_hal_contract",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "direct_aosp_camera counts toward primary_camera_stack_count.",
+        "exclusion_reason_if_not_counted": ""
+      },
+      {
+        "index": 5,
+        "headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+        "source_candidate_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+        "source_candidate_hash": "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3",
+        "relevance_bucket": "cpp_ai_tooling_fallback",
+        "editorial_priority": 2,
+        "counts_as_primary_camera_topic": false,
+        "counts_as_driver_topic": false,
+        "counts_as_soc_topic": false,
+        "counts_as_supporting_main_article": false,
+        "counts_as_forbidden_main_article": false,
+        "guardrail_impact_class": "tooling_support",
+        "evidence_origin": "article_text",
+        "metadata_source": "merged",
+        "binding_status": "bound",
+        "binding_source": "shortlist_selected",
+        "binding_reason": "",
+        "publishable_scope": true,
+        "missing_score_fields": [],
+        "count_reason": "cpp_ai_tooling_fallback is an independent main article, not a camera or supporting topic.",
+        "exclusion_reason_if_not_counted": ""
+      }
+    ],
+    "relevance_bucket_counts": {
+      "direct_aosp_camera": 4,
+      "camera_driver_image_pipeline": 0,
+      "android": 0,
+      "android_supporting": 0,
+      "cpp_ai_tooling_fallback": 1,
+      "generic_tech_watchlist": 0
+    },
+    "topic_tier_distribution": {
+      "direct_camera": 4,
+      "supporting": 0,
+      "fallback": 1,
+      "watchlist": 0
+    },
+    "topic_tier_distribution_source": "relevance_bucket",
+    "topic_tier_bucket_map": {
+      "direct_camera": [
+        "direct_aosp_camera",
+        "camera_driver_image_pipeline",
+        "android"
+      ],
+      "supporting": [
+        "android_supporting"
+      ],
+      "fallback": [
+        "cpp_ai_tooling_fallback"
+      ],
+      "watchlist": [
+        "generic_tech_watchlist"
+      ]
+    },
+    "ai_article_count": 1,
+    "fact_check_status": "PASS",
+    "must_fix_count": 0,
+    "source_gap_count": 0,
+    "stale_claim_status": "PASS",
+    "stale_claim_removed_count": 0,
+    "stale_claim_hard_failure_count": 0,
+    "source_integrity_violation_count": 0,
+    "blocking_deduction_count": 0,
+    "blocking_deduction_categories": [],
+    "hard_fail_count": 0,
+    "soft_deduction_count": 7,
+    "article_gate_counts": {
+      "PASS": 5,
+      "DEMOTE": 0,
+      "FAIL": 0
+    },
+    "article_section_contract": {
+      "complete_count": 5,
+      "incomplete_count": 0,
+      "missing_key_counts": {
+        "verified_facts": 0,
+        "background_context": 0,
+        "hal_driver_impact": 0,
+        "action_items": 0,
+        "team_share_points": 0
+      },
+      "optional_key_counts": {},
+      "limitation_visibility_counts": {
+        "none": 5
+      },
+      "summaries": [
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        },
+        {
+          "complete": true,
+          "missing_keys": [],
+          "missing_required_keys": [],
+          "present_optional_keys": [],
+          "unexpected_keys": [],
+          "has_limitations": false,
+          "has_watch_items": false,
+          "has_do_not_claim": false,
+          "limitation_visibility": "none"
+        }
+      ]
+    },
+    "claim_validation_summary": {
+      "status": "available",
+      "bound_claims": 25,
+      "total_claims": 25,
+      "derived_evidence_mapping_count": 0,
+      "overclaim_risk": "low",
+      "available_article_count": 5,
+      "not_available_article_count": 0
+    },
+    "derived_evidence_mapping_count": 0,
+    "uncovered_fact_count": 0,
+    "hal_signal_quality_summary": {
+      "schema_version": 1,
+      "main_article_count": 5,
+      "strong_signal_count": 5,
+      "usable_signal_count": 0,
+      "weak_signal_count": 0,
+      "watchlist_only_count": 0,
+      "blocked_source_gap_count": 0,
+      "article_count_with_hal_signal_capsule": 5,
+      "article_count_without_hal_signal_capsule": 0,
+      "main_articles_with_owner_metric_log": 2,
+      "main_articles_with_concrete_action": 5,
+      "fallback_main_article_count": 1,
+      "android_multimedia_camera_output_count": 0,
+      "soc_platform_signal_count": 0,
+      "generic_signal_hard_blocker_count": 0,
+      "hal_signal_hard_blocker_count": 0,
+      "hard_blocker_reason_code_counts": {},
+      "hal_impact_axis_counts": {
+        "framework_hal_contract": 4,
+        "stream_buffer_metadata": 4,
+        "camerax_app_compatibility": 4,
+        "native_tooling_workflow": 1
+      },
+      "actionability_level_counts": {
+        "measurable_test": 3,
+        "owner_metric_log": 2
+      },
+      "effective_actionability_level_counts": {
+        "measurable_test": 3,
+        "owner_metric_log": 2
+      },
+      "signal_quality_status_counts": {
+        "strong_signal": 5
+      }
+    },
+    "main_article_signal_checks": [
+      {
+        "index": 1,
+        "title": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 60): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "카메라 HAL 내부의 버퍼 타임아웃이나 하드웨어 stall 복구가 아니며 상위 어댑터의 Surface 생명주기 복구에 한정됩니다."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 2,
+        "title": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 4,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "HAL 드라이버 자체의 스트림 유스케이스 지원 규격 변경이 아니며 CameraX의 메타데이터 조회 및 폴백 로직입니다."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 3,
+        "title": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "owner_metric_log",
+        "effective_actionability_level": "owner_metric_log",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 5,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 3 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "CameraX 코어 런타임이나 HAL3 규격 자체의 변경이 아니며 coretestapp 검증 스위트 추가입니다."
+        ],
+        "soc_signal_type": "isp_image_pipeline",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 4,
+        "title": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+        "relevance_bucket": "direct_aosp_camera",
+        "hal_impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "actionability_level": "measurable_test",
+        "effective_actionability_level": "measurable_test",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 3,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "AndroidX Gerrit Camera (official, high, score 100): direct_aosp_camera (AOSP Camera Framework, Camera HAL, CameraProvider, CameraService, Camera2, CameraX, ImageReader, Surface, AHardwareBuffer, stream, buffer, metadata, request/result, or camera CTS/VTS/ITS/CDD evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "Camera2 API 35의 OutputConfiguration 규격 폐기가 아니며 Camera2-pipe의 내부 지연 구성 대상 축소입니다."
+        ],
+        "soc_signal_type": "platform_signal",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      },
+      {
+        "index": 5,
+        "title": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+        "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+        "relevance_bucket": "cpp_ai_tooling_fallback",
+        "hal_impact_axes": [
+          "native_tooling_workflow"
+        ],
+        "reader_owners": [
+          "native_tooling_owner",
+          "camera_hal_owner"
+        ],
+        "actionability_level": "owner_metric_log",
+        "effective_actionability_level": "owner_metric_log",
+        "actionability_upgrade_reason": "",
+        "signal_quality_status": "strong_signal",
+        "concrete_action_signal_count": 6,
+        "fallback_promotion_allowed": true,
+        "fallback_promotion_reason": "Claude Code Changelog (official, medium, score 32): cpp_ai_tooling_fallback (C++, LLVM, Clang, GCC, sanitizer, native performance, build/test tooling, AI coding tools, on-device AI, or LLM agent workflow evidence. Matched 1 article-level signal(s) from article_text.)",
+        "fallback_guard_notes": [
+          "카메라 런타임 동작이나 디바이스 드라이버 변경이 아니며 호스트 개발 CLI 도구 릴리스입니다."
+        ],
+        "soc_signal_type": "accelerator_camera_workload",
+        "soc_signal_source_allowed": true,
+        "camera_pipeline_link": "",
+        "has_hal_signal_capsule": true,
+        "hal_signal_capsule_complete": true,
+        "hal_signal_capsule_missing_keys": [],
+        "hard_blockers": [],
+        "hard_blocker_reason_codes": []
+      }
+    ],
+    "top_deduction_categories": [
+      {
+        "category": "image-fallback",
+        "count": 4
+      },
+      {
+        "category": "editorial-story",
+        "count": 3
+      }
+    ],
+    "candidate_exclusion_summary": [],
+    "prose_style": {
+      "reference_only": true,
+      "terminology_hints": [],
+      "long_sentence_threshold": 120,
+      "article_count": 5,
+      "sentence_count": 90,
+      "avg_sentence_length": 70.3,
+      "avg_sentence_length_with_inline_code": 70.3,
+      "long_sentence_count": 8,
+      "long_sentence_ratio": 0.089,
+      "lead_count": 5,
+      "purpose_clause_lead_count": 0,
+      "purpose_clause_lead_ratio": 0,
+      "translationese_counts": {
+        "about": 3,
+        "through": 0,
+        "in_terms_of": 0,
+        "double_passive": 0,
+        "for_purpose": 2,
+        "comma_after_connective": 5
+      }
+    }
+  },
+  "editorial_evidence": {
+    "version": 1,
+    "advisory": true,
+    "articles": [
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+        "headline_chars": 39,
+        "reviewed_sources": 4,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+        "headline_chars": 41,
+        "reviewed_sources": 4,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+        "headline_chars": 39,
+        "reviewed_sources": 3,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+        "headline_chars": 45,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      },
+      {
+        "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+        "headline_chars": 36,
+        "reviewed_sources": 1,
+        "briefing": {
+          "scope_and_behavior": "cited",
+          "public_verification": "cited",
+          "release_limitations": "cited",
+          "effect_boundaries": "cited",
+          "diagnostic_attribution": "cited"
+        },
+        "review_flags": []
+      }
+    ],
+    "sources": [
+      {
+        "source_id": "android-developers-blog",
+        "collected": 8,
+        "retained": 8,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "filtered_out": 2,
+          "already_covered": 1,
+          "evidence_insufficient": 5
+        }
+      },
+      {
+        "source_id": "android-developers-latest-updates",
+        "collected": 3,
+        "retained": 3,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "evidence_insufficient": 3
+        }
+      },
+      {
+        "source_id": "android-developers-blog-camera",
+        "collected": 17,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 1,
+          "outside_window": 16
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "camerax-release-notes",
+        "collected": 102,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 1,
+          "outside_window": 100
+        },
+        "outcomes": {
+          "already_covered": 1
+        }
+      },
+      {
+        "source_id": "aosp-camera-documentation",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-camera-compatibility",
+        "collected": 2,
+        "retained": 2,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "filtered_out": 2
+        }
+      },
+      {
+        "source_id": "aosp-release-camera-changes",
+        "collected": 3,
+        "retained": 3,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "filtered_out": 3
+        }
+      },
+      {
+        "source_id": "aosp-gerrit-camera-changes",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "androidx-gerrit-camera-changes",
+        "collected": 89,
+        "retained": 20,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 4,
+          "source_cap": 25,
+          "triage": 40
+        },
+        "outcomes": {
+          "selected": 4,
+          "not_selected": 7,
+          "filtered_out": 9
+        }
+      },
+      {
+        "source_id": "androidx-gerrit-heifwriter-changes",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-whats-new-release-notes",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-site-updates",
+        "collected": 5,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 5
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-compatibility-definition-document",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-security-bulletin",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "libcamera-blog",
+        "collected": 10,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 10
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "libcamera-release-announcements",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "libcamera-upstream-releases",
+        "collected": 20,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 20
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "raspberrypi-libcamera-releases",
+        "collected": 6,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 6
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "iso-cpp-blog",
+        "collected": 50,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 30,
+          "source_cap": 12,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "lore-linux-media-list",
+        "collected": 115,
+        "retained": 6,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 1,
+          "series_collapsed": 74,
+          "source_cap": 32,
+          "triage": 2
+        },
+        "outcomes": {
+          "filtered_out": 5,
+          "evidence_insufficient": 1
+        }
+      },
+      {
+        "source_id": "patchwork-libcamera-patches",
+        "collected": 500,
+        "retained": 3,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 188,
+          "series_collapsed": 267,
+          "source_cap": 37,
+          "triage": 5
+        },
+        "outcomes": {
+          "evidence_insufficient": 2,
+          "filtered_out": 1
+        }
+      },
+      {
+        "source_id": "androidx-media3-release-notes",
+        "collected": 12,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 8,
+          "triage": 4
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-mediarecorder-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-supported-formats-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-photo-picker-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "samsung-mobile-security-updates",
+        "collected": 5,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 4,
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "gki-android16-6-12",
+        "collected": 6,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 5,
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "gki-android17-6-18",
+        "collected": 3,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 2,
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "qualcomm-security-bulletins",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "mediatek-security-bulletin",
+        "collected": 8,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "libcamera-documentation",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "lwn-camera-media-articles",
+        "collected": 15,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 7,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "phoronix-linux-camera-media",
+        "collected": 32,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 24,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "collabora-blog",
+        "collected": 759,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 753,
+          "triage": 6
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "kernelnewbies-linuxchanges",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "cppcon-news",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "llvm-project-blog",
+        "collected": 304,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 302,
+          "triage": 2
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "llvm-release-notes",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-ndk-releases",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-weekly",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-developer-newsletter",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "tldr",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "infoq",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-open-source-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "the-register",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "the-new-stack",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ieee-spectrum-embedded-systems",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ieee-spectrum-embedded-ai",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ee-times-embedded",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "ee-times-semiconductors",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "arm-community-blogs",
+        "collected": 18,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 9,
+          "source_cap": 1,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "embedded-com",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-research-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-deepmind-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "openai-news",
+        "collected": 1492,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 6,
+          "outside_window": 1419,
+          "source_cap": 59,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "anthropic-news",
+        "collected": 8,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 7
+        },
+        "outcomes": {
+          "filtered_out": 1
+        }
+      },
+      {
+        "source_id": "claude-blog",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "claude-code-changelog",
+        "collected": 18,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 10,
+          "triage": 7
+        },
+        "outcomes": {
+          "selected": 1
+        }
+      },
+      {
+        "source_id": "codex-releases",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-cloud-ai-ml-blog",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "zdnet-korea",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "chromeos-gerrit-camera-changes",
+        "collected": 7,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 7
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "kernel-org-releases",
+        "collected": 9,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "duplicate": 8,
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "raspberry-pi-blog",
+        "collected": 10,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 2,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-mediastore-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "android-mediacodec-reference",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "google-security-blog",
+        "collected": 25,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 25
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "microsoft-cpp-team-blog",
+        "collected": 10,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 9,
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "hacker-news",
+        "collected": 30,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 22,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "edge-ai-vision-alliance",
+        "collected": 50,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 42,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "huggingface-blog",
+        "collected": 100,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "outside_window": 66,
+          "source_cap": 26,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "tomshardware-ai",
+        "collected": 50,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 42,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "yozm-it",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "samsung-newsroom-korea",
+        "collected": 20,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "source_cap": 12,
+          "triage": 8
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-androiddev-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-android-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-artificial-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-cpp-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-linux-camera",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "reddit-camera-community",
+        "collected": 0,
+        "retained": 0,
+        "fetch_failed": true,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {}
+      },
+      {
+        "source_id": "microisp-neural-isp",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "pynet-learned-isp",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "mobile-ai-learned-isp-challenge",
+        "collected": 1,
+        "retained": 0,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {
+          "triage": 1
+        },
+        "outcomes": {}
+      },
+      {
+        "source_id": "aosp-camera-its-release-notes",
+        "collected": 1,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "filtered_out": 1
+        }
+      },
+      {
+        "source_id": "androidx-camerax-release-notes",
+        "collected": 1,
+        "retained": 1,
+        "fetch_failed": false,
+        "extraction_issues": [],
+        "filter_counts": {},
+        "outcomes": {
+          "filtered_out": 1
+        }
+      }
+    ]
+  }
+}

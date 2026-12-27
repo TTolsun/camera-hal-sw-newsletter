@@ -1,0 +1,640 @@
+[
+  {
+    "attempt": 1,
+    "model": "reporter=gemini-3.8-flash, editor=gemini-3.8-flash, public-article-judge=gemini-2.5-flash-lite, fact-checker=gemini-3.8-flash",
+    "score": 88,
+    "threshold": 60,
+    "status": "NEEDS_FIX",
+    "rendered_main_article_count": 5,
+    "locked_article_count": 4,
+    "demoted_article_count": 0,
+    "reserve_pool_opened": false,
+    "reserve_open_reason": "",
+    "reserve_candidates_used": [],
+    "candidate_rejections": [],
+    "underfilled_reason": "",
+    "completion_fallback_to_prepass": false,
+    "deductions": [
+      {
+        "category": "editorial-story",
+        "points": 6,
+        "reason": "Briefing bullet includes a raw source title phrase.",
+        "location": "briefing 3",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: action_hint.",
+        "location": "briefing 1",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened.",
+        "location": "briefing 2",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      }
+    ],
+    "selected_article_headlines": [
+      "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정"
+    ],
+    "locked_article_headlines": [
+      "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유"
+    ],
+    "source_gap_sections": [],
+    "demoted_sections": [],
+    "replaced_sections": [],
+    "locked_sections": [
+      {
+        "index": 1,
+        "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4529611"
+        ]
+      },
+      {
+        "index": 2,
+        "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4530151"
+        ]
+      },
+      {
+        "index": 3,
+        "headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4456738"
+        ]
+      },
+      {
+        "index": 4,
+        "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4528274"
+        ]
+      }
+    ],
+    "failed_sections": [
+      {
+        "index": 1,
+        "headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+        "category": "cpp_ai_tooling_fallback",
+        "relevance_bucket": "cpp_ai_tooling_fallback",
+        "urls": [
+          "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+        ],
+        "source_titles": [
+          "Claude Code Changelog - v2.1.354"
+        ]
+      }
+    ],
+    "regenerated_sections": [],
+    "rejected_retry_outputs": [],
+    "repair_actions": [
+      "repair-section(patch): Claude Code v2.1.354 배포와 워크트리 정리 버그 수정"
+    ],
+    "max_section_repairs": 1,
+    "repair_plan": [
+      {
+        "headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+        "sources": [
+          "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+        ],
+        "action": "repair-section",
+        "publication_blocked": true,
+        "failure_type": "article-quality",
+        "allow_rewrite": true,
+        "policy_reason": "AOSP 및 네이티브 C++ 대규모 멀티 워크트리 환경에서 CLI AI 에이전트를 안전하게 활용하기 위한 필수적인 작업 디렉터리 오염 방지 픽스를 전달함. / 원문에는 연도 없이 '21 Dec 19:35'로만 표기되어 있으나 본문에 '2026년 12월 21일'로 근거 없는 연도를 단정했고, 세션 삭제 버그의 필수 조건인 '내부에서 시작된(started inside it)' 한정이 누락되었습니다. / https://github.com/anthropics/claude-code/releases/tag/v2.1.354의 'that was started inside it' 구절에 명시된 바와 같이, 삭제 문제가 해당 백그라운드 세션 내부에서 시작되었던 다른 중단 세션에 국한된다는 핵심 조건이 누락되었습니다.",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [],
+        "recommended_fixes": [],
+        "article_quality_feedback": {
+          "section_index": 4,
+          "headline": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+          "publishable": false,
+          "confidence": "high",
+          "source_review": {
+            "core_change": "Claude Code v2.1.354에서 백그라운드 세션 삭제 시 그 내부에서 시작된 다른 중단 세션의 미커밋 변경사항과 워크트리가 함께 삭제되던 결함 및 서브에이전트 동시 종료 시 워크트리와 브랜치가 남던 문제를 수정하고, Claude Opus/Sonnet 5.6 기본 모델 적용 및 sandbox.filesystem.ask 설정을 추가함.",
+            "article_explanation": "공개 본문은 백그라운드 세션 삭제 시 다른 중단 세션의 파일이 삭제되던 결함과 서브에이전트 동시 종료 버그 수정을 다루고, 5.6 모델 및 샌드박스 경로 제어 설정을 소개함. 또한 호스트 CLI 도구 변경으로서 HAL 런타임에 직접 영향이 없음을 밝히고 npm 업데이트 후 세션 종료 시 디렉터리 보존 여부를 확인하도록 안내함.",
+            "material_omissions": [
+              "https://github.com/anthropics/claude-code/releases/tag/v2.1.354의 'that was started inside it' 구절에 명시된 바와 같이, 삭제 문제가 해당 백그라운드 세션 내부에서 시작되었던 다른 중단 세션에 국한된다는 핵심 조건이 누락되었습니다."
+            ],
+            "unaddressed_source_conflicts": [],
+            "briefing_checks": {
+              "scope_and_behavior": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "4:body_markdown:0",
+                  "4:body_markdown:1"
+                ],
+                "reason": "백그라운드 세션 삭제 시 다른 세션의 워크트리 삭제 및 동시 종료 시 브랜치 잔류 문제와 그 수정 동작을 설명함.",
+                "verified_passages": [
+                  {
+                    "id": "4:body_markdown:0",
+                    "text": "대규모 C++ 코드베이스와 AOSP 환경에서 터미널 기반 AI 도구를 활용할 때는 멀티 브랜치와 Git 워크트리를 안정적으로 격리하는 것이 중요합니다. 기존 Claude Code에서는 백그라운드 세션을 삭제할 때 uncommitted 변경사항이 남아 있는 다른 중단 세션의 워크트리까지 함께 삭제되는 심각한 결함이 있었습니다. 또한 여러 서브에이전트가 동시에 종료될 때 워크트리와 브랜치가 파일 시스템에 그대로 남아 작업 트리를 어지럽히는 문제도 보고되었습니다."
+                  },
+                  {
+                    "id": "4:body_markdown:1",
+                    "text": "2026년 12월 21일 릴리스된 v2.1.354는 세션 종료 핸들러의 워크트리 정리 기준을 수정하여 다른 세션의 작업 파일이 유실되지 않도록 바로잡았습니다. 아울러 서브에이전트 동시 종료 시 브랜치가 정상 삭제되도록 생명주기 처리를 보강했습니다."
+                  }
+                ]
+              },
+              "public_verification": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "4:body_markdown:6"
+                ],
+                "reason": "v2.1.354 업데이트 후 백그라운드 세션 종료 시 작업 디렉터리가 보존되는지 관찰하는 점검 절차를 제시함.",
+                "condition_passage": "4:body_markdown:6",
+                "signal_passage": "4:body_markdown:6",
+                "interpretation_passage": "4:body_markdown:6",
+                "verified_passages": [
+                  {
+                    "id": "4:body_markdown:6",
+                    "text": "이 도구 업데이트는 호스트 개발 환경의 CLI 에이전트 변경이며, 디바이스의 Camera HAL 런타임이나 Android 빌드 산출물에 직접적인 영향을 주지 않습니다. 대규모 저장소에서 멀티 워크트리를 활용하는 개발자는 npm 등을 통해 v2.1.354로 업데이트한 뒤, 백그라운드 세션 종료 시 작업 디렉터리가 보존되는지 확인할 수 있습니다. 원문 릴리스 노트 후반부는 생략되어 있으므로 원격 제어 관련 세부 기능은 추가 확인이 필요합니다."
+                  }
+                ]
+              },
+              "release_limitations": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "4:body_markdown:6"
+                ],
+                "reason": "호스트 CLI 변경으로 Camera HAL 런타임에 직접 영향이 없음을 명시하고 원문 릴리스 노트 후반부 생략에 따른 미확인 범위를 밝힘.",
+                "verified_passages": [
+                  {
+                    "id": "4:body_markdown:6",
+                    "text": "이 도구 업데이트는 호스트 개발 환경의 CLI 에이전트 변경이며, 디바이스의 Camera HAL 런타임이나 Android 빌드 산출물에 직접적인 영향을 주지 않습니다. 대규모 저장소에서 멀티 워크트리를 활용하는 개발자는 npm 등을 통해 v2.1.354로 업데이트한 뒤, 백그라운드 세션 종료 시 작업 디렉터리가 보존되는지 확인할 수 있습니다. 원문 릴리스 노트 후반부는 생략되어 있으므로 원격 제어 관련 세부 기능은 추가 확인이 필요합니다."
+                  }
+                ]
+              },
+              "effect_boundaries": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "4:body_markdown:6",
+                  "4:camera_hal_takeaway:0"
+                ],
+                "reason": "호스트 개발 도구의 워크트리 정리 동작 수정이며 디바이스 런타임 동작을 보장하거나 변경하지 않는다는 한계를 올바르게 기술함.",
+                "source_behavior": "CLI 에이전트의 세션 삭제 시 worktree 정리 및 에이전트 동시 종료 처리 수정.",
+                "article_behavior": "호스트 환경 멀티 워크트리 작업 시 소스 파일 유실 방지 및 HAL 런타임 무영향 명시.",
+                "verified_passages": [
+                  {
+                    "id": "4:body_markdown:6",
+                    "text": "이 도구 업데이트는 호스트 개발 환경의 CLI 에이전트 변경이며, 디바이스의 Camera HAL 런타임이나 Android 빌드 산출물에 직접적인 영향을 주지 않습니다. 대규모 저장소에서 멀티 워크트리를 활용하는 개발자는 npm 등을 통해 v2.1.354로 업데이트한 뒤, 백그라운드 세션 종료 시 작업 디렉터리가 보존되는지 확인할 수 있습니다. 원문 릴리스 노트 후반부는 생략되어 있으므로 원격 제어 관련 세부 기능은 추가 확인이 필요합니다."
+                  },
+                  {
+                    "id": "4:camera_hal_takeaway:0",
+                    "text": "네이티브 C++ 및 HAL 개발 호스트 환경에서 멀티 워크트리 작업 시 발생하던 소스 파일 유실 위험을 방지하고 개발 생산성을 개선합니다."
+                  }
+                ]
+              },
+              "diagnostic_attribution": {
+                "applicable": true,
+                "satisfied": true,
+                "evidence_passage_ids": [
+                  "4:body_markdown:6"
+                ],
+                "reason": "실측 결과가 아닌 개발자가 호스트 환경에서 수행해 볼 수 있는 확인 제안으로 서술함.",
+                "verified_passages": [
+                  {
+                    "id": "4:body_markdown:6",
+                    "text": "이 도구 업데이트는 호스트 개발 환경의 CLI 에이전트 변경이며, 디바이스의 Camera HAL 런타임이나 Android 빌드 산출물에 직접적인 영향을 주지 않습니다. 대규모 저장소에서 멀티 워크트리를 활용하는 개발자는 npm 등을 통해 v2.1.354로 업데이트한 뒤, 백그라운드 세션 종료 시 작업 디렉터리가 보존되는지 확인할 수 있습니다. 원문 릴리스 노트 후반부는 생략되어 있으므로 원격 제어 관련 세부 기능은 추가 확인이 필요합니다."
+                  }
+                ]
+              }
+            },
+            "reviewed_evidence_ids": [
+              "source-body:cdb64ca4ba8df7b85869"
+            ]
+          },
+          "reason": "AOSP 및 네이티브 C++ 대규모 멀티 워크트리 환경에서 CLI AI 에이전트를 안전하게 활용하기 위한 필수적인 작업 디렉터리 오염 방지 픽스를 전달함. / 원문에는 연도 없이 '21 Dec 19:35'로만 표기되어 있으나 본문에 '2026년 12월 21일'로 근거 없는 연도를 단정했고, 세션 삭제 버그의 필수 조건인 '내부에서 시작된(started inside it)' 한정이 누락되었습니다. / https://github.com/anthropics/claude-code/releases/tag/v2.1.354의 'that was started inside it' 구절에 명시된 바와 같이, 삭제 문제가 해당 백그라운드 세션 내부에서 시작되었던 다른 중단 세션에 국한된다는 핵심 조건이 누락되었습니다."
+        }
+      }
+    ],
+    "skipped_repair_sections": [
+      {
+        "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+        ],
+        "action": "repair-section",
+        "publication_blocked": false,
+        "failure_type": "image-fallback",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+        ],
+        "action": "repair-section",
+        "publication_blocked": false,
+        "failure_type": "image-fallback",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+        ],
+        "action": "repair-section",
+        "publication_blocked": false,
+        "failure_type": "image-fallback",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      },
+      {
+        "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "sources": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+        ],
+        "action": "repair-section",
+        "publication_blocked": false,
+        "failure_type": "image-fallback",
+        "allow_rewrite": true,
+        "policy_reason": "section-scoped repair is allowed",
+        "source_gap": false,
+        "reporter_eligibility_violations": [],
+        "deductions": [
+          {
+            "category": "image-fallback",
+            "points": 1,
+            "reason": "Article image uses a local fallback visual.",
+            "reason_code": "",
+            "location": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유"
+          }
+        ],
+        "recommended_fixes": [],
+        "article_quality_feedback": null
+      }
+    ],
+    "article_locks": [
+      {
+        "index": 1,
+        "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4529611"
+        ],
+        "status": "PASS",
+        "reason": "",
+        "locked": true
+      },
+      {
+        "index": 2,
+        "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4530151"
+        ],
+        "status": "PASS",
+        "reason": "",
+        "locked": true
+      },
+      {
+        "index": 3,
+        "headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4456738"
+        ],
+        "status": "PASS",
+        "reason": "",
+        "locked": true
+      },
+      {
+        "index": 4,
+        "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "category": "direct_aosp_camera",
+        "relevance_bucket": "direct_aosp_camera",
+        "urls": [
+          "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+        ],
+        "source_titles": [
+          "AndroidX Gerrit Camera - Change 4528274"
+        ],
+        "status": "PASS",
+        "reason": "",
+        "locked": true
+      }
+    ],
+    "final_article_slot_distribution": {
+      "android_camera_platform_api": 4,
+      "camerax_aosp_camera_compatibility": 0,
+      "linux_camera_libcamera_v4l2": 0,
+      "ai_camera_path_hal_workflow": 1,
+      "cpp_toolchain_fallback": 0,
+      "other": 0
+    },
+    "reporter_eligibility_blocked_sections": [],
+    "rejected_main_ineligible_candidates": [],
+    "lock_blockers": [],
+    "rejected_duplicate_headlines": [],
+    "source_gap_count": 0,
+    "must_fix_count": 0
+  },
+  {
+    "attempt": 2,
+    "model": "repair-fallback",
+    "score": 88,
+    "threshold": 60,
+    "status": "FAILED_REPAIR_REVIEWABLE",
+    "rendered_main_article_count": 5,
+    "locked_article_count": 0,
+    "demoted_article_count": 0,
+    "reserve_pool_opened": false,
+    "reserve_open_reason": "",
+    "reserve_candidates_used": [],
+    "candidate_rejections": [],
+    "underfilled_reason": "",
+    "deductions": [
+      {
+        "category": "editorial-story",
+        "points": 6,
+        "reason": "Briefing bullet includes a raw source title phrase.",
+        "location": "briefing 3",
+        "blocking": true,
+        "severity": "hard",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: action_hint.",
+        "location": "briefing 1",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "editorial-story",
+        "points": 1,
+        "reason": "Briefing bullet misses story structure elements: what_happened.",
+        "location": "briefing 2",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      },
+      {
+        "category": "image-fallback",
+        "points": 1,
+        "reason": "Article image uses a local fallback visual.",
+        "location": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "blocking": false,
+        "severity": "soft",
+        "reason_code": "",
+        "dedupe_key": ""
+      }
+    ],
+    "selected_article_headlines": [
+      "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정"
+    ],
+    "locked_article_headlines": [],
+    "source_gap_sections": [],
+    "demoted_sections": [],
+    "replaced_sections": [],
+    "locked_sections": [],
+    "failed_sections": [],
+    "regenerated_sections": [],
+    "rejected_retry_outputs": [],
+    "repair_actions": [
+      "generation: fallback-to-last-known-valid-editor"
+    ],
+    "max_section_repairs": 1,
+    "repair_plan": [],
+    "skipped_repair_sections": [],
+    "article_locks": [],
+    "final_article_slot_distribution": {
+      "android_camera_platform_api": 4,
+      "camerax_aosp_camera_compatibility": 0,
+      "linux_camera_libcamera_v4l2": 0,
+      "ai_camera_path_hal_workflow": 1,
+      "cpp_toolchain_fallback": 0,
+      "other": 0
+    },
+    "reporter_eligibility_blocked_sections": [],
+    "rejected_main_ineligible_candidates": [],
+    "lock_blockers": [],
+    "rejected_duplicate_headlines": [],
+    "source_gap_count": 0,
+    "must_fix_count": 0,
+    "repair_failure": {
+      "name": "EditorSemanticValidationError",
+      "message": "Editor output failed selected group coverage validation.",
+      "details": {
+        "field": "sections.group_coverage",
+        "selected_group_count": 1,
+        "rendered_group_count": 1,
+        "explicitly_demoted_group_count": 0,
+        "hard_blocked_group_count": 0,
+        "rendered_outside_selection_count": 4,
+        "explicitly_demoted_outside_selection_count": 0,
+        "hard_blocked_outside_selection_count": 0,
+        "selected_representative_group_keys": [
+          "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+        ],
+        "rendered_group_keys": [
+          "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+        ],
+        "duplicate_rendered_group_keys": [],
+        "explicitly_demoted_group_keys": [],
+        "hard_blocked_group_keys": [],
+        "rendered_outside_selection_group_keys": [
+          "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+          "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+          "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+          "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+        ],
+        "explicitly_demoted_outside_selection_group_keys": [],
+        "hard_blocked_outside_selection_group_keys": [],
+        "missing_group_keys": [],
+        "overlapping_group_keys": [],
+        "hard_blocked_rendered_overlap_group_keys": [],
+        "hard_blocked_demoted_overlap_group_keys": [],
+        "demotion_missing_reason_group_keys": [],
+        "hard_block_missing_reason_group_keys": [],
+        "ok": false,
+        "sectionCount": 5
+      },
+      "field": "sections.group_coverage",
+      "stage": "generation",
+      "attempt": 2,
+      "status": "FAILED_REPAIR_REVIEWABLE",
+      "lastKnownValidAttempt": 1,
+      "fallbackEditorSectionCount": 5
+    }
+  }
+]

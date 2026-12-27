@@ -1,0 +1,64 @@
+{
+  "deterministic_selected": [
+    "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+    "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+    "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+    "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+    "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3"
+  ],
+  "reconciled_selected": [
+    "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+    "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+    "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+    "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+    "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3"
+  ],
+  "changes": [],
+  "deterministic_selected_group_keys": [
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+    "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+  ],
+  "demoted_group_keys": [],
+  "demoted_groups": [],
+  "editorial_plan_scored_candidates": [
+    {
+      "candidate_key": "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    },
+    {
+      "candidate_key": "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3",
+      "lineup_role": "selected",
+      "article_group_key": "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "coverage_decision": "main_article",
+      "reason_code": null
+    }
+  ],
+  "promoted_group_keys": []
+}

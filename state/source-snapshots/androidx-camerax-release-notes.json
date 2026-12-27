@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "source_id": "androidx-camerax-release-notes",
-  "updated_at": "2026-12-14T00:00:00.000Z",
+  "updated_at": "2026-12-28T00:00:00.000Z",
   "pages": [
     {
       "source_identity_key": "androidx-camerax-release-notes:49d58944bd3ca26fc6929250597a6e3a",
       "url": "https://developer.android.com/jetpack/androidx/releases/camera",
       "canonical_url": "https://developer.android.com/jetpack/androidx/releases/camera",
       "title": "CameraX | Jetpack | Android Developers",
-      "visible_date": "2024-06-12",
-      "visible_last_updated": "2026-11-18",
+      "visible_date": "2026-12-16",
+      "visible_last_updated": "2026-12-16",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-11-18",
-      "content_hash": "96179d179011b5edba356621016964bb57d6936717466e98817902727e1abe21",
-      "normalized_content_hash": "0bac4b211bfc07f18e678e6892f38f5db3325b8c70b266f6ad226a1ac6a124a7",
+      "http_last_modified": "2026-12-16",
+      "content_hash": "7a8f06ab740f7e7c6ca3ba1be40a95dbbd5bcd82976563ff851f78fbc0716185",
+      "normalized_content_hash": "faf5882b7bc43930373f23fb432e93bf9bbb8744343fcd4216f7c2312241a925",
       "release_note_sections": [],
       "anchors": [
         "https://developer.android.com/jetpack/androidx/releases/camera#1.0.0",
@@ -125,6 +125,7 @@
         "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0-alpha03",
         "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0-rc01",
         "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0-rc02",
+        "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
         "https://developer.android.com/jetpack/androidx/releases/camera#camera-camera2-1.0.0-alpha07",
         "https://developer.android.com/jetpack/androidx/releases/camera#camera-camera2-1.0.0-alpha08",
         "https://developer.android.com/jetpack/androidx/releases/camera#camera-camera2-1.0.0-alpha09",
@@ -240,24 +241,31 @@
         "https://developer.android.com/jetpack/androidx/releases/camera#viewfinder-compose-1.0.0-alpha01",
         "https://developer.android.com/jetpack/androidx/releases/camera#viewfinder-compose-1.0.0-alpha02"
       ],
-      "release_row_date": "2026-11-18",
-      "release_row_version": "1.7.0",
-      "release_row_anchor": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
-      "release_row_hash": "4186d46c7d0d716083dc9172c24de684",
+      "release_row_date": "2026-12-16",
+      "release_row_version": "1.8.0-alpha01",
+      "release_row_anchor": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "release_row_hash": "6bd83b87165f6698a16e58bcd97cf2bb",
       "release_rows": [
+        {
+          "version": "1.8.0-alpha01",
+          "anchor": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+          "date": "2026-12-16",
+          "hash": "6bd83b87165f6698a16e58bcd97cf2bb",
+          "title": "Version 1.8.0-alpha01"
+        },
+        {
+          "version": "1.0.0-alpha01",
+          "anchor": "https://developer.android.com/jetpack/androidx/releases/camera#extensions-1.0.0-alpha01",
+          "date": "2026-12-16",
+          "hash": "fdde1d6961188fa9225448683b08a863",
+          "title": "Camera-Extensions and Camera-View Version 1.0.0-alpha01"
+        },
         {
           "version": "1.7.0",
           "anchor": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
           "date": "2026-11-18",
           "hash": "4186d46c7d0d716083dc9172c24de684",
           "title": "Version 1.7.0"
-        },
-        {
-          "version": "1.0.0-alpha01",
-          "anchor": "https://developer.android.com/jetpack/androidx/releases/camera#extensions-1.0.0-alpha01",
-          "date": "2026-11-18",
-          "hash": "d25a89dd6c3feb5c831ab0721bca3740",
-          "title": "Camera-Extensions and Camera-View Version 1.0.0-alpha01"
         },
         {
           "version": "1.7.0-rc02",
@@ -1668,8 +1676,8 @@
         }
       ],
       "first_seen_at": "2026-05-22T00:00:00.000Z",
-      "last_seen_at": "2026-12-14T00:00:00.000Z",
-      "seen_count": 134,
+      "last_seen_at": "2026-12-28T00:00:00.000Z",
+      "seen_count": 135,
       "status": 200
     }
   ],
@@ -1682,7 +1690,8 @@
     "source-event-e519d508de58de336ce4a0642094c9de",
     "source-event-9e60deeb142705b95ac9b68874c1b35c",
     "source-event-2f7bd2d733f62ff4a3f04dd64992fffb",
-    "source-event-09e95d3471c083d3f67006b1759eb36e"
+    "source-event-09e95d3471c083d3f67006b1759eb36e",
+    "source-event-29eb10d650e07aba1164f50c8e7c9330"
   ],
   "processed_evidence_ids": [
     "evidence-d134d45807b498f036b07fa3d599ac42",
@@ -1693,6 +1702,7 @@
     "evidence-257142e38b74dcff522b1abebb6c1ba4",
     "evidence-b7dd4a8d13cfc9d3a08f96056e056580",
     "evidence-c31f0bd6cec7e4e4698cbe5200ee285f",
-    "evidence-0a09f0ca106d5a97697ea1f71a6d9145"
+    "evidence-0a09f0ca106d5a97697ea1f71a6d9145",
+    "evidence-71ba5e9084fd3f2b1978c14764dbd954"
   ]
 }

@@ -1,5 +1,112 @@
 [
   {
+    "weeklyKey": "2026-W53",
+    "weekStartDate": "2026-12-28",
+    "weekEndDate": "2027-01-03",
+    "date": "2026-12-28",
+    "title": "2026 W53",
+    "summary": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식\n물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조\nDisplay P3 테스트가 녹화와 JPEG에서 확인하는 두 가지 조건\nMediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유\nClaude Code에서 다른 세션의 미커밋 변경이 사라지던 조건",
+    "html": "newsletters/2026-W53/index.html",
+    "md": "newsletters/2026-W53/newsletter.md",
+    "tags": [
+      "Android",
+      "AI"
+    ],
+    "article_count": 5,
+    "article_images": [
+      "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354"
+    ],
+    "reader_brief": {
+      "schema_version": 1,
+      "locale": "ko",
+      "intro": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 개발 도구 소식으로는 다른 세션의 미커밋 변경이 유실되던 문제를 수정한 Claude Code v2.1.354 변경 사항을 전해드립니다.",
+      "items": [
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+          "href": "newsletters/2026-W53/index.html#article-5-surface",
+          "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+          "lead": "카메라를 여는 과정에서 서피스 준비가 지정된 시간을 넘기자 오류 상태로 멈추는 현상이 나타납니다. 기존에는 5초 안에 Surface가 도착하지 않으면 스트림 오류를 남긴 채 세션 구성을 완전히 중단했습니다.",
+          "takeaway": "Preview가 뜨지 않으면 앱이 Surface를 제공한 시각과 세션 구성이 재개된 시각을 대조합니다. 첫 프레임이 늦게 전달된 경우와 구분할 수 있습니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/newsletter-default.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+          "href": "newsletters/2026-W53/index.html#article-use-case",
+          "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+          "lead": "물리 카메라를 직접 지정해 멀티카메라 스트림을 구성할 때 지원 목록 불일치로 세션이 깨지던 상황이 바뀝니다. 논리 카메라 메타데이터만 참조하던 기존 구조를 고쳐 대상 물리 카메라의 정적 메타데이터를 직접 조회하도록 변경했습니다.",
+          "takeaway": "세션 생성 중 stream use case 1 not supported가 기록되면 해당 출력의 physicalCameraId와 그 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 대조합니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/newsletter-default.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+          "href": "newsletters/2026-W53/index.html#article-display-p3-jpeg",
+          "headline": "Display P3 테스트가 녹화와 JPEG에서 확인하는 두 가지 조건",
+          "lead": "CameraX에 Display P3를 명시한 세션에서 VideoCapture 바인딩이 거부되는지, 촬영한 JPEG에 어떤 색 정보가 남는지 확인하는 테스트가 추가됐습니다.",
+          "takeaway": "P3 세션에서 VideoCapture 예외 발생 여부와 JPEG APP2의 CICP/D50 메타데이터 일치 여부를 대조합니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/newsletter-default.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+          "href": "newsletters/2026-W53/index.html#article-mediacodec-mediarecorder",
+          "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+          "lead": "최신 API 환경에서 미디어 코덱 서피스를 지연 생성 방식으로 등록하자 세션 생성 시점에 바로 예외가 발생합니다. Camera2-pipe는 미디어 레코더와 코덱 스트림을 지연 세션 구성 대상에서 제외해 서피스가 완전히 도착한 뒤 세션을 열도록 수정했습니다.",
+          "takeaway": "API 35 이상에서 녹화 세션 생성이 실패하면 MediaCodec 또는 MediaRecorder의 Surface를 addSurface()로 연결한 시각과 createCaptureSession() 호출 시각을 비교합니다.",
+          "tags": [
+            "Android"
+          ],
+          "image": {
+            "src": "assets/images/fallback/newsletter-default.svg",
+            "alt": "",
+            "is_fallback": true
+          }
+        },
+        {
+          "id": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "href": "newsletters/2026-W53/index.html#article-claude-code",
+          "headline": "Claude Code에서 다른 세션의 미커밋 변경이 사라지던 조건",
+          "lead": "Claude Code의 백그라운드 세션을 삭제하면 그 작업 트리 안에서 시작한 다른 세션의 미커밋 변경까지 사라질 수 있었습니다. 12월 21일 공개된 v2.1.354는 이 문제를 수정했습니다.",
+          "takeaway": "여러 에이전트가 같은 HAL 저장소에서 작업한다면 세션 삭제 전후에 중단된 작업의 파일과 Git 변경 내역을 대조해 보세요.",
+          "tags": [
+            "AI"
+          ],
+          "image": {
+            "src": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+            "alt": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+            "is_fallback": false
+          }
+        }
+      ]
+    },
+    "lead_article_image": "assets/images/fallback/newsletter-default.svg",
+    "public_contract_version": "story-v2",
+    "coverage_week_key": "2026-W52",
+    "coverage_start_date": "2026-12-21",
+    "coverage_end_date": "2026-12-27",
+    "coverage_mode": "iso_week",
+    "generation_anchor_date": "2026-12-28"
+  },
+  {
     "weeklyKey": "2026-W52",
     "weekStartDate": "2026-12-21",
     "weekEndDate": "2026-12-27",
