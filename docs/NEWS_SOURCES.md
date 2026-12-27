@@ -98,7 +98,7 @@ AOSP What's New(`https://source.android.com/docs/whatsnew`)는 릴리스 노트�
 
 - libcamera Blog: https://libcamera.org/blog/
 - libcamera Release Announcements: https://lists.libcamera.org/pipermail/libcamera-devel/2026-April/058408.html
-- libcamera Documentation (`documentation-watch`, `reference_only`): https://libcamera.org/introduction.html
+- libcamera Documentation (`documentation-watch`, `reference_only`): https://docs.libcamera.org/
 - ChromeOS Gerrit - platform2 camera merged changes (`rss-source`): https://chromium-review.googlesource.com/q/project:chromiumos/platform2+status:merged+directory:camera
 - Collabora Blog: https://www.collabora.com/news-and-blog/
 

@@ -41,6 +41,37 @@ function generationStatusPath(root, dateDir) {
   return path.join(root, 'articles', 'content', 'newsroom', dateDir, 'generation-status.json');
 }
 
+test('raw carry requires the prior successful run, intact manifest and matching hash', () => {
+  const { buildRawCandidateManifest } = require('../../../common/candidate-artifacts');
+  const root = tempRoot('carry-raw-');
+  const date = '2026-08-10';
+  const dir = path.dirname(mergedCandidatesPath(root, date));
+  const candidate = path.join(dir, 'manual-candidates.json');
+  const manifest = path.join(dir, 'raw-candidate-manifest.json');
+  const load = () => loadCarryForward({ root, coverage: COVERAGE });
+  const save = (mode, items, overflow = false) => {
+    writeJson(candidate, { ...scheduledPayload(items, date), run_mode: mode, date, newsletter_date: date,
+      not_yet_eligible_overflow: overflow });
+    const data = buildRawCandidateManifest({ root, date });
+    writeJson(manifest, data);
+    writeJson(generationStatusPath(root, date), { date, status: 'PASS', coverage_week_key: PREVIOUS_WEEK_KEY,
+      not_yet_eligible_count: items.length, candidate_input: { ...data, manifest_status: 'validated',
+        manifest: path.relative(root, manifest).split(path.sep).join('/') } });
+  };
+  save('manual', []);
+  assert.equal(load().status, 'loaded');
+  save('manual', [carryItem('manual')]);
+  assert.equal(load().status, 'missing_expected');
+  save('scheduled', [carryItem('next')]);
+  assert.deepEqual(load().candidates, [carryItem('next')]);
+  fs.appendFileSync(candidate, ' ');
+  assert.equal(load().status, 'invalid');
+  save('scheduled', [], true);
+  assert.equal(load().status, 'invalid');
+  writeJson(mergedCandidatesPath(root, date), scheduledPayload([carryItem('merged')], date));
+  assert.deepEqual(load().candidates, [carryItem('merged')]);
+});
+
 function carryItem(label, overrides = {}) {
   return {
     schema_version: 7,

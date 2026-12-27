@@ -148,10 +148,10 @@ const AUDIENCE = 'AOSP Camera / Camera Driver / SoC Platform / C++ engineer';
 // useful camera-driver / V4L2 / libcamera / ISP leads before the slice.
 const MAX_FINAL_CANDIDATES = 50;
 const MAX_CANDIDATES_PER_SOURCE = 8;
+const FINAL_SOURCE_LIMITS = new Map([['androidx-gerrit-camera-changes', 20]]);
+const { cameraReview, reviewPriority } = require('../domain/camera-review');
 
-// LLM 1차 선별(#1258) 판단 풀에서만 소스별 상한을 넓히는 소스. 최종 후보는 이 소스도
-// MAX_CANDIDATES_PER_SOURCE를 넘지 않는다(triageCandidatePool의 maxPerSource) — 넓히는 것은 "어느 8건을
-// 넘길지"를 키워드 점수가 아니라 LLM이 고르게 하는 범위뿐이다.
+// AndroidX 후보는 선별 전 60건, 선별 후 20건까지 비교한다. 전체 상한은 그대로 둔다.
 // AndroidX camera는 한 주에 병합 변경이 25~53건이다(2026-06~11 실측, 11-02 주 53건·카메라 파일 범위
 // 47건). 우선순위·신뢰도·이번 주 여부가 모두 같아 키워드 점수만으로 8건이 남았고, 2026-11-09 수집에서
 // 3A 무한 대기 수정(4365755)·Api37Compat 전환(4423978)·LowLightBoostEffect(4223279)가 기기별 quirk와
@@ -264,7 +264,9 @@ async function fetchText(url, timeoutMs = 0) {
       }
     });
     if (!res.ok) {
-      throw new Error(`${res.status} ${res.statusText}`);
+      throw Object.assign(new Error(`${res.status} ${res.statusText}`), {
+        status: res.status, retryAfter: res.headers?.get?.('retry-after')
+      });
     }
     return await res.text();
   } finally {
@@ -608,6 +610,36 @@ function isRedditSource(source = {}) {
   return false;
 }
 
+// Rate limits apply to the Reddit host across all six feeds in one run.
+function createRedditFeedReader(read = fetchText, clock = Date.now) {
+  let resumeAt = 0;
+  return async function readFeed(url) {
+    if (clock() < resumeAt) throw new Error('Reddit host cooldown after HTTP 429; request deferred');
+    const target = new URL(url);
+    try {
+      try {
+        return await read(url, 15000);
+      } catch (error) {
+        if (error.status !== 404 || target.origin !== 'https://www.reddit.com' ||
+            !/^\/r\/\w+\/search\.rss$/.test(target.pathname)) throw error;
+        const latest = await read(new URL('new/.rss', target).href, 15000);
+        if (!/<feed\b/i.test(latest)) throw new Error('Reddit latest posts: invalid Atom response');
+        // The latest feed is broader than search. Keep only camera discussions.
+        return (latest.match(/<entry\b[\s\S]*?<\/entry>/gi) || []).filter(block =>
+          /\bcamera(?:x|2)?\b/i.test(tag(block, 'title') + ' ' + tag(block, 'content'))).join('\n');
+      }
+    } catch (error) {
+      if (error.status === 429) {
+        const now = clock();
+        const retry = error.retryAfter || '';
+        const until = /^\d+$/.test(retry) ? now + Number(retry) * 1000 : Date.parse(retry);
+        resumeAt = Math.max(now + 1000, Number.isFinite(until) ? until : now + 60000);
+      }
+      throw error;
+    }
+  };
+}
+
 function redditSubreddit(source = {}) {
   const match = String(source.sourceUrl || source.url || source.rssUrl || '').match(/\/r\/([^/?#]+)/i);
   return match ? match[1] : '';
@@ -859,6 +891,7 @@ function normalizeCandidate(input) {
     ...(raw.camera_change_layers?.length ? { camera_change_layers: raw.camera_change_layers } : {}),
     gerrit_change_status: raw.gerrit_change_status || '',
     gerrit_commit_sha: raw.gerrit_commit_sha || '',
+    ...(raw.gerrit_commit_body ? { gerrit_commit_body: raw.gerrit_commit_body } : {}),
     gerrit_effective_date_field: raw.gerrit_effective_date_field || '',
     // 릴리스 드롭 후보가 실어 오는 Change-Id·commit SHA 목록. Gerrit 후보와 같은 변경인지 여기서만
     // 알 수 있다(드롭 후보는 저장소당 집계 1건이라 제목·URL로는 겹치지 않는다).
@@ -1730,6 +1763,30 @@ function candidateTriageLlmCall() {
   };
 }
 
+function prepareTriage(datedCandidates, now, coverage, feedback = []) {
+  const reviewItems = new Set(datedCandidates.filter(item => withinPrimarySelectionWindow(item, coverage) &&
+    (reviewSignal(item) || (item.has_dated_evidence && ['interest', 'missed'].includes(preference(item, feedback)?.kind)))));
+  const signals = new Map(datedCandidates.map(item => [item,
+    withinPrimarySelectionWindow(item, coverage) ? cameraReview(item) : []]));
+  for (const [item, reasons] of signals) {
+    if (reasons.length >= 2 || reasons.includes('verification_workflow')) reviewItems.add(item);
+  }
+  const rank = candidateRankOrder(now, coverage);
+  const triageRanked = [...datedCandidates].sort((a, b) =>
+    Number(reviewItems.has(b)) - Number(reviewItems.has(a)) ||
+    reviewPriority(signals.get(b)) - reviewPriority(signals.get(a)) || rank(a, b));
+  const triageSeries = collapseSeriesRepresentatives(triageRanked);
+  const triagePool = capPerSource(triageSeries, MAX_CANDIDATES_PER_SOURCE, TRIAGE_POOL_CAP_OVERRIDES);
+  // 폴백도 날짜·출처별 상한을 유지하고 검토할 후보를 먼저 배치한다.
+  const keywordRanked = triageRanked
+    .filter(item => item.cameraHalRelevanceScore >= 30 || item.source_priority === 'high');
+  const keywordFallback = capPerSource(collapseSeriesRepresentatives(keywordRanked), MAX_CANDIDATES_PER_SOURCE, FINAL_SOURCE_LIMITS)
+    .slice(0, MAX_FINAL_CANDIDATES);
+  return { reviewItems, triageRanked, triageSeries, triagePool, keywordRanked, keywordFallback,
+    maxFinal: MAX_FINAL_CANDIDATES,
+    maxPerSource: item => FINAL_SOURCE_LIMITS.get(item.source_id) || MAX_CANDIDATES_PER_SOURCE };
+}
+
 async function main() {
   // Fail fast on a malformed manual_source_urls input before doing any
   // collection work, so we never leave a manifest-less candidate artifact.
@@ -1745,10 +1802,12 @@ async function main() {
   const extractionIssues = {};
   let candidates = [];
   let sourceMonitorResult = null;
+  const readReddit = createRedditFeedReader();
 
   for (const source of sources) {
     try {
       const result = await collectFromSource(source, {
+        fetchTextImpl: isRedditSource(source) ? readReddit : fetchText,
         now,
         lookbackDays,
         onDiagnostic: event => collectionDiagnostics.record({ ...event, source_id: source.id }),
@@ -1802,24 +1861,9 @@ async function main() {
   // 날짜 창 안의 전체 후보(키워드 relevance 하한 없음)에서 시리즈 대표만 남기고 소스별 상한을
   // 적용한 목록이다. 키워드 순서는 풀의 정렬, 프롬프트 크기 제한, LLM을 못 쓸 때의 폴백으로만 쓴다.
   const feedback = feedbackFor(date, process.env.NEWSROOM_REVIEW_INPUT ? readJson(process.env.NEWSROOM_REVIEW_INPUT) : []);
-  const reviewItems = new Set(datedCandidates.filter(item => withinPrimarySelectionWindow(item, coverage) &&
-    (reviewSignal(item) || (item.has_dated_evidence && ['interest', 'missed'].includes(preference(item, feedback)?.kind)))));
-  const rank = candidateRankOrder(now, coverage);
-  const triageRanked = [...datedCandidates].sort((a, b) =>
-    Number(reviewItems.has(b)) - Number(reviewItems.has(a)) || rank(a, b));
-  const triageSeries = collapseSeriesRepresentatives(triageRanked);
-  const triagePool = capPerSource(triageSeries, MAX_CANDIDATES_PER_SOURCE, TRIAGE_POOL_CAP_OVERRIDES);
-  // 폴백 = 예전 결과 그대로: relevance 하한(30, high 소스 면제) -> 키워드 순서 -> 상한.
-  const keywordRanked = triageRanked
-    .filter(item => item.cameraHalRelevanceScore >= 30 || item.source_priority === 'high');
-  const keywordFallback = capPerSource(collapseSeriesRepresentatives(keywordRanked), MAX_CANDIDATES_PER_SOURCE)
-    .slice(0, MAX_FINAL_CANDIDATES);
-  const triage = await triageCandidatePool(triagePool, {
-    maxFinal: MAX_FINAL_CANDIDATES,
-    maxPerSource: MAX_CANDIDATES_PER_SOURCE,
-    keywordFallback, reviewItems,
-    callLlm: candidateTriageLlmCall()
-  });
+  const prepared = prepareTriage(datedCandidates, now, coverage, feedback);
+  const { reviewItems, triageRanked, triageSeries, triagePool, keywordRanked } = prepared;
+  const triage = await triageCandidatePool(triagePool, { ...prepared, callLlm: candidateTriageLlmCall() });
   console.log(`Candidate triage: mode=${triage.report.mode}, pool=${triage.report.pool_size}, selected=${triage.report.selected_count}` +
     (triage.report.failure_reason ? `, fallback_reason=${triage.report.failure_reason}` : ''));
   candidates = triage.candidates;
@@ -1829,7 +1873,7 @@ async function main() {
   // LLM 모드의 상한 손실 = 판단 풀 상한 + LLM이 골랐지만 최종 소스별 상한에 걸린 후보.
   const sourceCapRejectedUrls = new Set((triage.report.source_cap_rejected || []).map(entry => entry.url));
   const sourceCappedCandidates = usedKeywordFallback
-    ? capPerSource(seriesCandidates, MAX_CANDIDATES_PER_SOURCE)
+    ? capPerSource(seriesCandidates, MAX_CANDIDATES_PER_SOURCE, FINAL_SOURCE_LIMITS)
     : triagePool.filter(item => !sourceCapRejectedUrls.has(String(item.url || '')));
   const traceStages = [
     { items: rawCandidates },
@@ -1842,7 +1886,7 @@ async function main() {
   ];
   const collectionCountsBySource = buildCollectionCountsAfterTriage(traceStages, triage, sources.map(source => source.id));
   triage.report.review_trace = traceCollection([...traceStages, { reason: 'triage', items: candidates }],
-    item => reviewSignal(item) || preference(item, feedback) ||
+    item => reviewItems.has(item) || reviewSignal(item) || preference(item, feedback) ||
       (item.source_kind === 'release_note_item' && withinPrimarySelectionWindow(item, coverage)));
 
   const enrichedCandidates = [];
@@ -1924,6 +1968,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  prepareTriage,
   buildCollectionCounts,
   buildCollectionCountsAfterTriage,
   MAX_FINAL_CANDIDATES,
@@ -1937,6 +1982,8 @@ module.exports = {
   TRIAGE_POOL_CAP_OVERRIDES,
   collapseSeriesRepresentatives,
   collectFromSource,
+  createRedditFeedReader,
+  parseStructuredSources,
   componentFromText,
   createSourceCollectionDiagnostics,
   decisionFromCandidate,

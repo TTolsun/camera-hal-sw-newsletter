@@ -2,6 +2,31 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { candidateFromEvent } = require('../../../shared/collect/source-monitor');
 const { decorateCandidate } = require('../../select/newsroom-selection');
+const { buildShortlistReport, policyPrimaryCandidate } = require('../../../shared/test/helpers/selection-builders');
+
+test('camera failure evidence breaks score ties without promoting maintenance or blocked sources', () => {
+  const sample = (index, title, body, extra = {}) => policyPrimaryCandidate(index, {
+    title, reliability: 'official', gerrit_change_status: 'MERGED', has_dated_evidence: true, gerrit_commit_body: body,
+    ...extra
+  });
+  const cases = [
+    sample(1, 'A CameraX capture output', 'Update the capture request.'),
+    sample(2, 'Z CameraX failure', 'When the capture session fails the HAL returns ERROR_BUFFER.'),
+    sample(3, '[Cleanup] CameraX metadata', 'When the capture session fails the HAL returns ERROR_BUFFER.'),
+    sample(4, 'CameraX test teardown', 'When the capture session fails the HAL returns ERROR_BUFFER.', { api_or_component: '/src/androidTest/java/CameraX' })
+  ];
+  const blocked = { ...cases[1], title: 'Blocked CameraX stream update', url: 'https://example.org/blocked', main_article_source_allowed: false };
+  const report = buildShortlistReport('2026-05-04', [blocked, ...cases]);
+  const selected = report.selected_articles.map(item => item.url);
+  assert.deepEqual(selected.slice(0, 2), [cases[1].url, cases[0].url]);
+  assert.ok(!selected.includes(blocked.url));
+  const capped = buildShortlistReport('2026-05-04', [blocked, ...cases], { cap: 1 });
+  assert.deepEqual(capped.selected_articles.map(item => item.url), selected);
+  assert.equal(capped.outside_shortlist[0].pool_rank, 2);
+  assert.equal(capped.outside_shortlist[0].selected_by_ranker, true);
+  assert.ok(!capped.outside_shortlist.some(item => item.url === blocked.url));
+});
+
 const { resolvePatchworkLibcameraPatchItems } = require('../../../shared/collect/patchwork-libcamera-patches');
 const { normalizeCandidate } = require('../../../shared/cli/collect-news-candidates');
 const registry = require('../../../shared/data/news-sources.json');

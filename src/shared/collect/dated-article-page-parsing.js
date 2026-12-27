@@ -35,13 +35,27 @@ function canonicalPageUrl(html = '') {
   return ogUrl ? attributeValue(ogUrl[0], 'content') : '';
 }
 
+// 게시일과 화면에 보이는 날짜가 다르면 목록 날짜로 대체하지 않는다.
+function publishedLabel(html) {
+  const value = String(html).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const labels = [...value.matchAll(/<dt\b[^>]*>\s*Published\s*<\/dt>\s*<dd\b[^>]*>\s*<time\b([^>]*)>([^<]+)<\/time>/gi)];
+  if (labels.length) {
+    const dates = distinctIsoDates(labels[0][2]);
+    const machine = attributeValue('<time ' + labels[0][1] + '>', 'datetime');
+    const valid = labels.length === 1 && dates.length === 1 && (!machine || dates[0] === machine);
+    return { date: valid ? dates[0] : '', conflict: !valid };
+  }
+  return null;
+}
+
 /**
  * (b) 헤더 가시 날짜. 본문 아래 관련 기사 카드에도 날짜가 있으므로(실측: 이 기사에는
  * h1 뒤 18,460바이트 지점부터 남의 기사 날짜가 4건 더 나온다) 바이트 거리로 자르지 않고
  * 문서 구조로 자른다 — h1이 끝난 자리부터 첫 h2/h3 직전까지가 기사 헤더다.
  * 그 구간의 날짜가 정확히 하나가 아니면 빈 값(fail-closed).
  */
-function articleHeaderDate(html = '') {
+function articleHeaderDate(html = '', label = publishedLabel(html)) {
+  if (label) return label.date;
   const value = String(html);
   const heading = /<h1\b[^>]*>[\s\S]*?<\/h1\s*>/i.exec(value);
   if (!heading) return '';
@@ -100,9 +114,10 @@ function jsonLdDatePublished(html = '') {
  * dateSourceConfidence가 0을 주고 그 후보는 watchlist로 떨어진다(실측).
  */
 function resolveDatedArticlePage(html = '') {
-  const headerDate = articleHeaderDate(html);
+  const label = publishedLabel(html);
+  const headerDate = articleHeaderDate(html, label);
   const structuredDate = jsonLdDatePublished(html);
-  const conflict = Boolean(headerDate && structuredDate && headerDate !== structuredDate);
+  const conflict = Boolean(label?.conflict || (headerDate && structuredDate && headerDate !== structuredDate));
   const publishedDate = conflict ? '' : (structuredDate || headerDate);
   return {
     canonical_url: canonicalPageUrl(html),

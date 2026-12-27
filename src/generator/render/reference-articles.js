@@ -204,7 +204,9 @@ function buildReferenceArticles(candidates = [], options = {}) {
     seen.add(key);
 
     items.push({
-      title,
+      // Translate camera resolution terminology only in the display title.
+      title: title.replace(/^Add (\w+) fallback sizes in ([\w.]+)(?= - |$)/i, '$2에 $1용 대체 해상도 추가')
+        .replace(/\bfallback sizes\b/gi, '대체 해상도'),
       url,
       source,
       published_date: publishedDate,

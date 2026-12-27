@@ -375,6 +375,7 @@ function buildCandidate(source, origin, detail, scope, review, dateInfo, revisio
     parentTitle: source.name,
     api_or_component: cameraComponentLabel(detail.project, scope.camera),
     behavior_change: behaviorChange(detail, scope),
+    gerrit_commit_body: wholeSentencesWithin(commitMessageBody(currentRevision(detail)?.info?.commit?.message), 2200),
     gerrit_change_id: String(detail.change_id || ''),
     camera_change_layers: cameraChangeLayers(detail.project, scope.camera),
     gerrit_change_number: Number(detail._number) || null,

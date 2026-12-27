@@ -1303,7 +1303,7 @@
     {
       "id": "libcamera-documentation",
       "name": "libcamera Documentation",
-      "sourceUrl": "https://libcamera.org/introduction.html",
+      "sourceUrl": "https://docs.libcamera.org/",
       "rssUrl": null,
       "collectionModeHint": "documentation-watch",
       "category": "linux-camera",
@@ -1510,7 +1510,7 @@
       "id": "llvm-project-blog",
       "name": "LLVM Project Blog",
       "sourceUrl": "https://blog.llvm.org/",
-      "rssUrl": "https://blog.llvm.org/feeds/posts/default?alt=rss",
+      "rssUrl": "https://blog.llvm.org/index.xml",
       "category": "toolchain",
       "priority": "medium",
       "reliability": "project-official",

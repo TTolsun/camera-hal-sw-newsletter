@@ -1,4 +1,6 @@
 const { weeklyKeyForDate } = require('../reporter/weekly-newsletter');
+const { reviewProductivity, orderWithProductivity } = require('./productivity-review');
+const { cameraReview, reviewPriority } = require('../../shared/domain/camera-review');
 const { orderEvents, eventKey } = require('./issue-events');
 const { ensureArray } = require('../../shared/common/value-coercion');
 const { compareEditorialPriority, hasDriverArticleCapacity } = require('../../shared/domain/aosp-camera-scope');
@@ -345,6 +347,7 @@ function decorateCandidate(rawCandidate, newsletterDate, options = {}) {
     tooling_workflow_type: text(candidate.tooling_workflow_type || scope.tooling_workflow_type),
     native_workflow_evidence_score: number(candidate.native_workflow_evidence_score ?? scope.native_workflow_evidence_score),
     ...windowMetadata,
+    camera_review_signals: cameraReview({ ...candidate, ...scope }),
     url: candidateUrl(candidate),
     published_date: publishedDate(candidate),
     effective_date: text(candidate.effective_date || candidate.effectiveDate),
@@ -376,6 +379,15 @@ function decorateCandidate(rawCandidate, newsletterDate, options = {}) {
   };
 }
 
+// Tests can reveal product issues. Deprioritize only explicit test maintenance
+// backed by a test path, or an author's cleanup label, never a test path alone.
+function maintenanceRank(item) {
+  if (item.gerrit_change_status !== 'MERGED' || item.relevance_bucket !== BUCKETS.DIRECT_AOSP_CAMERA) return 0;
+  if (/^\[(?:cleanup|refactor)\]/i.test(item.title)) return 1;
+  return Number(/\/src\/(?:androidTest|test)\//.test(item.api_or_component) &&
+    /\b(?:test (?:teardown|backgrounding|setup|fixtures?)|test-only|unit tests?)\b/i.test(item.title));
+}
+
 function deterministicCandidateSort(a, b) {
   const bothNativeToolingGroup = a.article_group_key === ANDROID_NATIVE_TOOLING_GROUP_KEY &&
     b.article_group_key === ANDROID_NATIVE_TOOLING_GROUP_KEY;
@@ -395,10 +407,12 @@ function deterministicCandidateSort(a, b) {
   return compareEditorialPriority(a, b) ||
     cameraReleaseVersionRank(a).kind - cameraReleaseVersionRank(b).kind ||
     cameraReleaseVersionRank(b).weight - cameraReleaseVersionRank(a).weight ||
+    maintenanceRank(a) - maintenanceRank(b) ||
     b.deterministic_score - a.deterministic_score ||
     b.score_breakdown.camera_hal_directness - a.score_breakdown.camera_hal_directness ||
     b.score_breakdown.scope_relevance - a.score_breakdown.scope_relevance ||
     b.score_breakdown.evidence_specificity - a.score_breakdown.evidence_specificity ||
+    reviewPriority(b.camera_review_signals) - reviewPriority(a.camera_review_signals) ||
     normalizeTitle(a.title).localeCompare(normalizeTitle(b.title));
 }
 
@@ -564,7 +578,7 @@ function reserveCandidates(shortlist, selected, options = {}) {
   const selectedUrls = new Set(ensureArray(selected).map(candidate => candidate.normalized_url));
   const reserve = [];
   const mainSelectionCandidates = ensureArray(shortlist).filter(candidate =>
-    isMainSelectionWindow(candidate) && hasDriverArticleCapacity([], candidate));
+    isMainSelectionWindow(candidate) && hasDriverArticleCapacity([], candidate) && !reviewProductivity(candidate));
   const primaryReserveCandidates = mainSelectionCandidates.filter(candidate => text(candidate.freshness_window) === 'primary');
   const fallbackReserveCandidates = mainSelectionCandidates.filter(candidate => text(candidate.freshness_window) === 'fallback');
   for (const candidate of primaryReserveCandidates) {
@@ -680,7 +694,8 @@ function selectFinalArticlesFromPool(shortlist, options = {}) {
   // 소스 정책 차단을 여기서 거르므로 선정이 차단 후보를 main에 넣어 생기던 selected > rendered는
   // 사라진다. editor hard block에는 capsule 시점에만 계산되는 다른 사유가 남아 있다.
   const mainEligible = candidates.filter(isMainSlotEligible).sort(deterministicCandidateSort);
-  for (const candidate of options.issuePlanning ? orderEvents(mainEligible) : prioritizeConfirmedFixes(mainEligible)) {
+  const ordered = options.issuePlanning ? orderEvents(mainEligible) : prioritizeConfirmedFixes(mainEligible);
+  for (const candidate of orderWithProductivity(ordered, maxArticles)) {
     if (selected.length >= maxArticles) break;
     // Android native tooling roundup의 관련 항목은 한 메인 기사로 묶는다.
     if (candidateGroupKey(candidate) === ANDROID_NATIVE_TOOLING_GROUP_KEY &&
@@ -1487,6 +1502,20 @@ function buildShortlistReport(date, collectedCandidates, options = {}) {
     //
     // url 을 쓰는 이유: issue.json 의 source_candidate_url 이 같은 형태라(정규화 전)
     // 발행 기사와 바로 조인된다. normalized_url 로 내보내면 조인이 어긋난다.
+    productivity_review: selectionCandidatePool.flatMap(item => {
+      const review = reviewProductivity(item);
+      return review ? [{ url: item.url, ...review, main_slot_eligible: isMainSlotEligible(item),
+        selected: selected.some(article => article.url === item.url) }] : [];
+    }),
+    // The reporter shortlist is capped. Main selection reads the entire pool.
+    outside_shortlist: selectionCandidatePool.slice(cap).map((item, index) => ({
+      url: item.url,
+      pool_rank: cap + index + 1,
+      shortlist_cap: cap,
+      bucket: item.relevance_bucket,
+      main_slot_eligible: isMainSlotEligible(item),
+      selected_by_ranker: selectionResult.selected.some(article => article.url === item.url)
+    })),
     eligible_candidate_urls: shortlist
       .map(candidate => candidate.url || candidate.normalized_url || '')
       .filter(url => url !== ''),

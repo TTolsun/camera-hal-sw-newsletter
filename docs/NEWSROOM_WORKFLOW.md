@@ -242,7 +242,15 @@ token은 GitHub Secrets에서만 읽고, log, artifact, PR body 어디에도 출
 - RSS 또는 HTML page에서 후보를 수집하고 `articles/content/collected-news/YYYY-MM-DD/candidates.json`을 생성합니다.
 - media/community/candidate-only source는 최종 기사로 올리기 전에 공식 출처 교차 확인이 필요합니다.
 
+이월 후보는 직전 취재 주차의 정기 실행 병합 파일을 우선합니다. 병합 파일이 없으면 직전 성공 기록에 연결된 원본과 매니페스트의 경로, 날짜, 해시, 이월 건수와 잘림 여부를 대조합니다. 수동 실행에서는 빈 목록만 인정합니다. 원본이 손상됐거나 예상 파일이 없으면 편집자 검토 대상으로 남깁니다.
+
+Reddit 검색 피드가 404를 반환하면 같은 커뮤니티의 최신 글에서 카메라 관련 항목을 찾습니다. 429가 발생하면 같은 실행의 다른 Reddit 요청도 Retry-After까지 보류합니다. 대기 시간 정보가 없으면 60초를 적용합니다.
+
 ## Role 2. LLM Reporter
+
+AI·개발 생산성 기사는 이번 주 공식 1차 자료에서 개발자가 확인할 수 있는 작업 변화를 찾습니다. 예를 들어 기본 설정 변경에 대응하는 명령이나 되돌리는 방법, 테스트 실패 감지 방식의 변화가 해당합니다. 모델 출시와 성능 홍보만으로는 자리를 배정하지 않습니다. 기존 메인 기사 자격을 통과한 후보 중 근거가 가장 강한 한 건을 전체 기사 상한 안에서 편성하고, 적합한 후보가 없으면 기존 기사 순서를 유지합니다. 컴파일러와 네이티브 개발 도구의 기존 독립 편성 규칙은 유지합니다.
+
+`shortlisted-candidates.json`의 `productivity_review`에는 판단 근거와 결정론적 선별 결과가 남습니다. `outside_shortlist`는 초기 취재 목록 상한 밖의 순위입니다. 선정된 기사는 원래 순위와 관계없이 실제 취재 입력에 포함합니다. 최종 편성은 원문 검증과 편집 계획을 거친 뒤 `coverage-reconciliation.json`에서 확인합니다.
 
 LLM을 호출하기 전에, `src/generator/select/newsroom-selection.js`가 deterministic(결정론적)으로 후보를 정리합니다. 순서는 다음과 같습니다.
 
