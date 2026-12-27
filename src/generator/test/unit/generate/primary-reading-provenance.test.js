@@ -6,6 +6,24 @@ const candidate = { url: 'https://example.com/change', article_source_reading: {
   { evidence_id: 'source-body:sample', url: 'https://example.com/change', text: 'Patch content', truncated: false }
 ] } };
 
+test('merge fact localization requires the same primary project, change, branch and date', () => {
+  const { formatPrimaryMergeFact } = require('../../../publish/orchestrator-reporter-normalize');
+  const url = 'https://android-review.googlesource.com/c/platform/test/+/123';
+  const header = { project: 'platform/test', change_number: 123, branch: 'main', status: 'MERGED',
+    submitted: '2026-05-01 01:02:03.000000000' };
+  const doc = { url, truncated: false, evidence_id: 'source-body:sample',
+    text: 'Official Gerrit metadata (UTC timestamps):\n' + JSON.stringify(header, null, 2) + '\n\nComplete revision patch' };
+  const item = { url, gerrit_change_status: 'MERGED', article_source_reading: { status: 'read', documents: [doc] } };
+  const fact = 'Gerrit change 123이 main 브랜치에 병합됨(status=MERGED, 2026-05-01).';
+  assert.match(formatPrimaryMergeFact(fact, item), /2026-05-01.*main.*병합.*123/);
+  for (const other of [fact.replace('123', '124'), fact.replace('main', 'other'), fact.replace('01)', '02)'),
+    fact + ' Linked bugs confirmed.', 'Linked issue ' + fact]) {
+    assert.equal(formatPrimaryMergeFact(other, item), other);
+  }
+  doc.truncated = true;
+  assert.equal(formatPrimaryMergeFact(fact, item), fact);
+});
+
 test('existing primary evidence reference receives canonical fetched-document labels without rewriting claims', () => {
   const notes = bindPrimaryReadingNotes(section, candidate);
   assert.deepEqual(notes.slice(0, 2), section.source_verification_notes);

@@ -163,6 +163,8 @@ function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLocked
       ? '입력 capsule에 coverage_type=catch_up으로 표시된 기사는 "지난 소식"입니다. 이 기사는 수 주 전 릴리스를 다시 정리하는 회고이므로 속보처럼 쓰지 말고 "N주 전 릴리스된 ~를 아직 확인하지 않았다면" 같은 회고 톤으로 작성하세요. 릴리스 날짜를 숨기지 말고 본문에 명시하세요.'
       : '',
     '사실과 해석을 분리하세요. source links를 보존하세요. schema와 일치하는 JSON만 반환하세요.',
+    '잠긴 기사(locked sections)는 이번 응답의 sections에 다시 출력하지 마세요. 세션·워크트리 정리 문제는 원문에서 어떤 세션이 어떤 디렉터리에 있었는지 구분하고, 계정에 저장한 기본값과 설정 파일의 고정값, 조직별 예외를 구분하세요.',
+    '브리핑에는 원문 제목을 그대로 붙이지 마세요. 특히 제품명과 버전이 제목 전부라면 버전은 기사 본문에 두고 브리핑에는 작업 조건과 달라지는 결과를 설명하세요.',
     'briefing은 정확히 3개 item이어야 합니다.'
   ].filter(Boolean).join('\n');
 }

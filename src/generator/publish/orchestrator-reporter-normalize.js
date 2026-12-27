@@ -492,6 +492,29 @@ function sourceCandidateMetadataForSection(section, reporter) {
   };
 }
 
+// Render a redundant machine status in Korean only when the original change,
+// branch and UTC date all match the primary source. Never rewrite linked claims.
+function formatPrimaryMergeFact(fact, candidate) {
+  if (typeof fact !== 'string') return fact;
+  const parts = /^Gerrit change (\d+)[이가] ([\w./-]+) 브랜치에 병합(?:됨|되었습니다)\(status=MERGED, (?:submitted )?(\d{4}-\d{2}-\d{2})(?: UTC)?\)\.$/.exec(fact);
+  if (!parts || candidate?.article_source_reading?.status !== 'read' ||
+      !/^https:\/\/android-review\.googlesource\.com\/c\//.test(candidate.url) ||
+      !candidate.url.endsWith('/+/' + parts[1]) || candidate.gerrit_change_status !== 'MERGED') return fact;
+  for (const doc of ensureArray(candidate.article_source_reading.documents)) {
+    if (doc.url !== candidate.url || !doc.evidence_id || doc.truncated !== false) continue;
+    const header = String(doc.text).match(/^Official Gerrit metadata \(UTC timestamps\):\s*\n(\{[\s\S]*?\n\})\s*\n\n/);
+    if (!header) continue;
+    let data;
+    try { data = JSON.parse(header[1]); } catch { continue; }
+    if (candidate.url === 'https://android-review.googlesource.com/c/' + data.project + '/+/' + parts[1] &&
+        String(data.change_number) === parts[1] && data.status === 'MERGED' && data.branch === parts[2] &&
+        String(data.submitted).startsWith(parts[3] + ' ')) {
+      return parts[3] + '에 ' + parts[2] + ' 브랜치에 병합된 Gerrit 변경입니다(변경 번호 ' + parts[1] + ').';
+    }
+  }
+  return fact;
+}
+
 function normalizeEditorSection(section, index, reporter) {
   // editor가 사실(verified_facts)에 넣은 문장을 같은 문장의 claim에서는 비-fact(inference 등)로
   // 분류한 자가당착을 검증 전에 결정론적으로 정리한다(추론은 사실 목록에서 제거). 이렇게 해야
@@ -522,6 +545,7 @@ function normalizeEditorSection(section, index, reporter) {
   }, normalized, deterministicMetadata);
   const candidate = ensureArray(reporter?.candidates).find(item => item.url === merged.source_candidate_url);
   if (candidate) {
+    merged.confirmed_facts = merged.confirmed_facts.map(fact => formatPrimaryMergeFact(fact, candidate));
     merged.source_verification_notes = bindPrimaryReadingNotes(merged, candidate);
     merged.source_verification_notes = bindReleaseExcerptNotes(merged, candidate);
   }
@@ -534,6 +558,7 @@ function normalizeEditorSection(section, index, reporter) {
 
 module.exports = {
   fallbackCategories,
+  formatPrimaryMergeFact,
   booleanFromCandidate,
   imageCandidatesForReporterCandidate,
   collectedCandidateFor,
