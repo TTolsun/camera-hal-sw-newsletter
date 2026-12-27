@@ -1,5 +1,5 @@
 const { weeklyKeyForDate } = require('../reporter/weekly-newsletter');
-const { reviewProductivity, orderWithProductivity } = require('./productivity-review');
+const { reviewProductivity, orderWithProductivity, modelAnnouncement } = require('./productivity-review');
 const { cameraReview, reviewPriority } = require('../../shared/domain/camera-review');
 const { orderEvents, eventKey } = require('./issue-events');
 const { ensureArray } = require('../../shared/common/value-coercion');
@@ -1323,6 +1323,10 @@ function buildShortlistReport(date, collectedCandidates, options = {}) {
   // 컨테이너는 selected에서 빠져 reserve/watch로 남고, editor가 묶음글 URL을 기사 source로 쓰다
   // blocked_context로 막히는 일을 애초에 없앤다.
   selected = excludeParentRoundupContainers(selected).kept;
+  for (const item of selected) {
+    const announcement = modelAnnouncement(item, selectionCandidatePool.filter(isMainSlotEligible));
+    if (announcement) item.model_announcement = announcement;
+  }
   const headlinePolicy = options.headlinePolicy || getHeadlinePolicy();
   const homepageHeadlineState = options.homepageHeadlineState ||
     readHomepageHeadlineState(options.root || process.cwd(), { date, policy: headlinePolicy });

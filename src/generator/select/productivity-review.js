@@ -1,6 +1,6 @@
 'use strict';
 
-const { workflowChange } = require('../../shared/domain/release-signals');
+const { workflowChange, claudeModels } = require('../../shared/domain/release-signals');
 
 // Only evaluate actual articles and release notes. Compiler/NDK coverage and
 // existing native-tooling roundups keep their independent editorial policy.
@@ -56,4 +56,19 @@ function orderWithProductivity(ordered, maxArticles) {
   return regular;
 }
 
-module.exports = { reviewProductivity, orderWithProductivity };
+function modelAnnouncement(release, pool) {
+  if (release.source_id !== 'claude-code-changelog' || !reviewProductivity(release)?.priority ||
+      !/^https:\/\/github\.com\/anthropics\/claude-code\/releases\/tag\/v[\d.]+$/.test(release.url)) return;
+  const added = claudeModels(release.behavior_change, true);
+  const matches = pool.filter(item => item.source_id === 'anthropic-news' &&
+    /^https:\/\/www\.anthropic\.com\/(?:news\/)?[\w-]+$/.test(item.url) &&
+    item.freshness_window === 'primary' && item.reliability === 'official' &&
+    item.has_dated_evidence && item.evidence_level === 'primary' && !item.source_gap_risk &&
+    !item.manual_seed && !item.manualSeed && !item.compact_evidence && !item.source_extraction_ref && /\bClaude\b/i.test(item.title))
+    .map(({ title, url }) => ({
+      title, url, models: added.filter(name => claudeModels(title).includes(name))
+    })).filter(row => row.models.length);
+  if (matches.length === 1) return matches[0];
+}
+
+module.exports = { reviewProductivity, orderWithProductivity, modelAnnouncement };

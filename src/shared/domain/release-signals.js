@@ -37,4 +37,10 @@ function releaseSignal(item) {
   return '';
 }
 
-module.exports = { workflowChange, releaseSignal };
+function claudeModels(text, addedOnly = false) {
+  const pattern = addedOnly ? /\bAdded Claude ((?:Opus|Sonnet|Haiku) \d+\.\d+)(?![\w-]|\.\d)/gi
+    : /\b((?:Opus|Sonnet|Haiku) \d+\.\d+)(?![\w-]|\.\d)/gi;
+  return [...String(text).matchAll(pattern)].map(match => match[1].toLowerCase());
+}
+
+module.exports = { workflowChange, releaseSignal, claudeModels };
