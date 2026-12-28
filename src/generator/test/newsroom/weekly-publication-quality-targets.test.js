@@ -59,6 +59,42 @@ test('weekly-only annotations expose actual-run missing quality and fact-check r
   }
 });
 
+test('only a matching retained draft explains skipped recomputation, never missing review reports', t => {
+  const root = setup(t);
+  const date = '2026-10-22';
+  const dir = 'articles/content/newsroom/' + date + '/';
+  const draft = { path: dir + 'editor-draft.json', retention_grade: 'debug_heavy',
+    retention_location: 'local-snapshot', size: 123, sha256: 'a'.repeat(64) };
+  const manifest = { date, retention_location: draft.retention_location, retained_heavy_artifacts: [draft], committed_artifacts: [] };
+  const annotate = () => collectPublicationQualityAnnotations({ root, parsedOptions: { dates: [date] } }).annotations;
+  const skipped = items => items.find(item => item.title === 'Quality recompute skipped');
+  write(root, dir + 'quality-report.json', { status: 'PASS', score: 99, deductions: [] });
+  write(root, dir + 'artifact-manifest.json', manifest);
+  const missing = annotate();
+  assert.ok(missing.some(item => item.title === 'Missing fact-check report' && item.level === 'error'));
+  assert.match(skipped(missing).message, /fact-check-report\.json/);
+
+  write(root, dir + 'fact-check-report.json', { status: 'PASS', source_gaps: [], must_fix: [] });
+  const retained = annotate();
+  assert.equal(skipped(retained), undefined);
+  assert.ok(retained.some(item => item.level === 'notice' && item.message.includes('debug_heavy')));
+  for (const change of [
+    { date: '2026-10-21' }, { committed_artifacts: [draft] }, { retained_heavy_artifacts: [] },
+    { retained_heavy_artifacts: [{ ...draft, sha256: '' }] },
+    { retained_heavy_artifacts: [{ ...draft, path: dir + 'editor-draft-attempt-1.json' }] },
+    { retained_heavy_artifacts: [{ ...draft, retention_grade: 'review_required_compact' }] }
+  ]) {
+    write(root, dir + 'artifact-manifest.json', { ...manifest, ...change });
+    const warning = skipped(annotate());
+    assert.equal(warning.level, 'warning');
+    assert.match(warning.message, /editor-draft\.json/);
+    assert.doesNotMatch(warning.message, /fact-check/);
+  }
+  write(root, dir + 'artifact-manifest.json', manifest);
+  write(root, dir + 'editor-draft.json', { articles: [] });
+  assert.ok(annotate().some(item => item.title === 'Stale quality report' && item.level === 'error'));
+});
+
 for (const defect of ['malformed index', 'wrong public route', 'missing issue', 'wrong issue identity', 'missing run identity', 'invalid marker']) {
   test('weekly annotation fails closed on ' + defect, t => {
     const root = setup(t);
