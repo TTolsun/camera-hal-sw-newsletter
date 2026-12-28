@@ -174,27 +174,37 @@ test('published weekly and historical daily pages preserve full-size images and 
   assert.ok(imageCount > 0 && fallbackCount > 0, 'must exercise real article and fallback images');
   t.diagnostic(`${pages.length} published pages × ${widths.length} viewports; ${imageCount} image checks (${fallbackCount} fallback)`);
   if (deployedUrl) return;
-  await t.test('home intro stays playable across visits and respects reduced motion', async t => {
+  await t.test('home intro autoplays on every visit and keeps the final frame without controls', async t => {
     if (!await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
       return t.skip('Browser lacks H.264 support');
     }
+    await page.context().addCookies([{ name: 'camera_hal_intro_seen', value: '1', url: baseUrl }]);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const video = page.locator('.site-intro video');
+    const playing = async () => {
+      await page.waitForFunction(() => {
+        const v = document.querySelector('.site-intro video');
+        return v && !v.paused && v.currentTime > 0 && v.muted && !v.controls;
+      });
+      assert.equal(await video.count(), 1);
+    };
     await page.goto(baseUrl);
-    await page.waitForFunction(() => document.querySelector('.site-intro video')?.currentTime > 0);
+    await playing();
     await page.locator('.site-intro-skip').click();
     await page.locator('.site-intro').waitFor({ state: 'detached' });
-    for (const file of ['en/index.html', 'index.html']) {
-      if (file === 'index.html') {
-        await page.context().clearCookies();
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-      }
-      await page.goto(baseUrl + file);
-      const video = page.locator('.site-intro video[controls]');
-      await video.waitFor();
-      assert.ok(await video.evaluate(v => v.paused && getComputedStyle(v).opacity === '1'));
-      await video.evaluate(v => v.play());
-      await page.waitForFunction(() => document.querySelector('.site-intro video')?.currentTime > 0);
-    }
+    await page.reload();
+    await playing();
+    // Let the 10-second clip finish naturally, including on servers without range support.
+    await page.waitForFunction(() => document.querySelector('.site-intro video')?.ended, null, { timeout: 25000 });
+    assert.ok(await video.isVisible());
+    assert.equal(await video.evaluate(v => v.controls), false);
+    assert.equal(await page.locator('.site-intro-skip').innerText(), '닫기');
+    await page.goto(baseUrl + 'en/index.html');
+    await playing();
+    await page.goto(baseUrl + 'en/archive.html');
+    await page.goBack();
+    await playing();
+    await page.context().clearCookies();
   });
   const { previewLimit, maxBytes, highlightLimit, readingLimit, pastIssueLimit } = require('../../../shared/config/newsletter-policy.json').homepage;
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -217,6 +227,19 @@ test('published weekly and historical daily pages preserve full-size images and 
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         const cards = page.locator('#latest-grid .archive-card');
         await cards.first().waitFor();
+        assert.equal(await page.locator('.site-intro').count(), 0);
+        const checkThumbnails = async () => {
+          const images = cards.locator('.card-thumb-img');
+          assert.equal(await images.count(), await cards.count());
+          await images.evaluateAll(nodes => Promise.all(nodes.map(img => {
+            img.loading = 'eager';
+            return img.decode();
+          })));
+          for (const image of await images.all()) {
+            assert.ok(await image.isVisible(), 'article thumbnails including fallbacks must be visible');
+          }
+        };
+        await checkThumbnails();
         const links = await page.locator('.home-story, #latest-grid .archive-card[href*="#"], .reader-actions a[href*="#"]').evaluateAll(nodes => nodes.map(node => node.href));
         assert.equal(new Set(links).size, links.length);
         for (const link of links) {
@@ -227,6 +250,7 @@ test('published weekly and historical daily pages preserve full-size images and 
         assert.ok(await cards.count() <= previewLimit);
         await page.locator('[data-latest-topic]:not([disabled]):not([data-latest-topic="all"])').first().click();
         assert.ok(await cards.count() > 0 && await cards.count() <= previewLimit);
+        await checkThumbnails();
         const archive = new URL(await page.locator('#latest-archive').getAttribute('href'), page.url());
         assert.equal(archive.searchParams.get('topic'), new URL(page.url()).searchParams.get('topic'));
         await page.goBack();

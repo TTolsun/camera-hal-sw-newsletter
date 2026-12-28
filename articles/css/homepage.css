@@ -299,10 +299,6 @@
   outline-offset: 4px;
 }
 
-.homepage .latest-grid .is-fallback {
-  display: none;
-}
-
 .homepage .latest-grid .card-title {
   display: block;
   overflow: visible;
