@@ -77,3 +77,48 @@ test('separate listing dates bind to one article headline and never the category
   assert.equal(conflicting.published_date, '');
   assert.equal(conflicting.date_conflict, true);
 });
+
+const handoffs = [
+  ['control_conflict', 'When MODE_A and MODE_B are updated separately the capture request carries incompatible settings.'],
+  ['override_lost', 'Merging session parameters into repeating requests discards user overrides for TARGET_RANGE.'],
+  ['retry_result_mismatch', 'After retry a frame number mismatch in the capture result stalls the image reader.']
+];
+
+function mergedCandidate(index, body) {
+  return { source_id: 'androidx-gerrit-camera-changes', source_priority: 'high',
+    publishedAt: '2026-10-13', has_dated_evidence: true, reliability: 'official',
+    relevance_bucket: 'direct_aosp_camera', gerrit_change_status: 'MERGED',
+    url: 'https://example.org/' + index, title: 'Update output ' + index, gerrit_commit_body: body };
+}
+
+test('request and result failures require a concrete mechanism in the problem description', () => {
+  for (const [signal, body] of handoffs) {
+    const item = mergedCandidate(1, body);
+    assert.ok(cameraReview(item).includes(signal));
+    assert.ok(!cameraReview(mergedCandidate(1, 'Change logging. Test: ' + body)).includes(signal));
+    assert.deepEqual(cameraReview({ ...item, title: 'Refresh test fixture' }), []);
+    assert.deepEqual(cameraReview({ ...item, has_dated_evidence: false }), []);
+  }
+  for (const [index, remove] of [[0, 'MODE_B'], [1, 'discards'], [2, 'mismatch'], [2, 'stalls']]) {
+    const [signal, body] = handoffs[index];
+    assert.ok(!cameraReview(mergedCandidate(1, body.replace(remove, ''))).includes(signal));
+  }
+});
+
+test('overflowing review queues retain concrete faults regardless of input order or model picks', async () => {
+  const { prepareTriage } = require('../../../cli/collect-news-candidates');
+  const { coverageForAnchorDate } = require('../../../common/coverage-week');
+  const weaker = Array.from({ length: 20 }, (_, i) =>
+    mergedCandidate(i, 'When the previous session ends the output fails with ERROR_DISCONNECTED.'));
+  const faults = handoffs.map(([, body], i) => mergedCandidate(30 + i, body));
+  const items = [...weaker, ...faults];
+  for (const input of [items, items.slice().reverse()]) {
+    const opts = prepareTriage(input, new Date('2026-10-19'), coverageForAnchorDate('2026-10-19'));
+    assert.equal(opts.reviewItems.size, 20);
+    const selected = [faults[0], ...weaker.slice(0, 19)].map(item =>
+      ({ id: 'c' + (opts.triagePool.indexOf(item) + 1) }));
+    const result = await triageCandidatePool(opts.triagePool, { ...opts, callLlm: async () => ({ selected }) });
+    assert.equal(result.candidates.length, 20);
+    for (const fault of faults) assert.ok(result.candidates.includes(fault));
+  }
+});

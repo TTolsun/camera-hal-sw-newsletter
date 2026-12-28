@@ -1748,9 +1748,13 @@ function prepareTriage(datedCandidates, now, coverage, feedback = [], projectLin
       projectLinks.has(item.url?.split(/[?#]/)[0])) || (item.has_dated_evidence && ['interest', 'missed'].includes(preference(item, feedback)?.kind)))));
   const signals = new Map(datedCandidates.map(item => [item,
     withinPrimarySelectionWindow(item, coverage) ? cameraReview(item) : []]));
-  for (const [item, reasons] of signals) {
-    if (reasons.length >= 2 || reasons.includes('verification_workflow')) reviewItems.add(item);
-  }
+  // Allocate automatic review protection in evidence order, not input order.
+  // Explicit feedback and independent release/security review stay protected.
+  const automatic = [...signals].filter(([, reasons]) => reasons.length >= 2 || reasons.includes('verification_workflow'));
+  automatic.sort(([a, left], [b, right]) =>
+    reviewPriority(right) - reviewPriority(left) || String(a.url).localeCompare(String(b.url)));
+  const reviewQueue = [...reviewItems, ...automatic.map(([item]) => item).filter(item => !reviewItems.has(item))];
+  for (const item of capPerSource(reviewQueue, MAX_CANDIDATES_PER_SOURCE, FINAL_SOURCE_LIMITS)) reviewItems.add(item);
   const rank = candidateRankOrder(now, coverage);
   const triageRanked = [...datedCandidates].sort((a, b) =>
     Number(reviewItems.has(b)) - Number(reviewItems.has(a)) ||
