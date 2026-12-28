@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "weekly_key": "2026-W53",
-  "source_hash": "sha256:6962c994430a9ba4dc16156f240f4856ff0654c7ee6a5fdef1c09ff999035585",
+  "source_hash": "sha256:0f1e58a7e6a04d5f29c9d67e566692d1358bc5066ac22b39fc46431b057d0089",
   "title": "2026 W52 (12.21 ~ 12.27)",
   "summary": "This issue first examines exceptions and verification methods that depend on when surfaces arrive during camera session configuration. We cover handling that recovers camera sessions using surfaces arriving after a 5-second timeout, along with changes blocking deferred configuration for MediaCodec and MediaRecorder streams on API 35 to prevent session creation errors. In addition, we review verifying stream use cases directly against physical camera static metadata and tests checking VideoCapture and JPEG color information in Display P3 sessions. Finally, we compare Claude Opus 5.6 and Sonnet 5.6 in Claude Code, suggesting how to filter out invalid hypotheses from camera logs based on customer case studies re-analyzing past incidents.",
   "watch_points": [],
   "reference_articles": [
     {
       "id": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519",
-      "title": "Force OpenGL for VideoCapture with ImageAnalysis - platform/frameworks/support",
-      "note": "Reference related to AOSP Camera framework"
+      "title": "Recording failures when VideoCapture and ImageAnalysis run without Preview",
+      "note": "The HAL failed to register encoder buffers on the Galaxy J7 Neo. On the Redmi Note 12 4G and Galaxy A05s, the camera provider crashed during stream configuration. The change merged into AndroidX routes video through OpenGL for this combination on affected devices."
     },
     {
       "id": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044",

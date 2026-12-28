@@ -254,7 +254,7 @@ v2.1.354 also fixed an issue where deleting a background session wiped uncommitt
 
 ## Further reading
 
-- [Force OpenGL for VideoCapture with ImageAnalysis - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519>) — AndroidX Gerrit Camera (2026-12-24) · Reference related to AOSP Camera framework
+- [Recording failures when VideoCapture and ImageAnalysis run without Preview](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519>) — AndroidX Gerrit Camera (2026-12-24) · The HAL failed to register encoder buffers on the Galaxy J7 Neo. On the Redmi Note 12 4G and Galaxy A05s, the camera provider crashed during stream configuration. The change merged into AndroidX routes video through OpenGL for this combination on affected devices.
 - [Reset OutputDistributor state on capture session start - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044>) — AndroidX Gerrit Camera (2026-12-23) · Reference related to AOSP Camera framework
 - [Add fallback resolutions for LEGACY to ResolutionsMerger - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4509703>) — AndroidX Gerrit Camera (2026-12-23) · Reference related to AOSP Camera framework
 - [Use targeted onOutputFailure in FrameDistributor.onFailed - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4524844>) — AndroidX Gerrit Camera (2026-12-22) · Reference related to AOSP Camera framework

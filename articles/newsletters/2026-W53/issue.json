@@ -1480,11 +1480,11 @@
   "publish_mode": "DEEP",
   "reference_articles": [
     {
-      "title": "Force OpenGL for VideoCapture with ImageAnalysis - platform/frameworks/support",
+      "title": "Preview 없이 VideoCapture와 ImageAnalysis를 함께 쓸 때 녹화가 멈추는 문제",
       "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519",
       "source": "AndroidX Gerrit Camera",
       "published_date": "2026-12-24",
-      "note": "AOSP Camera 프레임워크 관련 참고"
+      "note": "Galaxy J7 Neo에서는 HAL이 인코더 버퍼를 등록하지 못했고, Redmi Note 12 4G와 Galaxy A05s에서는 스트림 구성 중 카메라 제공자가 종료됐습니다. AndroidX에 병합된 변경은 해당 조합에서 OpenGL을 거쳐 녹화하도록 합니다."
     },
     {
       "title": "Reset OutputDistributor state on capture session start - platform/frameworks/support",

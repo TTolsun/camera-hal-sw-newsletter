@@ -254,7 +254,7 @@ v2.1.354는 백그라운드 세션을 삭제할 때 그 작업 트리에서 시�
 
 ## 참고 / 더 읽을거리
 
-- [Force OpenGL for VideoCapture with ImageAnalysis - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519>) — AndroidX Gerrit Camera (2026-12-24) · AOSP Camera 프레임워크 관련 참고
+- [Preview 없이 VideoCapture와 ImageAnalysis를 함께 쓸 때 녹화가 멈추는 문제](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519>) — AndroidX Gerrit Camera (2026-12-24) · Galaxy J7 Neo에서는 HAL이 인코더 버퍼를 등록하지 못했고, Redmi Note 12 4G와 Galaxy A05s에서는 스트림 구성 중 카메라 제공자가 종료됐습니다. AndroidX에 병합된 변경은 해당 조합에서 OpenGL을 거쳐 녹화하도록 합니다.
 - [Reset OutputDistributor state on capture session start - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044>) — AndroidX Gerrit Camera (2026-12-23) · AOSP Camera 프레임워크 관련 참고
 - [ResolutionsMerger에 LEGACY용 대체 해상도 추가 - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4509703>) — AndroidX Gerrit Camera (2026-12-23) · AOSP Camera 프레임워크 관련 참고
 - [Use targeted onOutputFailure in FrameDistributor.onFailed - platform/frameworks/support](<https://android-review.googlesource.com/c/platform/frameworks/support/+/4524844>) — AndroidX Gerrit Camera (2026-12-22) · AOSP Camera 프레임워크 관련 참고
