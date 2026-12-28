@@ -318,7 +318,7 @@ function englishHomeFixture() {
   return { headline, newsletters, translation };
 }
 
-test('English home mirrors the Korean home with the translated headline and every issue', async () => {
+test('English home mirrors the Korean home with the translated headline and no duplicate lead', async () => {
   const { elements, fetched } = await renderEnglishHome(englishHomeFixture());
   const hero = elements['reader-issue'].innerHTML;
   assert.equal(elements['featured-card'].innerHTML, '');
@@ -328,12 +328,15 @@ test('English home mirrors the Korean home with the translated headline and ever
   assert.match(hero, /alt="Codex image"/);
   assert.doesNotMatch(hero, /[가-힣]/);
   assert.ok(!fetched.some(url => url.endsWith('translation.en.json')));
-  const grid = elements['latest-grid'].innerHTML;
+  assert.equal(elements['latest-grid'].innerHTML, '');
+  assert.match(elements['latest-topics'].innerHTML, />All topics<\/button>/);
+  const fallback = englishHomeFixture();
+  delete fallback.newsletters[0].en.reader_brief;
+  const grid = (await renderEnglishHome(fallback)).elements['latest-grid'].innerHTML;
   assert.match(grid, /href="\.\.\/en\/newsletters\/2026-W39\/index\.html"/);
   assert.match(grid, /1 article</);
   assert.match(grid, /Korean only/);
   assert.match(grid, /href="\.\.\/newsletters\/2026-W38\/index\.html"/);
-  assert.match(elements['latest-topics'].innerHTML, />Weekly issues</);
 });
 
 test('English home hides the separate headline without a published English projection', async () => {

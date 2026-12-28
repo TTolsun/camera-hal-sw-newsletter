@@ -25,6 +25,7 @@ on:
       - "src/generator/publish/assemble-site.js"
       - "src/generator/publish/homepage-data.js"
       - "src/shared/config/newsletter-policy.json"
+      - "src/shared/data/homepage-reading.json"
       - ".github/workflows/site-02-deploy.yml"
   workflow_dispatch:
 

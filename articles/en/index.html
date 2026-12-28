@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
   <link rel="stylesheet" href="../css/styles.css?v=reader-access-v1" />
-  <link rel="stylesheet" href="../css/homepage.css?v=reader-context-v2" />
+  <link rel="stylesheet" href="../css/homepage.css?v=editorial-v2" />
   <script src="../assets/js/site-header.js" defer></script>
   <link rel="stylesheet" href="../css/site-intro.css" />
   <meta property="og:locale" content="en_US" />
@@ -52,10 +52,11 @@
       </article>
     </section>
 
+    <!-- homepage:highlights -->
     <section id="latest" class="section latest-section content-wrap" aria-labelledby="latest-title">
       <div class="section-heading latest-heading">
         <div class="section-heading-row">
-          <h2 id="latest-title">Latest</h2>
+          <h2 id="latest-title">By topic</h2>
         </div>
         <div class="latest-controls">
           <a class="section-link" href="archive.html" id="latest-archive">View full archive</a>
@@ -68,7 +69,7 @@
           </label>
         </div>
       </div>
-        <p class="browse-help">Browse weekly issues, or choose a topic to find individual articles.</p>
+        <p class="browse-help">Choose a topic to browse articles by publication date.</p>
       <div id="latest-topics" class="keyword-row latest-topics" role="group" aria-label="Topic filter"></div>
       <p id="latest-status" class="sr-only" role="status"></p>
       <div id="latest-grid" class="archive-grid latest-grid">
@@ -78,6 +79,8 @@
         <p class="muted">No newsletters match this topic.</p>
       </div>
     </section>
+    <!-- homepage:reading -->
+    <!-- homepage:past -->
     <section id="featured" class="featured-section content-wrap" aria-labelledby="featured-title" hidden>
       <article id="featured-card" class="featured-hero"></article>
     </section>
@@ -109,8 +112,8 @@
     </div>
   </footer>
 
-  <script src="../assets/js/newsletter-archive.js?v=reader-context-v2"></script>
-  <script src="../assets/js/newsletter-home.js?v=preview-v1"></script>
+  <script src="../assets/js/newsletter-archive.js?v=editorial-v2"></script>
+  <script src="../assets/js/newsletter-home.js?v=editorial-v2"></script>
   <script>
     window.NewsletterHome.loadNewsletters({
       locale: 'en',

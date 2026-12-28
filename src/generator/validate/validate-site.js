@@ -386,7 +386,7 @@ function validateRootHomepageContract(newsletters) {
   if (!/assets\/js\/newsletter-archive\.js/.test(html)) {
     fail('root index.html must load assets/js/newsletter-archive.js.');
   }
-  if (html.includes('window.NewsletterHome') && (!html.includes('src="assets/js/newsletter-home.js?v=preview-v1"') ||
+  if (html.includes('window.NewsletterHome') && (!html.includes('src="assets/js/newsletter-home.js?v=editorial-v2"') ||
     !fs.existsSync(path.join(root, 'articles/assets/js/newsletter-home.js')))) {
     fail('root index.html requires assets/js/newsletter-home.js.');
   }

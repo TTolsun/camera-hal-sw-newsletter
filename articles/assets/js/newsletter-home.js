@@ -35,8 +35,9 @@ function loadNewsletters({ locale, homepage }) {
     if (!response.ok) throw new Error(`Homepage request failed: ${response.status}`);
     const data = await response.json();
     const validIssue = index => Number.isInteger(index) && archiveHelpers.getSafeNewsletterHref(data.issues[index]);
-    if (data?.schemaVersion !== 1 || data.locale !== locale || !Array.isArray(data.issues) ||
+    if (data?.schemaVersion !== 2 || data.locale !== locale || !Array.isArray(data.issues) ||
         !Number.isSafeInteger(data.limit) || data.limit < 1 ||
+        !Array.isArray(data.highlights) || (data.latestIndex !== null && !validIssue(data.latestIndex)) ||
         (data.featured !== null && !validIssue(data.featured))) throw new Error('Invalid homepage data');
     for (const { key } of archiveHelpers.TOPICS) {
       for (const sort of ['latest', 'oldest']) {
@@ -45,7 +46,7 @@ function loadNewsletters({ locale, homepage }) {
         for (const ref of refs) {
           if (!Array.isArray(ref) || !validIssue(ref[0])) throw new Error('Invalid homepage issue');
           const issue = data.issues[ref[0]];
-          if (key === 'all' || !issue.weeklyKey) {
+          if ((key === 'all' && !data.heroId) || !issue.weeklyKey) {
             if (ref.length !== 1) throw new Error('Invalid issue reference');
           } else {
             const brief = archiveHelpers.readerBrief(issue, issue.en ? 'en' : 'ko');
@@ -107,7 +108,9 @@ function loadNewsletters({ locale, homepage }) {
           image_url: item.image?.src, image_alt: item.image?.alt };
       }
       const date = archiveHelpers.headlinePeriodText(matchedNewsletter, headline.newsletter_date || headline.selected_at || '');
-      const metaText = [date, sourceName].filter(Boolean).join(' · ');
+      const issueLabel = matchedNewsletter?.weeklyKey && matchedNewsletter !== latest
+        ? (english ? 'From ' : '지난 호 ') + matchedNewsletter.weeklyKey : '';
+      const metaText = [issueLabel, date, sourceName].filter(Boolean).join(' · ');
       featuredCard.classList.add('is-article');
       const featuredSection = document.getElementById('featured');
       if (featuredSection) featuredSection.hidden = false;
@@ -142,7 +145,7 @@ function loadNewsletters({ locale, homepage }) {
       const isActive = topic.key === activeTopic;
       const disabled = topic.key !== 'all' && topicCountOf(topic) === 0;
       const classes = ['keyword', 'latest-topic-chip', isActive ? 'is-active' : ''].filter(Boolean).join(' ');
-      return `<button type="button" class="${classes}" data-latest-topic="${topic.key}" aria-pressed="${isActive ? 'true' : 'false'}"${disabled ? ' disabled aria-disabled="true"' : ''}>${escapeHtml(topic.key === 'all' ? (english ? 'Weekly issues' : '주간호') : topic.label)}</button>`;
+      return `<button type="button" class="${classes}" data-latest-topic="${topic.key}" aria-pressed="${isActive ? 'true' : 'false'}"${disabled ? ' disabled aria-disabled="true"' : ''}>${escapeHtml(topic.key === 'all' ? (previews.heroId ? (english ? 'All topics' : '전체') : (english ? 'Weekly issues' : '주간호')) : topic.label)}</button>`;
     }).join('');
     if (focusedTopic) topicsEl.querySelector(`[data-latest-topic="${focusedTopic}"]`)?.focus();
   }
@@ -155,10 +158,13 @@ function loadNewsletters({ locale, homepage }) {
       id ? { ...previews.issues[index], display_article_id: id } : previews.issues[index]);
     const archive = document.getElementById('latest-archive');
     if (archive) archive.href = archiveHelpers.buildCanonicalArchiveUrl({ pathname: 'archive.html' }, latestState);
-    gridEl.innerHTML = filtered.map(entry => archiveHelpers.renderArchiveCard(entry, { locale, rootPath, compact: true })).join('');
+    gridEl.innerHTML = filtered.map(entry => archiveHelpers.renderArchiveCard(entry, { locale, rootPath, compact: true, showDate: true })).join('');
     if (emptyEl) emptyEl.hidden = filtered.length > 0;
     const status = document.getElementById('latest-status');
-    if (status) status.textContent = (english ? `${filtered.length} ${latestState.topic === 'all' ? 'issues' : 'articles'}` : `${filtered.length}개 ${latestState.topic === 'all' ? '주간호' : '기사'}`);
+    const issues = latestState.topic === 'all' && !previews.heroId;
+    if (status) status.textContent = english
+      ? `${filtered.length} ${issues ? 'issues' : 'articles'}`
+      : `${filtered.length}개 ${issues ? '주간호' : '기사'}`;
   }
 
   function applyLatestState(nextState, updateUrl = false) {
@@ -181,10 +187,10 @@ function loadNewsletters({ locale, homepage }) {
     try {
       previews = await fetchHomepage();
       const reader = document.getElementById('reader-issue');
-      const latest = previews.issues[previews.topics.all.latest[0]?.[0]];
+      const latest = previews.issues[previews.latestIndex];
       loadHomepageHeadline(previews, latest);
       if (reader) {
-        const html = latest ? archiveHelpers.renderLatestIssue(latest, { locale, rootPath })
+        const html = latest ? archiveHelpers.renderLatestIssue(latest, { locale, rootPath, heroId: previews.heroId, highlights: previews.highlights })
           : (english ? '<h1 id="reader-title">No newsletters yet.</h1>' : '<h1 id="reader-title">등록된 뉴스레터가 없습니다.</h1>');
         if (reader.innerHTML !== html) reader.innerHTML = html;
       }

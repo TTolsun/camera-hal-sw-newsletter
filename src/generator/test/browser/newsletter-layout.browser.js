@@ -174,7 +174,7 @@ test('published weekly and historical daily pages preserve full-size images and 
   assert.ok(imageCount > 0 && fallbackCount > 0, 'must exercise real article and fallback images');
   t.diagnostic(`${pages.length} published pages × ${widths.length} viewports; ${imageCount} image checks (${fallbackCount} fallback)`);
   if (deployedUrl) return;
-  const { previewLimit, maxBytes } = require('../../../shared/config/newsletter-policy.json').homepage;
+  const { previewLimit, maxBytes, highlightLimit, readingLimit, pastIssueLimit } = require('../../../shared/config/newsletter-policy.json').homepage;
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [file, data] of [['index.html', 'homepage.json'], ['en/index.html', 'homepage-en.json']]) {
     await t.test(file + ' uses a bounded preview and retains topic navigation', async () => {
@@ -185,8 +185,23 @@ test('published weekly and historical daily pages preserve full-size images and 
       page.on('request', capture);
       try {
         await page.goto(baseUrl + file);
+        const source = fs.readFileSync(path.join(site, file), 'utf8');
+        const model = JSON.parse(fs.readFileSync(path.join(site, 'data', data)));
+        assert.ok(source.includes('class="reader-issue-copy"'));
+        assert.ok(await page.locator('.home-highlights li').count() <= highlightLimit);
+        assert.equal(await page.locator('.home-highlights li').count(), model.highlights.length);
+        assert.ok(await page.locator('.home-reading li').count() <= readingLimit);
+        assert.equal(await page.locator('.home-past li').count(), pastIssueLimit);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         const cards = page.locator('#latest-grid .archive-card');
         await cards.first().waitFor();
+        const links = await page.locator('.home-story, #latest-grid .archive-card[href*="#"], .reader-actions a[href*="#"]').evaluateAll(nodes => nodes.map(node => node.href));
+        assert.equal(new Set(links).size, links.length);
+        for (const link of links) {
+          const url = new URL(link);
+          const article = fs.readFileSync(path.join(site, url.pathname), 'utf8');
+          assert.ok(url.hash && article.includes('id="' + url.hash.slice(1) + '"'), link);
+        }
         assert.ok(await cards.count() <= previewLimit);
         await page.locator('[data-latest-topic]:not([disabled]):not([data-latest-topic="all"])').first().click();
         assert.ok(await cards.count() > 0 && await cards.count() <= previewLimit);

@@ -348,11 +348,12 @@
     const en = locale === 'en';
     const display = entryDisplay(entry, locale);
     const brief = readerBrief(entry, locale);
-    const first = brief?.items[0];
+    const first = brief?.items.find(item => item.id === options.heroId) || brief?.items[0];
     const intro = brief?.intro && !brief.items.some(item => brief.intro.includes(item.headline)) ? brief.intro : '';
     const headlines = String(display.summary || '').split(/\n+|\s+·\s+/).map(line => line.trim()).filter(Boolean);
     const items = brief ? brief.items : headlines.map(headline => ({ headline }));
-    const stories = items.length > 1 ? `<nav class="reader-stories" aria-label="${en ? 'Also in this issue' : '함께 볼 소식'}"><h2>${en ? 'Also in this issue' : '함께 볼 소식'}</h2><ul>${items.slice(1).map(item => `<li>${item.href ? `<a href="${escapeHtml(rootPath + item.href)}">${escapeHtml(item.headline)}</a>` : escapeHtml(item.headline)}</li>`).join('')}</ul></nav>` : '';
+    const companions = first ? items.filter(item => item !== first && !options.highlights?.includes(item.id)) : items.slice(1);
+    const stories = companions.length ? `<nav class="reader-stories" aria-label="${en ? 'Also in this issue' : '함께 볼 소식'}"><h2>${en ? 'Also in this issue' : '함께 볼 소식'}</h2><ul>${companions.map(item => `<li>${item.href ? `<a href="${escapeHtml(rootPath + item.href)}">${escapeHtml(item.headline)}</a>` : escapeHtml(item.headline)}</li>`).join('')}</ul></nav>` : '';
     return `<div class="reader-issue-copy">
       <p class="reader-kicker">${first ? (en ? 'Start here' : '먼저 읽을 변화') : (en ? 'Latest issue' : '최신호')} · ${escapeHtml(cardTitle({ title: display.title }))}</p>
       <h1 id="reader-title"${display.koreanOnly ? ' lang="ko"' : ''}>${escapeHtml(first?.headline || (!brief && headlines[0]) || display.title || (en ? 'Weekly newsletter' : '주간 뉴스레터'))}</h1>
@@ -464,7 +465,7 @@
           ${koreanOnly ? '<span class="tag" lang="en">Korean only</span>' : ''}
           <h3 class="card-title clamp-2 nc-h"${koreanOnly ? ' lang="ko"' : ''}>${escapeHtml(headline)}</h3>
           ${item?.takeaway && !options.compact ? `<p class="card-takeaway">${escapeHtml(item.takeaway)}</p>` : ''}
-          <div class="card-meta archive-card-meta">${cardMetaHtml(entry, locale)}</div>
+          <div class="card-meta archive-card-meta">${options.showDate && entry.date ? `<time datetime="${escapeHtml(entry.date)}">${escapeHtml(entry.date)}</time> · ` : ''}${cardMetaHtml(entry, locale)}</div>
         </div>
       </a>
     `;
@@ -497,6 +498,9 @@
 
   const api = {
     TOPICS,
+    escapeHtml,
+    entryDisplay,
+    weekRangeText,
     DEFAULT_STATE,
     MANAGED_QUERY_KEYS,
     normalizeArchiveState,
