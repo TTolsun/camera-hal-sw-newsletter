@@ -5,7 +5,7 @@
     "weekEndDate": "2027-01-03",
     "date": "2026-12-28",
     "title": "2026 W53",
-    "summary": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code에 추가된 Opus 5.6과 Sonnet 5.6의 코딩 시험 결과를 살펴봅니다. 두 모델이 실제 제품 빌드에 쓰이는 HAL 구현을 찾아내는지 비교할 방법도 제안합니다.",
+    "summary": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code의 Opus 5.6과 Sonnet 5.6을 비교합니다. 과거 장애를 다시 분석한 고객사 사례를 바탕으로 카메라 로그에서 잘못된 가설을 가려내는 방법을 제안합니다.",
     "html": "newsletters/2026-W53/index.html",
     "md": "newsletters/2026-W53/newsletter.md",
     "tags": [
@@ -19,7 +19,7 @@
     "reader_brief": {
       "schema_version": 1,
       "locale": "ko",
-      "intro": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code에 추가된 Opus 5.6과 Sonnet 5.6의 코딩 시험 결과를 살펴봅니다. 두 모델이 실제 제품 빌드에 쓰이는 HAL 구현을 찾아내는지 비교할 방법도 제안합니다.",
+      "intro": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code의 Opus 5.6과 Sonnet 5.6을 비교합니다. 과거 장애를 다시 분석한 고객사 사례를 바탕으로 카메라 로그에서 잘못된 가설을 가려내는 방법을 제안합니다.",
       "items": [
         {
           "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
@@ -84,9 +84,9 @@
         {
           "id": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
           "href": "newsletters/2026-W53/index.html#article-claude-code",
-          "headline": "Claude Code의 두 모델, 제품에 쓰이는 카메라 코드를 찾아낼까",
-          "lead": "Claude Code에서 Opus 5.6과 Sonnet 5.6은 모두 100만 토큰을 담을 수 있습니다. 그렇다면 수백 개 파일에 흩어진 카메라 설정 중 실제 제품 빌드에 쓰이는 코드를 찾아내는 능력도 같을까요?",
-          "takeaway": "같은 결함에 대해 실제 빌드에 포함된 구현을 찾았는지, 제안한 테스트가 수정 전후를 구별하는지 비교해 보세요.",
+          "headline": "Claude Code는 카메라가 멈춘 이유를 로그에서 찾아낼까",
+          "lead": "프리뷰가 멈춘 뒤 남은 로그에서 “버퍼가 늦었다”는 단서를 찾았습니다. 어디서부터 늦었을까요? Claude Opus 5.6과 Sonnet 5.6을 검토하는 카메라 팀이라면 모델이 내놓은 답에서 어떤 가설을 실제 기록으로 반박할 수 있는지부터 살펴볼 만합니다.",
+          "takeaway": "해결한 장애의 결론을 가리고 두 모델에 같은 로그를 주세요. 각 가설을 뒷받침하는 기록과 아직 확인할 수 없는 부분을 구분하는지 비교합니다.",
           "tags": [
             "AI"
           ],
@@ -104,7 +104,95 @@
     "coverage_start_date": "2026-12-21",
     "coverage_end_date": "2026-12-27",
     "coverage_mode": "iso_week",
-    "generation_anchor_date": "2026-12-28"
+    "generation_anchor_date": "2026-12-28",
+    "en": {
+      "title": "2026 W53",
+      "summary": "Recovering camera sessions with surfaces arriving after a 5-second timeout\nVerifying stream use cases by directly checking physical sensor metadata\nTwo conditions verified by Display P3 tests in recording and JPEG\nWhy deferred configuration is blocked for MediaCodec and MediaRecorder streams\nCan Claude Code trace a camera freeze through the logs?",
+      "reader_brief": {
+        "schema_version": 1,
+        "locale": "en",
+        "intro": "This issue first examines exceptions and verification methods that depend on when surfaces arrive during camera session configuration. We cover handling that recovers camera sessions using surfaces arriving after a 5-second timeout, along with changes blocking deferred configuration for MediaCodec and MediaRecorder streams on API 35 to prevent session creation errors. In addition, we review verifying stream use cases directly against physical camera static metadata and tests checking VideoCapture and JPEG color information in Display P3 sessions. Finally, we compare Claude Opus 5.6 and Sonnet 5.6 in Claude Code, suggesting how to filter out invalid hypotheses from camera logs based on customer case studies re-analyzing past incidents.",
+        "items": [
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+            "href": "en/newsletters/2026-W53/index.html#article-recovering-camera-sessions-with-surfaces-arriving-after-a-5-second-timeout",
+            "headline": "Recovering camera sessions with surfaces arriving after a 5-second timeout",
+            "lead": "When surface preparation exceeds the designated time while opening the camera, the process stalls in an error state. Previously, if a Surface did not arrive within 5 seconds, session configuration stopped entirely while leaving a stream error.",
+            "takeaway": "If Preview does not appear, compare the timestamp when the app provided the Surface against the timestamp when session configuration resumed. This distinguishes late surface delivery from a delayed first frame on the output surface.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/newsletter-default.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+            "href": "en/newsletters/2026-W53/index.html#article-verifying-stream-use-cases-by-directly-checking-physical-sensor-metadata",
+            "headline": "Verifying stream use cases by directly checking physical sensor metadata",
+            "lead": "Session failures caused by support list mismatches when configuring multi-camera streams with explicit physical cameras are changing. By updating the previous structure that referenced only logical camera metadata, CameraX now queries the target physical camera static metadata directly.",
+            "takeaway": "If stream use case 1 not supported is logged during session creation, compare the physicalCameraId of that output against SCALER_AVAILABLE_STREAM_USE_CASES for that camera.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/newsletter-default.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+            "href": "en/newsletters/2026-W53/index.html#article-two-conditions-verified-by-display-p3-tests-in-recording-and-jpeg",
+            "headline": "Two conditions verified by Display P3 tests in recording and JPEG",
+            "lead": "Tests have been added to verify whether VideoCapture binding is rejected in sessions where CameraX explicitly specifies Display P3, and what color information remains in captured JPEGs.",
+            "takeaway": "Check whether VideoCapture throws an exception in P3 sessions and verify whether CICP/D50 metadata in JPEG APP2 matches.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/newsletter-default.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+            "href": "en/newsletters/2026-W53/index.html#article-why-deferred-configuration-is-blocked-for-mediacodec-and-mediarecorder-streams",
+            "headline": "Why deferred configuration is blocked for MediaCodec and MediaRecorder streams",
+            "lead": "Registering media codec surfaces via deferred creation on modern APIs immediately raises an exception at session creation time. Camera2-pipe now excludes media recorder and codec streams from deferred session configuration, waiting to open sessions until surfaces fully arrive.",
+            "takeaway": "If recording session creation fails on API 35 or above, compare the time the MediaCodec or MediaRecorder Surface was attached via addSurface() against the time createCaptureSession() was called.",
+            "tags": [
+              "Android"
+            ],
+            "image": {
+              "src": "assets/images/fallback/newsletter-default.svg",
+              "alt": "",
+              "is_fallback": true
+            }
+          },
+          {
+            "id": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+            "href": "en/newsletters/2026-W53/index.html#article-can-claude-code-trace-a-camera-freeze-through-the-logs",
+            "headline": "Can Claude Code trace a camera freeze through the logs?",
+            "lead": "The preview froze. The logs point to a late buffer. Where did the delay start? For a camera team evaluating Claude Opus 5.6 and Sonnet 5.6, a useful first question is which of the models’ hypotheses the logs can rule out.",
+            "takeaway": "Give both models the same logs from a resolved incident and withhold the conclusion. Compare how well each model separates the evidence for each hypothesis from what remains unknown.",
+            "tags": [
+              "AI"
+            ],
+            "image": {
+              "src": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+              "alt": "Claude Code v2.1.354 release and worktree cleanup bug fix",
+              "is_fallback": false
+            }
+          }
+        ]
+      },
+      "html": "en/newsletters/2026-W53/index.html",
+      "md": "en/newsletters/2026-W53/newsletter.md"
+    }
   },
   {
     "weeklyKey": "2026-W52",

@@ -2,7 +2,7 @@ const { createBoundedFetchClient } = require('../../shared/collect/bounded-fetch
 const { articleBody } = require('../../shared/collect/document-section-parsing');
 const { decodeHtml } = require('../../shared/common/common');
 const { createHash } = require('crypto');
-const { claudeModels } = require('../../shared/domain/release-signals');
+const { codingModels, modelPublisher } = require('../../shared/domain/release-signals');
 const { researchTargets, researchIndex } = require('./event-research');
 const { backgroundTarget, previousTarget, priorMessage } = require('./engineering-research');
 const { getSelectionWindowPolicy } = require('../../shared/common/newsletter-policy');
@@ -15,29 +15,64 @@ const MAX_DOCUMENT_CHARS = 16000;
 // Keep column headings, scores and conditions together. Do not infer a
 // model from the position of a cell in a different comparison table.
 function modelExcerpt(body, models) {
-  const lines = body.split('\n');
-  const mentions = line => models.some(name => claudeModels(line).includes(name));
-  const intro = lines.slice(0, 8).find(mentions);
+  const lines = body.split('\n').map(line => line.trim());
+  const mentions = line => models.some(name => codingModels(line).includes(name));
+  const intro = lines.slice(0, 8).find(line => line.length <= 1500 && mentions(line));
   if (!intro) return '';
-  const excerpts = [];
+  const excerpts = new Map();
   let header;
   let rows = [];
-  for (const line of lines) {
-    if (/^\s*\|/.test(line) && /\w/.test(line)) {
+  let chart;
+  let attribution;
+  for (const [i, line] of lines.entries()) {
+    if (/^\|/.test(line) && /\w/.test(line)) {
       header = mentions(line) ? line : null;
       rows = [];
     } else if (header && /coding|terminal-bench(?!-)|swe-bench|frontiercode/i.test(line) && /\d%/.test(line) &&
         line.split('|').length === header.split('|').length) {
       rows.push(line);
     } else if (header && /^Unless otherwise noted.*effort/i.test(line)) {
-      if (rows.length) excerpts.push([header, ...rows, line.split('. ')[0] + '.'].join('\n'));
+      if (rows.length) excerpts.set(header, [header, ...rows, line.split('. ')[0] + '.'].join('\n'));
       header = null;
     }
+
+    // Chart captions may name models and costs without naming the task.
+    if (/score vs\. cost/i.test(line)) {
+      chart = /FrontierCode|SWE-bench|Terminal-Bench(?!-)/i.test(line) ? { title: line, index: i } : null;
+    }
+    if (/^\[logo: /.test(line)) {
+      attribution = line;
+      continue;
+    }
+    const credit = attribution;
+    if (line) attribution = null;
+    if (!mentions(line) || line.length > 1500 || line.includes('|')) continue;
+    if (chart && i - chart.index <= 20 && /effort/i.test(line) && /\d%/.test(line) && /cost|\$/.test(line)) {
+      excerpts.set(chart.title, chart.title + '\n' + line);
+      chart = null;
+    }
+    const categories = [
+      ['investigation', /root.cause|production investigations?|incident response/i],
+      ['repository', /monorepo|large codebase/i],
+      ['efficiency', /(?:code fixes|regression tests?).*(?:tokens|faster|cost)/i],
+      ['task_cost', /cost per task.*default effort/i]
+    ];
+    for (const [key, pattern] of categories) {
+      if (!excerpts.has(key) && pattern.test(line)) excerpts.set(key, [credit, line].filter(Boolean).join('\n'));
+    }
   }
-  const example = lines.find(line => mentions(line) && /monorepo|large codebase/i.test(line) && line.length < 1600);
-  if (example) excerpts.push(example);
-  const text = [intro, ...excerpts].join('\n[…]\n');
-  return excerpts.length && text.length <= 6000 ? text : '';
+  // Bound complete excerpts individually. Never split a table or a testimonial.
+  let text = intro;
+  for (const value of excerpts.values()) {
+    if (text.length + value.length + 5 <= 6500) text += '\n[…]\n' + value;
+  }
+  return text === intro ? '' : text;
+}
+
+function modelBody(html) {
+  // Preserve only the adjacent customer logo of a quote, never the site's header logo.
+  return sourceBody(html.replace(/<img\b[^>]*\balt="([\w .&-]{1,60}) logo"[^>]*>(?:\s*<\/div>)*\s*<blockquote\b/gi,
+    (_, company) => '<p>[logo: ' + company + ']</p><blockquote'));
 }
 
 // Read source content, not the first bytes of HTML (usually navigation/metadata).
@@ -171,7 +206,9 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch, histor
     const shell = /To use PolyGerrit, please enable JavaScript/i.test(extracted);
     const body = shell ? '' : extracted;
     const result = { status: body ? 'read' : 'unavailable', error: response.error || (shell ? 'polygerrit_shell' : !body ? 'empty_source_body' : ''), truncated: body.length > MAX_DOCUMENT_CHARS, blocks: [], related: response.ok ? relatedPatchUrls(response.body, url) : [] };
-    if (body && url.startsWith('https://www.anthropic.com/')) result.modelBody = body;
+    if (body && modelPublisher(candidate.source_id, url) && !url.startsWith('https://github.com/')) {
+      result.modelBody = modelBody(response.body);
+    }
     if (body) {
       // The full excerpt travels separately from the compact summary. Its ID is
       // also indexed by the existing deterministic claim/source binding checks.
@@ -208,10 +245,10 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch, histor
     const rows = [];
     attempts.set(key, rows);
     const target = candidate.model_announcement;
-    if (target && candidate.source_id === 'claude-code-changelog' &&
-        /^https:\/\/www\.anthropic\.com\/(?:news\/)?[\w-]+$/.test(target.url) &&
-        target.models?.length && target.models.every(name => claudeModels(entry.blocks[0]?.text, true).includes(name))) {
-      const related = await read(target.url);
+    const provider = modelPublisher(candidate.source_id, url);
+    if (target && provider && entry.status === 'read' && modelPublisher(target.source_id, target.url) === provider &&
+        target.models?.length && target.models.every(name => codingModels(entry.blocks[0]?.text, target.url !== url).includes(name))) {
+      const related = await read(target.url, target);
       const text = modelExcerpt(related.modelBody || '', target.models);
       rows.push({ url: target.url, role: 'model_evaluation', status: text ? 'read' : 'skipped',
         error: text ? '' : related.error || 'no_matching_model_evidence' });
@@ -256,7 +293,7 @@ async function readArticleSources(report, { fetchImpl = globalThis.fetch, histor
     if (entry?.status !== 'read' || researched.has(key) || keepsSeedProvenance(candidate, url)) continue;
     researched.add(key);
     const primaryText = entry.blocks.filter(block => block.url === url).map(block => block.text).join('');
-    const guide = backgroundTarget(candidate, primaryText);
+    const guide = backgroundTarget(candidate, primaryText, entry.blocks.find(doc => doc.role === 'model_evaluation')?.text);
     const previous = previousTarget(candidate, entry.change, history, report.coverage_end_date || report.date,
       getSelectionWindowPolicy().referenceContextDays);
     for (const target of [previous, guide].filter(Boolean)) {

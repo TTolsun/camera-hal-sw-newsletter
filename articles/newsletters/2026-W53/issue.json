@@ -3,13 +3,13 @@
   "public_contract_version": "story-v2",
   "generation_contract_version": 2,
   "title": "2026 W52 (12.21 ~ 12.27)",
-  "summary": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code에 추가된 Opus 5.6과 Sonnet 5.6의 코딩 시험 결과를 살펴봅니다. 두 모델이 실제 제품 빌드에 쓰이는 HAL 구현을 찾아내는지 비교할 방법도 제안합니다.",
+  "summary": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code의 Opus 5.6과 Sonnet 5.6을 비교합니다. 과거 장애를 다시 분석한 고객사 사례를 바탕으로 카메라 로그에서 잘못된 가설을 가려내는 방법을 제안합니다.",
   "briefing": [
     "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
     "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
     "Display P3 테스트가 녹화와 JPEG에서 확인하는 두 가지 조건",
     "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
-    "Claude Code의 두 모델, 제품에 쓰이는 카메라 코드를 찾아낼까"
+    "Claude Code는 카메라가 멈춘 이유를 로그에서 찾아낼까"
   ],
   "sections": [
     {
@@ -1012,7 +1012,7 @@
     },
     {
       "category": "cpp_ai_tooling_fallback",
-      "headline": "Claude Code의 두 모델, 제품에 쓰이는 카메라 코드를 찾아낼까",
+      "headline": "Claude Code는 카메라가 멈춘 이유를 로그에서 찾아낼까",
       "what_changed": "기본 모델로 Claude Opus 5.6 및 Sonnet 5.6 추가(1M context), 서브에이전트 제어 및 백그라운드 세션 워크트리 정리 버그 수정, sandbox.filesystem.ask 권한 제어 도입.",
       "confirmed_facts": [
         "Claude Code v2.1.354가 2026-12-21 19:35 UTC에 공식 릴리스되었습니다.",
@@ -1020,13 +1020,17 @@
         "백그라운드 세션 삭제 시 uncommitted 변경사항이 남아 있던 다른 세션의 워크트리까지 함께 삭제되던 버그가 수정되었습니다.",
         "여러 서브에이전트가 동시에 종료될 때 워크트리와 브랜치가 잔여물로 남던 현상이 수정되었습니다.",
         "샌드박스 환경에서 프롬프트 승인 전까지 접근을 차단하는 sandbox.filesystem.ask 설정이 도입되었습니다.",
-        "Anthropic이 공개한 FrontierCode 2.0 Main에서 Opus 5.6은 57.6%, Sonnet 5.6은 52.1%를 기록했습니다. 두 모델 모두 추론 강도(effort)를 Xhigh로 설정한 결과입니다. 전작인 Opus 5.5는 47.3%, Sonnet 5.5는 42.2%로, 두 계열 모두 약 10%p 올랐습니다.",
-        "Terminal-Bench 4.1에서는 양상이 달랐습니다. Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 0.9%p 내려갔습니다. 두 시험 모두 5.6끼리 비교하면 Opus가 앞서지만, Sonnet을 5.5에서 5.6으로 바꿨을 때의 결과는 과제에 따라 달랐습니다.",
-        "Anthropic이 소개한 IntelliJ IDEA 모노레포 사례에서 관건은 변경된 파일 중 검사 대상에서 빠지는 파일을 가려내는 일이었습니다. Opus 5.5는 Bazel의 제외 목록에 의존하다 첫 회귀 테스트에서 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.",
-        "같은 개발팀의 내부 질의응답 평가에서는 220문제 중 Opus 5.5가 192개, Opus 5.6이 217개를 맞혔습니다. 이 수치로는 Sonnet과의 격차나 Camera HAL 패치의 성공률을 알 수 없습니다.",
-        "Claude Code의 두 5.6 모델은 medium으로 시작하며 100만 토큰당 입력·출력 단가는 Opus 4·20달러, Sonnet 2·10달러입니다."
+        "Anthropic이 소개한 Klarna의 실험은 개발자가 잘못된 단서를 따라가는 데 드는 시간을 짐작하게 합니다. 결제 과정에서 발생한 장애 조사 9건을 골라 결론을 가리고 다시 분석했습니다. 추론 강도(effort)를 Medium으로 맞추자 Opus 5.6은 9건 모두에서 5.5보다 좋은 평가를 받았습니다. 틀렸거나 근거가 부족한 주장은 전작의 약 3분의 1로 줄었습니다. 9건의 원인을 모두 맞혔다는 뜻은 아닙니다.",
+        "JetBrains가 IntelliJ IDEA 저장소에서 확인한 차이는 파일을 고르는 기준에 있었습니다. Opus 5.5는 Bazel의 제외 목록을 따르다가 첫 회귀 테스트에 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.",
+        "JetBrains의 내부 질의응답 평가에서도 Opus 5.5는 220문제 중 192개, 5.6은 217개를 맞혔습니다.",
+        "Claude Code v2.1.354에서 두 모델은 Medium으로 시작합니다. 5.5에서 저장한 추론 강도는 이어지지 않습니다. 계정에서 선택한 모델은 5.6으로 바뀔 수 있지만 설정 파일에 명시한 모델 ID는 유지되므로, 비교 전에 모델 ID와 /effort 설정을 기록해 둡니다.",
+        "Anthropic의 FrontierCode 2.0 그래프에서 Medium으로 평가한 Opus는 5.5의 31%에서 5.6의 56%로, Sonnet은 15%에서 47%로 올랐습니다. 별도 비교표의 FrontierCode 2.0 Main에서 두 5.6 모델을 Xhigh로 실행한 점수는 각각 57.6%와 52.1%였습니다.",
+        "다른 시험에서는 순위보다 변화 방향이 눈에 띕니다. Terminal-Bench 4.1에서 Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 내려갔습니다.",
+        "100만 토큰당 입력·출력 단가는 Opus 5.6이 각각 4달러와 20달러, Sonnet 5.6이 2달러와 10달러입니다.",
+        "FrontierCode 2.0에서 Sonnet 5.6의 실행당 비용은 Medium에서 0.59달러, Low에서 0.48달러였습니다. 점수는 47%에서 42%로 낮아졌습니다. 같은 시험에서 Sonnet 5.5의 Medium 비용은 0.37달러였습니다.",
+        "Factory는 버그 수정과 회귀 테스트에서 Sonnet 5.6의 Medium이 High와 비슷한 양의 작업을 더 빨리 끝내면서 실행당 출력 토큰을 약 45% 적게 썼다고 보고했습니다."
       ],
-      "evidence_summary": "GitHub 공식 릴리스 노트(v2.1.354)를 확인했습니다. Opus 5.6/Sonnet 5.6 기본 모델 도입, 백그라운드 세션 삭제 시 다른 워크트리 삭제 버그 수정, sandbox.filesystem.ask 도입 등 릴리스 노트 전반부의 변경사항을 검증했습니다. Anthropic 공식 비교표의 열 제목과 측정 조건, IntelliJ IDEA 사례 및 내부 질의응답 점수를 대조했습니다.",
+      "evidence_summary": "Claude Code의 모델과 세션 변경, Anthropic의 표·그래프 및 Klarna, JetBrains, Factory 사례를 대조했습니다. 실행 환경 연구는 이전 시험의 배경입니다.",
       "specificity_checks": [
         "Source: Claude Code Changelog (GitHub release v2.1.354)",
         "Release Date: 2026-12-21T19:35:06Z",
@@ -1039,16 +1043,18 @@
         "Evidence ID: candidate:1609549fe24c1d29:source-summary",
         "Primary source: GitHub 공식 릴리스 태그 v2.1.354 문서를 열람함. 릴리스 일시와 릴리스 노트를 확인하였으며, 본문 후반부는 truncated 상태임.",
         "Source URL: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-        "Evidence ID: source-body:b42bd40780c9e46899a1"
+        "Evidence ID: source-body:bef58db2f7e0d389932b",
+        "Background URL: https://www.anthropic.com/research/infrastructure-noise",
+        "Evidence ID: source-body:e95b1ae1f4bc6808c042"
       ],
       "public_article": {
-        "headline": "Claude Code의 두 모델, 제품에 쓰이는 카메라 코드를 찾아낼까",
-        "lead": "Claude Code에서 Opus 5.6과 Sonnet 5.6은 모두 100만 토큰을 담을 수 있습니다. 그렇다면 수백 개 파일에 흩어진 카메라 설정 중 실제 제품 빌드에 쓰이는 코드를 찾아내는 능력도 같을까요?",
-        "body_markdown": "### 두 코딩 시험에서 갈린 Sonnet의 성적\n\nAnthropic이 공개한 FrontierCode 2.0 Main에서 Opus 5.6은 57.6%, Sonnet 5.6은 52.1%를 기록했습니다. 두 모델 모두 추론 강도(effort)를 Xhigh로 설정한 결과입니다. 전작인 Opus 5.5는 47.3%, Sonnet 5.5는 42.2%로, 두 계열 모두 약 10%p 올랐습니다.\n\nTerminal-Bench 4.1에서는 양상이 달랐습니다. Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 0.9%p 내려갔습니다. 두 시험 모두 5.6끼리 비교하면 Opus가 앞서지만, Sonnet을 5.5에서 5.6으로 바꿨을 때의 결과는 과제에 따라 달랐습니다.\n\n발표 표는 별도 표시가 없으면 각 모델에서 보고된 최고 추론 강도의 점수를 씁니다. Claude Code v2.1.354에서 두 모델은 medium으로 시작합니다. 5.5에 저장한 추론 강도도 이어지지 않으므로 비교 전에 /effort로 설정을 맞춰야 합니다.\n\n### IntelliJ IDEA에서 어떤 파일을 무시했나\n\nAnthropic이 소개한 IntelliJ IDEA 모노레포 사례에서 관건은 변경된 파일 중 검사 대상에서 빠지는 파일을 가려내는 일이었습니다. Opus 5.5는 Bazel의 제외 목록에 의존하다 첫 회귀 테스트에서 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.\n\n같은 개발팀의 내부 질의응답 평가에서는 220문제 중 Opus 5.5가 192개, Opus 5.6이 217개를 맞혔습니다. 이 수치로는 Sonnet과의 격차나 Camera HAL 패치의 성공률을 알 수 없습니다.\n\n### HAL 리뷰에서 두 모델을 가르는 질문\n\n예를 들어 특정 제품에서만 촬영 설정이 무시되는 결함을 이미 고쳤다면, 수정 직전 커밋을 두 모델에 주고 패치는 가려 둡니다. “이 제품의 카메라 요청에서 해당 값을 마지막으로 덮어쓰는 함수는 어디인가? 이름이 같은 다른 구현은 왜 실행되지 않는가?”라고 물어봅니다.\n\n제품 빌드와 검색 권한, 질문, 추론 강도를 같게 두고 각 모델이 제시한 빌드 설정과 호출 경로를 실제 빌드 결과 및 로그에 대조합니다. 쓰이지 않는 구현을 고친 답은 여기서 걸러집니다. 이어서 제안한 회귀 테스트가 수정 전에는 실패하고 수정 후에는 통과하는지, 영향이 없던 제품에서도 계속 통과하는지 확인합니다.\n\n릴리스 노트에 적힌 100만 토큰당 입력·출력 단가는 Opus가 각각 4달러와 20달러, Sonnet이 2달러와 10달러입니다. 두 모델이 모두 원인을 찾았다면 재시도까지 포함한 사용량과 리뷰 시간을 기록해 어느 쪽이 팀에 유리한지 판단할 수 있습니다.\n\n### 비교 전에 확인할 Claude Code 설정\n\n대부분의 요금제와 제공 환경에서 계정에 저장한 5.5 선택은 5.6으로 옮겨가지만 설정 파일에 적은 모델 ID는 유지됩니다. Enterprise에서는 관리자가 먼저 5.6을 허용해야 합니다.\n\nv2.1.354는 백그라운드 세션을 삭제할 때 같은 작업 트리 안에서 시작한 다른 중단 세션의 미커밋 변경까지 사라지던 문제도 고쳤습니다. 두 모델의 패치를 비교한다면 세션을 정리하기 전에 각 작업 트리의 git diff를 따로 보관해 두세요.",
-        "camera_hal_takeaway": "같은 결함에 대해 실제 빌드에 포함된 구현을 찾았는지, 제안한 테스트가 수정 전후를 구별하는지 비교해 보세요.",
+        "headline": "Claude Code는 카메라가 멈춘 이유를 로그에서 찾아낼까",
+        "lead": "프리뷰가 멈춘 뒤 남은 로그에서 “버퍼가 늦었다”는 단서를 찾았습니다. 어디서부터 늦었을까요? Claude Opus 5.6과 Sonnet 5.6을 검토하는 카메라 팀이라면 모델이 내놓은 답에서 어떤 가설을 실제 기록으로 반박할 수 있는지부터 살펴볼 만합니다.",
+        "body_markdown": "### 장애 분석에서 틀린 가설을 얼마나 줄였나\n\nAnthropic이 소개한 Klarna의 실험은 개발자가 잘못된 단서를 따라가는 데 드는 시간을 짐작하게 합니다. 결제 과정에서 발생한 장애 조사 9건을 골라 결론을 가리고 다시 분석했습니다. 추론 강도(effort)를 Medium으로 맞추자 Opus 5.6은 9건 모두에서 5.5보다 좋은 평가를 받았습니다. 틀렸거나 근거가 부족한 주장은 전작의 약 3분의 1로 줄었습니다. 9건의 원인을 모두 맞혔다는 뜻은 아닙니다.\n\n카메라 팀도 이미 해결한 프리뷰 멈춤 한 건으로 비슷한 실험을 해볼 수 있습니다. 수정 직전의 코드와 같은 구간의 프레임워크·HAL·커널 로그를 주고, 패치와 장애 보고서의 결론은 가립니다. 먼저 각 로그의 시간 기준을 맞추고 같은 캡처 요청과 출력 버퍼를 추적할 수 있는 식별자를 찾게 합니다.\n\n예컨대 HAL이 결과를 돌려준 시각과 소비자가 버퍼를 읽을 수 있게 된 시각 사이에 지연이 생겼다고 가정해 봅시다. 모델이 HAL의 결과 반환이 늦었다고 답하면 해당 프레임의 반환 기록을 근거로 요구합니다. 반환이 제때 이뤄졌다면 release fence가 언제 신호를 보냈는지 살펴봅니다. 신호 시각을 알 수 없다면 무엇을 추가로 기록해야 두 가설을 가를 수 있는지 묻습니다.\n\n### 큰 저장소에서 빼야 할 파일을 찾는 능력\n\nClaude Code가 지원하는 Opus 5.6과 Sonnet 5.6의 입력 문맥은 모두 100만 토큰입니다. JetBrains가 IntelliJ IDEA 저장소에서 확인한 차이는 파일을 고르는 기준에 있었습니다. Opus 5.5는 Bazel의 제외 목록을 따르다가 첫 회귀 테스트에 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.\n\nJetBrains의 내부 질의응답 평가에서도 Opus 5.5는 220문제 중 192개, 5.6은 217개를 맞혔습니다. Sonnet의 성적이나 HAL 패치 성공률은 이 사례에서 알 수 없습니다. 제품별로 이름이 같은 구현이 여럿인 저장소라면 모델이 지목한 함수가 실제 빌드에 포함됐는지, 그 근거로 어떤 빌드 규칙과 호출 경로를 제시했는지 대조해 볼 만합니다.\n\n### 기본 설정과 최고 점수를 따로 읽는 이유\n\nClaude Code v2.1.354에서 두 모델은 Medium으로 시작합니다. 5.5에서 저장한 추론 강도는 이어지지 않습니다. 계정에서 선택한 모델은 5.6으로 바뀔 수 있지만 설정 파일에 명시한 모델 ID는 유지되므로, 비교 전에 모델 ID와 /effort 설정을 기록해 둡니다.\n\nAnthropic의 FrontierCode 2.0 그래프에서 Medium으로 평가한 Opus는 5.5의 31%에서 5.6의 56%로, Sonnet은 15%에서 47%로 올랐습니다. 별도 비교표의 FrontierCode 2.0 Main에서 두 5.6 모델을 Xhigh로 실행한 점수는 각각 57.6%와 52.1%였습니다.\n\n다른 시험에서는 순위보다 변화 방향이 눈에 띕니다. Terminal-Bench 4.1에서 Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 내려갔습니다. Anthropic은 앞서 Terminal-Bench 2.0에서 실행 환경의 자원 배분에 따라 점수가 달라질 수 있음을 보였습니다. 이 연구로 4.1에서 나타난 0.9%p 하락의 원인까지 알 수는 없습니다.\n\n### 반복 작업과 원인 조사에 쓸 모델을 고른다면\n\n100만 토큰당 입력·출력 단가는 Opus 5.6이 각각 4달러와 20달러, Sonnet 5.6이 2달러와 10달러입니다. FrontierCode 2.0에서 Sonnet 5.6의 실행당 비용은 Medium에서 0.59달러, Low에서 0.48달러였습니다. 점수는 47%에서 42%로 낮아졌습니다. 같은 시험에서 Sonnet 5.5의 Medium 비용은 0.37달러였습니다.\n\nFactory는 버그 수정과 회귀 테스트에서 Sonnet 5.6의 Medium이 High와 비슷한 양의 작업을 더 빨리 끝내면서 실행당 출력 토큰을 약 45% 적게 썼다고 보고했습니다. 총비용이 45% 줄었다는 의미는 아닙니다. 앞의 두 사례와 마찬가지로 Anthropic이 소개한 고객사의 경험입니다.\n\n반복적인 회귀 테스트 작성은 Sonnet Medium부터, 여러 계층의 로그를 대조하는 장애 조사는 Opus Medium부터 시험해 볼 수 있습니다. 같은 결함을 두 모델에 교차로 맡겨 수정 전에는 실패하고 수정 후에는 통과하는 테스트를 만들었는지 확인해 보세요. 근거 없는 가설의 수와 이를 반박하는 데 든 시간까지 기록하면 팀에 맞는 선택 기준이 생깁니다.\n\nv2.1.354는 백그라운드 세션을 삭제할 때 그 작업 트리에서 시작한 다른 중단 세션의 미커밋 변경까지 사라지던 문제도 고쳤습니다. 두 모델의 결과를 나란히 검토하려면 세션을 정리하기 전에 각 작업 트리의 git diff를 보관해 두세요.",
+        "camera_hal_takeaway": "해결한 장애의 결론을 가리고 두 모델에 같은 로그를 주세요. 각 가설을 뒷받침하는 기록과 아직 확인할 수 없는 부분을 구분하는지 비교합니다.",
         "reader_checkpoints": [
-          "같은 결함에 대해 실제 빌드에 포함된 구현을 찾았는지, 제안한 테스트가 수정 전후를 구별하는지 비교해 보세요.",
-          "모델 ID와 /effort 설정을 기록하고 재시도를 포함한 비용과 시간을 비교합니다."
+          "해결한 장애의 결론을 가리고 두 모델에 같은 로그를 주세요. 각 가설을 뒷받침하는 기록과 아직 확인할 수 없는 부분을 구분하는지 비교합니다.",
+          "같은 프레임에서 결과 반환과 release fence 신호 사이의 시간을 대조합니다."
         ],
         "source_links": [
           {
@@ -1060,13 +1066,18 @@
             "title": "Claude Opus 5.6 and Claude Sonnet 5.6",
             "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
             "source_role": "primary"
+          },
+          {
+            "title": "Anthropic Engineering — Quantifying infrastructure noise in agentic coding evals",
+            "url": "https://www.anthropic.com/research/infrastructure-noise",
+            "source_role": "related_context"
           }
         ],
         "story_contract_version": 2,
         "source_subtitle": "Claude Code v2.1.354 · Anthropic",
         "editorial_story": {
-          "not_to_overclaim": "Camera HAL, V4L2 드라이버 또는 타깃 SoC 런타임에 직접적인 영향은 전혀 없는 호스트 개발 환경 도구 변경입니다.",
-          "editor_take": "멀티 브랜치를 오가며 카메라 네이티브 코드를 수정하는 개발자에게 워크트리 오염 버그 수정은 매우 유용한 조치입니다."
+          "not_to_overclaim": "고객사의 사례를 Camera HAL에서 측정한 성능으로 일반화할 수 없습니다.",
+          "editor_take": "해결한 장애의 결론을 가리고 두 모델에 같은 로그를 주세요. 각 가설을 뒷받침하는 기록과 아직 확인할 수 없는 부분을 구분하는지 비교합니다."
         },
         "decision_metadata": {
           "impact": "Medium",
@@ -1182,10 +1193,10 @@
         },
         {
           "claim_id": "cclaude-6",
-          "text": "Anthropic이 공개한 FrontierCode 2.0 Main에서 Opus 5.6은 57.6%, Sonnet 5.6은 52.1%를 기록했습니다. 두 모델 모두 추론 강도(effort)를 Xhigh로 설정한 결과입니다. 전작인 Opus 5.5는 47.3%, Sonnet 5.5는 42.2%로, 두 계열 모두 약 10%p 올랐습니다.",
+          "text": "Anthropic이 소개한 Klarna의 실험은 개발자가 잘못된 단서를 따라가는 데 드는 시간을 짐작하게 합니다. 결제 과정에서 발생한 장애 조사 9건을 골라 결론을 가리고 다시 분석했습니다. 추론 강도(effort)를 Medium으로 맞추자 Opus 5.6은 9건 모두에서 5.5보다 좋은 평가를 받았습니다. 틀렸거나 근거가 부족한 주장은 전작의 약 3분의 1로 줄었습니다. 9건의 원인을 모두 맞혔다는 뜻은 아닙니다.",
           "claim_type": "fact",
           "evidence_ids": [
-            "source-body:b42bd40780c9e46899a1"
+            "source-body:bef58db2f7e0d389932b"
           ],
           "source_urls": [
             "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
@@ -1195,10 +1206,10 @@
         },
         {
           "claim_id": "cclaude-7",
-          "text": "Terminal-Bench 4.1에서는 양상이 달랐습니다. Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 0.9%p 내려갔습니다. 두 시험 모두 5.6끼리 비교하면 Opus가 앞서지만, Sonnet을 5.5에서 5.6으로 바꿨을 때의 결과는 과제에 따라 달랐습니다.",
+          "text": "JetBrains가 IntelliJ IDEA 저장소에서 확인한 차이는 파일을 고르는 기준에 있었습니다. Opus 5.5는 Bazel의 제외 목록을 따르다가 첫 회귀 테스트에 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.",
           "claim_type": "fact",
           "evidence_ids": [
-            "source-body:b42bd40780c9e46899a1"
+            "source-body:bef58db2f7e0d389932b"
           ],
           "source_urls": [
             "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
@@ -1208,10 +1219,10 @@
         },
         {
           "claim_id": "cclaude-8",
-          "text": "Anthropic이 소개한 IntelliJ IDEA 모노레포 사례에서 관건은 변경된 파일 중 검사 대상에서 빠지는 파일을 가려내는 일이었습니다. Opus 5.5는 Bazel의 제외 목록에 의존하다 첫 회귀 테스트에서 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.",
+          "text": "JetBrains의 내부 질의응답 평가에서도 Opus 5.5는 220문제 중 192개, 5.6은 217개를 맞혔습니다.",
           "claim_type": "fact",
           "evidence_ids": [
-            "source-body:b42bd40780c9e46899a1"
+            "source-body:bef58db2f7e0d389932b"
           ],
           "source_urls": [
             "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
@@ -1221,10 +1232,23 @@
         },
         {
           "claim_id": "cclaude-9",
-          "text": "같은 개발팀의 내부 질의응답 평가에서는 220문제 중 Opus 5.5가 192개, Opus 5.6이 217개를 맞혔습니다. 이 수치로는 Sonnet과의 격차나 Camera HAL 패치의 성공률을 알 수 없습니다.",
+          "text": "Claude Code v2.1.354에서 두 모델은 Medium으로 시작합니다. 5.5에서 저장한 추론 강도는 이어지지 않습니다. 계정에서 선택한 모델은 5.6으로 바뀔 수 있지만 설정 파일에 명시한 모델 ID는 유지되므로, 비교 전에 모델 ID와 /effort 설정을 기록해 둡니다.",
           "claim_type": "fact",
           "evidence_ids": [
-            "source-body:b42bd40780c9e46899a1"
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-10",
+          "text": "Anthropic의 FrontierCode 2.0 그래프에서 Medium으로 평가한 Opus는 5.5의 31%에서 5.6의 56%로, Sonnet은 15%에서 47%로 올랐습니다. 별도 비교표의 FrontierCode 2.0 Main에서 두 5.6 모델을 Xhigh로 실행한 점수는 각각 57.6%와 52.1%였습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
           ],
           "source_urls": [
             "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
@@ -1233,14 +1257,53 @@
           "overclaim_risk": "low"
         },
         {
-          "claim_id": "cclaude-10",
-          "text": "Claude Code의 두 5.6 모델은 medium으로 시작하며 100만 토큰당 입력·출력 단가는 Opus 4·20달러, Sonnet 2·10달러입니다.",
+          "claim_id": "cclaude-11",
+          "text": "다른 시험에서는 순위보다 변화 방향이 눈에 띕니다. Terminal-Bench 4.1에서 Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 내려갔습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-12",
+          "text": "100만 토큰당 입력·출력 단가는 Opus 5.6이 각각 4달러와 20달러, Sonnet 5.6이 2달러와 10달러입니다.",
           "claim_type": "fact",
           "evidence_ids": [
             "source-body:cdb64ca4ba8df7b85869"
           ],
           "source_urls": [
             "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-13",
+          "text": "FrontierCode 2.0에서 Sonnet 5.6의 실행당 비용은 Medium에서 0.59달러, Low에서 0.48달러였습니다. 점수는 47%에서 42%로 낮아졌습니다. 같은 시험에서 Sonnet 5.5의 Medium 비용은 0.37달러였습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-14",
+          "text": "Factory는 버그 수정과 회귀 테스트에서 Sonnet 5.6의 Medium이 High와 비슷한 양의 작업을 더 빨리 끝내면서 실행당 출력 토큰을 약 45% 적게 썼다고 보고했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
           ],
           "impact_level": "native_tooling_workflow",
           "overclaim_risk": "low"
@@ -1345,7 +1408,15 @@
         "valid_count": 1,
         "outcome": "available"
       },
-      "coverage_type": "fresh"
+      "coverage_type": "fresh",
+      "allow_related_context_source_links": true,
+      "related_context_sources": [
+        {
+          "title": "Anthropic Engineering — Quantifying infrastructure noise in agentic coding evals",
+          "url": "https://www.anthropic.com/research/infrastructure-noise",
+          "source_role": "related_context"
+        }
+      ]
     }
   ],
   "action_items": [
@@ -1377,6 +1448,11 @@
     {
       "title": "Claude Opus 5.6 and Claude Sonnet 5.6",
       "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "title": "Anthropic Engineering — Quantifying infrastructure noise in agentic coding evals",
+      "url": "https://www.anthropic.com/research/infrastructure-noise",
+      "source_role": "related_context"
     }
   ],
   "explicitly_demoted_groups": [],
@@ -1441,8 +1517,8 @@
   "coverage_end_date": "2026-12-27",
   "coverage_mode": "iso_week",
   "generation_anchor_date": "2026-12-28",
-  "intro_letter": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code에 추가된 Opus 5.6과 Sonnet 5.6의 코딩 시험 결과를 살펴봅니다. 두 모델이 실제 제품 빌드에 쓰이는 HAL 구현을 찾아내는지 비교할 방법도 제안합니다.",
-  "intro_letter_source_hash": "sha256:201b8d5fa692fecd83f5273e52637eb165433255ad7f60d58e0fedd2500d6d67",
+  "intro_letter": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code의 Opus 5.6과 Sonnet 5.6을 비교합니다. 과거 장애를 다시 분석한 고객사 사례를 바탕으로 카메라 로그에서 잘못된 가설을 가려내는 방법을 제안합니다.",
+  "intro_letter_source_hash": "sha256:5c9eee21c21c4449b05661b659053a75fec06cdb757d8fcd9eeed2a57ee21e2f",
   "weekly_key": "2026-W53",
   "week_start_date": "2026-12-28",
   "week_end_date": "2027-01-03"

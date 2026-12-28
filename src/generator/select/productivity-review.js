@@ -1,6 +1,6 @@
 'use strict';
 
-const { workflowChange, claudeModels } = require('../../shared/domain/release-signals');
+const { workflowChange, codingModels, modelPublisher } = require('../../shared/domain/release-signals');
 
 // Only evaluate actual articles and release notes. Compiler/NDK coverage and
 // existing native-tooling roundups keep their independent editorial policy.
@@ -57,16 +57,19 @@ function orderWithProductivity(ordered, maxArticles) {
 }
 
 function modelAnnouncement(release, pool) {
-  if (release.source_id !== 'claude-code-changelog' || !reviewProductivity(release)?.priority ||
-      !/^https:\/\/github\.com\/anthropics\/claude-code\/releases\/tag\/v[\d.]+$/.test(release.url)) return;
-  const added = claudeModels(release.behavior_change, true);
-  const matches = pool.filter(item => item.source_id === 'anthropic-news' &&
-    /^https:\/\/www\.anthropic\.com\/(?:news\/)?[\w-]+$/.test(item.url) &&
+  const provider = modelPublisher(release.source_id, release.url);
+  if (!provider || !reviewProductivity(release)?.priority) return;
+  const isCli = ['claude-code-changelog', 'codex-releases'].includes(release.source_id);
+  const added = codingModels(isCli ? release.behavior_change : release.title, isCli);
+  if (!added.length) return;
+  const matches = (isCli ? pool : [release]).filter(item =>
+    !['claude-code-changelog', 'codex-releases'].includes(item.source_id) &&
+    modelPublisher(item.source_id, item.url) === provider &&
     item.freshness_window === 'primary' && item.reliability === 'official' &&
     item.has_dated_evidence && item.evidence_level === 'primary' && !item.source_gap_risk &&
-    !item.manual_seed && !item.manualSeed && !item.compact_evidence && !item.source_extraction_ref && /\bClaude\b/i.test(item.title))
-    .map(({ title, url }) => ({
-      title, url, models: added.filter(name => claudeModels(title).includes(name))
+    !item.manual_seed && !item.manualSeed && !item.compact_evidence && !item.source_extraction_ref)
+    .map(({ title, url, source_id }) => ({
+      title, url, source_id, models: added.filter(name => codingModels(title).includes(name))
     })).filter(row => row.models.length);
   if (matches.length === 1) return matches[0];
 }

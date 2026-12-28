@@ -81,3 +81,45 @@ test('no automatic slot for marketing, stale or unverified claims', () => {
     title: 'Pipeline failure detection', behavior_change: 'Fixed detection of failed tests piped to a log.' };
   assert.ok(reviewProductivity(runner).signals.includes('test_failure'));
 });
+
+test('preserves coding chart scope, customer attribution and evidence through reporter input', async () => {
+  const { readArticleSources } = require('../../reporter/article-source-reader');
+  const { buildArticleCapsule } = require('../../select/article-capsules');
+  const release = tool(5, 'Claude Code', 'Added Claude Opus 7.2, now the default model. Use --model to override.', {
+    source_id: 'claude-code-changelog', url: 'https://github.com/anthropics/claude-code/releases/tag/v1.2.3'
+  });
+  const post = tool(6, 'Claude Opus 7.2', 'Agent scores', {
+    source_id: 'anthropic-news', url: 'https://www.anthropic.com/news/new-opus'
+  });
+  const article = report([release, post]).selected_articles.find(item => item.url === release.url);
+  const page = '<article><p>Claude Opus 7.2 released</p><p>FrontierCode 3.0 Score vs. cost</p>' +
+    '<p>At Medium effort Opus 7.2 scores 44% at lower cost</p>' +
+    '<p>Math Score vs. cost</p><p>At Medium effort Opus 7.2 scores 99% at lower cost</p>' +
+    '<p>' + 'x'.repeat(17000) + '</p><div><img alt="Example logo"></div>' +
+    '<blockquote><p>Opus 7.2 helped root-cause analysis of four incidents</p></blockquote>' +
+    '<p>Opus 7.2 ran regression tests with fewer tokens</p>' +
+    '<p>Opus 7.20 in our monorepo</p></article>';
+  await readArticleSources({ selected_articles: [article] }, {
+    fetchImpl: async url => new Response(url === release.url ? release.behavior_change : page)
+  });
+  const capsule = buildArticleCapsule(article);
+  const evidence = capsule.article_source_reading.documents.find(doc => doc.role === 'model_evaluation');
+  assert.match(evidence.text, /FrontierCode 3.0 Score vs. cost\nAt Medium effort.*44%/);
+  assert.match(evidence.text, /\[logo: Example\]\nOpus 7.2 helped root-cause/);
+  assert.match(evidence.text, /regression tests with fewer tokens/);
+  assert.doesNotMatch(evidence.text, /99%|monorepo/);
+  assert.ok(capsule.allowed_claim_evidence.some(doc => doc.evidence_id === evidence.evidence_id));
+});
+
+test('other official providers use only their own dated versioned materials', () => {
+  const { modelAnnouncement } = require('../../select/productivity-review');
+  const base = { ...change, freshness_window: 'primary' };
+  const cli = { ...base, source_id: 'codex-releases', url: 'https://github.com/openai/codex/releases/tag/rust-v1.2.3',
+    behavior_change: 'Added support for GPT-8.2, now the default model. Use --model to override.' };
+  const news = { ...base, title: 'Introducing GPT-8.2', source_id: 'openai-news', url: 'https://openai.com/index/launch/' };
+  assert.equal(modelAnnouncement(cli, [news]).url, news.url);
+  assert.equal(modelAnnouncement(cli, [{ ...news, title: 'GPT-8.2-Codex' }]), undefined);
+  const google = { ...base, title: 'Gemini 7.1 Pro', source_id: 'google-deepmind-blog', url: 'https://deepmind.google/blog/release/' };
+  assert.equal(modelAnnouncement(google, []).url, google.url);
+  assert.equal(modelAnnouncement(cli, [{ ...google, title: 'GPT-8.2' }]), undefined);
+});

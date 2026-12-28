@@ -37,10 +37,26 @@ function releaseSignal(item) {
   return '';
 }
 
-function claudeModels(text, addedOnly = false) {
-  const pattern = addedOnly ? /\bAdded Claude ((?:Opus|Sonnet|Haiku) \d+\.\d+)(?![\w-]|\.\d)/gi
-    : /\b((?:Opus|Sonnet|Haiku) \d+\.\d+)(?![\w-]|\.\d)/gi;
-  return [...String(text).matchAll(pattern)].map(match => match[1].toLowerCase());
+// A release may mention a previous default and a new model in the same bullet.
+function codingModels(text, addedOnly = false) {
+  const pattern = /\b(?:(?:Claude )?((?:Opus|Sonnet|Haiku) \d+\.\d+)|(GPT-\d+\.\d+(?:-Codex)?|Gemini \d+\.\d+ (?:Pro|Flash(?:-Lite)?)))(?![\w-]|\.\d)/gi;
+  const names = [];
+  for (const match of String(text).matchAll(pattern)) {
+    if (addedOnly && !/\b(?:added|introduced|released)(?: support for)?\s+$/i.test(match.input.slice(Math.max(0, match.index - 32), match.index))) continue;
+    names.push((match[1] || match[2]).toLowerCase());
+  }
+  return [...new Set(names)];
 }
 
-module.exports = { workflowChange, releaseSignal, claudeModels };
+// A model name alone never authorizes a cross-provider fetch.
+function modelPublisher(sourceId, url) {
+  if (sourceId === 'claude-code-changelog' && /^https:\/\/github\.com\/anthropics\/claude-code\/releases\/tag\/v[\d.]+$/.test(url)) return 'anthropic';
+  if (sourceId === 'codex-releases' && /^https:\/\/github\.com\/openai\/codex\/releases\/tag\/(?:rust-)?v[\d.]+$/.test(url)) return 'openai';
+  if ((sourceId === 'anthropic-news' && /^https:\/\/www\.anthropic\.com\/(?:news\/)?[\w-]+\/?$/.test(url)) ||
+      (sourceId === 'claude-blog' && /^https:\/\/claude\.com\/blog\/[\w-]+\/?$/.test(url))) return 'anthropic';
+  if (sourceId === 'openai-news' && /^https:\/\/openai\.com\/index\/[\w-]+\/?$/.test(url)) return 'openai';
+  if (sourceId === 'google-deepmind-blog' && /^https:\/\/deepmind\.google\/(?:discover\/)?blog\/[\w-]+\/?$/.test(url)) return 'google';
+  return '';
+}
+
+module.exports = { workflowChange, releaseSignal, codingModels, modelPublisher };

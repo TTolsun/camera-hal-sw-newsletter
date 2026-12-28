@@ -34,6 +34,9 @@ test('both editions produce semantic guides without accepting free-form Markdown
 
 test('translation must preserve each comparison row, cell and checklist item', () => {
   assert.equal(guideMismatch(ko, en), false);
+  const prose = '### 실무 점검 포인트\n\n설정을 확인합니다.\n\n로그를 대조합니다.';
+  assert.equal(guideMismatch(prose, '### What to check in practice\n\nCheck settings.\n\nCompare logs.'), false);
+  assert.equal(guideMismatch(prose, '### Practical checklist\n\nCheck settings.\n\nCompare logs.'), true);
   for (const variant of [en.replace('Version comparison', 'Details'), en.replace('12–14', '13–15'),
     en.replace('TestService', 'TestCodec'), en.replace(' · Range', ''), en.replace('\n\nCompare errors.', '')]) {
     assert.equal(guideMismatch(ko, variant), true);
