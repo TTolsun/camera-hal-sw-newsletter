@@ -6,7 +6,8 @@
   const cookieName = 'camera_hal_intro_seen';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A session cookie shares the viewing record across tabs, without persistent storage.
-  if (reducedMotion || document.cookie.split(';').some((part) => part.trim() === `${cookieName}=1`)) return;
+  const seen = document.cookie.split(';').some((part) => part.trim() === `${cookieName}=1`);
+  const autoplay = !reducedMotion && !seen;
   const main = document.getElementById('main-content');
   if (!main) return;
 
@@ -18,8 +19,8 @@
   const video = document.createElement('video');
   video.muted = true;
   video.playsInline = true;
-  video.preload = 'auto';
-  video.setAttribute('aria-hidden', 'true');
+  video.preload = autoplay ? 'auto' : 'metadata';
+  video.setAttribute('aria-label', banner.getAttribute('aria-label'));
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'site-intro-skip';
@@ -28,7 +29,16 @@
   banner.append(video, close);
 
   let finished = false;
-  const loadingTimer = window.setTimeout(() => dismiss(false), 4000);
+  let loadingTimer;
+
+  function showControls() {
+    if (finished) return;
+    window.clearTimeout(loadingTimer);
+    video.controls = true;
+    banner.classList.add('is-manual');
+    close.setAttribute('aria-label', english ? 'Close intro' : '인트로 닫기');
+    close.textContent = english ? 'Close' : '닫기';
+  }
 
   function remember() {
     document.cookie = `${cookieName}=1; Path=${root.pathname}; SameSite=Lax${root.protocol === 'https:' ? '; Secure' : ''}`;
@@ -57,10 +67,14 @@
   // The last frame (title over the sea) stays as the page banner until the reader closes it.
   video.addEventListener('ended', () => {
     remember();
-    close.setAttribute('aria-label', english ? 'Close intro' : '인트로 닫기');
-    close.textContent = english ? 'Close' : '닫기';
+    showControls();
   });
   main.prepend(banner);
   video.src = new URL('assets/video/camera-hal-intro.mp4', root).href;
-  video.play().catch(() => dismiss(false));
+  if (autoplay) {
+    loadingTimer = window.setTimeout(showControls, 4000);
+    video.play().catch(showControls);
+  } else {
+    showControls();
+  }
 })();

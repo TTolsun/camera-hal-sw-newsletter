@@ -20,7 +20,13 @@
   opacity: 0;
   transition: opacity 400ms ease;
 }
-.site-intro.is-playing video { opacity: 1; }
+.site-intro.is-playing video, .site-intro.is-manual video { opacity: 1; }
+.site-intro.is-manual .site-intro-skip {
+  top: 4px;
+  bottom: auto;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 8px;
+}
 
 .site-intro-skip {
   position: absolute;

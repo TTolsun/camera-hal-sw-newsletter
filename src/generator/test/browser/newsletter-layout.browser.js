@@ -87,7 +87,7 @@ test('published weekly and historical daily pages preserve full-size images and 
     assert.ok(pages.filter(file => file.startsWith(prefix) && /-W\d{2}\//.test(file)).length > 1,
       `latest and earlier weekly issues required: ${prefix}`);
   }
-  const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+  const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
   server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     const file = path.resolve(site, `.${pathname.endsWith('/') ? `${pathname}index.html` : pathname}`);
@@ -174,6 +174,28 @@ test('published weekly and historical daily pages preserve full-size images and 
   assert.ok(imageCount > 0 && fallbackCount > 0, 'must exercise real article and fallback images');
   t.diagnostic(`${pages.length} published pages × ${widths.length} viewports; ${imageCount} image checks (${fallbackCount} fallback)`);
   if (deployedUrl) return;
+  await t.test('home intro stays playable across visits and respects reduced motion', async t => {
+    if (!await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
+      return t.skip('Browser lacks H.264 support');
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(baseUrl);
+    await page.waitForFunction(() => document.querySelector('.site-intro video')?.currentTime > 0);
+    await page.locator('.site-intro-skip').click();
+    await page.locator('.site-intro').waitFor({ state: 'detached' });
+    for (const file of ['en/index.html', 'index.html']) {
+      if (file === 'index.html') {
+        await page.context().clearCookies();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+      }
+      await page.goto(baseUrl + file);
+      const video = page.locator('.site-intro video[controls]');
+      await video.waitFor();
+      assert.ok(await video.evaluate(v => v.paused && getComputedStyle(v).opacity === '1'));
+      await video.evaluate(v => v.play());
+      await page.waitForFunction(() => document.querySelector('.site-intro video')?.currentTime > 0);
+    }
+  });
   const { previewLimit, maxBytes, highlightLimit, readingLimit, pastIssueLimit } = require('../../../shared/config/newsletter-policy.json').homepage;
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [file, data] of [['index.html', 'homepage.json'], ['en/index.html', 'homepage-en.json']]) {
