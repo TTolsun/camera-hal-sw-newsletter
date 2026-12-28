@@ -1,4 +1,4 @@
-/* Home intro banner: plays once inside the page, above the latest issue, without blocking it. */
+/* Home intro banner: plays on each visit inside the page, above the latest issue, without blocking it. */
 .site-intro {
   position: relative;
   height: clamp(180px, 30vw, 340px);
@@ -20,13 +20,7 @@
   opacity: 0;
   transition: opacity 400ms ease;
 }
-.site-intro.is-playing video, .site-intro.is-manual video { opacity: 1; }
-.site-intro.is-manual .site-intro-skip {
-  top: 4px;
-  bottom: auto;
-  background: rgb(0 0 0 / 55%);
-  border-radius: 8px;
-}
+.site-intro.is-playing video { opacity: 1; }
 
 .site-intro-skip {
   position: absolute;
