@@ -387,6 +387,12 @@ function buildCandidate(source, origin, detail, scope, review, dateInfo, revisio
   return candidate;
 }
 
+// Use the same options on every page without changing the canonical parent URL.
+function gerritListTarget(source, url) {
+  if (source.id !== 'androidx-gerrit-camera-changes') return url;
+  return url + '&o=CURRENT_REVISION&o=CURRENT_FILES&o=CURRENT_COMMIT&o=LABELS';
+}
+
 function listPageUrl(listUrl, offset) {
   return `${listUrl}${listUrl.includes('?') ? '&' : '?'}S=${offset}`;
 }
@@ -440,7 +446,7 @@ async function readListThroughWindow(firstPage, listUrl, fetchTextImpl, cutoffMs
 /**
  * Gerrit /changes 목록 JSON을 받아 카메라 변경 후보를 반환한다.
  *
- * 목록(collector가 이미 받아 둔 `text`, 첫 페이지)은 상태와 세 날짜만 담고 파일·리뷰는 담지 않는다.
+ * AndroidX camera는 목록에서 현재 리비전과 파일을 함께 읽는다. 다른 목록은 별도로 상세를 요청한다.
  * 첫 페이지가 수집 창을 다 못 덮으면 _more_changes를 따라 MAX_LIST_PAGES까지 이어 읽는다. 그다음
  * 상태와 수집 창으로 좁힌 뒤, 남은 변경에만 상세를 건다. 그래도 창을 다 못 덮으면 조용히 넘기지
  * 않고 알린다(그 상태는 "이번 주 신호 없음"과 산출물에서 똑같이 보인다).
@@ -481,7 +487,7 @@ async function resolveGerritCameraChangeItems(text = '', source = {}, options = 
     detail
   });
 
-  const list = await readListThroughWindow(firstPage, listUrl, fetchTextImpl, cutoffMs);
+  const list = await readListThroughWindow(firstPage, gerritListTarget(source, listUrl), fetchTextImpl, cutoffMs);
   if (!list.reachedWindowStart) {
     const what = `the ${list.changes.length}-change list (${list.pages} page(s)) does not reach back to the `
       + `${lookbackDays}-day window (${list.stopReason})`;
@@ -508,10 +514,8 @@ async function resolveGerritCameraChangeItems(text = '', source = {}, options = 
     .filter(entry => entry.dateInfo.timeMs >= cutoffMs && entry.dateInfo.timeMs <= now.getTime())
     .sort((left, right) => right.dateInfo.timeMs - left.dateInfo.timeMs);
 
-  // AndroidX is substantially more active than platform HAL repositories. Read
-  // its bounded list page so recent UI/test changes do not consume all 12 slots
-  // before session or encoder fixes can be inspected. Keep truncation visible.
-  const maxDetails = source.id === 'androidx-gerrit-camera-changes' ? MIN_LIST_PAGE_SIZE : MAX_DETAIL_FETCHES;
+  const androidX = source.id === 'androidx-gerrit-camera-changes';
+  const maxDetails = androidX ? MIN_LIST_PAGE_SIZE * MAX_LIST_PAGES : MAX_DETAIL_FETCHES;
   const targets = inWindow.slice(0, maxDetails);
   if (inWindow.length > targets.length) {
     console.warn(`gerrit-camera-changes: ${inWindow.length} change(s) are inside the ${lookbackDays}-day window but only `
@@ -521,20 +525,35 @@ async function resolveGerritCameraChangeItems(text = '', source = {}, options = 
   }
 
   const candidates = [];
+  let fallbackReads = 0;
+  let missing = 0;
+  let limited = false;
   for (const { change } of targets) {
-    const url = detailUrl(origin, change._number);
-    let detail;
-    try {
-      detail = parseGerritDetail(await fetchTextImpl(url, DETAIL_FETCH_TIMEOUT_MS));
-    } catch (error) {
-      console.warn(`gerrit-camera-changes: ${url} fetch failed (${error.message}); skipping change ${change._number}.`);
-      continue;
+    const inline = androidX && change.revisions?.[change.current_revision];
+    let detail = change;
+    if (!inline?.files || !inline.commit?.message) {
+      // An incomplete list must not turn into hundreds of individual requests.
+      if (limited || fallbackReads >= MAX_DETAIL_FETCHES) {
+        missing++;
+        continue;
+      }
+      const url = detailUrl(origin, change._number);
+      fallbackReads++;
+      try {
+        detail = parseGerritDetail(await fetchTextImpl(url, DETAIL_FETCH_TIMEOUT_MS));
+      } catch (error) {
+        if (error.status === 429) limited = true;
+        console.warn(`gerrit-camera-changes: ${url} fetch failed (${error.message}); skipping change ${change._number}.`);
+        missing++;
+        continue;
+      }
+      if (!detail || detail._number !== change._number || detail.project !== change.project) {
+        console.warn(`gerrit-camera-changes: ${url} did not return matching Gerrit JSON; skipping change ${change._number}.`);
+        missing++;
+        continue;
+      }
     }
-    if (!detail) {
-      console.warn(`gerrit-camera-changes: ${url} did not return parseable Gerrit JSON; skipping change ${change._number}.`);
-      continue;
-    }
-    // 상태와 날짜는 상세 응답에서 다시 읽는다. 목록은 스냅숏이고 상세는 그보다 나중이라, 그 사이에
+    // 개별 조회한 경우 상태와 날짜는 상세 응답에서 다시 읽는다. 목록은 스냅숏이고 상세는 그보다 나중이라, 그 사이에
     // 변경이 병합되거나 WIP로 바뀔 수 있다. 목록의 값을 그대로 쓰면 병합된 변경의 요약이 created
     // 날짜를 "submitted"라고 말하고(날짜 필드는 created인 채로) main 승격까지 열린다.
     const detailDate = effectiveDate(detail);
@@ -554,6 +573,10 @@ async function resolveGerritCameraChangeItems(text = '', source = {}, options = 
     candidates.push(buildCandidate(
       source, origin, detail, scope, reviewSignals(detail.labels), detailDate, revision.sha
     ));
+  }
+  if (androidX && missing) {
+    announceTruncation(`${missing} change(s) missing details after ${fallbackReads} individual reads` +
+      (limited ? ' (HTTP 429)' : ''));
   }
   return candidates;
 }
@@ -631,6 +654,7 @@ async function resolveGerritChangeUrl(url, sources = [], { fetchTextImpl } = {})
 }
 
 module.exports = {
+  gerritListTarget,
   MAX_DETAIL_FETCHES,
   MAX_LIST_PAGES,
   MIN_LIST_PAGE_SIZE,

@@ -148,16 +148,17 @@ const AUDIENCE = 'AOSP Camera / Camera Driver / SoC Platform / C++ engineer';
 // useful camera-driver / V4L2 / libcamera / ISP leads before the slice.
 const MAX_FINAL_CANDIDATES = 50;
 const MAX_CANDIDATES_PER_SOURCE = 8;
+const { gerritListTarget } = require('../collect/gerrit-camera-changes');
 const FINAL_SOURCE_LIMITS = new Map([['androidx-gerrit-camera-changes', 20]]);
 const { cameraReview, reviewPriority } = require('../domain/camera-review');
 
-// AndroidX 후보는 선별 전 60건, 선별 후 20건까지 비교한다. 전체 상한은 그대로 둔다.
+// AndroidX 후보는 선별 전 100건, 선별 후 20건까지 비교한다. 전체 상한은 그대로 둔다.
 // AndroidX camera는 한 주에 병합 변경이 25~53건이다(2026-06~11 실측, 11-02 주 53건·카메라 파일 범위
 // 47건). 우선순위·신뢰도·이번 주 여부가 모두 같아 키워드 점수만으로 8건이 남았고, 2026-11-09 수집에서
 // 3A 무한 대기 수정(4365755)·Api37Compat 전환(4423978)·LowLightBoostEffect(4223279)가 기기별 quirk와
-// 스킬 문서 변경에 밀려 LLM 판단 전에 사라졌다. 60건은 측정된 최대 주간 건수를 덮는다(판단 풀은
+// 스킬 문서 변경에 밀려 LLM 판단 전에 사라졌다. 100건은 측정된 최대 주간 건수를 덮는다(판단 풀은
 // 이번 주 후보부터 채운다). 풀이 커져도 MAX_TRIAGE_POOL(400) 안이다(2026-11-09 풀 178건 + 52건).
-const TRIAGE_POOL_CAP_OVERRIDES = new Map([['androidx-gerrit-camera-changes', 60]]);
+const TRIAGE_POOL_CAP_OVERRIDES = new Map([['androidx-gerrit-camera-changes', 100]]);
 
 const PRIORITY_WEIGHT = { high: 3, medium: 2, low: 1 };
 const RELIABILITY_WEIGHT = { official: 3, 'project-official': 2, 'official-community': 2 };
@@ -611,31 +612,45 @@ function isRedditSource(source = {}) {
 }
 
 // Rate limits apply to the Reddit host across all six feeds in one run.
-function createRedditFeedReader(read = fetchText, clock = Date.now) {
+function createRedditFeedReader(read = fetchText, clock = Date.now,
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms))) {
   let resumeAt = 0;
-  return async function readFeed(url) {
+  let nextRequest = 0;
+  let retried = false;
+  async function request(url) {
     if (clock() < resumeAt) throw new Error('Reddit host cooldown after HTTP 429; request deferred');
+    const delay = nextRequest - clock();
+    if (delay > 0) await sleep(delay);
+    nextRequest = clock() + 2000;
+    try {
+      return await read(url, 15000);
+    } catch (error) {
+      if (error.status !== 429) throw error;
+      const now = clock();
+      const retry = String(error.retryAfter || '').trim();
+      const until = /^\d+$/.test(retry) ? now + Number(retry) * 1000 : Date.parse(retry);
+      resumeAt = Math.max(now + 2000, Number.isFinite(until) ? until : now + 60000);
+      // One retry budget shared across all feeds. Never shorten Retry-After.
+      if (retried || resumeAt - now > 65000) {
+        const reason = retried ? 'retry budget exhausted' : 'wait exceeds run budget';
+        throw new Error(`${error.message} (Reddit ${reason}, cooldown ${Math.ceil((resumeAt - now) / 1000)}s)`, { cause: error });
+      }
+      retried = true;
+      await sleep(resumeAt - now);
+      return request(url);
+    }
+  }
+  return async function readFeed(url) {
     const target = new URL(url);
     try {
-      try {
-        return await read(url, 15000);
-      } catch (error) {
-        if (error.status !== 404 || target.origin !== 'https://www.reddit.com' ||
-            !/^\/r\/\w+\/search\.rss$/.test(target.pathname)) throw error;
-        const latest = await read(new URL('new/.rss', target).href, 15000);
-        if (!/<feed\b/i.test(latest)) throw new Error('Reddit latest posts: invalid Atom response');
-        // The latest feed is broader than search. Keep only camera discussions.
-        return (latest.match(/<entry\b[\s\S]*?<\/entry>/gi) || []).filter(block =>
-          /\bcamera(?:x|2)?\b/i.test(tag(block, 'title') + ' ' + tag(block, 'content'))).join('\n');
-      }
+      return await request(url);
     } catch (error) {
-      if (error.status === 429) {
-        const now = clock();
-        const retry = error.retryAfter || '';
-        const until = /^\d+$/.test(retry) ? now + Number(retry) * 1000 : Date.parse(retry);
-        resumeAt = Math.max(now + 1000, Number.isFinite(until) ? until : now + 60000);
-      }
-      throw error;
+      if (error.status !== 404 || target.origin !== 'https://www.reddit.com' ||
+          !/^\/r\/\w+\/search\.rss$/.test(target.pathname)) throw error;
+      const latest = await request(new URL('new/.rss', target).href);
+      if (!/<feed\b/i.test(latest)) throw new Error('Reddit latest posts: invalid Atom response');
+      return (latest.match(/<entry\b[\s\S]*?<\/entry>/gi) || []).filter(block =>
+        /\bcamera(?:x|2)?\b/i.test(tag(block, 'title') + ' ' + tag(block, 'content'))).join('\n');
     }
   };
 }
@@ -1592,7 +1607,7 @@ async function collectFromSource(source, {
   onArticleCapCounts
 } = {}) {
   const feed = sourceFeed(source);
-  const target = feed || fetchUrlForContent(source.url);
+  const target = gerritListTarget(source, feed || fetchUrlForContent(source.url));
   // 소스당 client 하나. 인덱스 fetch와 resolver가 같은 객체를 공유해야 6MiB 누적
   // 카운터가 하나로 유지된다. 별도 인스턴스를 만들면 실제로는 최대 12MiB가 흐른다.
   const fetchClient = usesDatedArticleResolver(source)
@@ -1887,7 +1902,8 @@ async function main() {
   const collectionCountsBySource = buildCollectionCountsAfterTriage(traceStages, triage, sources.map(source => source.id));
   triage.report.review_trace = traceCollection([...traceStages, { reason: 'triage', items: candidates }],
     item => reviewItems.has(item) || reviewSignal(item) || preference(item, feedback) ||
-      (item.source_kind === 'release_note_item' && withinPrimarySelectionWindow(item, coverage)));
+      ((item.source_kind === 'release_note_item' || item.source_id === 'androidx-gerrit-camera-changes') &&
+        withinPrimarySelectionWindow(item, coverage)));
 
   const enrichedCandidates = [];
   for (const candidate of candidates) {

@@ -30,3 +30,32 @@ test('Reddit 429 defers other feeds until Retry-After and never retries via late
   now = 90000;
   assert.equal(await read(url), 'feed');
 });
+
+test('Reddit respects HTTP dates and spaces later requests after a successful retry', async () => {
+  let now = 0;
+  const calls = [];
+  const read = createRedditFeedReader(async target => {
+    calls.push([target, now]);
+    if (calls.length === 1) throw Object.assign(new Error('limit'), {
+      status: 429, retryAfter: new Date(9000).toUTCString()
+    });
+    return '<feed/>';
+  }, () => now, async ms => { now += ms; });
+  await read(url);
+  const next = url.replace('androiddev', 'cpp');
+  await read(next);
+  assert.deepEqual(calls, [[url, 0], [url, 9000], [next, 11000]]);
+});
+
+test('repeated 429 without a hint waits once across all feeds and never changes endpoint', async () => {
+  let now = 0;
+  const calls = [];
+  const read = createRedditFeedReader(async target => {
+    calls.push(target);
+    throw Object.assign(new Error('limit'), { status: 429 });
+  }, () => now, async ms => { now += ms; });
+  await assert.rejects(read(url), /limit/);
+  await assert.rejects(read(url.replace('androiddev', 'cpp')), /deferred/);
+  assert.equal(now, 60000);
+  assert.deepEqual(calls, [url, url]);
+});
