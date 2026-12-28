@@ -611,49 +611,7 @@ function isRedditSource(source = {}) {
   return false;
 }
 
-// Rate limits apply to the Reddit host across all six feeds in one run.
-function createRedditFeedReader(read = fetchText, clock = Date.now,
-  sleep = ms => new Promise(resolve => setTimeout(resolve, ms))) {
-  let resumeAt = 0;
-  let nextRequest = 0;
-  let retried = false;
-  async function request(url) {
-    if (clock() < resumeAt) throw new Error('Reddit host cooldown after HTTP 429; request deferred');
-    const delay = nextRequest - clock();
-    if (delay > 0) await sleep(delay);
-    nextRequest = clock() + 2000;
-    try {
-      return await read(url, 15000);
-    } catch (error) {
-      if (error.status !== 429) throw error;
-      const now = clock();
-      const retry = String(error.retryAfter || '').trim();
-      const until = /^\d+$/.test(retry) ? now + Number(retry) * 1000 : Date.parse(retry);
-      resumeAt = Math.max(now + 2000, Number.isFinite(until) ? until : now + 60000);
-      // One retry budget shared across all feeds. Never shorten Retry-After.
-      if (retried || resumeAt - now > 65000) {
-        const reason = retried ? 'retry budget exhausted' : 'wait exceeds run budget';
-        throw new Error(`${error.message} (Reddit ${reason}, cooldown ${Math.ceil((resumeAt - now) / 1000)}s)`, { cause: error });
-      }
-      retried = true;
-      await sleep(resumeAt - now);
-      return request(url);
-    }
-  }
-  return async function readFeed(url) {
-    const target = new URL(url);
-    try {
-      return await request(url);
-    } catch (error) {
-      if (error.status !== 404 || target.origin !== 'https://www.reddit.com' ||
-          !/^\/r\/\w+\/search\.rss$/.test(target.pathname)) throw error;
-      const latest = await request(new URL('new/.rss', target).href);
-      if (!/<feed\b/i.test(latest)) throw new Error('Reddit latest posts: invalid Atom response');
-      return (latest.match(/<entry\b[\s\S]*?<\/entry>/gi) || []).filter(block =>
-        /\bcamera(?:x|2)?\b/i.test(tag(block, 'title') + ' ' + tag(block, 'content'))).join('\n');
-    }
-  };
-}
+const { createRedditDiscovery } = require('../collect/reddit-discovery');
 
 function redditSubreddit(source = {}) {
   const match = String(source.sourceUrl || source.url || source.rssUrl || '').match(/\/r\/([^/?#]+)/i);
@@ -1598,6 +1556,8 @@ async function fetchSourceIndexText(target, fetchClient, onDiagnostic, fetchText
 }
 
 async function collectFromSource(source, {
+  redditDiscovery = createRedditDiscovery(),
+  coverage,
   now,
   lookbackDays,
   fetchTextImpl = fetchText,
@@ -1606,6 +1566,10 @@ async function collectFromSource(source, {
   onSourceBytes,
   onArticleCapCounts
 } = {}) {
+  if (isRedditSource(source)) {
+    const discovery = await redditDiscovery(source, coverage || {});
+    return { candidates: [], reddit: discovery };
+  }
   const feed = sourceFeed(source);
   const target = gerritListTarget(source, feed || fetchUrlForContent(source.url));
   // 소스당 client 하나. 인덱스 fetch와 resolver가 같은 객체를 공유해야 6MiB 누적
@@ -1778,14 +1742,19 @@ function candidateTriageLlmCall() {
   };
 }
 
-function prepareTriage(datedCandidates, now, coverage, feedback = []) {
+function prepareTriage(datedCandidates, now, coverage, feedback = [], projectLinks = new Set()) {
   const reviewItems = new Set(datedCandidates.filter(item => withinPrimarySelectionWindow(item, coverage) &&
-    (reviewSignal(item) || (item.has_dated_evidence && ['interest', 'missed'].includes(preference(item, feedback)?.kind)))));
+    (reviewSignal(item) || (item.has_dated_evidence && item.reliability === 'official' &&
+      projectLinks.has(item.url?.split(/[?#]/)[0])) || (item.has_dated_evidence && ['interest', 'missed'].includes(preference(item, feedback)?.kind)))));
   const signals = new Map(datedCandidates.map(item => [item,
     withinPrimarySelectionWindow(item, coverage) ? cameraReview(item) : []]));
-  for (const [item, reasons] of signals) {
-    if (reasons.length >= 2 || reasons.includes('verification_workflow')) reviewItems.add(item);
-  }
+  // Allocate automatic review protection in evidence order, not input order.
+  // Explicit feedback and independent release/security review stay protected.
+  const automatic = [...signals].filter(([, reasons]) => reasons.length >= 2 || reasons.includes('verification_workflow'));
+  automatic.sort(([a, left], [b, right]) =>
+    reviewPriority(right) - reviewPriority(left) || String(a.url).localeCompare(String(b.url)));
+  const reviewQueue = [...reviewItems, ...automatic.map(([item]) => item).filter(item => !reviewItems.has(item))];
+  for (const item of capPerSource(reviewQueue, MAX_CANDIDATES_PER_SOURCE, FINAL_SOURCE_LIMITS)) reviewItems.add(item);
   const rank = candidateRankOrder(now, coverage);
   const triageRanked = [...datedCandidates].sort((a, b) =>
     Number(reviewItems.has(b)) - Number(reviewItems.has(a)) ||
@@ -1817,18 +1786,31 @@ async function main() {
   const extractionIssues = {};
   let candidates = [];
   let sourceMonitorResult = null;
-  const readReddit = createRedditFeedReader();
+  const coverage = coverageForAnchorDate(date, runtimeConfig.coverageWeekKeyOverride);
+  const redditDiscovery = createRedditDiscovery();
+  const redditSources = [];
+  const projectLinks = new Set();
 
   for (const source of sources) {
     try {
       const result = await collectFromSource(source, {
-        fetchTextImpl: isRedditSource(source) ? readReddit : fetchText,
+        redditDiscovery,
+        coverage,
+        fetchTextImpl: fetchText,
         now,
         lookbackDays,
         onDiagnostic: event => collectionDiagnostics.record({ ...event, source_id: source.id }),
         onSourceBytes: collectionDiagnostics.recordSourceBytes,
         onArticleCapCounts: collectionDiagnostics.recordArticleCapCounts
       });
+      if (result.reddit) {
+        const { stats, links } = result.reddit;
+        redditSources.push(stats);
+        for (const link of links) projectLinks.add(link);
+        if (stats.status !== 'searched') {
+          failures.push({ source_id: source.id, source: source.name, message: 'Reddit Data API: ' + stats.reason });
+        }
+      }
       candidates.push(...result.candidates);
       if (result.extractionIssues) extractionIssues[source.id] = result.extractionIssues;
     } catch (error) {
@@ -1847,7 +1829,6 @@ async function main() {
     failures.push({ source: 'source-monitor', message: error.message });
   }
 
-  const coverage = coverageForAnchorDate(date, runtimeConfig.coverageWeekKeyOverride);
   const collectionObservedAt = new Date().toISOString();
 
   // 직전 주 scheduled coverage run이 [E, U) 밖이라 남겨둔 not_yet_eligible 후보를 이번 풀에
@@ -1876,7 +1857,8 @@ async function main() {
   // 날짜 창 안의 전체 후보(키워드 relevance 하한 없음)에서 시리즈 대표만 남기고 소스별 상한을
   // 적용한 목록이다. 키워드 순서는 풀의 정렬, 프롬프트 크기 제한, LLM을 못 쓸 때의 폴백으로만 쓴다.
   const feedback = feedbackFor(date, process.env.NEWSROOM_REVIEW_INPUT ? readJson(process.env.NEWSROOM_REVIEW_INPUT) : []);
-  const prepared = prepareTriage(datedCandidates, now, coverage, feedback);
+  const prepared = prepareTriage(datedCandidates, now, coverage, feedback, projectLinks);
+  const independentUrls = new Set(datedCandidates.map(item => item.url?.split(/[?#]/)[0]));
   const { reviewItems, triageRanked, triageSeries, triagePool, keywordRanked } = prepared;
   const triage = await triageCandidatePool(triagePool, { ...prepared, callLlm: candidateTriageLlmCall() });
   console.log(`Candidate triage: mode=${triage.report.mode}, pool=${triage.report.pool_size}, selected=${triage.report.selected_count}` +
@@ -1953,6 +1935,11 @@ async function main() {
     collection_counts_by_source: collectionCountsBySource,
     extraction_issues_by_source: extractionIssues,
     candidate_triage: triage.report,
+    reddit_discovery: {
+      sources: redditSources,
+      project_link_count: projectLinks.size,
+      unmatched_project_links: [...projectLinks].filter(url => !independentUrls.has(url)).slice(0, 50)
+    },
     dated_article_collection: summarizeDatedArticleCollection({
       events: collectionDiagnostics.events(),
       candidates,
@@ -1998,7 +1985,6 @@ module.exports = {
   TRIAGE_POOL_CAP_OVERRIDES,
   collapseSeriesRepresentatives,
   collectFromSource,
-  createRedditFeedReader,
   parseStructuredSources,
   componentFromText,
   createSourceCollectionDiagnostics,
