@@ -65,7 +65,9 @@ test('only a matching retained draft explains skipped recomputation, never missi
   const dir = 'articles/content/newsroom/' + date + '/';
   const draft = { path: dir + 'editor-draft.json', retention_grade: 'debug_heavy',
     retention_location: 'local-snapshot', size: 123, sha256: 'a'.repeat(64) };
-  const manifest = { date, retention_location: draft.retention_location, retained_heavy_artifacts: [draft], committed_artifacts: [] };
+  const reports = ['quality-report.json', 'fact-check-report.json'].map(name =>
+    ({ path: dir + name, retention_grade: 'review_required_compact' }));
+  const manifest = { date, retention_location: draft.retention_location, retained_heavy_artifacts: [draft], committed_artifacts: reports };
   const annotate = () => collectPublicationQualityAnnotations({ root, parsedOptions: { dates: [date] } }).annotations;
   const skipped = items => items.find(item => item.title === 'Quality recompute skipped');
   write(root, dir + 'quality-report.json', { status: 'PASS', score: 99, deductions: [] });
@@ -79,7 +81,10 @@ test('only a matching retained draft explains skipped recomputation, never missi
   assert.equal(skipped(retained), undefined);
   assert.ok(retained.some(item => item.level === 'notice' && item.message.includes('debug_heavy')));
   for (const change of [
-    { date: '2026-10-21' }, { committed_artifacts: [draft] }, { retained_heavy_artifacts: [] },
+    { date: '2026-10-21' }, { committed_artifacts: [...reports, draft] }, { retained_heavy_artifacts: [] },
+    { committed_artifacts: undefined }, { committed_artifacts: reports.slice(0, 1) },
+    { committed_artifacts: reports.slice(1) }, { retained_heavy_artifacts: [draft, draft] },
+    { retention_location: ' ', retained_heavy_artifacts: [{ ...draft, retention_location: ' ' }] },
     { retained_heavy_artifacts: [{ ...draft, sha256: '' }] },
     { retained_heavy_artifacts: [{ ...draft, path: dir + 'editor-draft-attempt-1.json' }] },
     { retained_heavy_artifacts: [{ ...draft, retention_grade: 'review_required_compact' }] }
