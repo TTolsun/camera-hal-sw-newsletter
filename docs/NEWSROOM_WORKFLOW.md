@@ -322,6 +322,7 @@ editor는 deterministic final article input과 locked/retry context만 받습니
 
 ## Role 5. Artifact Writer
 
+- Pages 조립기(`node src/generator/publish/assemble-site.js --out _site`)가 공개 주간 색인과 `homepage-headline.json`의 현재 헤드라인을 읽어 `_site/data/homepage.json`과 `_site/data/homepage-en.json`을 생성하고 최신호를 홈 HTML에 미리 표시합니다. 로컬 미리보기는 조립한 디렉터리에서 실행합니다. 주제별로 전체 기사에서 최신순과 오래된순을 각각 추출하며 전체 목록은 아카이브에서 제공합니다. 용량 초과 시 조립을 중단합니다.
 - 실행일을 발행 ISO 주로 해석해 `articles/newsletters/YYYY-Wnn/{newsletter.md,index.html,issue.json}`과 `articles/data/newsletters-weekly.json`을 기록합니다. 같은 주의 서로 다른 기사는 정책상 주간 상한 안에서 누적합니다.
 - 새 실행은 날짜 공개 폴더·HTML·Markdown을 만들거나 `articles/data/newsletters.json`에 항목을 추가하지 않습니다. 기존 날짜 파일·인덱스·제공 중인 영어 URL은 보존합니다. newsroom/수집·품질·비용·리뷰 산출물은 계속 실제 실행일 `YYYY-MM-DD`를 사용하며, 보도 대상 주인 `coverage_week_key`와 발행 주를 혼용하지 않습니다.
 - 새 상태는 `public_output_lane=weekly`, `legacy_dated_output_enabled=false`를 기록합니다. 품질·출처·이미지 계보·공개 LLM 판정은 날짜 인덱스 추가와 무관하게 실행일과 발행 주로 검사합니다. 실패 시 소유권과 Git revision이 일치하는 transaction baseline으로 주간 공개본·인덱스·헤드라인·노출 state를 복원하며, 새 주간호 누락을 이전 공개본이나 과거 날짜 retention으로 승인하지 않습니다.
@@ -661,6 +662,7 @@ PR에서 다음 항목을 확인합니다.
 ### 뉴스레터 정책 (Newsletter Policy)
 
 - 정본 출처(source of truth): `src/shared/config/newsletter-policy.json`
+- 홈 미리보기는 주제와 정렬 방식별로 최대 6개를 표시합니다. 언어별 홈 JSON은 102400바이트 이하로 생성합니다.
 - 주요 기사 수: 1-5
 - Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.
 - 수집 선별: 독립 메인 주제(cpp_ai_tooling_fallback)의 자격을 갖춘 후보가 있으면 주제별 1건을 후속 선정 입력에 보존합니다. 상한이 찼을 때는 더 낮은 편집 우선순위 후보만 대체하며, 최종 기사 선정·품질 검증은 그대로 적용합니다.

@@ -2,7 +2,7 @@
 
 window.NewsletterHome = { loadNewsletters };
 
-function loadNewsletters({ locale, weekly, headlineRequest }) {
+function loadNewsletters({ locale, homepage }) {
   const english = locale === 'en';
   const rootPath = english ? '../' : '';
   const escapeHtml = (value) => String(value ?? '')
@@ -30,31 +30,33 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
 
   const archiveHelpers = window.NewsletterArchive;
 
-  async function fetchHomepageNewsletters() {
-    const response = await weekly();
-    if (!response.ok) {
-      throw new Error(`Failed to fetch newsletters.json: ${response.status}`);
+  async function fetchHomepage() {
+    const response = await homepage();
+    if (!response.ok) throw new Error(`Homepage request failed: ${response.status}`);
+    const data = await response.json();
+    const validIssue = index => Number.isInteger(index) && archiveHelpers.getSafeNewsletterHref(data.issues[index]);
+    if (data?.schemaVersion !== 1 || data.locale !== locale || !Array.isArray(data.issues) ||
+        !Number.isSafeInteger(data.limit) || data.limit < 1 ||
+        (data.featured !== null && !validIssue(data.featured))) throw new Error('Invalid homepage data');
+    for (const { key } of archiveHelpers.TOPICS) {
+      for (const sort of ['latest', 'oldest']) {
+        const refs = data.topics?.[key]?.[sort];
+        if (!Array.isArray(refs) || refs.length > data.limit) throw new Error('Invalid homepage preview');
+        for (const ref of refs) {
+          if (!Array.isArray(ref) || !validIssue(ref[0])) throw new Error('Invalid homepage issue');
+          const issue = data.issues[ref[0]];
+          if (key === 'all' || !issue.weeklyKey) {
+            if (ref.length !== 1) throw new Error('Invalid issue reference');
+          } else {
+            const brief = archiveHelpers.readerBrief(issue, issue.en ? 'en' : 'ko');
+            if (ref.length !== 2 || !brief?.items.some(item => item.id === ref[1])) {
+              throw new Error('Invalid homepage article');
+            }
+          }
+        }
+      }
     }
-    const newsletters = await response.json();
-    if (!Array.isArray(newsletters)) {
-      throw new Error('newsletters.json must contain an array');
-    }
-    return newsletters;
-  }
-
-  const weeklyIndex = fetchHomepageNewsletters();
-
-  // Match the headline's date to the WEEKLY newsletter whose ISO week contains it, so the
-  // featured CTA links to the weekly issue (not a single-day page). Falls back to an exact date.
-  function findHeadlineNewsletter(headline, newsletters = []) {
-    const date = String(headline && headline.newsletter_date || '').trim();
-    if (!date) return null;
-    const within = newsletters.find(item => {
-      const start = String((item && (item.weekStartDate || item.week_start_date)) || '').trim();
-      const end = String((item && (item.weekEndDate || item.week_end_date)) || '').trim();
-      return start && end && date >= start && date <= end;
-    });
-    return within || newsletters.find(item => item && item.date === date) || null;
+    return data;
   }
 
   // The separately selected headline keeps its own media and source attribution.
@@ -81,29 +83,21 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
   }
 
   // The separate editorial headline is hidden until a usable selection is available.
-  async function loadHomepageHeadline() {
+  function loadHomepageHeadline(data, latest) {
     const featuredCard = document.getElementById('featured-card');
     if (!featuredCard) return;
 
     try {
-      const response = await headlineRequest();
-      if (!response.ok) return;
-      const state = await response.json();
-      let headline = state && state.current_headline;
-      if (!headline || typeof headline !== 'object') return;
+      let headline = data.headline;
+      if (!headline) return;
+      if (typeof headline !== 'object') throw new Error('Invalid homepage headline');
       if (!headline.title || !headline.summary || !headline.source_url || !headline.article_identity_key) return;
 
       const sourceName = headline.snapshot && headline.snapshot.source_name
         ? headline.snapshot.source_name
         : (english ? 'Source' : '출처');
-      let newsletters = [];
-      try {
-        newsletters = await weeklyIndex;
-      } catch (newsletterError) {
-        console.error(newsletterError);
-      }
-      const matchedNewsletter = findHeadlineNewsletter(headline, newsletters);
-      const latestBrief = archiveHelpers.readerBrief(archiveHelpers.latestEntry(newsletters), locale);
+      const matchedNewsletter = data.issues[data.featured];
+      const latestBrief = archiveHelpers.readerBrief(latest, locale);
       if (latestBrief?.items.some(item => item.id === headline.article_identity_key)) return;
       if (english) {
         const brief = archiveHelpers.readerBrief(matchedNewsletter, locale);
@@ -133,12 +127,11 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
   }
 
   const LATEST_TOPICS = archiveHelpers.TOPICS;
-  let latestEntries = [];
+  let previews;
   let latestState = archiveHelpers.normalizeArchiveState(new URLSearchParams(window.location.search));
 
   function topicCountOf(topic) {
-    if (topic.key === 'all') return latestEntries.length;
-    return archiveHelpers.cardEntries(latestEntries, { topic: topic.key }, locale).length;
+    return previews.topics[topic.key].latest.length;
   }
 
   function renderLatestTopics(activeTopic) {
@@ -158,10 +151,10 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
     const gridEl = document.getElementById('latest-grid');
     const emptyEl = document.getElementById('latest-empty');
     if (!gridEl) return;
-    const filtered = archiveHelpers.sortEntries(
-      archiveHelpers.cardEntries(latestEntries, latestState, locale),
-      latestState.sort
-    );
+    const filtered = previews.topics[latestState.topic][latestState.sort].map(([index, id]) =>
+      id ? { ...previews.issues[index], display_article_id: id } : previews.issues[index]);
+    const archive = document.getElementById('latest-archive');
+    if (archive) archive.href = archiveHelpers.buildCanonicalArchiveUrl({ pathname: 'archive.html' }, latestState);
     gridEl.innerHTML = filtered.map(entry => archiveHelpers.renderArchiveCard(entry, { locale, rootPath, compact: true })).join('');
     if (emptyEl) emptyEl.hidden = filtered.length > 0;
     const status = document.getElementById('latest-status');
@@ -173,6 +166,7 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
     latestState = { topic: normalized.topic, sort: normalized.sort };
     const sortEl = document.getElementById('latest-sort');
     if (sortEl) sortEl.value = latestState.sort;
+    if (!previews) return;
     renderLatestTopics(latestState.topic);
     renderLatestGrid();
     if (updateUrl) {
@@ -185,12 +179,16 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
   async function loadLatest() {
     const gridEl = document.getElementById('latest-grid');
     try {
-      const newsletters = await weeklyIndex;
+      previews = await fetchHomepage();
       const reader = document.getElementById('reader-issue');
-      const latest = archiveHelpers.latestEntry(newsletters);
-      if (reader) reader.innerHTML = latest ? archiveHelpers.renderLatestIssue(latest, { locale, rootPath }) : (english ? '<h1 id="reader-title">No newsletters yet.</h1>' : '<h1 id="reader-title">등록된 뉴스레터가 없습니다.</h1>');
-      latestEntries = archiveHelpers.sortEntries(newsletters, 'latest');
-      if (latestEntries.length === 0) {
+      const latest = previews.issues[previews.topics.all.latest[0]?.[0]];
+      loadHomepageHeadline(previews, latest);
+      if (reader) {
+        const html = latest ? archiveHelpers.renderLatestIssue(latest, { locale, rootPath })
+          : (english ? '<h1 id="reader-title">No newsletters yet.</h1>' : '<h1 id="reader-title">등록된 뉴스레터가 없습니다.</h1>');
+        if (reader.innerHTML !== html) reader.innerHTML = html;
+      }
+      if (!latest) {
         if (gridEl) gridEl.innerHTML = (english ? '<p class="muted">No newsletters yet.</p>' : '<p class="muted">등록된 뉴스레터가 없습니다.</p>');
         renderLatestTopics(latestState.topic);
         return;
@@ -199,7 +197,7 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
     } catch (error) {
       if (gridEl) gridEl.innerHTML = (english ? '<p class="muted">Could not load newsletters.</p>' : '<p class="muted">뉴스레터 정보를 불러오지 못했습니다.</p>');
       const reader = document.getElementById('reader-issue');
-      if (reader) reader.innerHTML = (english ? '<h1 id="reader-title">Could not load the latest issue.</h1><a href="archive.html">View archive →</a>' : '<h1 id="reader-title">최신호를 불러오지 못했습니다.</h1><a href="archive.html">아카이브 보기 →</a>');
+      if (reader && !reader.querySelector?.('.reader-issue-copy')) reader.innerHTML = (english ? '<h1 id="reader-title">Could not load the latest issue.</h1><a href="archive.html">View archive →</a>' : '<h1 id="reader-title">최신호를 불러오지 못했습니다.</h1><a href="archive.html">아카이브 보기 →</a>');
       console.error(error);
     }
   }
@@ -229,5 +227,5 @@ function loadNewsletters({ locale, weekly, headlineRequest }) {
     });
   }
 
-  return Promise.all([loadHomepageHeadline(), loadLatest()]);
+  return loadLatest();
 }

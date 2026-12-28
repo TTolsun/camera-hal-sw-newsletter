@@ -62,7 +62,7 @@ function createElement(overrides = {}) {
 
 async function renderHomepage(newsletters, headlineState = null, options = {}) {
   const script = extractHomepageScript(options.locale);
-  let weeklyRequests = 0;
+  let homepageRequests = 0;
   const errors = [];
   const elements = {
     'featured-card': createElement(),
@@ -101,31 +101,19 @@ async function renderHomepage(newsletters, headlineState = null, options = {}) {
     fetch: async (url, fetchOptions) => {
       url = url.replace(/^\.\.\//, '');
       assert.equal(fetchOptions.cache, 'no-store');
-      if (url === 'data/homepage-headline.json') {
-        if (headlineState === null) {
-          return { ok: false, status: 404 };
-        }
-        if (headlineState === 'malformed') {
-          return {
-            ok: true,
-            json: async () => {
-              throw new Error('bad headline json');
-            }
-          };
-        }
-        return {
-          ok: true,
-          json: async () => headlineState
-        };
-      }
-      assert.equal(url, 'data/newsletters-weekly.json');
-      weeklyRequests++;
+      assert.equal(url, options.locale === 'en' ? 'data/homepage-en.json' : 'data/homepage.json');
+      homepageRequests++;
       if (options.newsletterFetchError) {
         return { ok: false, status: 500 };
       }
       return {
         ok: true,
-        json: async () => newsletters
+        json: async () => {
+          if (!Array.isArray(newsletters)) return newsletters;
+          const data = require('../../../generator/publish/homepage-data').buildHomepage(newsletters, headlineState, options.locale || 'ko');
+          if (headlineState === 'malformed') data.headline = headlineState;
+          return data;
+        }
       };
     },
     console: {
@@ -136,7 +124,7 @@ async function renderHomepage(newsletters, headlineState = null, options = {}) {
   };
 
   await vm.runInNewContext(script, context, { filename: 'index.html' });
-  assert.equal(weeklyRequests, 1);
+  assert.equal(homepageRequests, 1);
 
   return { elements, errors, context };
 }
@@ -378,9 +366,9 @@ test('featured hero escapes a long headline title without truncating the DOM tex
   );
 });
 
-// ---- 최신 소식 grid (from newsletters-weekly.json) ----
+// ---- 최신 소식 grid (from homepage.json) ----
 
-test('최신 소식 grid renders every weekly issue as an image-forward card in date order', async () => {
+test('최신 소식 grid renders all issues below the limit as an image-forward card in date order', async () => {
   const { elements } = await renderHomepage([
     newsletter('2026-05-23', 'Older issue'),
     newsletter('2026-05-25', 'Latest issue'),
@@ -457,7 +445,17 @@ test('both homepage locales restore URL filters, retain keyboard focus and handl
   }
 });
 
-test('malformed weekly index uses the homepage error state without inventing a destination', async () => {
+test('a broken article reference shows an error without a full index retry', async () => {
+  const data = require('../../../generator/publish/homepage-data').buildHomepage([
+    { ...newsletter('2026-01-01'), weeklyKey: '2026-W01' }
+  ], null, 'ko');
+  data.topics.android.latest = [[0, 'missing']];
+  const { elements, errors } = await renderHomepage(data);
+  assert.match(elements['reader-issue'].innerHTML, /href="archive.html"/);
+  assert.match(errors[0].message, /Invalid homepage article/);
+});
+
+test('malformed homepage index uses the homepage error state without inventing a destination', async () => {
   const { elements, errors } = await renderHomepage({ items: [] });
   assert.match(elements['reader-issue'].innerHTML, /최신호를 불러오지 못했습니다/);
   assert.doesNotMatch(elements['reader-issue'].innerHTML, /newsletters\//);
@@ -716,7 +714,7 @@ test('homepage leads with the latest issue and retains sort, topic and navigatio
   assert.match(html, /<select id="latest-sort" class="nc-sort"[\s\S]*?<option value="latest">최신순<\/option>[\s\S]*?<option value="oldest">오래된순<\/option>/);
   assert.match(html, /<div id="latest-topics" class="keyword-row latest-topics"/);
   assert.match(html, /<div id="latest-grid" class="archive-grid latest-grid">/);
-  assert.match(html, /<a class="section-link" href="archive\.html">전체 아카이브 보기<\/a>/);
+  assert.match(html, /<a class="section-link" href="archive\.html" id="latest-archive">전체 아카이브 보기<\/a>/);
   // 헤더 나브는 컨테이너로 스코프해서 본다. 열린 `[\s\S]*` 로 쓰면 푸터의 같은 라벨이 뒤쪽 절을
   // 만족시켜, 헤더를 통째로 영어로 바꿔도 통과한다(실측).
   assertSharedNav(html);
@@ -818,13 +816,11 @@ test('every deployed public page loads only local scripts that exist', () => {
   assert.deepEqual(missing, [], `존재하지 않는 스크립트를 참조하는 페이지:\n${missing.join('\n')}`);
 });
 
-test('homepage script fetches the weekly source of truth and headline only', () => {
+test('homepage script fetches only the homepage projection', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
-  // 존재만 match 하면 이름의 'only' 가 공허하다 — 구독 설정 fetch 를 걷어냈을 때 그 부재를
-  // 잠근 곳이 없었다. fetch 호출을 전부 모아 정확히 이 둘뿐인지 본다.
   const fetched = [...html.matchAll(/fetch\(\s*['"]([^'"]+)['"]/g)].map(match => match[1]).sort();
-  assert.deepEqual(fetched, ['data/homepage-headline.json', 'data/newsletters-weekly.json']);
+  assert.deepEqual(fetched, ['data/homepage.json']);
   assert.doesNotMatch(html, /localStorage|sessionStorage|document\.cookie/);
 });
 

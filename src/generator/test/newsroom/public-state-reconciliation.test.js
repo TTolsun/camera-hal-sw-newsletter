@@ -38,7 +38,7 @@ function writeRootIndex(root) {
     '<div id="featured-card"></div>',
     '<div id="latest-grid"></div>',
     '<script>',
-    "async function loadNewsletters() { await fetch('data/newsletters.json'); }",
+    "async function loadNewsletters() { await fetch('data/homepage.json'); }",
     'loadNewsletters();',
     '</script>',
     '</body></html>'

@@ -292,12 +292,12 @@ async function renderEnglishHome({ headline, newsletters, translation }) {
     console: { error() {} },
     fetch: async url => {
       fetched.push(url);
-      const body = { '../data/homepage-headline.json': headline, '../data/newsletters-weekly.json': newsletters, '../newsletters/2026-W39/translation.en.json': translation }[url];
+      const body = require('../../publish/homepage-data').buildHomepage(newsletters, headline, 'en');
       return body ? { ok: true, json: async () => body } : { ok: false, status: 404 };
     }
   };
   await require('node:vm').runInNewContext(script, context);
-  assert.equal(fetched.filter(url => url === '../data/newsletters-weekly.json').length, 1);
+  assert.deepEqual(fetched, ['../data/homepage-en.json']);
   return { elements, fetched };
 }
 

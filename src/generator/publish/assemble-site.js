@@ -9,11 +9,13 @@
 // 결과적으로 서빙 URL(/, /newsletters/..., /content/..., /css/..., /assets/...,
 // /data/newsletters.json, /sitemap.xml, /robots.txt, /archive.html 등)은 이동 전과 동일하다.
 //
-// 파일 복사와 배포 셸의 공통 footer 링크 보강만 수행한다(네트워크/API 호출 없음).
+// 공개 인덱스로 홈 데이터를 생성하고 공통 footer 링크를 보강한다(네트워크/API 호출 없음).
 // import 가능하며 CLI로도 실행된다.
 
 const fs = require('fs');
 const path = require('path');
+
+const { writeHomepageData } = require('./homepage-data');
 
 const ARTICLES_DIR = 'articles';
 const ROOT_INDEX = 'index.html';
@@ -143,6 +145,7 @@ function assembleSite({ root = process.cwd(), out } = {}) {
   copyDirContents(articlesDir, outDir);
   copied.push(`${ARTICLES_DIR}/**`);
 
+  writeHomepageData(outDir);
   const footerLinksUpdated = addLearningFooterLinks(outDir);
 
   // GitHub Pages가 _ 로 시작하는 디렉터리/파일을 Jekyll로 처리하지 않도록 한다.

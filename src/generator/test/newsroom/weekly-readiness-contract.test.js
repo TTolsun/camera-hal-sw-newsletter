@@ -32,7 +32,7 @@ function stage(t, runDate = '2026-10-22') {
   writeJson(path.join(dir, 'issue.json'), issue);
   writeJson(path.join(root, 'articles/data/newsletters-weekly.json'), [{ weeklyKey: key, date: week.weekStartDate, title: '주간 카메라 소식', summary: issue.summary, html: 'newsletters/' + key + '/index.html', md: 'newsletters/' + key + '/newsletter.md', tags: [] }]);
   writeJson(path.join(root, 'articles/data/newsletters.json'), []);
-  writeText(path.join(root, 'index.html'), '<div id="featured-card"></div><div id="latest-grid"></div><script>async function loadNewsletters(){ await fetch("data/newsletters-weekly.json"); } loadNewsletters();</script>');
+  writeText(path.join(root, 'index.html'), '<div id="featured-card"></div><div id="latest-grid"></div><script>async function loadNewsletters(){ await fetch("data/homepage.json"); } loadNewsletters();</script>');
   const status = {
     date: runDate, public_output_lane: 'weekly', status: 'PASS', public_output_expected: true,
     weekly_output_status: 'written', final_publish_ready: false, review_gate_passed: true, editor_review_required: true
