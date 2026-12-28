@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const { homepage } = require('../../config/newsletter-policy.json');
 
 const {
   buildGenerationStatusOutputs,
@@ -41,6 +42,7 @@ test('newsletter policy validates candidate pool preflight thresholds', () => {
   const invalid = {
     schemaVersion: 1,
     name: 'Newsletter Policy',
+    homepage,
     articlePolicy: {
       editorialPriority: articlePolicy.editorialPriority,
       driverMainMaxAllowed: articlePolicy.driverMainMaxAllowed,
@@ -80,6 +82,7 @@ test('newsletter policy validates selection window contract without enforcing se
   const base = {
     schemaVersion: 1,
     name: 'Newsletter Policy',
+    homepage,
     articlePolicy: {
       editorialPriority: articlePolicy.editorialPriority,
       driverMainMaxAllowed: articlePolicy.driverMainMaxAllowed,
@@ -163,6 +166,7 @@ test('newsletter policy validates publish-ready composition contract separately 
   const base = {
     schemaVersion: 1,
     name: 'Newsletter Policy',
+    homepage,
     articlePolicy: {
       editorialPriority: articlePolicy.editorialPriority,
       driverMainMaxAllowed: articlePolicy.driverMainMaxAllowed,

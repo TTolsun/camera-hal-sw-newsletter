@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "name": "Newsletter Policy",
+  "homepage": {
+    "previewLimit": 6,
+    "maxBytes": 102400
+  },
   "articlePolicy": {
     "editorialPriority": [
       "direct_aosp_camera",

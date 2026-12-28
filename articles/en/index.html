@@ -22,7 +22,6 @@
   <link rel="stylesheet" href="../css/homepage.css?v=reader-context-v2" />
   <script src="../assets/js/site-header.js" defer></script>
   <link rel="stylesheet" href="../css/site-intro.css" />
-  <script src="../assets/js/site-intro.js" defer></script>
   <meta property="og:locale" content="en_US" />
   <link rel="alternate" hreflang="ko" href="https://ttolsun.github.io/camera-hal-sw-newsletter/index.html" />
   <link rel="alternate" hreflang="en" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/index.html" />
@@ -45,6 +44,7 @@
   </header>
 
   <main id="main-content" tabindex="-1" class="site-main">
+    <script src="../assets/js/site-intro.js"></script>
     <section class="reader-section content-wrap" aria-labelledby="reader-title">
       <article id="reader-issue" class="reader-issue" aria-live="polite">
         <h1 id="reader-title">Latest weekly newsletter</h1>
@@ -58,7 +58,7 @@
           <h2 id="latest-title">Latest</h2>
         </div>
         <div class="latest-controls">
-          <a class="section-link" href="archive.html">View full archive</a>
+          <a class="section-link" href="archive.html" id="latest-archive">View full archive</a>
           <label class="latest-sort">
             <span class="latest-sort-label">Sort</span>
             <select id="latest-sort" class="nc-sort" aria-label="Sort order">
@@ -110,12 +110,11 @@
   </footer>
 
   <script src="../assets/js/newsletter-archive.js?v=reader-context-v2"></script>
-  <script src="../assets/js/newsletter-home.js"></script>
+  <script src="../assets/js/newsletter-home.js?v=preview-v1"></script>
   <script>
     window.NewsletterHome.loadNewsletters({
       locale: 'en',
-      weekly: () => fetch('../data/newsletters-weekly.json', { cache: 'no-store' }),
-      headlineRequest: () => fetch('../data/homepage-headline.json', { cache: 'no-store' })
+      homepage: () => fetch('../data/homepage-en.json', { cache: 'no-store' })
     });
   </script>
 </body>

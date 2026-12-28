@@ -376,11 +376,9 @@ function validateRootHomepageContract(newsletters) {
   const indexPath = path.join(root, 'index.html');
   if (!fs.existsSync(indexPath)) return;
   const html = read(indexPath);
-  if (!/fetch\(\s*['"]data\/newsletters-weekly\.json['"]/.test(html)) {
-    fail('root index.html must fetch data/newsletters-weekly.json as the homepage/archive source of truth.');
-  }
-  if (!/fetch\(\s*['"]data\/homepage-headline\.json['"]/.test(html)) {
-    fail('root index.html must fetch data/homepage-headline.json through a separate headline loader.');
+  const requests = [...html.matchAll(/fetch\(\s*['"]([^'"]+)['"]/g)].map(match => match[1]);
+  if (requests.length !== 1 || requests[0] !== 'data/homepage.json') {
+    fail('root index.html must fetch only data/homepage.json once.');
   }
   // 홈의 인라인 스크립트는 이 모듈의 window.NewsletterArchive(토픽·정렬·카드 렌더·fallback 판정)에
   // 의존한다. 스크립트 태그가 빠지면 히어로와 최신 소식 그리드가 동시에 비는데, data fetch 계약만
@@ -388,7 +386,7 @@ function validateRootHomepageContract(newsletters) {
   if (!/assets\/js\/newsletter-archive\.js/.test(html)) {
     fail('root index.html must load assets/js/newsletter-archive.js.');
   }
-  if (html.includes('window.NewsletterHome') && (!html.includes('src="assets/js/newsletter-home.js"') ||
+  if (html.includes('window.NewsletterHome') && (!html.includes('src="assets/js/newsletter-home.js?v=preview-v1"') ||
     !fs.existsSync(path.join(root, 'articles/assets/js/newsletter-home.js')))) {
     fail('root index.html requires assets/js/newsletter-home.js.');
   }

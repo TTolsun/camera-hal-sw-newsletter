@@ -49,7 +49,7 @@ function stage(t) {
   t.after(() => { assert.ok(path.resolve(root).startsWith(prefix)); fs.rmSync(root, { recursive: true, force: true }); });
   writeJson(path.join(root, 'articles/data/newsletters.json'), []);
   writeText(path.join(root, '.tmp/newsletter-date.txt'), '2026-10-19');
-  writeText(path.join(root, 'index.html'), `<a href="archive.html">전체 아카이브 보기</a><div id="featured-card"></div><div id="latest-grid"></div><script src="assets/js/newsletter-archive.js"></script><script>function loadNewsletters(){fetch('data/newsletters-weekly.json');fetch('data/homepage-headline.json');}</script>`);
+  writeText(path.join(root, 'index.html'), `<a href="archive.html">전체 아카이브 보기</a><div id="featured-card"></div><div id="latest-grid"></div><script src="assets/js/newsletter-archive.js"></script><script>function loadNewsletters(){fetch('data/homepage.json');}</script>`);
   const hooks = ['data-archive-status', 'data-archive-controls', 'data-topic-filter', 'data-sort-control', 'data-result-summary', 'data-archive-grid', 'data-archive-pagination', 'data-empty-state', 'data-error-state'];
   writeText(path.join(root, 'articles/archive.html'), `<body class="homepage" data-page="archive"><script src="assets/js/newsletter-archive.js"></script><script>fetch('data/newsletters-weekly.json')</script>${hooks.map(hook => `<div ${hook}></div>`).join('')}</body>`);
   const files = stageIssue(root);

@@ -376,7 +376,7 @@ function writePublicNewsletterArtifacts(root, date, overrides = {}) {
     '<div id="featured-card"></div>',
     '<div id="latest-grid"></div>',
     '<script>',
-    "async function loadNewsletters() { await fetch('data/newsletters.json'); const latest = {}; const archive = []; }",
+    "async function loadNewsletters() { await fetch('data/homepage.json'); const latest = {}; const archive = []; }",
     'loadNewsletters();',
     '</script></body></html>'
   ].join('\n'));
@@ -418,7 +418,7 @@ function writeRootIndexContract(root) {
     '<div id="featured-card"></div>',
     '<div id="latest-grid"></div>',
     '<script>',
-    "async function loadNewsletters() { const latest = {}; const archive = []; await fetch('data/newsletters.json'); }",
+    "async function loadNewsletters() { const latest = {}; const archive = []; await fetch('data/homepage.json'); }",
     'loadNewsletters();',
     '</script></body></html>'
   ].join('\n'));

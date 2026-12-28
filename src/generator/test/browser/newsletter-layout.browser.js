@@ -174,6 +174,33 @@ test('published weekly and historical daily pages preserve full-size images and 
   assert.ok(imageCount > 0 && fallbackCount > 0, 'must exercise real article and fallback images');
   t.diagnostic(`${pages.length} published pages × ${widths.length} viewports; ${imageCount} image checks (${fallbackCount} fallback)`);
   if (deployedUrl) return;
+  const { previewLimit, maxBytes } = require('../../../shared/config/newsletter-policy.json').homepage;
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [file, data] of [['index.html', 'homepage.json'], ['en/index.html', 'homepage-en.json']]) {
+    await t.test(file + ' uses a bounded preview and retains topic navigation', async () => {
+      const requests = [];
+      const capture = request => {
+        if (request.resourceType() === 'fetch') requests.push(new URL(request.url()).pathname);
+      };
+      page.on('request', capture);
+      try {
+        await page.goto(baseUrl + file);
+        const cards = page.locator('#latest-grid .archive-card');
+        await cards.first().waitFor();
+        assert.ok(await cards.count() <= previewLimit);
+        await page.locator('[data-latest-topic]:not([disabled]):not([data-latest-topic="all"])').first().click();
+        assert.ok(await cards.count() > 0 && await cards.count() <= previewLimit);
+        const archive = new URL(await page.locator('#latest-archive').getAttribute('href'), page.url());
+        assert.equal(archive.searchParams.get('topic'), new URL(page.url()).searchParams.get('topic'));
+        await page.goBack();
+        await page.locator('[data-latest-topic="all"][aria-pressed="true"]').waitFor();
+        assert.deepEqual(requests, ['/data/' + data]);
+        assert.ok(fs.statSync(path.join(site, 'data', data)).size <= maxBytes);
+      } finally {
+        page.off('request', capture);
+      }
+    });
+  }
   // Prove the assertions catch the original bugs on an earlier issue, not just the latest.
   const olderIssue = pages.find(file => file.startsWith('newsletters/') && /-W\d{2}\//.test(file)
     && fs.readFileSync(path.join(site, file), 'utf8').includes('/images/fallback/'));
