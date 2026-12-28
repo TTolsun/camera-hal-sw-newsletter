@@ -23,6 +23,7 @@ on:
       - "index.html"
       - "articles/**"
       - "src/generator/publish/assemble-site.js"
+      - "src/generator/publish/article-explorer.js"
       - "src/generator/publish/homepage-data.js"
       - "src/shared/config/newsletter-policy.json"
       - "src/shared/data/homepage-reading.json"

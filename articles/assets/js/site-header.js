@@ -87,7 +87,8 @@
     const english = relative.startsWith('en/');
     const page = english ? relative.slice(3) : relative;
     // 주간호는 모두 영문판이 있다(과거 호는 수동 번역, 이후 호는 data-alternate-href). 날짜 호는 없다.
-    const supported = ['', 'index.html', 'archive.html'].includes(page) || /^newsletters\/\d{4}-W\d{2}\/index\.html$/.test(page);
+    const supported = ['', 'index.html', 'archive.html', 'search.html'].includes(page) ||
+      /^topics\/(?:[a-z-]+\/)?(?:(?:index|page-\d+|oldest(?:-\d+)?)\.html)?$/.test(page) || /^newsletters\/\d{4}-W\d{2}\/index\.html$/.test(page);
     const alternate = alternateHref.startsWith(base) && !alternateHref.startsWith('//') ? alternateHref : '';
     // Article slugs are translated, so only carry fragments on shared navigation pages.
     const suffix = supported ? `${search}${page.startsWith('newsletters/') ? '' : hash}` : '';

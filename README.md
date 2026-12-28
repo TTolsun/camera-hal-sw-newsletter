@@ -141,6 +141,7 @@ candidate collection
 ### 뉴스레터 정책 (Newsletter Policy)
 
 - 정본 출처(source of truth): `src/shared/config/newsletter-policy.json`
+- 분야별 목록과 검색 결과는 한 페이지에 최대 10개, 관련 기사는 기사당 최대 2개를 표시합니다.
 - 홈 미리보기는 주제와 정렬 방식별로 최대 3개를 표시합니다. 이번 주 추천은 최대 3개, 다시 읽을 기사는 최대 2개, 지난 주간호는 최대 3개를 표시합니다. 언어별 홈 JSON은 102400바이트 이하로 생성합니다.
 - 주요 기사 수: 1-5
 - Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.

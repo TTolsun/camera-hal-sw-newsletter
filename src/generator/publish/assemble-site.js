@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 
+const { writeArticleExplorer } = require('./article-explorer');
 const { writeHomepageData } = require('./homepage-data');
 
 const ARTICLES_DIR = 'articles';
@@ -146,6 +147,7 @@ function assembleSite({ root = process.cwd(), out } = {}) {
   copied.push(`${ARTICLES_DIR}/**`);
 
   writeHomepageData(outDir);
+  writeArticleExplorer(outDir);
   const footerLinksUpdated = addLearningFooterLinks(outDir);
 
   // GitHub Pages가 _ 로 시작하는 디렉터리/파일을 Jekyll로 처리하지 않도록 한다.

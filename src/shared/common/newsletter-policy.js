@@ -224,6 +224,9 @@ function validateNewsletterPolicyConfig(config) {
     validateInteger(config.homepage?.[field], 'homepage.' + field, errors, { min: 1 });
   }
   validateInteger(config.homepage?.maxBytes, 'homepage.maxBytes', errors, { min: 1 });
+  for (const field of ['pageSize', 'relatedLimit']) {
+    validateInteger(config.articleExplorer?.[field], 'articleExplorer.' + field, errors, { min: 1 });
+  }
   const article = config.articlePolicy || {};
   const priorityBuckets = validateBucketList(article.editorialPriority, 'articlePolicy.editorialPriority', errors);
   for (const bucket of Object.values(BUCKETS)) {
@@ -483,6 +486,7 @@ function normalizeNewsletterPolicyConfig(config) {
   return deepFreeze({
     schemaVersion: config.schemaVersion,
     homepage: { ...config.homepage },
+    articleExplorer: { ...config.articleExplorer },
     name: config.name || 'Newsletter Policy',
     publishModePolicy: normalizePublishModePolicy(config.publishModePolicy),
     articlePolicy: {
@@ -676,6 +680,7 @@ function renderNewsletterPolicyBlock(policy = getDefaultNewsletterPolicy()) {
     '### 뉴스레터 정책 (Newsletter Policy)',
     '',
     `- 정본 출처(source of truth): \`${POLICY_REL_PATH.replace(/\\/g, '/')}\``,
+    `- 분야별 목록과 검색 결과는 한 페이지에 최대 ${policy.articleExplorer.pageSize}개, 관련 기사는 기사당 최대 ${policy.articleExplorer.relatedLimit}개를 표시합니다.`,
     `- 홈 미리보기는 주제와 정렬 방식별로 최대 ${policy.homepage.previewLimit}개를 표시합니다. 이번 주 추천은 최대 ${policy.homepage.highlightLimit}개, 다시 읽을 기사는 최대 ${policy.homepage.readingLimit}개, 지난 주간호는 최대 ${policy.homepage.pastIssueLimit}개를 표시합니다. 언어별 홈 JSON은 ${policy.homepage.maxBytes}바이트 이하로 생성합니다.`,
     `- 주요 기사 수: ${articleCountRangeText(policy)}`,
     articlePolicy.driverMainMaxAllowed === 0

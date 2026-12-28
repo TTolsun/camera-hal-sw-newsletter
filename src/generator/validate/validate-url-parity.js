@@ -27,6 +27,9 @@ const KNOWN_TOP_LEVEL_URLS = [
   '/sitemap.xml',
   '/data/newsletters.json',
   '/data/newsletters-weekly.json',
+  '/search.html', '/en/search.html', '/topics/index.html', '/en/topics/index.html',
+  ...require('../../../articles/assets/js/newsletter-archive').TOPICS.slice(1).flatMap(({ key }) =>
+    [`/topics/${key}/index.html`, `/en/topics/${key}/index.html`]),
   '/data/homepage.json',
   '/data/homepage-en.json',
   '/data/homepage-headline.json'

@@ -216,6 +216,71 @@ test('published weekly and historical daily pages preserve full-size images and 
       }
     });
   }
+  for (const prefix of ['', 'en/']) {
+    await t.test(prefix + 'topic navigation, lazy search and article history', async () => {
+      const indexRequests = [];
+      const capture = request => {
+        if (request.url().includes('/data/search/')) indexRequests.push(request.url());
+      };
+      page.on('request', capture);
+      try {
+        await page.setViewportSize({ width: 320, height: 850 });
+        await page.goto(baseUrl + prefix + 'index.html');
+        await page.locator('.explore-links a[href="topics/index.html"]').click();
+        await page.locator('.explore-topics a[href="driver/index.html"]').click();
+        assert.ok(await page.locator('.explore-result').count() > 0);
+        await page.locator('a[rel="next"]').click();
+        assert.ok(page.url().endsWith('/driver/page-2.html'));
+        await checkMenu(page);
+        await page.locator('.language-button').click();
+        const alternate = await page.locator('.language-options a:not([aria-current])').getAttribute('href');
+        assert.equal(alternate, '/' + (prefix ? '' : 'en/') + 'topics/driver/page-2.html');
+        await page.locator('.language-button').click();
+        await page.locator('a[href="oldest.html"]').click();
+        await page.locator('a[href$="search.html?topic=driver"]').click();
+        assert.equal(await page.locator('[name=topic]').inputValue(), 'driver');
+        assert.deepEqual(indexRequests, []);
+        await page.fill('[name=q]', 'V4L2');
+        await page.locator('#article-search button').click();
+        await page.locator('.explore-result').first().waitFor();
+        assert.ok(indexRequests.length > 0);
+        assert.ok(page.url().includes('topic=driver'));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        const first = await page.locator('.explore-result h2 a').first().getAttribute('href');
+        await page.reload();
+        assert.equal(await page.locator('.explore-result h2 a').first().getAttribute('href'), first);
+        await page.locator('.explore-result h2 a').first().click();
+        assert.ok(await page.evaluate(() => !!document.getElementById(location.hash.slice(1))));
+        await page.locator('.article-history a[href*="timeline="]').first().click();
+        await page.locator('.explore-result').first().waitFor();
+        const dates = await page.locator('.explore-result time').allTextContents();
+        assert.deepEqual(dates, dates.slice().sort());
+        assert.equal(await page.locator('[name=sort]').inputValue(), 'oldest');
+        assert.ok(await page.locator('.article-timeline').count());
+        await page.goto(baseUrl + prefix + 'search.html?q=CameraX');
+        await page.locator('a[rel="next"]').click();
+        assert.equal(new URL(page.url()).searchParams.get('page'), '2');
+        await page.locator('a[rel="prev"]').click();
+        assert.equal(new URL(page.url()).searchParams.get('q'), 'CameraX');
+        await page.fill('[name=q]', '<script>no-such-public-topic-998877');
+        await page.locator('#article-search button').click();
+        await page.locator('#search-status').filter({ hasText: /No matches|검색 결과가 없습니다/ }).waitFor();
+        assert.equal(await page.locator('.explore-result').count(), 0);
+        const unavailable = route => route.abort();
+        await page.route('**/data/search/**', unavailable);
+        try {
+          await page.goto(baseUrl + prefix + 'search.html?q=CameraX');
+          await page.locator('#search-status').filter({ hasText: /Search unavailable|검색 데이터를 불러오지/ }).waitFor();
+          await page.locator('.explore-links a[href="topics/index.html"]').click();
+          assert.ok(await page.locator('.explore-topics li').count() > 0);
+        } finally {
+          await page.unroute('**/data/search/**', unavailable);
+        }
+      } finally {
+        page.off('request', capture);
+      }
+    });
+  }
   // Prove the assertions catch the original bugs on an earlier issue, not just the latest.
   const olderIssue = pages.find(file => file.startsWith('newsletters/') && /-W\d{2}\//.test(file)
     && fs.readFileSync(path.join(site, file), 'utf8').includes('/images/fallback/'));
