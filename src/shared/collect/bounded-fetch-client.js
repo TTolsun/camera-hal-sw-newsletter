@@ -283,6 +283,7 @@ function createBoundedFetchClient(options = {}) {
 }
 
 module.exports = {
+  readBoundedBody,
   createBoundedFetchClient,
   MAX_BYTES_PER_ARTICLE,
   MAX_BYTES_PER_INDEX_PAGE,

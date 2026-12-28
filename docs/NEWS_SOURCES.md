@@ -176,7 +176,7 @@ Codex·Claude Code 릴리스는 `published_at`을 날짜 근거로 사용하고 
 Reddit 출처는 candidate discovery용 **커뮤니티 신호(sensor)**입니다. Reddit URL 자체는 primary evidence가 아니며, 단독으로 main article이 되거나 source gap을 해소하거나 주요 factual claim의 근거가 될 수 없습니다. Reddit lead는 항상 독립적인 official/project source로 교차 확인한 뒤에만 기사화합니다.
 
 - 모든 Reddit 출처는 `candidateOnly: true`, `requiresCrossCheck: true`, `priority: low`, `reliability: community`, `mainArticlePolicy: conditional`로 고정합니다. 교차 확인이 있어도 Reddit URL은 main article의 primary source로 승격하지 않습니다.
-- 수집은 subreddit `search.rss`(camera/Android Camera 관련 query)만 사용하며 본문·댓글 전문은 저장하지 않습니다.
+- 등록부의 `search.rss` URL은 커뮤니티와 검색어 설정으로만 사용합니다. [Reddit Data API 설정](NEWSROOM_WORKFLOW.md#reddit-data-api-설정)을 마친 경우에만 OAuth 검색으로 외부 프로젝트 링크를 대조합니다. 본문·제목·작성자·댓글은 저장하거나 LLM으로 전송하지 않습니다.
 - `linkedEvidencePolicy`는 official/project domain link만 교차 확인 후보로 분류합니다.
 
 ### 후보 / 교차 확인 출처 (community signal)

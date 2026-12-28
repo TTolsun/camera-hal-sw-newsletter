@@ -126,6 +126,10 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MAX_RETRIES: "0"
+          REDDIT_API_APPROVED: ${{ vars.REDDIT_API_APPROVED }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          REDDIT_CONTACT: ${{ secrets.REDDIT_CONTACT }}
         run: npm run collect
 
       - name: Resolve RAW metadata
