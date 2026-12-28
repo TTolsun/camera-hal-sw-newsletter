@@ -1,4 +1,5 @@
 const { publicationComparisonSummary } = require('./publication-comparison-summary');
+const { DEBUG_HEAVY, REVIEW_REQUIRED_COMPACT } = require('./review-artifact-inventory');
 const { ensureArray, isTrue, isFalse } = require('../../shared/common/value-coercion');
 const fs = require('fs');
 const path = require('path');
@@ -253,7 +254,26 @@ function summarizeSample(items, keys) {
   return first ? ` Sample: ${first}` : '';
 }
 
+// A clean checkout omits debug drafts. Require a retention record for this date and path.
+function hasRetainedDraft(root, date, draftPath) {
+  const manifest = readJsonOptional(root, newsroomRelPath(date, 'artifact-manifest.json')).value;
+  if (manifest?.date !== date || typeof manifest.retention_location !== 'string' ||
+      !manifest.retention_location.trim()) return false;
+  const committed = ensureArray(manifest.committed_artifacts);
+  const reports = ['quality-report.json', 'fact-check-report.json'];
+  if (!reports.every(name => committed.some(item =>
+    item?.path === newsroomRelPath(date, name) && item.retention_grade === REVIEW_REQUIRED_COMPACT))) return false;
+  const drafts = ensureArray(manifest.retained_heavy_artifacts).filter(item => item?.path === draftPath);
+  const [draft] = drafts;
+  return drafts.length === 1 && draft.retention_grade === DEBUG_HEAVY &&
+    draft.retention_location === manifest.retention_location &&
+    Number.isSafeInteger(draft.size) && draft.size > 0 &&
+    typeof draft.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(draft.sha256) &&
+    !committed.some(item => item?.path === draftPath);
+}
+
 function maybeAnnotateQuality({
+  root,
   annotations,
   date,
   quality,
@@ -346,13 +366,22 @@ function maybeAnnotateQuality({
         `Newsletter ${date} quality report is stale. Expected ${recomputed.score}/${threshold} ${recomputed.status}, found ${score}/${threshold} ${report.status || 'UNKNOWN'}.`
       );
     }
+  } else if (factCheck.exists && hasRetainedDraft(root, date, editor.relPath)) {
+    addAnnotation(
+      annotations,
+      'notice',
+      relPath,
+      'Quality report checked without recomputation',
+      `Newsletter ${date}: editor-draft.json is recorded as debug_heavy outside Git. Checked the committed reports without recomputing the score.`
+    );
   } else {
+    const missing = [editor, factCheck].filter(input => !input.exists).map(input => path.basename(input.relPath));
     addAnnotation(
       annotations,
       'warning',
       relPath,
       'Quality recompute skipped',
-      `Newsletter ${date} quality report could not be recomputed because editor or fact-check artifacts are missing.`
+      `Newsletter ${date} quality report could not be recomputed. Missing inputs: ${missing.join(', ')}.`
     );
   }
 }
@@ -497,6 +526,7 @@ function collectPublicationQualityAnnotations(options = {}) {
         '/issue.json', 'Publication review coverage', comparison);
     }
     maybeAnnotateQuality({
+      root,
       annotations,
       date,
       quality,
