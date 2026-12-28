@@ -111,7 +111,7 @@ test('Site 02 deploy triggers on every input that decides what gets served', () 
   const yaml = fs.readFileSync(workflowPath, 'utf8');
   const filters = pushPathFilters(yaml);
 
-  for (const input of ['src/generator/publish/homepage-data.js', 'src/shared/config/newsletter-policy.json', 'src/shared/data/homepage-reading.json']) {
+  for (const input of ['src/generator/publish/article-explorer.js', 'src/generator/publish/homepage-data.js', 'src/shared/config/newsletter-policy.json', 'src/shared/data/homepage-reading.json']) {
     assert.ok(isCoveredByPathFilters(input, filters), input);
   }
   assert.ok(filters.includes('index.html'), 'root index.html must stay in the trigger list');

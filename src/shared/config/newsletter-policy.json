@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "name": "Newsletter Policy",
+  "articleExplorer": {
+    "pageSize": 10,
+    "relatedLimit": 2
+  },
   "homepage": {
     "previewLimit": 3,
     "highlightLimit": 3,

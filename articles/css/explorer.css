@@ -1,0 +1,240 @@
+.explore-links,
+.explore-bar,
+.explore-meta,
+.explore-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.explore-links a,
+.explore-pages a,
+.article-history a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.explore-links a,
+.explore-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .875rem;
+}
+
+.explore-links a[aria-current] {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.explorer {
+  padding-block: 30px 72px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  min-height: 65vh;
+}
+
+.explorer h1 {
+  margin: 20px 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -.04em;
+  line-height: 1.2;
+}
+
+.explore-bar {
+  margin-top: 32px;
+  justify-content: space-between;
+}
+
+.explore-topics,
+.explore-list {
+  margin: 16px 0;
+  list-style: none;
+  padding: 0;
+}
+
+.explore-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.explore-topics a {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-decoration: none;
+  background: var(--surface-soft);
+}
+
+.explore-topics a:hover {
+  background: var(--chip);
+}
+
+.explore-topics strong {
+  font-size: 1.2rem;
+  margin-right: 12px;
+}
+
+.explore-topics span {
+  color: var(--primary);
+  font-size: .875rem;
+}
+
+.explore-topics p,
+.explore-result p {
+  margin: 10px 0 0;
+  max-width: 82ch;
+}
+
+.explore-result {
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+
+.explore-meta,
+#search-status {
+  font-size: .875rem;
+  color: var(--muted);
+}
+
+.explore-result h2 {
+  margin: 8px 0;
+  font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+  line-height: 1.4;
+  letter-spacing: -.02em;
+}
+
+.explore-result h2 a {
+  text-decoration: none;
+}
+
+.explore-links a:hover,
+.explore-result h2 a:hover,
+.article-history a:hover,
+.explore-pages a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.explore-pages {
+  justify-content: center;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+#article-search {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+  margin: 32px 0 16px;
+}
+
+#article-search label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+#article-search :is(select, input, button) {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+}
+
+#article-search button {
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  padding-inline: 24px;
+  cursor: pointer;
+  align-self: end;
+}
+
+.article-history {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--primary);
+  font-size: .9rem;
+  line-height: 1.7;
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+}
+
+.article-history strong {
+  display: block;
+}
+
+.article-history ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+@media (max-width: 940px) {
+  #article-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #article-search .query {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  #article-search {
+    padding: 16px;
+    gap: 12px;
+  }
+}
+
+#search-status {
+  scroll-margin-top: 165px;
+}
+
+.article-history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.article-timeline .explore-result {
+  position: relative;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+  padding: 12px 0 32px 24px;
+  margin-left: 6px;
+}
+
+.article-timeline .explore-result::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 18px;
+  width: 11px;
+  height: 11px;
+  background: var(--primary);
+  border-radius: 50%;
+}
+
+.article-timeline time {
+  font-weight: 600;
+  color: var(--primary);
+}
