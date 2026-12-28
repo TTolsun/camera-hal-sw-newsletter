@@ -19,6 +19,8 @@
 
 .homepage #reader-title {
   margin: 0;
+  word-break: keep-all;
+  text-wrap: balance;
   font-size: clamp(1.4rem, 2.6vw, 2.15rem);
   line-height: 1.35;
   letter-spacing: -0.025em;
@@ -90,6 +92,10 @@
   padding: 24px;
   background: var(--surface-soft);
   border-radius: var(--radius-lg);
+}
+
+.homepage .reader-decision > :only-child {
+  grid-column: 1 / -1;
 }
 
 .homepage .reader-decision h2,
@@ -188,5 +194,129 @@
 
   .homepage .latest-controls {
     gap: 12px;
+  }
+}
+
+/* Editorial sections share the reading column and use text when there is no article art. */
+.home-group {
+  padding-block: 32px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.home-group h2 {
+  margin: 0 0 22px;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  letter-spacing: -0.025em;
+}
+
+.home-group ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 24px;
+}
+
+.home-highlights {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+}
+
+.home-reading {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+
+.home-story {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-story h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.home-label,
+.home-date {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.home-label {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.home-reading .home-story {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+}
+
+.home-story p {
+  margin: 0 0 8px;
+  line-height: 1.65;
+}
+
+.home-story .home-date {
+  margin-top: auto;
+}
+
+.home-group .home-past {
+  gap: 0;
+}
+
+.home-past a {
+  display: grid;
+  grid-template-columns: 7rem 1fr auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 16px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-past li + li {
+  border-top: 1px solid var(--line);
+}
+
+.home-group a:is(:hover, :focus-visible) :is(h3, strong) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.home-group a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.homepage .latest-grid .is-fallback {
+  display: none;
+}
+
+.homepage .latest-grid .card-title {
+  display: block;
+  overflow: visible;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+@media (max-width: 720px) {
+  .home-past a {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .homepage .latest-grid {
+    gap: 22px;
   }
 }

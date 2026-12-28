@@ -2,7 +2,10 @@
   "schemaVersion": 1,
   "name": "Newsletter Policy",
   "homepage": {
-    "previewLimit": 6,
+    "previewLimit": 3,
+    "highlightLimit": 3,
+    "readingLimit": 2,
+    "pastIssueLimit": 3,
     "maxBytes": 102400
   },
   "articlePolicy": {

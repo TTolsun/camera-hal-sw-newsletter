@@ -220,7 +220,9 @@ function validateNewsletterPolicyConfig(config) {
     return { ok: false, errors: ['Newsletter Policy config must be a JSON object.'] };
   }
   validateInteger(config.schemaVersion, 'schemaVersion', errors, { min: 1 });
-  validateInteger(config.homepage?.previewLimit, 'homepage.previewLimit', errors, { min: 1 });
+  for (const field of ['previewLimit', 'highlightLimit', 'readingLimit', 'pastIssueLimit']) {
+    validateInteger(config.homepage?.[field], 'homepage.' + field, errors, { min: 1 });
+  }
   validateInteger(config.homepage?.maxBytes, 'homepage.maxBytes', errors, { min: 1 });
   const article = config.articlePolicy || {};
   const priorityBuckets = validateBucketList(article.editorialPriority, 'articlePolicy.editorialPriority', errors);
@@ -674,7 +676,7 @@ function renderNewsletterPolicyBlock(policy = getDefaultNewsletterPolicy()) {
     '### 뉴스레터 정책 (Newsletter Policy)',
     '',
     `- 정본 출처(source of truth): \`${POLICY_REL_PATH.replace(/\\/g, '/')}\``,
-    `- 홈 미리보기는 주제와 정렬 방식별로 최대 ${policy.homepage.previewLimit}개를 표시합니다. 언어별 홈 JSON은 ${policy.homepage.maxBytes}바이트 이하로 생성합니다.`,
+    `- 홈 미리보기는 주제와 정렬 방식별로 최대 ${policy.homepage.previewLimit}개를 표시합니다. 이번 주 추천은 최대 ${policy.homepage.highlightLimit}개, 다시 읽을 기사는 최대 ${policy.homepage.readingLimit}개, 지난 주간호는 최대 ${policy.homepage.pastIssueLimit}개를 표시합니다. 언어별 홈 JSON은 ${policy.homepage.maxBytes}바이트 이하로 생성합니다.`,
     `- 주요 기사 수: ${articleCountRangeText(policy)}`,
     articlePolicy.driverMainMaxAllowed === 0
       ? '- Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.'

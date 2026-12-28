@@ -1,0 +1,26 @@
+[
+  {
+    "weeklyKey": "2026-W43",
+    "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4370387",
+    "ko": "HEIF의 검은색이 회색으로 보일 때 픽셀 값과 파일의 색상 범위 표시를 대조하는 방법입니다.",
+    "en": "Compare pixel values with range metadata when blacks in HEIF look gray."
+  },
+  {
+    "weeklyKey": "2026-W46",
+    "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4365755",
+    "ko": "3A 결과가 끊겼을 때 세션이 대기 상태에서 벗어나는 과정을 추적합니다.",
+    "en": "Trace how a session stops waiting when 3A results no longer arrive."
+  },
+  {
+    "weeklyKey": "2026-W51",
+    "id": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4493961",
+    "ko": "HDR 녹화의 색이 달라질 때 카메라 버퍼와 인코더의 범위 설정을 구분해 살펴봅니다.",
+    "en": "Separate camera buffer range from encoder settings when HDR recordings shift in color."
+  },
+  {
+    "weeklyKey": "2026-W51",
+    "id": "url:https://developer.android.com/blog/posts/porter-cut-anrs-memory-use-profiling-manager",
+    "ko": "UI가 멈춘 시간과 WebView의 그래픽 처리 부하를 연결한 프로파일링 사례입니다.",
+    "en": "See how profiling connected a UI stall to recurring graphics work in a WebView."
+  }
+]

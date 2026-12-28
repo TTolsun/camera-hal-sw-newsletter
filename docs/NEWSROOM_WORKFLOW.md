@@ -313,7 +313,9 @@ editor는 deterministic final article input과 locked/retry context만 받습니
 
 ## Role 5. Artifact Writer
 
-- Pages 조립기(`node src/generator/publish/assemble-site.js --out _site`)가 공개 주간 색인과 `homepage-headline.json`의 현재 헤드라인을 읽어 `_site/data/homepage.json`과 `_site/data/homepage-en.json`을 생성하고 최신호를 홈 HTML에 미리 표시합니다. 로컬 미리보기는 조립한 디렉터리에서 실행합니다. 주제별로 전체 기사에서 최신순과 오래된순을 각각 추출하며 전체 목록은 아카이브에서 제공합니다. 용량 초과 시 조립을 중단합니다.
+- Pages 조립기(`node src/generator/publish/assemble-site.js --out _site`)가 공개 주간 색인과 `homepage-headline.json`의 현재 헤드라인을 읽어 `_site/data/homepage.json`과 `_site/data/homepage-en.json`을 생성하고 최신호와 주목할 기사, 다시 읽을 기사, 지난 주간호를 홈 HTML에 미리 표시합니다. 로컬 미리보기는 조립한 디렉터리에서 실행합니다. 주제별로 전체 기사에서 최신순과 오래된순을 각각 추출하며 전체 목록은 아카이브에서 제공합니다. 용량 초과 시 조립을 중단합니다.
+- 대표 기사는 최신호와 헤드라인의 발행 주 및 기사 ID가 모두 일치할 때 해당 기사를 쓰고, 그렇지 않으면 최신호의 첫 기사를 씁니다. 주목할 기사와 기본 동향 목록은 이미 선택한 ID를 제외하고 다른 주제를 우선합니다. 개별 주제를 선택하면 아카이브와 같은 순서로 표시합니다.
+- 다시 읽을 기사는 `src/shared/data/homepage-reading.json`에 검토한 주간호 키, 공개 기사 ID, 한영 추천 이유를 함께 등록합니다. 발행 당시 사례로 읽을 수 있는 기술 해설과 진단 사례만 등록하고 행사, 단기 공지, 폐기된 API 안내는 제외합니다. 최신호 날짜에 따라 순환하며 해당 언어의 기사와 실제 앵커가 없거나 기본 화면에 이미 고른 기사는 건너뜁니다. 후보가 없으면 섹션을 생략합니다.
 - 실행일을 발행 ISO 주로 해석해 `articles/newsletters/YYYY-Wnn/{newsletter.md,index.html,issue.json}`과 `articles/data/newsletters-weekly.json`을 기록합니다. 같은 주의 서로 다른 기사는 정책상 주간 상한 안에서 누적합니다.
 - 새 실행은 날짜 공개 폴더·HTML·Markdown을 만들거나 `articles/data/newsletters.json`에 항목을 추가하지 않습니다. 기존 날짜 파일·인덱스·제공 중인 영어 URL은 보존합니다. newsroom/수집·품질·비용·리뷰 산출물은 계속 실제 실행일 `YYYY-MM-DD`를 사용하며, 보도 대상 주인 `coverage_week_key`와 발행 주를 혼용하지 않습니다.
 - 새 상태는 `public_output_lane=weekly`, `legacy_dated_output_enabled=false`를 기록합니다. 품질·출처·이미지 계보·공개 LLM 판정은 날짜 인덱스 추가와 무관하게 실행일과 발행 주로 검사합니다. 실패 시 소유권과 Git revision이 일치하는 transaction baseline으로 주간 공개본·인덱스·헤드라인·노출 state를 복원하며, 새 주간호 누락을 이전 공개본이나 과거 날짜 retention으로 승인하지 않습니다.
@@ -653,7 +655,7 @@ PR에서 다음 항목을 확인합니다.
 ### 뉴스레터 정책 (Newsletter Policy)
 
 - 정본 출처(source of truth): `src/shared/config/newsletter-policy.json`
-- 홈 미리보기는 주제와 정렬 방식별로 최대 6개를 표시합니다. 언어별 홈 JSON은 102400바이트 이하로 생성합니다.
+- 홈 미리보기는 주제와 정렬 방식별로 최대 3개를 표시합니다. 이번 주 추천은 최대 3개, 다시 읽을 기사는 최대 2개, 지난 주간호는 최대 3개를 표시합니다. 언어별 홈 JSON은 102400바이트 이하로 생성합니다.
 - 주요 기사 수: 1-5
 - Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.
 - 수집 선별: 독립 메인 주제(cpp_ai_tooling_fallback)의 자격을 갖춘 후보가 있으면 주제별 1건을 후속 선정 입력에 보존합니다. 상한이 찼을 때는 더 낮은 편집 우선순위 후보만 대체하며, 최종 기사 선정·품질 검증은 그대로 적용합니다.

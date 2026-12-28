@@ -706,11 +706,11 @@ test('homepage leads with the latest issue and retains sort, topic and navigatio
 
   assert.match(html, /<article id="reader-issue" class="reader-issue" aria-live="polite">/);
   assert.match(html, /<h1 id="reader-title">최신 주간 뉴스레터<\/h1>/);
-  assert.match(html, /href="css\/homepage\.css\?v=reader-context-v2"/);
+  assert.match(html, /href="css\/homepage\.css\?v=editorial-v2"/);
   assert.ok(html.indexOf('id="reader-issue"') < html.indexOf('id="latest"'));
   assert.doesNotMatch(html, /featured-img is-brand/);
   // 최신 소식 grid section with sort + topic filter + grid hooks.
-  assert.match(html, /<h2 id="latest-title">최신 소식<\/h2>/);
+  assert.match(html, /<h2 id="latest-title">분야별 동향<\/h2>/);
   assert.match(html, /<select id="latest-sort" class="nc-sort"[\s\S]*?<option value="latest">최신순<\/option>[\s\S]*?<option value="oldest">오래된순<\/option>/);
   assert.match(html, /<div id="latest-topics" class="keyword-row latest-topics"/);
   assert.match(html, /<div id="latest-grid" class="archive-grid latest-grid">/);

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const archive = require('../../../../../articles/assets/js/newsletter-archive');
 const { homepage } = require('../../../../shared/config/newsletter-policy.json');
-const { buildHomepage } = require('../../../publish/homepage-data');
+const { buildHomepage, selectReading } = require('../../../publish/homepage-data');
 
 function issue(i) {
   const weeklyKey = Math.floor(2000 + i / 52) + '-W' + String(i % 52 + 1).padStart(2, '0');
@@ -41,7 +41,17 @@ for (const size of [0, 1, 5, 35, 100, 500, 1000]) {
           const render = entry => archive.renderArchiveCard(entry, { locale, compact: true });
           const actual = data.topics[key][sort].map(([index, id]) =>
             render({ ...data.issues[index], display_article_id: id }));
-          assert.deepEqual(actual, expected.map(render));
+          if (key === 'all' && data.heroId) {
+            const refs = data.topics.all[sort];
+            assert.ok(refs.length <= homepage.previewLimit);
+            assert.equal(new Set(refs.map(ref => ref[1])).size, refs.length);
+            for (const [index, id] of refs) {
+              assert.ok(![data.heroId, ...data.highlights].includes(id));
+              assert.ok(archive.readerBrief(data.issues[index], locale).items.some(item => item.id === id));
+            }
+          } else {
+            assert.deepEqual(actual, expected.map(render));
+          }
         }
       }
       if (size) assert.equal(archive.renderLatestIssue(data.issues[0], { locale }),
@@ -55,4 +65,47 @@ test('homepage rejects an invalid index or a missing public destination', () => 
   for (const input of [{}, [null], [{ html: 'https://example.org' }]]) {
     assert.throws(() => buildHomepage(input, null, 'ko'), /Invalid homepage/);
   }
+});
+
+test('editorial hero respects issue identity and reserves distinct companion and overview stories', () => {
+  const current = issue(21);
+  const older = issue(19);
+  const items = current.reader_brief.items;
+  items[1].takeaway = 'Specific hero check';
+  for (const id of ['c', 'd', 'e', 'f']) {
+    items.push({ ...items[0], id, headline: id, href: current.html + '#' + id, tags: [id === 'f' ? 'AI' : 'Android'] });
+  }
+  const state = { current_headline: { newsletter_date: current.date, article_identity_key: 'b' } };
+  const data = buildHomepage([older, current], state, 'ko');
+  assert.equal(data.heroId, 'b');
+  assert.deepEqual(data.highlights, ['a', 'f', 'c']);
+  const html = archive.renderLatestIssue(data.issues[data.latestIndex], data);
+  assert.match(html, /Specific hero check/);
+  assert.ok(html.includes('href="' + current.html + '#b"'));
+  assert.ok(!html.includes(current.html + '#a"'));
+  assert.ok(html.includes(current.html + '#d"'));
+  state.current_headline.newsletter_date = older.date;
+  assert.equal(buildHomepage([older, current], state, 'ko').heroId, 'a');
+});
+
+test('reading requires a reviewed older identity, published anchor and locale, and respects exclusions', () => {
+  const entries = [issue(20), issue(19), issue(18)];
+  const picks = entries.flatMap(row => ['a', 'b'].map(id => ({ weeklyKey: row.weeklyKey, id, ko: 'why', en: 'why' })));
+  const read = (locale, exists) => selectReading(entries, locale, new Set(['b']), exists, picks);
+  assert.deepEqual(read('ko', () => false), []);
+  assert.deepEqual(read('en', () => true).map(item => item.href), [entries[1].en.html + '#a']);
+  assert.deepEqual(read('ko', href => href.startsWith(entries[2].html)).map(item => item.href), [entries[2].html + '#a']);
+  assert.deepEqual(selectReading(entries, 'ko', new Set(), () => true, []), []);
+});
+
+test('reading rotates reviewed picks with the publication week, independently of wall time', () => {
+  const old = issue(1);
+  const picks = ['one', 'two', 'three', 'four'].map(id => ({ id, weeklyKey: old.weeklyKey, ko: id }));
+  old.reader_brief.items = picks.map(({ id }) => ({
+    ...old.reader_brief.items[0], id, href: old.html + '#' + id, tags: [id]
+  }));
+  const read = i => selectReading([old, issue(i)], 'ko', new Set(), () => true, picks).map(item => item.id);
+  assert.equal(read(2).length, homepage.readingLimit);
+  assert.deepEqual(read(2), read(2));
+  assert.ok(read(3).every(id => !read(2).includes(id)));
 });
