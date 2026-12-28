@@ -58,6 +58,15 @@ test('keyword ranking, normalized Korean and C++, topic and chronology are indep
   assert.deepEqual(ids('!!!'), []);
 });
 
+test('standalone dates and week keys match publication metadata exactly', () => {
+  const rows = publicArticles([issue(0), issue(1, 'Recap 2000-W01 and 2000-01-03')], 'ko');
+  const ids = q => findArticles(rows, { q }).map(row => row.id);
+  assert.deepEqual(ids('2000-01-01'), []);
+  assert.deepEqual(ids('2000-01-03'), ['story-0']);
+  assert.deepEqual(ids(' 2000-w01 '), ['story-0']);
+  assert.deepEqual(ids('Recap 2000-W01'), ['story-1']);
+});
+
 test('duplicate IDs retain older publication links and never recommend themselves', () => {
   const rows = publicArticles([issue(1), issue(2), issue(3, 'CameraX metadata', 'story-2')], 'ko');
   const results = findArticles(rows, { q: 'CameraX' });

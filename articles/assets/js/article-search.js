@@ -35,6 +35,8 @@
   function findArticles(rows, { q = '', topic = 'all', sort = 'relevance', timeline = false } = {}) {
     const tag = TOPICS.find(item => item.key === topic)?.tag;
     const phrase = normalize(q);
+    const key = q.normalize('NFKC').trim().toUpperCase();
+    const exactField = /^\d{4}-W\d{2}$/.test(key) ? 'weeklyKey' : /^\d{4}-\d{2}-\d{2}$/.test(key) ? 'date' : null;
     if (q && !/[\p{L}\p{N}]/u.test(phrase)) return [];
     const words = phrase.split(' ');
     const ranked = [];
@@ -42,7 +44,9 @@
       if (timeline && !row.keywords.some(name => normalize(name) === phrase)) continue;
       if (tag && !row.tags.includes(tag)) continue;
       let score = 0;
-      if (phrase) {
+      if (exactField) {
+        if (row[exactField] !== key) continue;
+      } else if (phrase) {
         const title = normalize(row.headline);
         const terms = normalize([...row.keywords, ...row.tags, row.weeklyKey, row.date].join(' '));
         const full = title + ' ' + terms + ' ' + normalize(row.lead + ' ' + row.takeaway);
