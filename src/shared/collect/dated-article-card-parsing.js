@@ -213,14 +213,30 @@ function discoverDatedLinkCards(html, { pathPrefix, articleOrigin }) {
   const unresolved = new Set();
   const conflicted = new Set();
   let anchorCount = 0;
-  const blocks = [...value.matchAll(/<a\b[^>]*>/gi)].map(match => ({
+  // A listing row can contain a category link and several links to the same
+  // story. Bind the visible time only to the link containing the headline.
+  const rows = [];
+  for (const match of value.matchAll(/<(article|li)\b[^>]*>/gi)) {
+    if (match[1] === 'li' && !/\bdata-listing-row=/.test(match[0])) continue;
+    const row = elementBlock(value, match.index, match[1]);
+    if (!row || /<article\b/i.test(row.slice(match[0].length))) continue;
+    const times = row.match(/<time\b[^>]*>[\s\S]*?<\/time>/gi) || [];
+    const headlines = (row.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [])
+      .filter(link => /<h[2-4]\b/i.test(link));
+    if (times.length && headlines.length) {
+      rows.push({ start: match.index, end: match.index + row.length,
+        html: [...headlines, ...times].join(' '), explicit: true });
+    }
+  }
+  const blocks = [...value.matchAll(/<a\b[^>]*>/gi)]
+    .filter(match => !rows.some(row => match.index >= row.start && match.index < row.end)).map(match => ({
     start: match.index, html: elementBlock(value, match.index, 'a'),
     opening: match[0], explicit: /FeaturedGrid-module/.test(match[0])
   }));
   for (const match of value.matchAll(LIST_ITEM_PATTERN)) {
     blocks.push({ start: match.index, html: elementBlock(value, match.index, match[1]), opening: match[0], explicit: true });
   }
-  for (const candidate of blocks) {
+  for (const candidate of [...rows, ...blocks]) {
     const block = candidate.html || candidate.opening;
     // A time element or written date identifies a news card even if its URL
     // is missing/unsupported or its date cannot be parsed.

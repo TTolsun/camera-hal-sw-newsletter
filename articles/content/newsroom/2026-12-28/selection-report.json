@@ -1,0 +1,819 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "generated_at": "2026-12-27T18:34:46.684Z",
+  "status": "OK",
+  "failure_stage": "",
+  "failure_reason": "",
+  "selection_errors": [],
+  "selection_warnings": [],
+  "selection_shortage_hints": [
+    "No eligible Android candidate is available in this pool. Check collection results and selection exclusions; an empty bucket alone does not establish a parser defect.",
+    "Add public SoC ISP/GPU/NPU/power/thermal/performance sources only when article-level camera or image pipeline impact is present."
+  ],
+  "review_gate_passed": true,
+  "publish_gate_passed": true,
+  "gate_summary": {
+    "review_gate_passed": true,
+    "publish_gate_passed": true,
+    "non_fallback_reviewable_article_count": 5,
+    "primary_camera_stack_topic_count": 4,
+    "supporting_main_article_count": 0,
+    "forbidden_main_article_count": 0,
+    "eligible_non_fallback_reviewable_article_count": 12,
+    "min_final_articles": 1,
+    "max_final_articles": 5,
+    "absolute_min_reviewable_articles": 0,
+    "min_non_fallback_publish_ready_articles": 0,
+    "selected_article_count": 5
+  },
+  "coverage_week_key": "2026-W52",
+  "coverage_start_date": "2026-12-21",
+  "coverage_end_date": "2026-12-27",
+  "generation_anchor_date": "2026-12-28",
+  "composition_mode": "NORMAL",
+  "composition_reason": "Normal composition: Primary Camera Stack topics satisfy the Newsletter Policy without supporting main articles.",
+  "composition_summary": {
+    "selected_article_count": 5,
+    "bucket_counts": {
+      "direct_aosp_camera": 4,
+      "camera_driver_image_pipeline": 0,
+      "android": 0,
+      "android_supporting": 0,
+      "cpp_ai_tooling_fallback": 1,
+      "generic_tech_watchlist": 0
+    },
+    "direct_aosp_camera_count": 4,
+    "camera_driver_image_pipeline_count": 0,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 1,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_topic_count": 4,
+    "supporting_main_article_count": 0,
+    "forbidden_main_article_count": 0,
+    "non_fallback_reviewable_article_count": 5,
+    "fallback_topic_count": 0
+  },
+  "eligible_composition_summary": {
+    "selected_article_count": 12,
+    "bucket_counts": {
+      "direct_aosp_camera": 12,
+      "camera_driver_image_pipeline": 0,
+      "android": 0,
+      "android_supporting": 0,
+      "cpp_ai_tooling_fallback": 0,
+      "generic_tech_watchlist": 0
+    },
+    "direct_aosp_camera_count": 12,
+    "camera_driver_image_pipeline_count": 0,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 0,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_topic_count": 12,
+    "supporting_main_article_count": 0,
+    "forbidden_main_article_count": 0,
+    "non_fallback_reviewable_article_count": 12,
+    "fallback_topic_count": 0
+  },
+  "headline_decision": {
+    "decision": "latest_camera_hal_article",
+    "reason": "latest_camera_hal_article",
+    "current_headline_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4407417",
+    "replacement_headline_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+    "previous_stored_current_score": null,
+    "runtime_decayed_score": null,
+    "last_scored_at": null,
+    "scored_at": "2026-12-28",
+    "retained": false,
+    "replaced": true,
+    "cleared": false,
+    "seeded": false,
+    "injected": false,
+    "snapshot_revalidated": true,
+    "revalidation_failure_reason": "",
+    "selected_normally": true,
+    "latest_inclusion_required": false,
+    "removed_due_to_headline_inclusion_count": 0
+  },
+  "headline_latest_inclusion": {
+    "included": false,
+    "mode": "none",
+    "injected_from_snapshot": false,
+    "snapshot_revalidated": true,
+    "removed_due_to_headline_inclusion_count": 0
+  },
+  "removed_due_to_headline_inclusion": [],
+  "article_exposure_coverage": {
+    "mode": "forward_only",
+    "coverage_starts_at": "2026-07-27",
+    "backfill_included": true
+  },
+  "candidate_pool_preflight_passed": true,
+  "candidate_shortage_reviewable": false,
+  "candidate_shortage_summary": {
+    "publishable_candidate_count": 12,
+    "required_publishable_candidate_count": 1,
+    "reserve_candidate_count": 7,
+    "required_reserve_candidate_count": 0,
+    "primary_camera_stack_candidate_count": 12,
+    "required_primary_camera_stack_candidate_count": 0,
+    "camera_stack_candidate_count": 12,
+    "required_camera_stack_candidate_count": 0,
+    "direct_camera_or_driver_candidate_count": 12,
+    "camera_adjacent_candidate_count": 0,
+    "supporting_candidate_count": 0,
+    "selected_article_count": 5,
+    "selected_primary_camera_stack_count": 4
+  },
+  "shortage_reason_codes": [],
+  "source_parser_hints": [
+    {
+      "code": "SOURCE_COVERAGE_REVIEW",
+      "source_id": "unknown",
+      "reason": "No eligible Android candidate is available in this pool. Check collection results and selection exclusions; an empty bucket alone does not establish a parser defect."
+    },
+    {
+      "code": "CAMERA_DRIVER_SOURCE_SHORTAGE",
+      "source_id": "unknown",
+      "reason": "Add public SoC ISP/GPU/NPU/power/thermal/performance sources only when article-level camera or image pipeline impact is present."
+    }
+  ],
+  "counts": {
+    "input_candidate_count": 50,
+    "eligible_candidate_count": 12,
+    "selected_article_count": 5,
+    "deterministic_selected_count": 5,
+    "reserve_candidate_count": 7,
+    "direct_aosp_camera_count": 4,
+    "camera_driver_image_pipeline_count": 0,
+    "android_count": 0,
+    "android_multimedia_camera_output_count": 0,
+    "soc_platform_signal_count": 0,
+    "cpp_ai_tooling_fallback_count": 1,
+    "generic_tech_watchlist_count": 0,
+    "primary_camera_stack_topic_count": 4,
+    "supporting_main_article_count": 0,
+    "forbidden_main_article_count": 0,
+    "non_fallback_reviewable_article_count": 5
+  },
+  "release_class_catch_up": {
+    "pool_size": 2,
+    "admitted": 0,
+    "blocked_reason": "lineup_at_max",
+    "evidence_unchecked_skips": 0
+  },
+  "release_class_catch_up_after_reconciliation": null,
+  "republication_cooldown_blocked": {
+    "history_loaded": true,
+    "history_main_article_count": 92,
+    "count": 2,
+    "urls": [
+      "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today"
+    ]
+  },
+  "evidence_unchecked_main_blocked": {
+    "count": 0,
+    "candidate_urls": []
+  },
+  "eligible_candidate_urls": [
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4527851",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4509703",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4533191",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530131",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4524844",
+    "https://android-review.googlesource.com/c/platform/frameworks/support/+/4531311"
+  ],
+  "exclusion_reason_summary": [
+    {
+      "reason": "main_eligible=false",
+      "count": 11
+    },
+    {
+      "reason": "source_gap_risk=true",
+      "count": 11
+    },
+    {
+      "reason": "driver_topic_excluded",
+      "count": 9
+    },
+    {
+      "reason": "briefing_only=true",
+      "count": 7
+    },
+    {
+      "reason": "finalSelectionEligibility=watchlist",
+      "count": 7
+    },
+    {
+      "reason": "reference_only=true",
+      "count": 7
+    },
+    {
+      "reason": "selection_window=reference_not_main",
+      "count": 5
+    },
+    {
+      "reason": "finalSelectionEligibility=exclude",
+      "count": 4
+    },
+    {
+      "reason": "missing dated evidence",
+      "count": 3
+    },
+    {
+      "reason": "source_extraction.used_fallback=true",
+      "count": 3
+    }
+  ],
+  "final_exclusion_reason_summary": [
+    {
+      "reason": "main_eligible=false",
+      "count": 11
+    },
+    {
+      "reason": "source_gap_risk=true",
+      "count": 11
+    },
+    {
+      "reason": "driver_topic_excluded",
+      "count": 9
+    },
+    {
+      "reason": "briefing_only=true",
+      "count": 7
+    },
+    {
+      "reason": "finalSelectionEligibility=watchlist",
+      "count": 7
+    },
+    {
+      "reason": "reference_only=true",
+      "count": 7
+    },
+    {
+      "reason": "selection_window=reference_not_main",
+      "count": 5
+    },
+    {
+      "reason": "finalSelectionEligibility=exclude",
+      "count": 4
+    },
+    {
+      "reason": "missing dated evidence",
+      "count": 3
+    },
+    {
+      "reason": "source_extraction.used_fallback=true",
+      "count": 3
+    }
+  ],
+  "candidate_diagnostics": [
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "stage": "selected",
+      "base_total": 127,
+      "camera_hal_directness": 5,
+      "scope_relevance": 4,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "stage": "selected",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "short"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "stage": "selected",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "stage": "selected",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main"
+    },
+    {
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "stage": "selected",
+      "base_total": 88.4,
+      "camera_hal_directness": 1.6,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "cpp_ai_tooling_fallback",
+      "final_selection_eligibility": "short"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519",
+      "stage": "reserve",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044",
+      "stage": "reserve",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4527851",
+      "stage": "reserve",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4509703",
+      "stage": "reserve",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4533191",
+      "stage": "reserve",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "short"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530131",
+      "stage": "reserve",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "short"
+    },
+    {
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4524844",
+      "stage": "reserve",
+      "base_total": 119,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "short"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/hardware/google/camera/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "stage": "excluded",
+      "base_total": 109,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "reference",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "duplicate URL or near-duplicate title",
+        "selection_window=reference_not_main"
+      ]
+    },
+    {
+      "url": "https://android.googlesource.com/platform/hardware/interfaces/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "stage": "excluded",
+      "base_total": 109,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "reference",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "short",
+      "exclusion_reasons": [
+        "duplicate URL or near-duplicate title",
+        "selection_window=reference_not_main"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/blog/posts/jetpack-compose-performance-skill-ai-agent",
+      "stage": "excluded",
+      "base_total": 84,
+      "camera_hal_directness": 5,
+      "scope_relevance": 2,
+      "freshness_window": "fallback",
+      "relevance_bucket": "android",
+      "final_selection_eligibility": "exclude",
+      "source_policy_blockers": [
+        "source_gap_risk"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=exclude",
+        "source_gap_risk=true",
+        "main_eligible=false"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.7.0",
+      "stage": "excluded",
+      "base_total": 59,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "fallback",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "watchlist",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "reference_only"
+      ],
+      "exclusion_reasons": [
+        "missing dated evidence",
+        "watch page without dated evidence",
+        "finalSelectionEligibility=watchlist",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "briefing_only=true",
+        "reference_only=true",
+        "source_extraction.used_fallback=true"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.3.0-beta02",
+      "stage": "excluded",
+      "base_total": 59,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "fallback",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "watchlist",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "reference_only"
+      ],
+      "exclusion_reasons": [
+        "missing dated evidence",
+        "watch page without dated evidence",
+        "finalSelectionEligibility=watchlist",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "briefing_only=true",
+        "reference_only=true",
+        "source_extraction.used_fallback=true"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.4.0-alpha07",
+      "stage": "excluded",
+      "base_total": 59,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "fallback",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "watchlist",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "reference_only"
+      ],
+      "exclusion_reasons": [
+        "missing dated evidence",
+        "watch page without dated evidence",
+        "finalSelectionEligibility=watchlist",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "briefing_only=true",
+        "reference_only=true",
+        "source_extraction.used_fallback=true"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/blog/posts/meet-the-developers-shaping-the-next-wave-of-android-xr-apps-2026",
+      "stage": "excluded",
+      "base_total": -10.4,
+      "camera_hal_directness": 2.4,
+      "scope_relevance": 0,
+      "freshness_window": "fallback",
+      "relevance_bucket": "generic_tech_watchlist",
+      "final_selection_eligibility": "watchlist",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "reference_only"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=watchlist",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "briefing_only=true",
+        "reference_only=true"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/blog/posts/androidx-biometric-libraries-jetpack-compose-android",
+      "stage": "excluded",
+      "base_total": 17,
+      "camera_hal_directness": 3,
+      "scope_relevance": 0,
+      "freshness_window": "fallback",
+      "relevance_bucket": "generic_tech_watchlist",
+      "final_selection_eligibility": "watchlist",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "reference_only"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=watchlist",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "briefing_only=true",
+        "reference_only=true"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/blog/posts/notes-from-google-play-2026",
+      "stage": "excluded",
+      "base_total": -9.1,
+      "camera_hal_directness": 2.1,
+      "scope_relevance": 0,
+      "freshness_window": "fallback",
+      "relevance_bucket": "generic_tech_watchlist",
+      "final_selection_eligibility": "watchlist",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "reference_only"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=watchlist",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "briefing_only=true",
+        "reference_only=true"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/blog/posts/time-based-garbage-collection-triggering",
+      "stage": "excluded",
+      "base_total": -15.8,
+      "camera_hal_directness": 1.8,
+      "scope_relevance": 0,
+      "freshness_window": "fallback",
+      "relevance_bucket": "generic_tech_watchlist",
+      "final_selection_eligibility": "watchlist",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "reference_only"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=watchlist",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "briefing_only=true",
+        "reference_only=true"
+      ]
+    },
+    {
+      "url": "https://lore.kernel.org/linux-media/20261226-hi1337-v1-0-0304832682ab@dxdmail.cc",
+      "stage": "excluded",
+      "base_total": 114,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://lore.kernel.org/linux-media/20261222-camss-isp-ope-v15-0-ad8c9aa52cef@oss.qualcomm.com",
+      "stage": "excluded",
+      "base_total": 114,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://lore.kernel.org/linux-media/20261224071222.29042-1-fabianlippold1184@gmail.com",
+      "stage": "excluded",
+      "base_total": 114,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://lore.kernel.org/linux-media/20261223173139.3673586-1-franconbiasin+kernel@gmail.com",
+      "stage": "excluded",
+      "base_total": 122,
+      "camera_hal_directness": 5,
+      "scope_relevance": 4,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://patchwork.libcamera.org/patch/29370",
+      "stage": "excluded",
+      "base_total": 93,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "exclude",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "trend_reference_project",
+        "cross_check_required_but_missing"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=exclude",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://lore.kernel.org/linux-media/20261226114140.45586-1-johannes.goede@oss.qualcomm.com",
+      "stage": "excluded",
+      "base_total": 118,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "short",
+      "exclusion_reasons": [
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://lore.kernel.org/linux-media/20261224-b4-camss-sdm845-icc-v2-0-eecdfc9d4822@enser.io",
+      "stage": "excluded",
+      "base_total": 93,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "exclude",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "cross_check_required_but_missing"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=exclude",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://patchwork.libcamera.org/patch/29425",
+      "stage": "excluded",
+      "base_total": 114,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "short",
+      "source_policy_blockers": [
+        "trend_reference_project",
+        "cross_check_required_but_missing"
+      ],
+      "exclusion_reasons": [
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://patchwork.libcamera.org/patch/29384",
+      "stage": "excluded",
+      "base_total": 89,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "primary",
+      "relevance_bucket": "camera_driver_image_pipeline",
+      "final_selection_eligibility": "exclude",
+      "source_policy_blockers": [
+        "source_gap_risk",
+        "trend_reference_project",
+        "cross_check_required_but_missing"
+      ],
+      "exclusion_reasons": [
+        "finalSelectionEligibility=exclude",
+        "source_gap_risk=true",
+        "main_eligible=false",
+        "driver_topic_excluded"
+      ]
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/av/+log/android-17.0.0_r1..android-17.0.0_r2",
+      "stage": "excluded",
+      "base_total": 109,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "reference",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "selection_window=reference_not_main"
+      ]
+    },
+    {
+      "url": "https://android.googlesource.com/platform/cts/+/refs/tags/android-cts-17.2_r1",
+      "stage": "excluded",
+      "base_total": 101,
+      "camera_hal_directness": 5,
+      "scope_relevance": 2,
+      "freshness_window": "reference",
+      "relevance_bucket": "android",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "selection_window=reference_not_main"
+      ]
+    },
+    {
+      "url": "https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-vts-17.2_r1",
+      "stage": "excluded",
+      "base_total": 101,
+      "camera_hal_directness": 5,
+      "scope_relevance": 2,
+      "freshness_window": "reference",
+      "relevance_bucket": "android",
+      "final_selection_eligibility": "main",
+      "exclusion_reasons": [
+        "selection_window=reference_not_main"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/jetpack/androidx/releases/camera#1.8.0-alpha01",
+      "stage": "excluded",
+      "base_total": 114,
+      "camera_hal_directness": 5,
+      "scope_relevance": 3,
+      "freshness_window": "fallback",
+      "relevance_bucket": "direct_aosp_camera",
+      "final_selection_eligibility": "short",
+      "exclusion_reasons": [
+        "published as a main article within the republication cooldown"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/blog/posts/start-building-audio-experiences-for-intelligent-eyewear-today",
+      "stage": "excluded",
+      "base_total": 99,
+      "camera_hal_directness": 3,
+      "scope_relevance": 3,
+      "freshness_window": "fallback",
+      "relevance_bucket": "cpp_ai_tooling_fallback",
+      "final_selection_eligibility": "short",
+      "exclusion_reasons": [
+        "published as a main article within the republication cooldown"
+      ]
+    }
+  ],
+  "candidate_diagnostics_count": 36,
+  "candidate_diagnostics_not_evaluated": 14,
+  "candidate_diagnostics_truncated": false,
+  "candidate_score_threshold": 42,
+  "candidate_selection_note": "Reporter-selected candidates are not necessarily publishable. Publication readiness is determined by deterministic final selection and quality validation."
+}

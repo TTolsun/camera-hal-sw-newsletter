@@ -18,7 +18,8 @@ function reserveReview(selected, pool, protectedItems, maxFinal, maxPerSource) {
   for (const item of pool) {
     if (!protectedItems.has(item) || result.includes(item)) continue;
     const sameSource = other => other.source_id === item.source_id;
-    const fullSource = maxPerSource > 0 && result.filter(sameSource).length >= maxPerSource;
+    const limit = typeof maxPerSource === 'function' ? maxPerSource(item) : maxPerSource;
+    const fullSource = limit > 0 && result.filter(sameSource).length >= limit;
     if (fullSource || result.length >= maxFinal) {
       const index = result.findLastIndex(other => !protectedItems.has(other) &&
         (!fullSource || sameSource(other)) && !(other.main_eligible && other.relevance_bucket === 'cpp_ai_tooling_fallback'));

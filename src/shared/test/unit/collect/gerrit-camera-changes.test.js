@@ -199,22 +199,25 @@ test('the triage pool keeps a full week of AndroidX camera changes while other s
   assert.ok(TRIAGE_POOL_CAP_OVERRIDES.get(androidx.id) <= MIN_LIST_PAGE_SIZE, '상세 조회 상한보다 넓은 풀은 의미가 없다');
 });
 
-test('AndroidX reads past the platform detail budget but retains a bounded page and truncation diagnostics', async () => {
+test('AndroidX reads beyond 100 in list order and reports the five-page detail ceiling', async () => {
   const source = registry.sources.find(item => item.id === 'androidx-gerrit-camera-changes');
-  const changes = Array.from({ length: MIN_LIST_PAGE_SIZE + 1 }, (_, index) => listChange({
+  const limit = MIN_LIST_PAGE_SIZE * MAX_LIST_PAGES;
+  const changes = Array.from({ length: limit + 1 }, (_, index) => listChange({
     _number: 6000 + index, project: 'platform/frameworks/support', status: 'MERGED',
     submitted: '2026-08-25 00:00:00.000000000'
   }));
-  const details = Object.fromEntries(changes.map(change => [change._number, detailFor(change, { files: ['camera/Session.kt'] })]));
+  const details = Object.fromEntries(changes.map(change => [change._number, detailFor(change, { files: ['camera/Session.kt'], message: change.subject })]));
   const stub = stubFetch(details);
   const events = [];
-  const items = await resolveGerritCameraChangeItems(listBody(changes), source, {
+  const items = await resolveGerritCameraChangeItems(listBody(Object.values(details)), source, {
     fetchTextImpl: stub.fetchTextImpl, now: NOW, lookbackDays: LOOKBACK_DAYS,
     onDiagnostic: event => events.push(event)
   });
-  assert.equal(stub.requested.length, MIN_LIST_PAGE_SIZE);
-  assert.equal(items.length, MIN_LIST_PAGE_SIZE);
-  assert.ok(events.some(event => /newest 100/.test(event.detail)));
+  assert.equal(stub.requested.length, 0);
+  assert.equal(items.length, limit);
+  assert.ok(items[100].url.endsWith('/6100'));
+  assert.ok(items.at(-1).url.endsWith('/' + (6000 + limit - 1)));
+  assert.ok(events.some(event => event.detail.includes('newest ' + limit)));
 });
 
 test('MERGED uses submitted and NEW uses created as the effective date; updated is never used', () => {
@@ -984,4 +987,27 @@ test('commit message body reaches behavior_change without trailers and within th
   assert.match(long, /Commit message: VideoCapture release step 0 is done\..* is done\.$/);
   const unbroken = await bodyOf(`Subject\n\n${'x'.repeat(900)}`);
   assert.equal(unbroken.includes('Commit message'), false);
+});
+
+test('AndroidX pages carry the revision options and retain inline rows after a limited fallback', async () => {
+  const source = registry.sources.find(item => item.id === 'androidx-gerrit-camera-changes');
+  const make = n => listChange({
+    _number: n, project: 'platform/frameworks/support', status: 'MERGED',
+    updated: '2026-08-25 00:00:00.000000000', submitted: '2026-08-25 00:00:00.000000000'
+  });
+  const full = n => detailFor(make(n), { files: ['camera/Session.kt'], message: 'Fix session setup' });
+  const calls = [];
+  const events = [];
+  const items = await resolveGerritCameraChangeItems(listBody([{ ...full(10), _more_changes: true }]), source, {
+    now: NOW, lookbackDays: LOOKBACK_DAYS, onDiagnostic: event => events.push(event),
+    fetchTextImpl: async url => {
+      calls.push(url);
+      if (new URL(url).searchParams.get('S') === '1') return listBody([make(11), make(12), full(13)]);
+      throw Object.assign(new Error('rate limited'), { status: 429 });
+    }
+  });
+  assert.deepEqual(new URL(calls[0]).searchParams.getAll('o'), ['CURRENT_REVISION', 'CURRENT_FILES', 'CURRENT_COMMIT', 'LABELS']);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(items.map(item => item.gerrit_change_number), [10, 13]);
+  assert.match(events[0].detail, /2 change.*HTTP 429/);
 });

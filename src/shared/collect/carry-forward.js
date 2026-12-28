@@ -23,7 +23,7 @@
 //                      loaded이고, carry_source.scan_parse_failures에 그 실패 경로들을
 //                      diagnostics로만 남긴다(선택에는 영향 없음).
 //
-// 정상 원천은 committed merged-candidates.json뿐이다 — 상한 초과 시에만 남는 진단용 overflow
+// 정기 병합본을 우선하고 검증된 이전 실행 원본만 보완에 쓴다 — 상한 초과 시에만 남는 진단용 overflow
 // 파일(.tmp/not-yet-eligible-full-<date>.json)은 여기서 절대 읽지 않는다.
 
 const nodeFs = require('fs');
@@ -150,20 +150,42 @@ function findLineageCandidates(fs, root, previousWeekKey) {
   };
 }
 
-// 직전 주 run 흔적 탐지: newsroom/*/generation-status.json 중 coverage_week_key가 직전 주와
-// 같은 것이 하나라도 있으면 "실행은 됐는데 merged-candidates 산출물이 없다"는 뜻이므로
-// missing_expected로, 하나도 없으면 애초에 그 주가 존재한 적이 없다는 뜻이므로 not_applicable로
-// 본다.
-function hasGenerationStatusForWeek(fs, root, previousWeekKey) {
-  const newsroomDir = path.join(root, NEWSROOM_REL_DIR);
-  const dateDirs = listSubDirNames(fs, newsroomDir);
-  for (const dateDir of dateDirs) {
-    const filePath = path.join(newsroomDir, dateDir, GENERATION_STATUS_FILENAME);
-    const read = readJsonSafe(fs, filePath);
-    if (!read.ok) continue;
-    if (read.value && read.value.coverage_week_key === previousWeekKey) return true;
+// 병합 파일이 없는 주에도 최종 생성기가 검증한 원본이 있으면 그 입력만 대조한다.
+// 수동 실행의 후보는 자동으로 들여오지 않는다. 빈 목록만 확인할 수 있다.
+function previousRunCarry(fs, root, previousWeekKey) {
+  const dir = path.join(root, NEWSROOM_REL_DIR);
+  for (const date of listSubDirNames(fs, dir).reverse()) {
+    const status = readJsonSafe(fs, path.join(dir, date, GENERATION_STATUS_FILENAME)).value;
+    if (status?.coverage_week_key !== previousWeekKey) continue;
+    const input = status.candidate_input;
+    const missing = { status: 'missing_expected', candidates: [], carrySource: null };
+    const invalid = { ...missing, status: 'invalid' };
+    if (status.status !== 'PASS' || status.date !== date || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        input?.manifest_type !== 'raw_candidate' || input.manifest_status !== 'validated') return missing;
+    const { manualCandidatesRelPath, rawCandidateManifestRelPath, validateCandidateArtifact } =
+      require('../common/candidate-artifacts');
+    if (input.candidate_artifact !== manualCandidatesRelPath(date) ||
+        input.manifest !== rawCandidateManifestRelPath(date)) return invalid;
+    const candidatePath = path.join(root, input.candidate_artifact);
+    const manifestPath = path.join(root, input.manifest);
+    if (!fs.existsSync(candidatePath) || !fs.existsSync(manifestPath)) return missing;
+    try {
+      const result = validateCandidateArtifact({
+        root, date, candidatePath, manifestPath, requireManifest: true, expectedManifestType: 'raw_candidate'
+      });
+      const { value, raw } = readJsonSafe(fs, candidatePath);
+      if (result.hash !== input.candidate_artifact_hash || result.hash !== sha256(raw) ||
+          !isValidCarryPayload(value) || value.coverage?.coverage_week_key !== previousWeekKey ||
+          value.generation_anchor_date !== date || !['manual', 'scheduled'].includes(value.run_mode) ||
+          value.not_yet_eligible_overflow !== false || value.not_yet_eligible.length !== status.not_yet_eligible_count) return invalid;
+      if (value.run_mode === 'manual' && value.not_yet_eligible.length) return missing;
+      return { status: 'loaded', candidates: value.not_yet_eligible,
+        carrySource: carrySourceFrom(root, candidatePath, raw, value.run_mode) };
+    } catch {
+      return invalid;
+    }
   }
-  return false;
+  return { status: 'not_applicable', candidates: [], carrySource: null };
 }
 
 // loadCarryForward({root, coverage, carrySourcePathOverride, fs}) -> {status, candidates, carrySource}
@@ -183,8 +205,7 @@ function loadCarryForward({ root, coverage, carrySourcePathOverride = '', fs = n
     if (parseFailures.length > 0) {
       return { status: 'invalid', candidates: [], carrySource: { scan_parse_failures: parseFailures } };
     }
-    const status = hasGenerationStatusForWeek(fs, root, previousWeekKey) ? 'missing_expected' : 'not_applicable';
-    return { status, candidates: [], carrySource: null };
+    return previousRunCarry(fs, root, previousWeekKey);
   }
 
   const matchedCarrySource = {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source_id": "aosp-camera-its-release-notes",
-  "updated_at": "2026-12-14T00:00:00.000Z",
+  "updated_at": "2026-12-28T00:00:00.000Z",
   "pages": [
     {
       "source_identity_key": "aosp-camera-its-release-notes:a67cc111aac23254e453759a5bae82dc",
@@ -9,12 +9,12 @@
       "canonical_url": "https://source.android.com/docs/compatibility/cts/camera-its",
       "title": "Camera ITS overview | Android Open Source Project",
       "visible_date": "",
-      "visible_last_updated": "2026-12-10",
+      "visible_last_updated": "2026-12-16",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-12-10",
-      "content_hash": "412c439576bfe6fde5bbf9486bcb6919f962f18d3f0274d6183a2ecff166282c",
+      "http_last_modified": "2026-12-16",
+      "content_hash": "dcc9e8aeebf5d1620ac1427ebb19dc1f6b5f9e66f154a2a9ed563228412d2866",
       "normalized_content_hash": "f06d70903c34d341099c1bcb4ff73fb9e8fca47223fb3a345fae8b960f35fb53",
       "release_note_sections": [],
       "anchors": [
@@ -28,8 +28,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-03T00:00:00.000Z",
-      "last_seen_at": "2026-12-14T00:00:00.000Z",
-      "seen_count": 33,
+      "last_seen_at": "2026-12-28T00:00:00.000Z",
+      "seen_count": 34,
       "status": 200
     },
     {
@@ -38,17 +38,17 @@
       "canonical_url": "https://source.android.com/docs/compatibility/cts/its-release-notes-17",
       "title": "Android 17 Camera Image Test Suite release notes | Android Open Source Project",
       "visible_date": "",
-      "visible_last_updated": "2026-12-10",
+      "visible_last_updated": "2026-12-16",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-12-10",
-      "content_hash": "fcbd7300e77c0d8a4a0265da3b4a876071814a38b95ab7089dc61a82067ce11a",
-      "normalized_content_hash": "2520441c8626ffb8f0b199a2aed7572b3cc9a7fcd3e6aa9508571f13cc928f59",
+      "http_last_modified": "2026-12-16",
+      "content_hash": "9bccafc53394567491c8e986d395d2dbe67a3d3eade9054546a05cff2b9a561c",
+      "normalized_content_hash": "e0fdc28bf02ba5939f744dc82594f30d7d55de3e609d1d378de5a4af990108e0",
       "release_note_sections": [
         {
           "heading": "Python and package versions",
-          "hash": "268169d9559f8515"
+          "hash": "eb341c13d07f9fd6"
         },
         {
           "heading": "New or updated scenes",
@@ -98,8 +98,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-03T00:00:00.000Z",
-      "last_seen_at": "2026-12-14T00:00:00.000Z",
-      "seen_count": 33,
+      "last_seen_at": "2026-12-28T00:00:00.000Z",
+      "seen_count": 34,
       "status": 200
     }
   ],
@@ -115,7 +115,9 @@
     "source-event-6e9cf8e238018a29acd5e4986e5376d6",
     "source-event-eb0b5ec6d2c8925d092d761b5a503f94",
     "source-event-f778c1e9bbb8225c842d787b6ce00326",
-    "source-event-919bd260ed10156cce29c9cb1ebfdf25"
+    "source-event-919bd260ed10156cce29c9cb1ebfdf25",
+    "source-event-399bddbc3e73bb53beb187ba2854582a",
+    "source-event-65c76f023cddefb8b10078e5e757ad02"
   ],
   "processed_evidence_ids": [
     "evidence-e3e8f17f3e26e490f5c7766bd371bcae",
@@ -125,6 +127,7 @@
     "evidence-50404c40b2189dcfcf44f0360bbd5f67",
     "evidence-a1d50c4f6c8bffeff92b8ffafae16e4c",
     "evidence-7db255a84cbe69453a1286f93c83faa8",
-    "evidence-306d8cb7d072d55f76a9593a7fd12543"
+    "evidence-306d8cb7d072d55f76a9593a7fd12543",
+    "evidence-4182e8c82dc3c55391444fd09f4bddc3"
   ]
 }

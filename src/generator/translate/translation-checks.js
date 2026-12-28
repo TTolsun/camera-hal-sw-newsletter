@@ -168,7 +168,9 @@ function translationProblems(issue, overlay, sourceText) {
     if (guideMismatch(section.body_markdown, overlay.sections[index].body_markdown)) {
       const field = 'translation.sections[' + index + '].body_markdown';
       add(index, 'Comparison or checklist differs in ' + field,
-        'Use Version comparison and Practical checklist as headings. Keep one paragraph per row or check, middle dots and the original technical values in each cell.', field);
+        /^(?:### )?실무 점검 포인트\s*$/m.test(section.body_markdown)
+          ? 'Translate 실무 점검 포인트 as What to check in practice. Reserve Practical checklist for 실무 체크리스트 only.'
+          : 'Use Version comparison and Practical checklist as headings. Keep one paragraph per row or check, middle dots and the original technical values in each cell.', field);
     }
     if (!hasMixedProfiles(section)) return;
     for (const key of ['headline', 'lead', 'why_it_matters', 'body_markdown']) {

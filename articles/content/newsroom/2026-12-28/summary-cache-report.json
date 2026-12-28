@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "generated_at": "2026-12-27T17:49:03.218Z",
+  "cache_root": "cache/news-summary",
+  "totals": {
+    "candidate_count": 12,
+    "hit_count": 0,
+    "miss_count": 12,
+    "by_url_hit_count": 0,
+    "by_content_hit_count": 0,
+    "legacy_hit_count": 0
+  },
+  "reasons": [
+    {
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "count": 10
+    },
+    {
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "count": 2
+    }
+  ],
+  "entries": [
+    {
+      "title": "Add Display P3 integration and device test suite - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-23",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+        "url_hash": "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+        "published_date": "2026-12-23",
+        "content_hash": "2aa53aa0f43643aaa8348f942a2a5bf047760308676d178721553262473bad88"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Recover from late Surfaces after setup timeout - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-21",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+        "url_hash": "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+        "published_date": "2026-12-21",
+        "content_hash": "5d6e0502edc06d7daa6ee6f95abf8bba0cae7d74bfe3952b6b160cc982666454"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Check physical metadata for stream use case - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-22",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+        "url_hash": "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+        "published_date": "2026-12-22",
+        "content_hash": "4c07d3cae714fb91edeb5c53498137a9ee3725dd8bca287f63308b6ddb10bf13"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Do not treat MEDIA_CODEC and MEDIA_RECORDER as lazily configurable - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-22",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+        "url_hash": "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+        "published_date": "2026-12-22",
+        "content_hash": "36a8b35071ea8db3ba120f1e3815ed3dcba133b83cac711193fdb0aba179c661"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Force OpenGL for VideoCapture with ImageAnalysis - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-24",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519",
+        "url_hash": "2cba7c16515dc81a0ab184c5f4b44579cd6590af03c8ee3d45b402d4322de2c5",
+        "published_date": "2026-12-24",
+        "content_hash": "d92e323f84cab7edc98eb090e46edf98ba0f90dc83afb4bb942190df8c6298f4"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Reset OutputDistributor state on capture session start - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-23",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044",
+        "url_hash": "1c7e50cdfe67c8f97a1cc950cc486239a9656defad9794a5713779f8368c41ed",
+        "published_date": "2026-12-23",
+        "content_hash": "6ff1bf67a4ab3dfc1dab840c716549454a86ee9b18e9886d0ef9fdb149d16e10"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Disable abortCaptures on stop for Moto E13 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4527851",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-21",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4527851",
+        "url_hash": "a47ca112b55e9b0097e8493bb065c8145d304fb533857936b0d9f8db35589dd0",
+        "published_date": "2026-12-21",
+        "content_hash": "88303d5a100fcde3dcbed7ae887536b7a9ef8e80b338ebef44dccadd59cf2504"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Add LEGACY fallback sizes in ResolutionsMerger - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4509703",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-23",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4509703",
+        "url_hash": "fd172352e350f639f61a8bb5b6a0d04f6c4a173c9eb632616331e6fb565aeed1",
+        "published_date": "2026-12-23",
+        "content_hash": "cfba12c863ff736a72e494223c283a085eef7d901e51f5338a7da9c7f9abd50d"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Disable abortCaptures on stop for Galaxy A53 5G - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4533191",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-23",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4533191",
+        "url_hash": "e75e4daeece3d680e538db75362bb644c156e1edd2176c3373881c1f2a62d6b9",
+        "published_date": "2026-12-23",
+        "content_hash": "2b69ad5ca2fe0084c50ea50b5ae7fdb63599b2d3be7001b95478d2ae5bd432de"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Treat ERROR_CAMERA_OPEN_TIMEOUT as recoverable - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530131",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-21",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530131",
+        "url_hash": "4d03e26eda4ef48e22bc9c2ce208985a4199a45d97357186a4a16637112ba5c1",
+        "published_date": "2026-12-21",
+        "content_hash": "9db48d395250857f3292792dd7b41dce1f49cfb337869f295bb2049351958d8b"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Use targeted onOutputFailure in FrameDistributor.onFailed - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4524844",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-22",
+      "cache_key": {
+        "normalized_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4524844",
+        "url_hash": "50b1c09851eeb5e2cee2941a4f8280f0600054041bd0e8b29b26afc4d88abe48",
+        "published_date": "2026-12-22",
+        "content_hash": "6cfa05d833bb527f625720ecf08bfeb2b315aefe5e82707af2ba3b0974e0e1fe"
+      },
+      "hit": false,
+      "reason": "by-url:content-hash-mismatch; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    },
+    {
+      "title": "Claude Code v2.1.354",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "source": "Claude Code Changelog",
+      "published_date": "2026-12-21T19:35:06Z",
+      "cache_key": {
+        "normalized_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+        "url_hash": "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3",
+        "published_date": "2026-12-21T19:35:06Z",
+        "content_hash": "e48056cc023d3d9df7e4e73e0452587f112573d38bf7fc654df3b289c31e353f"
+      },
+      "hit": false,
+      "reason": "by-url:missing-cache-record; by-content:missing-cache-record",
+      "lookup_source": "none",
+      "cache_record_path": ""
+    }
+  ]
+}

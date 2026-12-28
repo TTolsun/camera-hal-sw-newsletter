@@ -75,6 +75,10 @@ function reporterSystemPrompt({ hasLockedSections = false } = {}) {
   ].filter(Boolean).join('\n');
 }
 
+function verificationGuidance() {
+  return 'AI·개발 도구의 독립 기사는 원문에 명시된 기본값·설정·명령 변화와 적용 대상, 기존 설정 유지 조건을 설명하고 한 가지 재현 가능한 개발 작업으로 확인 방법을 제시하세요. 생산성 향상이나 HAL 동작 변경을 추정하지 마세요. 기사마다 변경이 적용되는 조건과 중단 조건, 재현 입력, 관찰할 값과 예상 결과, 다를 때 다음에 볼 코드를 설명하세요. 테스트 코드의 기댓값과 기기 실측을 구분하세요. 병합만 확인했다면 라이브러리 배포와 제품 반영 여부를 각각 밝혀 주세요. 프레임워크 내부 값과 HAL로 전달되는 값을 구별하고, 기기별 실패 지점과 영향을 구체적으로 쓰세요.';
+}
+
 function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLockedSections = false, hasCatchUpCoverage = false } = {}) {
   return [
     '당신은 Camera HAL SW Newsletter의 AI editor입니다.',
@@ -82,6 +86,7 @@ function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLocked
     'Exynos Camera HAL과 Custom SoC 개발자가 10분 안에 읽을 수 있는 한국어 technical newsletter draft를 작성하세요.',
     dateFramingGuardrail(),
     'docs/EDITORIAL_POLICY.md와 docs/NEWSLETTER_TEMPLATE.md를 정확히 따르세요.',
+    verificationGuidance(),
     '이번 호의 기사 목록은 Primary selected article capsule에서 정합니다. 선택된 그룹마다 한 건을 작성하고 실제 제외·차단 근거가 있으면 그 그룹에 처분을 기록하세요.',
     // 2026-10-26 실측: 발행 조건 전체(보조 main 최대 1건 포함)를 editor가 만족시킬 기준으로 주자, editor가
     // 보조 기사 1건뿐인 구성에서 "상한 때문"이라며 selected group을 보류했다. 구성 상한은 선정 단계가
@@ -123,6 +128,8 @@ function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLocked
     'Jetpack Compose, Jetpack Navigation 3, CameraX-adjacent, Android adaptive UI article은 바로 결론으로 가지 말고 Compose/Navigation/adaptive UI가 왜 camera preview/capture UX 검증과 연결되는지 한 문단의 배경설명을 먼저 제공하세요.',
     'candidate와 background context의 source facts를 보고 article_sections.hal_driver_impact, public_article.camera_hal_takeaway, claims[].impact_level에서 public-facing impact wording과 claim-level classification을 작성하세요.',
     '모든 article은 evidence_summary, specificity_checks, source_verification_notes를 포함해야 합니다.',
+    'Gerrit의 evidence_summary에는 읽은 변경 번호, 리비전, 코드와 테스트가 뒷받침하는 내용만 한국어로 적으세요. 병합 상태는 원문 메타데이터가 입증할 때만 source_verification_notes의 별도 문장에 변경 번호와 브랜치를 붙여 한국어로 기록하세요. status=MERGED 같은 원시 필드를 근거 요약에 복사하지 마세요. 연결된 이슈나 외부 문서의 확인 여부는 별도 항목에 구분하세요.',
+    'Surface를 제공하는 시점과 해당 출력에 프레임 버퍼가 도착하는 시점, 기기 재오픈과 세션 재구성을 구분하세요. 예외·오류·복구를 설명할 때는 원문에 명시된 전제와 중단 조건을 함께 쓰세요.',
     'candidate metadata에 field가 있으면 모든 main article은 release date, version/release, API/component 또는 library/artifact, concrete behavior change, relevance_bucket, AOSP Camera / driver / SoC / native tooling relevance를 명시해야 합니다.',
     'specificity_checks에는 version, release date, API/component, source page, behavior change, 또는 source가 rolling/watch page인 경우 정확한 source gap 같은 구체 evidence를 적으세요.',
     '제공된 candidate/source data에서 release date, version/release, API/component, behavior change, expanded editorial-scope relevance를 확인할 수 없으면 main article로 쓰지 말고 briefing/watchlist로 강등하거나 제외하세요.',
@@ -156,6 +163,8 @@ function editorSystemPrompt({ editorRetryContract = null, publishMode, hasLocked
       ? '입력 capsule에 coverage_type=catch_up으로 표시된 기사는 "지난 소식"입니다. 이 기사는 수 주 전 릴리스를 다시 정리하는 회고이므로 속보처럼 쓰지 말고 "N주 전 릴리스된 ~를 아직 확인하지 않았다면" 같은 회고 톤으로 작성하세요. 릴리스 날짜를 숨기지 말고 본문에 명시하세요.'
       : '',
     '사실과 해석을 분리하세요. source links를 보존하세요. schema와 일치하는 JSON만 반환하세요.',
+    '잠긴 기사(locked sections)는 이번 응답의 sections에 다시 출력하지 마세요. 세션·워크트리 정리 문제는 원문에서 어떤 세션이 어떤 디렉터리에 있었는지 구분하고, 계정에 저장한 기본값과 설정 파일의 고정값, 조직별 예외를 구분하세요.',
+    '브리핑에는 원문 제목을 그대로 붙이지 마세요. 특히 제품명과 버전이 제목 전부라면 버전은 기사 본문에 두고 브리핑에는 작업 조건과 달라지는 결과를 설명하세요.',
     'briefing은 정확히 3개 item이어야 합니다.'
   ].filter(Boolean).join('\n');
 }
@@ -237,6 +246,7 @@ function factCheckRepairSystemPrompt() {
 function editorCompletionSystemPrompt({ missingArticleCount } = {}) {
   return [
     '당신은 Camera HAL SW Newsletter의 AI completion editor입니다.',
+    verificationGuidance(),
     engineeringGuidance(),
     dateFramingGuardrail(),
     `${missingArticleCount}개의 추가 main article section만 반환하세요. full newsletter rewrite는 하지 마세요.`,

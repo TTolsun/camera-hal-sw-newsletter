@@ -7,6 +7,102 @@
   },
   "articles": [
     {
+      "article_identity_key": "url:https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "title": "Claude Code v2.1.354",
+      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "newsletter_date": "2026-12-28",
+      "newsletter_url": "newsletters/2026-W53/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-28",
+      "newsletter_article_date": "2026-12-28",
+      "cooldown_until": "2027-01-18",
+      "first_exposed_at": "2026-12-28",
+      "last_exposed_at": "2026-12-28",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "title": "Do not treat MEDIA_CODEC and MEDIA_RECORDER as lazily configurable - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "newsletter_date": "2026-12-28",
+      "newsletter_url": "newsletters/2026-W53/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-28",
+      "newsletter_article_date": "2026-12-28",
+      "cooldown_until": "2027-01-18",
+      "first_exposed_at": "2026-12-28",
+      "last_exposed_at": "2026-12-28",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "title": "Check physical metadata for stream use case - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "newsletter_date": "2026-12-28",
+      "newsletter_url": "newsletters/2026-W53/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-28",
+      "newsletter_article_date": "2026-12-28",
+      "cooldown_until": "2027-01-18",
+      "first_exposed_at": "2026-12-28",
+      "last_exposed_at": "2026-12-28",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "title": "Recover from late Surfaces after setup timeout - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "newsletter_date": "2026-12-28",
+      "newsletter_url": "newsletters/2026-W53/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-28",
+      "newsletter_article_date": "2026-12-28",
+      "cooldown_until": "2027-01-18",
+      "first_exposed_at": "2026-12-28",
+      "last_exposed_at": "2026-12-28",
+      "exposure_count": 1,
+      "exposure_types": [
+        "newsletter_article"
+      ]
+    },
+    {
+      "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "title": "Add Display P3 integration and device test suite - platform/frameworks/support",
+      "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "newsletter_date": "2026-12-28",
+      "newsletter_url": "newsletters/2026-W53/index.html",
+      "exposure_type": "newsletter_article",
+      "headline_score": null,
+      "reuse_reason": "",
+      "exposed_at": "2026-12-28",
+      "first_exposed_at": "2026-12-28",
+      "last_exposed_at": "2026-12-28",
+      "exposure_count": 2,
+      "exposure_types": [
+        "homepage_headline",
+        "newsletter_article"
+      ],
+      "newsletter_article_date": "2026-12-28",
+      "cooldown_until": "2027-01-18"
+    },
+    {
       "article_identity_key": "url:https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",
       "title": "Fix BT.2020 tag on UHD SDR direct-path video - platform/frameworks/support",
       "source_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4517655",

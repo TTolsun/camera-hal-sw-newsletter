@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source_id": "android-version-features",
-  "updated_at": "2026-12-14T00:00:00.000Z",
+  "updated_at": "2026-12-28T00:00:00.000Z",
   "pages": [
     {
       "source_identity_key": "android-version-features:053d08e47e296aef3b799286d58855ac",
@@ -9,12 +9,12 @@
       "canonical_url": "https://developer.android.com/about/versions/17/features",
       "title": "Features and APIs | Android Developers",
       "visible_date": "",
-      "visible_last_updated": "2026-12-09",
+      "visible_last_updated": "2026-12-24",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-12-09",
-      "content_hash": "1cc7bfc3a6d2850eb9fefc3e5cdde9a6682e76df288d5238f1e8f24162ef8ff5",
+      "http_last_modified": "2026-12-24",
+      "content_hash": "d7d88dcdc99f9df46fe28c21c646f2f322bb50334b52e86b84c6d33661630dde",
       "normalized_content_hash": "3f3761a6e08d89b805c57dbdda54f461560bff0807211487825001f211438f3a",
       "release_note_sections": [],
       "anchors": [],
@@ -24,8 +24,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-17T00:00:00.000Z",
-      "last_seen_at": "2026-12-14T00:00:00.000Z",
-      "seen_count": 31,
+      "last_seen_at": "2026-12-28T00:00:00.000Z",
+      "seen_count": 32,
       "status": 200
     },
     {
@@ -34,12 +34,12 @@
       "canonical_url": "https://developer.android.com/about/versions/16/features",
       "title": "Features and APIs | Android Developers",
       "visible_date": "",
-      "visible_last_updated": "2026-12-04",
+      "visible_last_updated": "2026-12-24",
       "structured_date_published": "",
       "structured_date_modified": "",
       "sitemap_lastmod": "",
-      "http_last_modified": "2026-12-04",
-      "content_hash": "d328e7959dd1649146b5a86af742894d4125078f6b48a2caf5540e53b0bab6a8",
+      "http_last_modified": "2026-12-24",
+      "content_hash": "1056231d393d034331773dfdabc3be8ee4abd758b732d8dfadb966177fc4d5c2",
       "normalized_content_hash": "3687fcf33486d74a4bcb4b95a769048fb3d6d71b7ec90a0dcf4748b83dc7ca98",
       "release_note_sections": [
         {
@@ -76,8 +76,8 @@
       "release_row_hash": "",
       "release_rows": [],
       "first_seen_at": "2026-08-17T00:00:00.000Z",
-      "last_seen_at": "2026-12-14T00:00:00.000Z",
-      "seen_count": 31,
+      "last_seen_at": "2026-12-28T00:00:00.000Z",
+      "seen_count": 32,
       "status": 200
     }
   ],
@@ -97,7 +97,9 @@
     "source-event-55aba85f7229a83542a1ef1f8ac2ee0a",
     "source-event-0704d1db27fce25002c04b5b001e11b1",
     "source-event-c6609d6b145d83260e4b6e625cbc5da6",
-    "source-event-a2da7c0a869146b87a58fadcd9a21d1d"
+    "source-event-a2da7c0a869146b87a58fadcd9a21d1d",
+    "source-event-2fd700ce10cb97c8cbb4e67cedcd9249",
+    "source-event-d10114dda3cff294e362bdc872d12353"
   ],
   "processed_evidence_ids": [
     "evidence-479bfe80d01cd17a6eea330469485698",

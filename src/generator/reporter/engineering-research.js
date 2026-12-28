@@ -3,7 +3,10 @@
 const androidX = /^https:\/\/android-review\.googlesource\.com\/c\/platform\/frameworks\/support\/\+\/[1-9]\d*$/;
 
 // Only trusted destinations. A primary document can trigger a lookup, never supply its URL.
-function backgroundTarget(candidate, primaryText) {
+function backgroundTarget(candidate, primaryText, modelEvidence = '') {
+  if (candidate.source_id === 'claude-code-changelog' && /Terminal-Bench \d/.test(modelEvidence)) {
+    return { url: 'https://www.anthropic.com/research/infrastructure-noise', marker: /infrastructure configuration alone/i };
+  }
   if (candidate.source_id === 'androidx-gerrit-camera-changes' && androidX.test(candidate.url) &&
       /\bJPEG_R\b/.test(primaryText) && /\bHLG(?:10|_10_BIT)\b/i.test(primaryText)) {
     return { url: 'https://developer.android.com/media/platform/hdr-image-format', marker: /logarithmic range gain map|gain map image/i };

@@ -15,7 +15,8 @@ function selectionFingerprint(options) {
   const hash = createHash('sha256').update(JSON.stringify({
     policy: require('../../shared/config/newsletter-policy.json'), window: options.selectionWindowPolicy, cap: options.cap
   }));
-  for (const file of ['../select/newsroom-selection', '../select/issue-events', '../select/selection-candidate-scoring',
+  for (const file of ['../../shared/domain/camera-review', '../../shared/domain/release-signals',
+    '../select/newsroom-selection', '../select/productivity-review', '../select/issue-events', '../select/selection-candidate-scoring',
     '../render/reference-articles', './weekly-replay', './weekly-shadow']) {
     hash.update(fs.readFileSync(require.resolve(file), 'utf8').replace(/\r\n/g, '\n'));
   }

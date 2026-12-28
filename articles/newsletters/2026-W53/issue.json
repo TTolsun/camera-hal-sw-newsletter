@@ -1,0 +1,1525 @@
+{
+  "date": "2026-12-28",
+  "public_contract_version": "story-v2",
+  "generation_contract_version": 2,
+  "title": "2026 W52 (12.21 ~ 12.27)",
+  "summary": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code의 Opus 5.6과 Sonnet 5.6을 비교합니다. 과거 장애를 다시 분석한 고객사 사례를 바탕으로 카메라 로그에서 잘못된 가설을 가려내는 방법을 제안합니다.",
+  "briefing": [
+    "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+    "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+    "Display P3 테스트가 녹화와 JPEG에서 확인하는 두 가지 조건",
+    "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+    "Claude Code는 카메라가 멈춘 이유를 로그에서 찾아낼까"
+  ],
+  "sections": [
+    {
+      "category": "direct_aosp_camera",
+      "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+      "what_changed": "UseCaseSurfaceManager에서 5,000ms Surface 셋업 타임아웃 이후 지연 도착한 Surface를 계속 감시(startLateSurfaceSetup)하여 정상 캡처 세션으로 구성 복구하고, CameraStateAdapter의 ERROR_STREAM_CONFIG를 해제함.",
+      "confirmed_facts": [
+        "기존 setupAsync()는 5,000ms 타임아웃 시 false를 반환하고 서피스 감시를 영구 중단하여 카메라가 OPENING 또는 PENDING_OPEN 상태에서 정체되었습니다.",
+        "수정된 로직은 타임아웃 발생 후에도 LAZY 코루틴으로 lateSetupDeferred를 가동하여 지연 도착하는 서피스를 백그라운드에서 계속 대기합니다.",
+        "지연 서피스가 유효하게 도착해 CameraGraph 구성이 완료되면 onTimeoutRecovered 콜백을 통해 CameraStateAdapter의 stale ERROR_STREAM_CONFIG 에러를 소멸시키고 OPENING 또는 OPEN 상태로 복구합니다.",
+        "이미 closed/stale 처리된 그래프이거나 치명적 하드웨어 에러(ERROR_CAMERA_FATAL_ERROR)가 발생한 경우에는 복구 대상에서 제외됩니다.",
+        "변경 4529611은 androidx-main 브랜치에 2026-12-21 UTC로 병합되었습니다."
+      ],
+      "evidence_summary": "AndroidX frameworks/support Gerrit 변경 4529611(리비전 5f0a8e52a9d6492c5ef9081e4f112bfe7f960f57)의 커밋 메시지와 9개 파일 전체 diff를 확인했습니다. UseCaseSurfaceManager, CameraStateAdapter, UseCaseCameraContext 등에서 타임아웃 이후 복구 흐름과 단위 테스트를 검증했습니다.",
+      "specificity_checks": [
+        "Source: AndroidX Gerrit Camera (change 4529611)",
+        "Branch: androidx-main",
+        "Submission Date: 2026-12-21 UTC",
+        "Target Component: UseCaseSurfaceManager, CameraStateAdapter, UseCaseCameraContext",
+        "Key Parameter: TIMEOUT_GET_SURFACE_IN_MS (5,000ms), ERROR_STREAM_CONFIG"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+        "Evidence ID: source-body:c3d51990ecd3fe68223b",
+        "Evidence ID: source-body:d7745959c2a21cdbb719",
+        "Evidence ID: source-body:f8a6c572b565496ea041",
+        "Evidence ID: source-body:4d8ff558bed3a05347c2",
+        "Linked evidence: unresolved — 열람하지 못한 연결 문서의 내용은 확인하지 못함.",
+        "Primary source: 변경 4529611의 원문 메타데이터에서 status=MERGED를 확인함. 커밋 메시지와 패치 전문을 열람함."
+      ],
+      "public_article": {
+        "headline": "5초 타임아웃 이후 도착한 Surface로 카메라 세션을 되살리는 방식",
+        "lead": "카메라를 여는 과정에서 서피스 준비가 지정된 시간을 넘기자 오류 상태로 멈추는 현상이 나타납니다. 기존에는 5초 안에 Surface가 도착하지 않으면 스트림 오류를 남긴 채 세션 구성을 완전히 중단했습니다.",
+        "body_markdown": "카메라 세션 초기화 과정에서 화면 출력을 담당하는 Surface가 제때 준비되지 않으면 상위 프레임워크는 타임아웃 오류를 발생시킵니다. 기존 CameraX의 UseCaseSurfaceManager는 감시 제한 시간인 5,000ms가 지나면 false를 반환하고 대기를 중단했습니다. 이 때문에 앱이 뒤늦게 Preview나 캡처용 Surface를 건네도 캡처 세션을 열지 못하고 카메라는 OPENING이나 PENDING_OPEN 상태에 멈춰 섰습니다.\n\n이번 패치는 setupAsync가 5초 시점에 onTimeout 콜백을 호출한 뒤에도 백그라운드에서 startLateSurfaceSetup 코루틴을 실행하도록 바꿨습니다. 뒤늦게 유효한 Surface가 도달하면 CameraGraph 구성을 마저 진행하고 onTimeoutRecovered 콜백을 부릅니다.\n\n### 스트림 오류 해제와 복구 예외\n\n지연된 Surface가 정상 연결되면 CameraStateAdapter에 기록되었던 ERROR_STREAM_CONFIG 에러가 지워집니다. 카메라 상태는 다시 OPENING을 거쳐 정상 OPEN으로 전이됩니다.\n\n다만 모든 상태에서 복구를 진행하지는 않습니다. 이미 닫혔거나 교체된 stale 그래프에 대해서는 복구 호출을 무시합니다. 카메라 장치 자체의 치명적 결함인 ERROR_CAMERA_FATAL_ERROR가 기록된 경우에도 타임아웃 해제 로직이 기존 오류를 덮어쓰지 않습니다.\n\n### 실무 점검 포인트\n\nPreview의 SurfaceProvider가 5.5초 뒤에 응답하도록 해 봅니다. 5초에 ERROR_STREAM_CONFIG가 기록된 뒤 같은 그래프에서 세션 설정이 재개되는지 확인합니다. OPENING에 머문다면 응답 전에 stopAsync()가 호출됐는지, 대기 중인 Surface가 닫혔는지부터 살펴봅니다. 시간 초과 이전의 오류가 다시 표시된다면 해당 오류의 원인도 별도로 조사합니다.\n\n이 변경은 androidx-main에 병합됐습니다. 정식 라이브러리 배포와 제품 빌드 반영 여부는 확인되지 않았습니다.",
+        "camera_hal_takeaway": "Preview가 뜨지 않으면 앱이 Surface를 제공한 시각과 세션 구성이 재개된 시각을 대조합니다. 첫 프레임이 늦게 전달된 경우와 구분할 수 있습니다.",
+        "reader_checkpoints": [
+          "SurfaceRequest 지연 처리 시 CameraStateAdapter가 ERROR_STREAM_CONFIG를 게시했다가 지연 서피스 완료 후 정상 OPEN으로 복구되는지 로그를 대조합니다.",
+          "stale 그래프나 치명적 장치 오류 환경에서는 자동 복구 로직이 무시되는 분기 조건을 유지하는지 검토합니다."
+        ],
+        "source_links": [
+          {
+            "title": "Recover from late Surfaces after setup timeout - platform/frameworks/support",
+            "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+            "source_role": "primary"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AndroidX Gerrit Camera (androidx-main)",
+        "editorial_story": {
+          "not_to_overclaim": "카메라 HAL 내부의 버퍼 타임아웃이나 하드웨어 stall 복구가 아니며 상위 어댑터의 Surface 생명주기 복구에 한정됩니다.",
+          "editor_take": "UI 스레드 지연이나 서피스 생성 지연으로 인한 카메라 락업을 프레임워크 수준에서 흡수해 주는 실무적으로 매우 유용한 패치입니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "기존 setupAsync()는 5,000ms 타임아웃 시 false를 반환하고 서피스 감시를 중단하여 카메라가 OPENING 또는 PENDING_OPEN 상태에서 정체되었습니다.",
+          "수정된 로직은 타임아웃 발생 후에도 LAZY 코루틴으로 lateSetupDeferred를 가동하여 지연 도착하는 서피스를 백그라운드에서 계속 대기합니다.",
+          "지연 서피스가 유효하게 도착해 CameraGraph 구성이 완료되면 onTimeoutRecovered 콜백을 통해 CameraStateAdapter의 stale ERROR_STREAM_CONFIG 에러를 소멸시키고 OPENING 또는 OPEN 상태로 복구합니다.",
+          "이미 closed/stale 처리된 그래프이거나 치명적 하드웨어 에러(ERROR_CAMERA_FATAL_ERROR)가 발생한 경우에는 복구 대상에서 제외됩니다.",
+          "변경 4529611은 androidx-main 브랜치에 2026-12-21 UTC로 병합되었습니다."
+        ],
+        "background_context": "CameraX의 UseCaseSurfaceManager는 앱 생명주기 및 뷰 계층 렌더링 준비 시점에 따라 지연될 수 있는 Surface 생명주기를 관리합니다. 카메라 캡처 세션 구성 시 서피스 바인딩이 늦어지면 세션 생성 실패나 스트림 설정 오류가 전파될 수 있습니다. 이 로직은 HAL의 configureStreams 타임아웃이 아닌 상위 어댑터 레이어의 서피스 준비 지연을 흡수하여 복구하는 메커니즘을 제공합니다.",
+        "hal_driver_impact": "디바이스 드라이버나 HAL3 API 계약 자체의 변경은 없으나, 앱 UI 스레드 정체나 Surface 생성 지연으로 인해 프레임워크가 락업되어 발생하던 비정상 재시도 패턴을 줄여줍니다. HAL 엔지니어는 configureStreams 이전 단계에서 발생하는 서피스 누락과 HAL 내부 타임아웃 이슈를 명확히 분리하여 디버깅할 수 있습니다.",
+        "action_items": [
+          "SurfaceRequest 지연 처리 시나리오에서 CameraStateAdapter가 ERROR_STREAM_CONFIG를 게시한 후 지연 서피스가 도착했을 때 정상 세션 오픈으로 전환되는지 통합 테스트 환경에서 점검합니다."
+        ],
+        "team_share_points": "서피스 전달 지연으로 인한 카메라 오픈 정체 문제가 상위 어댑터의 비동기 지연 복구 로직으로 해결되었음을 공유하고, 로그 분석 시 프레임워크 서피스 타임아웃과 HAL 타임아웃을 구분하도록 안내합니다."
+      },
+      "hal_signal_capsule": {
+        "why_now": "앱 UI 렌더링 지연 시 세션이 영구 정체되던 CameraX 이슈가 해결되어 세션 수명주기 동작에 변화가 생겼기 때문입니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "check_within_2_weeks": "SurfaceRequest 5초 지연 도달 환경에서 세션이 정상 오픈되는지 테스트 케이스를 실행합니다.",
+        "impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "do_not_overstate": [
+          "카메라 HAL 내부의 버퍼 타임아웃이나 하드웨어 stall 복구가 아니며 상위 어댑터의 Surface 생명주기 복구에 한정됩니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "c4529611-1",
+          "text": "기존 setupAsync()는 5,000ms 타임아웃 시 false를 반환하고 서피스 감시를 중단하여 카메라가 OPENING 또는 PENDING_OPEN 상태에서 정체되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:c3d51990ecd3fe68223b"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4529611-2",
+          "text": "수정된 로직은 타임아웃 발생 후에도 LAZY 코루틴으로 lateSetupDeferred를 가동하여 지연 도착하는 서피스를 백그라운드에서 계속 대기합니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:d7745959c2a21cdbb719"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4529611-3",
+          "text": "지연 서피스가 유효하게 도착해 CameraGraph 구성이 완료되면 onTimeoutRecovered 콜백을 통해 CameraStateAdapter의 stale ERROR_STREAM_CONFIG 에러를 소멸시키고 OPENING 또는 OPEN 상태로 복구합니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:c3d51990ecd3fe68223b",
+            "source-body:d7745959c2a21cdbb719"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4529611-4",
+          "text": "이미 closed/stale 처리된 그래프이거나 치명적 하드웨어 에러(ERROR_CAMERA_FATAL_ERROR)가 발생한 경우에는 복구 대상에서 제외됩니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:f8a6c572b565496ea041"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4529611-5",
+          "text": "변경 4529611은 androidx-main 브랜치에 2026-12-21 UTC로 병합되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:c3d51990ecd3fe68223b"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "SurfaceRequest 5초 타임아웃 이후 서피스 도달 시 CameraState가 OPEN으로 정상 복구되는지 확인합니다."
+      ],
+      "action_hints": [
+        "지연 서피스 처리 시나리오에서 CameraStateAdapter 동작을 대조합니다."
+      ],
+      "action_items": [
+        "SurfaceRequest 지연 처리 시나리오에서 CameraStateAdapter가 ERROR_STREAM_CONFIG를 게시한 후 지연 서피스가 도착했을 때 정상 세션 오픈으로 전환되는지 통합 테스트 환경에서 점검합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "aosp_camera_framework",
+      "imageCandidates": [
+        {
+          "url": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceUrl": "https://api.github.com/repos/anthropics/claude-code/releases?per_page=3&page=1",
+          "articleUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Claude Code Changelog",
+          "validationStatus": "ok",
+          "contentLength": 47878
+        }
+      ],
+      "selectedImage": "",
+      "imageSource": "",
+      "imageAttribution": "",
+      "imageAlt": "",
+      "imageLicenseStatus": "none",
+      "imageUsageDecisionReason": "No relevant image candidate provided.",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4529611",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+        }
+      ],
+      "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "direct_aosp_camera",
+      "editorial_priority": 1,
+      "aosp_camera_directness": 3,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": true,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "short",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "AndroidX CameraPipe·Camera Extensions의 병합된 변경을 수집합니다. submitted 날짜와 리비전별 원문으로 동작 변경을 확인하며, 라이브러리 릴리스나 제품 반영으로 해석하지 않습니다. 목록·상세 수집 상한에 걸리면 전체 기간을 조사했다고 표현하지 않습니다.",
+      "resolvedImage": {
+        "url": "../../assets/images/fallback/newsletter-default.svg",
+        "src": "../../assets/images/fallback/newsletter-default.svg",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": true,
+        "reason": "no selected image; local fallback visual used"
+      },
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "direct_aosp_camera",
+      "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+      "what_changed": "setPhysicalCameraId로 물리 카메라 스트리밍 시 논리 카메라 메타데이터 대신 물리 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 검증하고, 미지원 혹은 DEFAULT(0) 혼용 시 세션 전체를 null(DEFAULT)로 폴백하도록 수정.",
+      "confirmed_facts": [
+        "기존 CameraGraphConfigProvider는 setPhysicalCameraId가 지정된 물리 스트림에 대해서도 논리 카메라의 메타데이터를 기준으로 검증하여, 물리 센서가 미지원 시 stream use case 1 not supported 오류가 발생했습니다.",
+        "수정 후 CameraGraphConfigProvider.resolveSessionStreamUseCases는 대상 물리 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 직접 조회(중복 조회는 캐시로 제거)하여 지원 여부를 확인합니다.",
+        "세션 내 스트림 중 하나라도 물리 카메라에서 미지원되는 non-DEFAULT 유스케이스를 요청하거나, DEFAULT/미지정과 non-DEFAULT가 혼용된 경우 전체 세션의 stream use case를 null(DEFAULT)로 안전하게 폴백합니다.",
+        "StreamUseCaseUtil에서 모든 UseCase에 SCALER_AVAILABLE_STREAM_USE_CASES_DEFAULT(0)가 명시된 경우 정상 수용하도록 isValidCamera2InteropOverride 판정을 수정했습니다.",
+        "변경 4530151은 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다."
+      ],
+      "evidence_summary": "AndroidX frameworks/support Gerrit 변경 4530151(리비전 de2896093109ecc399e39c0b78a4a9fa93595ea8)의 커밋 메시지와 4개 파일 전체 diff를 확인했습니다. CameraGraphConfigProvider 및 StreamUseCaseUtil에서 물리 센서 메타데이터 조회 및 폴백 로직과 단위 테스트를 검증했습니다.",
+      "specificity_checks": [
+        "Source: AndroidX Gerrit Camera (change 4530151)",
+        "Branch: androidx-main",
+        "Submission Date: 2026-12-22 UTC",
+        "Target Component: CameraGraphConfigProvider, StreamUseCaseUtil",
+        "Key Parameter: SCALER_AVAILABLE_STREAM_USE_CASES, SCALER_AVAILABLE_STREAM_USE_CASES_DEFAULT"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+        "Evidence ID: source-body:2f1146e0952ee9d00c9e",
+        "Evidence ID: source-body:da4ae07a71b67c061b75",
+        "Evidence ID: source-body:ed0f641edd50818c5474",
+        "Evidence ID: source-body:2112a2ee5b5e3a220848",
+        "Linked evidence: unresolved — 열람하지 못한 연결 문서의 내용은 확인하지 못함.",
+        "Primary source: 변경 4530151의 원문 메타데이터에서 status=MERGED를 확인함. 커밋 메시지와 패치 전문을 열람함."
+      ],
+      "public_article": {
+        "headline": "물리 센서 메타데이터를 직접 대조해 스트림 use case를 검증하는 구조",
+        "lead": "물리 카메라를 직접 지정해 멀티카메라 스트림을 구성할 때 지원 목록 불일치로 세션이 깨지던 상황이 바뀝니다. 논리 카메라 메타데이터만 참조하던 기존 구조를 고쳐 대상 물리 카메라의 정적 메타데이터를 직접 조회하도록 변경했습니다.",
+        "body_markdown": "멀티 카메라 환경에서는 광각, 초광각, 망원 등 개별 물리 센서의 하드웨어 특성이 서로 다릅니다. 이 때문에 특정 스트림 use case(SCALER_AVAILABLE_STREAM_USE_CASES)를 논리 카메라는 지원하더라도 특정 물리 센서는 지원하지 못할 수 있습니다. 기존 CameraGraphConfigProvider는 setPhysicalCameraId로 물리 스트림을 구성할 때도 논리 카메라의 메타데이터만 대조했습니다. 그 결과 물리 카메라가 지원하지 않는 PREVIEW(1) 같은 값을 그대로 설정해, HAL 레벨에서 세션 생성이 실패하곤 했습니다.\n\n이번 패치는 세션 구성 단계에서 resolveSessionStreamUseCases 함수가 대상 물리 카메라의 메타데이터를 직접 조회하도록 변경했습니다. 중복 조회를 방지하기 위해 쿼리 결과를 캐싱하며, 메타데이터 조회가 불가능하거나 예외가 발생하면 해당 센서의 use case를 미지원 상태로 취급합니다.\n\n### 불일치 및 혼용 감지 시 DEFAULT 폴백\n\n검증 과정에서 세션에 포함된 스트림 중 단 하나라도 대상 물리 카메라가 지원하지 않는 스트림 use case를 요구하면 전체 설정을 null로 되돌려 하드웨어 기본값(DEFAULT)으로 동작하도록 만듭니다.\n\n한 세션 안에서 DEFAULT나 미지정 상태의 스트림과 특정 use case가 지정된 스트림이 섞이는 경우에도 전체를 기본값으로 통일합니다. 아울러 StreamUseCaseUtil에서는 모든 UseCase에 명시적으로 DEFAULT(0)가 설정된 경우 이를 미설정과 구분하여 유효한 Interop 오버라이드로 수용하도록 다듬었습니다.\n\n### 실무 점검 포인트\n\nPREVIEW(1)가 지원 목록에 없는 물리 카메라를 지정하고 해당 용도를 요청해 봅니다. CameraX 내부에서 모든 출력의 용도 지정이 해제되는지 확인합니다. PREVIEW(1)가 남아 있다면 physicalCameraId가 누락돼 논리 카메라의 목록을 조회했는지 추적합니다. 모든 출력에 DEFAULT(0)를 명시한 경우에는 그 설정을 그대로 유지해야 합니다.\n\n이 변경은 androidx-main에 병합됐습니다. 정식 라이브러리 배포와 제품 빌드 반영 여부는 확인되지 않았습니다.",
+        "camera_hal_takeaway": "세션 생성 중 stream use case 1 not supported가 기록되면 해당 출력의 physicalCameraId와 그 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 대조합니다.",
+        "reader_checkpoints": [
+          "물리 카메라 ID를 지정한 멀티 스트림 구성 시 미지원 센서에 대해 전체 use case가 null(DEFAULT)로 폴백되는지 확인합니다.",
+          "모든 UseCase에 DEFAULT(0)가 명시적으로 지정되었을 때 Interop 검증이 통과하는지 대조합니다."
+        ],
+        "source_links": [
+          {
+            "title": "Check physical metadata for stream use case - platform/frameworks/support",
+            "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+            "source_role": "primary"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AndroidX Gerrit Camera (androidx-main)",
+        "editorial_story": {
+          "not_to_overclaim": "HAL 내부 메타데이터 파싱 규칙이 바뀐 것이 아니라 CameraX 프레임워크의 사전 검증 및 폴백 로직 변경입니다.",
+          "editor_take": "물리 센서별 비대칭 스펙으로 인한 멀티 카메라 세션 크래시를 프레임워크에서 방어해 주는 필수적인 개선입니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "기존 CameraGraphConfigProvider는 setPhysicalCameraId가 지정된 물리 스트림에 대해서도 논리 카메라의 메타데이터를 기준으로 검증하여, 물리 센서가 미지원 시 stream use case 1 not supported 오류가 발생했습니다.",
+          "수정 후 CameraGraphConfigProvider.resolveSessionStreamUseCases는 대상 물리 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 직접 조회(중복 조회는 캐시로 제거)하여 지원 여부를 확인합니다.",
+          "세션 내 스트림 중 하나라도 물리 카메라에서 미지원되는 non-DEFAULT 유스케이스를 요청하거나, DEFAULT/미지정과 non-DEFAULT가 혼용된 경우 전체 세션의 stream use case를 null(DEFAULT)로 안전하게 폴백합니다.",
+          "StreamUseCaseUtil에서 모든 UseCase에 SCALER_AVAILABLE_STREAM_USE_CASES_DEFAULT(0)가 명시된 경우 정상 수용하도록 isValidCamera2InteropOverride 판정을 수정했습니다.",
+          "변경 4530151은 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다."
+        ],
+        "background_context": "Android 논리 멀티 카메라(Logical Multi-Camera) 아키텍처에서는 개별 물리 카메라 센서(광각, 망원 등)마다 지원하는 스트림 유스케이스(SCALER_AVAILABLE_STREAM_USE_CASES)가 다를 수 있습니다. 프레임워크가 물리 카메라 ID를 지정하여 스트림을 생성할 때 논리 카메라의 능력치 대신 실제 대상 물리 카메라의 정적 메타데이터를 질의하지 않으면, HAL configureStreams 단계에서 유효하지 않은 스트림 조합으로 거부될 위험이 있습니다.",
+        "hal_driver_impact": "SoC 및 HAL 관점에서 물리 서브센서가 스트림 유스케이스를 미지원할 때 프레임워크가 강제로 태그를 주입하다 세션 설정이 깨지던 결함을 예방합니다. 미지원 센서 스트리밍 시 상위 레벨에서 DEFAULT(0)로 폴백되므로, HAL은 복잡한 예외 처리 없이 표준 파이프라인으로 스트림을 열 수 있습니다.",
+        "action_items": [
+          "물리 카메라 스트리밍 테스트 시 SCALER_AVAILABLE_STREAM_USE_CASES 지원이 누락된 서브센서에서 CameraX 세션이 크래시 없이 DEFAULT 스트림으로 열리는지 확인합니다."
+        ],
+        "team_share_points": "물리 카메라 멀티 스트림 구성 시 정적 메타데이터 미지원으로 인한 세션 실패를 프레임워크 레벨에서 사전 검증해 기본값으로 폴백하도록 패치되었음을 공유합니다."
+      },
+      "hal_signal_capsule": {
+        "why_now": "논리/물리 멀티 카메라 구성 시 서브센서의 스트림 유스케이스 지원 여부에 따른 세션 생성 실패 방지 로직이 반영되었기 때문입니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "check_within_2_weeks": "물리 서브카메라 스트림 구성 시 stream use case 폴백 동작을 점검합니다.",
+        "impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "do_not_overstate": [
+          "HAL 드라이버 자체의 스트림 유스케이스 지원 규격 변경이 아니며 CameraX의 메타데이터 조회 및 폴백 로직입니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "c4530151-1",
+          "text": "기존 CameraGraphConfigProvider는 setPhysicalCameraId가 지정된 물리 스트림에 대해서도 논리 카메라의 메타데이터를 기준으로 검증하여, 물리 센서가 미지원 시 stream use case 1 not supported 오류가 발생했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:2f1146e0952ee9d00c9e"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4530151-2",
+          "text": "수정 후 CameraGraphConfigProvider.resolveSessionStreamUseCases는 대상 물리 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 직접 조회(중복 조회는 캐시로 제거)하여 지원 여부를 확인합니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:da4ae07a71b67c061b75"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4530151-3",
+          "text": "세션 내 스트림 중 하나라도 물리 카메라에서 미지원되는 non-DEFAULT 유스케이스를 요청하거나, DEFAULT/미지정과 non-DEFAULT가 혼용된 경우 전체 세션의 stream use case를 null(DEFAULT)로 안전하게 폴백합니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:da4ae07a71b67c061b75",
+            "source-body:ed0f641edd50818c5474"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4530151-4",
+          "text": "StreamUseCaseUtil에서 모든 UseCase에 SCALER_AVAILABLE_STREAM_USE_CASES_DEFAULT(0)가 명시된 경우 정상 수용하도록 isValidCamera2InteropOverride 판정을 수정했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:2112a2ee5b5e3a220848"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4530151-5",
+          "text": "변경 4530151은 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:2f1146e0952ee9d00c9e"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "물리 센서의 stream use case 지원 유무에 따른 상위 레벨의 DEFAULT 폴백 동작을 확인합니다."
+      ],
+      "action_hints": [
+        "물리 카메라 스트림 구성 시 메타데이터 매핑을 대조합니다."
+      ],
+      "action_items": [
+        "물리 카메라 스트리밍 테스트 시 SCALER_AVAILABLE_STREAM_USE_CASES 지원이 누락된 서브센서에서 CameraX 세션이 크래시 없이 DEFAULT 스트림으로 열리는지 확인합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "aosp_camera_framework",
+      "imageCandidates": [
+        {
+          "url": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceUrl": "https://api.github.com/repos/anthropics/claude-code/releases?per_page=3&page=1",
+          "articleUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Claude Code Changelog",
+          "validationStatus": "ok",
+          "contentLength": 47878
+        }
+      ],
+      "selectedImage": "",
+      "imageSource": "",
+      "imageAttribution": "",
+      "imageAlt": "",
+      "imageLicenseStatus": "none",
+      "imageUsageDecisionReason": "No relevant image candidate provided.",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4530151",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+        }
+      ],
+      "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "direct_aosp_camera",
+      "editorial_priority": 1,
+      "aosp_camera_directness": 3,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": true,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "AndroidX CameraPipe·Camera Extensions의 병합된 변경을 수집합니다. submitted 날짜와 리비전별 원문으로 동작 변경을 확인하며, 라이브러리 릴리스나 제품 반영으로 해석하지 않습니다. 목록·상세 수집 상한에 걸리면 전체 기간을 조사했다고 표현하지 않습니다.",
+      "resolvedImage": {
+        "url": "../../assets/images/fallback/newsletter-default.svg",
+        "src": "../../assets/images/fallback/newsletter-default.svg",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": true,
+        "reason": "no selected image; local fallback visual used"
+      },
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "direct_aosp_camera",
+      "headline": "Display P3 세션에서 VideoCapture 공존을 제한하고 ICC 규격을 검증하는 방식",
+      "what_changed": "Display P3 색공간 지원을 위한 E2E 기기 테스트 및 Robolectric 통합 테스트 스위트(DisplayP3DeviceTest, DisplayP3IntegrationRobolectricTest) 추가. VideoCapture와 Display P3 세션 공존 거부, SDR 지원 질의, JPEG APP2 ICC 프로파일(CICP/D50 primaries) 검증, UltraHDR 및 ImageAnalysis(YUV/RGBA) 색공간 유지 동작 검증.",
+      "confirmed_facts": [
+        "DisplayP3IntegrationRobolectricTest에서 VideoCapture와 Display P3 explicit SessionConfig 바인딩 시 CameraUseCaseAdapter.CameraException 발생 및 'VideoCapture does not support explicit session color space' 메시지로 거부됨을 검증했습니다.",
+        "DisplayP3DeviceTest는 Android U(API 34) 이상 환경에서 CameraCharacteristics와 DynamicRange.SDR의 Display P3 지원 여부를 대조하도록 구성되었습니다.",
+        "캡처된 JPEG 파일의 APP2 세그먼트(0xFFE2) 내 ICC 프로파일 파싱을 통해 CICP 태그(ColourPrimaries 12) 및 D50 변환 primaries(rXYZ, gXYZ, bXYZ) 일치 여부를 검증하는 로직이 추가되었습니다.",
+        "ImageAnalysis YUV_420_888 및 RGBA_8888 프레임과 비트맵의 ColorSpace.DISPLAY_P3 전달, 그리고 PreviewView PERFORMANCE 모드 렌더링 검증이 포함되었습니다.",
+        "변경 4456738은 androidx-main 브랜치에 2026-12-23 UTC로 병합되었습니다."
+      ],
+      "evidence_summary": "AndroidX frameworks/support Gerrit 변경 4456738(리비전 1849058e3a170ddecb3ef3f0b9488d4804a69dfc)의 커밋 메시지와 2개 파일 전체 diff를 확인했습니다. coretestapp에 추가된 DisplayP3DeviceTest 및 DisplayP3IntegrationRobolectricTest 코드를 검증했습니다.",
+      "specificity_checks": [
+        "Source: AndroidX Gerrit Camera (change 4456738)",
+        "Branch: androidx-main",
+        "Submission Date: 2026-12-23 UTC",
+        "Target Component: DisplayP3DeviceTest, DisplayP3IntegrationRobolectricTest",
+        "Key Parameter: ColorSpace.DISPLAY_P3, DynamicRange.SDR, JPEG APP2 (0xFFE2)"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+        "Evidence ID: source-body:90855a1a0df6b349d753",
+        "Evidence ID: source-body:a6b11990539b921ff190",
+        "Evidence ID: source-body:a863a47120fe868f80fe",
+        "Linked evidence: unresolved — 열람하지 못한 연결 문서의 내용은 확인하지 못함.",
+        "Primary source: 변경 4456738의 원문 메타데이터에서 status=MERGED를 확인함. 커밋 메시지와 패치 전문을 열람함."
+      ],
+      "public_article": {
+        "headline": "Display P3 테스트가 녹화와 JPEG에서 확인하는 두 가지 조건",
+        "lead": "CameraX에 Display P3를 명시한 세션에서 VideoCapture 바인딩이 거부되는지, 촬영한 JPEG에 어떤 색 정보가 남는지 확인하는 테스트가 추가됐습니다.",
+        "body_markdown": "광색역(Wide Color Gamut)을 지원하는 Display P3 색공간을 카메라 파이프라인에 적용할 때 세션에 결합되는 각 UseCase 간 호환 규칙이 명확해야 합니다. CameraX의 SessionConfig에 명시적으로 Display P3 색공간을 지정할 경우, 정지 영상과 Preview는 P3 색공간을 유지하며 JPEG APP2 헤더까지 정상 전달되지만 동영상 녹화 스트림은 이를 허용하지 않습니다.\n\n이번에 androidx-main에 병합된 패치는 coretestapp 모듈에 DisplayP3DeviceTest와 DisplayP3IntegrationRobolectricTest를 새로 추가했습니다. 테스트 코드는 VideoCapture가 포함된 세션에 Display P3를 명시적으로 바인딩할 때 CameraException이 발생하며 세션 구성을 즉시 차단하는 동작을 검증합니다.\n\n### JPEG ICC 프로파일 및 이미지 분석 검증\n\n기기 테스트 스위트에서는 Android U(API 34) 이상을 대상으로 SDR 동적 범위에서 Display P3 지원 여부를 확인합니다. 단말이 이를 지원할 경우 실제 촬영된 JPEG 파일의 APP2 세그먼트(0xFFE2)를 직접 파싱하여 ISO 15076-1 색도계 규격(CICP ColourPrimaries 12) 및 D50 기반 rXYZ, gXYZ, bXYZ 원색 좌표가 일치하는지 정밀 대조합니다.\n\n또한 ImageAnalysis의 YUV_420_888 및 RGBA_8888 프레임과 변환된 비트맵이 DISPLAY_P3 메타데이터를 유지하는지, 그리고 PreviewView의 PERFORMANCE 모드 스크린샷 렌더링이 올바르게 수행되는지 단언문으로 확인합니다.\n\n### 실무 점검 포인트\n\n이번 변경은 coretestapp의 테스트 추가입니다. 기기에서 실행한 결과까지 확인된 것은 아닙니다. 명시적으로 Display P3를 설정한 세션에 VideoCapture를 묶고 바인딩 단계에서 예외가 발생하는지 확인합니다. 예외가 없다면 실제 SessionConfig에 색공간이 명시됐는지 먼저 살핍니다. 사진의 색이 달라 보인다면 JPEG의 ICC 프로파일과 디코딩한 비트맵의 색공간을 따로 대조해 어느 단계에서 정보가 달라지는지 좁힐 수 있습니다.\n\n이 변경은 androidx-main에 병합됐습니다. 정식 라이브러리 배포와 제품 빌드 반영 여부는 확인되지 않았습니다.",
+        "camera_hal_takeaway": "P3 세션에서 VideoCapture 예외 발생 여부와 JPEG APP2의 CICP/D50 메타데이터 일치 여부를 대조합니다.",
+        "reader_checkpoints": [
+          "Display P3 명시적 세션 구성 시 VideoCapture가 바인딩 거부 예외를 발생시키는지 테스트 코드를 대조합니다.",
+          "JPEG APP2 ICC 프로파일의 CICP 및 D50 변환 primaries 검증 방식을 확인합니다."
+        ],
+        "source_links": [
+          {
+            "title": "Add Display P3 integration and device test suite - platform/frameworks/support",
+            "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+            "source_role": "primary"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AndroidX Gerrit Camera (androidx-main)",
+        "editorial_story": {
+          "not_to_overclaim": "coretestapp 테스트 스위트 추가 변경이며 CameraX 코어 런타임이나 HAL 규격 자체가 이 커밋에서 변경된 것은 아닙니다.",
+          "editor_take": "Display P3 색공간 적용 시 VideoCapture 제약과 메타데이터 검증 방식을 정확하게 보여 주는 테스트 기준점입니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "DisplayP3IntegrationRobolectricTest에서 VideoCapture와 Display P3 explicit SessionConfig 바인딩 시 CameraUseCaseAdapter.CameraException 발생 및 'VideoCapture does not support explicit session color space' 메시지로 거부됨을 검증했습니다.",
+          "DisplayP3DeviceTest는 Android U(API 34) 이상 환경에서 CameraCharacteristics와 DynamicRange.SDR의 Display P3 지원 여부를 대조하도록 구성되었습니다.",
+          "캡처된 JPEG 파일의 APP2 세그먼트(0xFFE2) 내 ICC 프로파일 파싱을 통해 CICP 태그(ColourPrimaries 12) 및 D50 변환 primaries(rXYZ, gXYZ, bXYZ) 일치 여부를 검증하는 로직이 추가되었습니다.",
+          "ImageAnalysis YUV_420_888 및 RGBA_8888 프레임과 비트맵의 ColorSpace.DISPLAY_P3 전달, 그리고 PreviewView PERFORMANCE 모드 렌더링 검증이 포함되었습니다.",
+          "변경 4456738은 androidx-main 브랜치에 2026-12-23 UTC로 병합되었습니다."
+        ],
+        "background_context": "Android 카메라 스택에서 광색역(Wide Color Gamut)인 Display P3 지원은 센서와 ISP 파이프라인의 색공간 매핑, JPEG 인코더의 APP2 ICC 프로파일 태깅, 그리고 UltraHDR 게인맵 파이프라인의 호환성과 직결됩니다. 프레임워크 수준에서 Display P3 세션이 구성될 때 VideoCapture와의 상호 배타성 검증이나 ImageAnalysis 버퍼 포맷 유지는 상위 레이어의 무결성 검증 포인트이지만, 하위 HAL 레벨에서는 YUV 및 JPEG 스트림의 정확한 색공간 메타데이터 태깅과 인코딩 지원 여부가 핵심 검증 대상이 됩니다.",
+        "hal_driver_impact": "Camera HAL3 인터페이스나 ColorSpaceProfiles 규격의 직접 변경은 없으나, 상위 프레임워크가 P3 세션에서 요구하는 JPEG APP2 ICC 메타데이터와 YUV/RGBA 버퍼 포맷 규칙을 파악할 수 있습니다. HAL 개발자는 ISP 색보정 매트릭스와 하드웨어 JPEG 인코더의 APP2 헤더 생성 기능이 올바르게 매핑되는지 점검하는 데 활용할 수 있습니다.",
+        "action_items": [
+          "Display P3 SDR 및 UltraHDR 캡처 지원 시 하드웨어 인코더가 생성하는 JPEG 파일의 0xFFE2 APP2 ICC 세그먼트 primaries 값을 대조 검증합니다."
+        ],
+        "team_share_points": "Display P3 세션 구성 시 VideoCapture가 정책적으로 거부되며, JPEG APP2 ICC 메타데이터 및 ImageAnalysis 버퍼의 색공간 무결성이 테스트 코드로 정립되었음을 공유합니다."
+      },
+      "hal_signal_capsule": {
+        "why_now": "Display P3 광색역 지원을 위한 통합 및 기기 검증 스위트가 CameraX에 공식 병합되어 세션 제약과 메타데이터 요구사항이 확인되었기 때문입니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "check_within_2_weeks": "Display P3 캡처 시 하드웨어 JPEG 인코더의 APP2 ICC 프로파일 생성 규격을 점검합니다.",
+        "impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "do_not_overstate": [
+          "CameraX 코어 런타임이나 HAL3 규격 자체의 변경이 아니며 coretestapp 검증 스위트 추가입니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "c4456738-1",
+          "text": "DisplayP3IntegrationRobolectricTest에서 VideoCapture와 Display P3 explicit SessionConfig 바인딩 시 CameraUseCaseAdapter.CameraException 발생 및 'VideoCapture does not support explicit session color space' 메시지로 거부됨을 검증했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:a863a47120fe868f80fe"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+          ],
+          "impact_level": "app_api_or_framework_adjacent",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4456738-2",
+          "text": "DisplayP3DeviceTest는 Android U(API 34) 이상 환경에서 CameraCharacteristics와 DynamicRange.SDR의 Display P3 지원 여부를 대조하도록 구성되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:90855a1a0df6b349d753"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+          ],
+          "impact_level": "cts_vts_its_cdd",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4456738-3",
+          "text": "캡처된 JPEG 파일의 APP2 세그먼트(0xFFE2) 내 ICC 프로파일 파싱을 통해 CICP 태그(ColourPrimaries 12) 및 D50 변환 primaries(rXYZ, gXYZ, bXYZ) 일치 여부를 검증하는 로직이 추가되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:90855a1a0df6b349d753"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+          ],
+          "impact_level": "stream_buffer_metadata",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4456738-4",
+          "text": "ImageAnalysis YUV_420_888 및 RGBA_8888 프레임과 비트맵의 ColorSpace.DISPLAY_P3 전달, 그리고 PreviewView PERFORMANCE 모드 렌더링 검증이 포함되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:a6b11990539b921ff190"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+          ],
+          "impact_level": "stream_buffer_metadata",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4456738-5",
+          "text": "변경 4456738은 androidx-main 브랜치에 2026-12-23 UTC로 병합되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:90855a1a0df6b349d753"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+          ],
+          "impact_level": "app_api_or_framework_adjacent",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "JPEG 인코더의 APP2 ICC 세그먼트 생성 및 Display P3 CICP 태그 일치 여부를 확인합니다."
+      ],
+      "action_hints": [
+        "Display P3 촬영 시 메타데이터 보존 경로를 점검합니다."
+      ],
+      "action_items": [
+        "Display P3 SDR 및 UltraHDR 캡처 지원 시 하드웨어 인코더가 생성하는 JPEG 파일의 0xFFE2 APP2 ICC 세그먼트 primaries 값을 대조 검증합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "aosp_camera_framework",
+      "imageCandidates": [
+        {
+          "url": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceUrl": "https://api.github.com/repos/anthropics/claude-code/releases?per_page=3&page=1",
+          "articleUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Claude Code Changelog",
+          "validationStatus": "ok",
+          "contentLength": 47878
+        }
+      ],
+      "selectedImage": "",
+      "imageSource": "",
+      "imageAttribution": "",
+      "imageAlt": "",
+      "imageLicenseStatus": "none",
+      "imageUsageDecisionReason": "No relevant image candidate provided.",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4456738",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+        }
+      ],
+      "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "direct_aosp_camera",
+      "editorial_priority": 1,
+      "aosp_camera_directness": 4,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": true,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "AndroidX CameraPipe·Camera Extensions의 병합된 변경을 수집합니다. submitted 날짜와 리비전별 원문으로 동작 변경을 확인하며, 라이브러리 릴리스나 제품 반영으로 해석하지 않습니다. 목록·상세 수집 상한에 걸리면 전체 기간을 조사했다고 표현하지 않습니다.",
+      "resolvedImage": {
+        "url": "../../assets/images/fallback/newsletter-default.svg",
+        "src": "../../assets/images/fallback/newsletter-default.svg",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": true,
+        "reason": "no selected image; local fallback visual used"
+      },
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "direct_aosp_camera",
+      "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+      "what_changed": "OutputType.isLazilyConfigurable()에서 MEDIA_CODEC과 MEDIA_RECORDER를 제외하여 SURFACE_TEXTURE 및 SURFACE_VIEW만 지연 구성(deferred surface)을 허용하도록 수정.",
+      "confirmed_facts": [
+        "API 35에서 OutputConfiguration(Size, Class)으로 MediaCodec/MediaRecorder 클래스를 지정할 수 있지만 Camera2는 이들에 대해 deferred 생성을 지원하지 않아 createCaptureSession 전 addSurface가 없으면 IllegalArgumentException이 발생했습니다.",
+        "기존에는 API 35 이상에서 OutputType.isLazilyConfigurable()이 MEDIA_CODEC과 MEDIA_RECORDER에 대해 true를 반환하여 SurfaceGraph가 실제 인코더 surface 도착 전 세션 생성을 시도하는 크래시 문제가 있었습니다.",
+        "수정 후 OutputType.isLazilyConfigurable()은 SURFACE_TEXTURE와 SURFACE_VIEW에 대해서만 true를 반환하도록 API 35+ 분기를 제거했습니다.",
+        "Streams.kt의 SimpleOutputConfig에 internal val outputType: OutputType 필드를 보존하여 비지연 호출자 및 쿼리가 구성된 타입을 검사할 수 있도록 유지했습니다.",
+        "변경 4528274는 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다."
+      ],
+      "evidence_summary": "AndroidX frameworks/support Gerrit 변경 4528274(리비전 54c28b776cb339990550f34043efaa5382e06e38)의 커밋 메시지와 2개 파일 전체 diff를 확인했습니다. Streams.kt 및 StreamTest.kt에서 OutputType.isLazilyConfigurable() 변경과 SimpleOutputConfig 구성을 검증했습니다.",
+      "specificity_checks": [
+        "Source: AndroidX Gerrit Camera (change 4528274)",
+        "Branch: androidx-main",
+        "Submission Date: 2026-12-22 UTC",
+        "Target Component: camera-camera2-pipe Streams.kt, StreamTest.kt",
+        "Key Parameter: OutputType.MEDIA_CODEC, OutputType.MEDIA_RECORDER, API 35"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+        "Evidence ID: source-body:e02c298d0963ff66da7b",
+        "Linked evidence: unresolved — 열람하지 못한 연결 문서의 내용은 확인하지 못함.",
+        "Primary source: 변경 4528274의 원문 메타데이터에서 status=MERGED를 확인함. 커밋 메시지와 패치 전문을 열람함."
+      ],
+      "public_article": {
+        "headline": "MediaCodec과 MediaRecorder 스트림의 지연 구성을 차단하는 이유",
+        "lead": "최신 API 환경에서 미디어 코덱 서피스를 지연 생성 방식으로 등록하자 세션 생성 시점에 바로 예외가 발생합니다. Camera2-pipe는 미디어 레코더와 코덱 스트림을 지연 세션 구성 대상에서 제외해 서피스가 완전히 도착한 뒤 세션을 열도록 수정했습니다.",
+        "body_markdown": "Camera2는 화면 렌더링 준비가 늦어지는 UI 요소를 위해 Surface 없이 먼저 스트림만 등록하는 지연 구성(Deferred Surface Configuration)을 지원합니다. Android API 35부터 OutputConfiguration 생성자에 MediaCodec이나 MediaRecorder 클래스를 전달할 수 있게 되면서, 프레임워크 내부에서도 이들을 지연 구성 가능한 대상으로 열어 두는 코드가 포함되었습니다. 하지만 실제 Camera2 프레임워크는 미디어 코덱과 레코더에 대한 deferred 생성을 지원하지 않으며, createCaptureSession 호출 전에 addSurface로 실제 Surface를 붙이지 않으면 IllegalArgumentException을 발생시킵니다.\n\n기존 Camera2-pipe 구현에서는 OutputType.isLazilyConfigurable()이 API 35 이상일 때 MEDIA_CODEC과 MEDIA_RECORDER에 대해 true를 반환했습니다. 그 결과 Preview 등 다른 스트림의 Surface만 준비되면 미디어 인코더 Surface가 아직 도착하지 않았는데도 캡처 세션 생성을 시도하다 크래시로 이어졌습니다.\n\n### 지연 구성 대상을 화면 뷰 계열로 한정\n\n이번 패치는 OutputType.isLazilyConfigurable()에서 API 35 분기를 삭제하고, 지연 구성을 허용하는 타입을 SURFACE_TEXTURE와 SURFACE_VIEW 두 가지로만 다시 제한했습니다. 이에 따라 미디어 코덱과 레코더 스트림은 SimpleOutputConfig로 생성되며, 실제 인코더 Surface가 완전히 준비될 때까지 세션 생성을 안전하게 대기합니다.\n\n동시에 Streams.kt의 SimpleOutputConfig에 internal val outputType: OutputType 필드를 유지하여 비지연 호출자나 세션 설정 쿼리 로직이 구성된 출력 타입을 정상적으로 확인할 수 있도록 했습니다.\n\n### 실무 점검 포인트\n\nAPI 35 환경에서 Preview용 Surface를 먼저 제공하고 MediaCodec의 Surface 연결을 늦춰 봅니다. 녹화용 Surface가 연결되기 전에는 createCaptureSession() 호출이 보류돼야 합니다. 그 전에 IllegalArgumentException이 발생하면 SurfaceGraph가 MEDIA_CODEC 출력을 지연 구성이 가능한 유형으로 처리했는지 확인합니다.\n\n이 변경은 androidx-main에 병합됐습니다. 정식 라이브러리 배포와 제품 빌드 반영 여부는 확인되지 않았습니다.",
+        "camera_hal_takeaway": "API 35 이상에서 녹화 세션 생성이 실패하면 MediaCodec 또는 MediaRecorder의 Surface를 addSurface()로 연결한 시각과 createCaptureSession() 호출 시각을 비교합니다.",
+        "reader_checkpoints": [
+          "OutputType.isLazilyConfigurable()이 MEDIA_CODEC과 MEDIA_RECORDER에 대해 false를 반환하는지 대조합니다.",
+          "미디어 인코더 스트림이 SimpleOutputConfig로 묶여 서피스 준비 후 세션을 여는지 확인합니다."
+        ],
+        "source_links": [
+          {
+            "title": "Do not treat MEDIA_CODEC and MEDIA_RECORDER as lazily configurable - platform/frameworks/support",
+            "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+            "source_role": "primary"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "AndroidX Gerrit Camera (androidx-main)",
+        "editorial_story": {
+          "not_to_overclaim": "Camera2 API 35 규격 자체의 변경이 아니라 Camera2-pipe의 deferred 세션 구성 허용 대상 조정입니다.",
+          "editor_take": "API 35에서 코덱 클래스 지정이 가능해지며 발생했던 프레임워크 내부의 타이밍 충돌을 깔끔하게 정리했습니다."
+        },
+        "decision_metadata": {
+          "impact": "High",
+          "scope": [
+            "HAL",
+            "Framework",
+            "SoC"
+          ],
+          "action": [
+            "Watch",
+            "Test",
+            "Adopt"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "API 35에서 OutputConfiguration(Size, Class)으로 MediaCodec/MediaRecorder 클래스를 지정할 수 있지만 Camera2는 이들에 대해 deferred 생성을 지원하지 않아 createCaptureSession 전 addSurface가 없으면 IllegalArgumentException이 발생했습니다.",
+          "기존에는 API 35 이상에서 OutputType.isLazilyConfigurable()이 MEDIA_CODEC과 MEDIA_RECORDER에 대해 true를 반환하여 SurfaceGraph가 실제 인코더 surface 도착 전 세션 생성을 시도하는 크래시 문제가 있었습니다.",
+          "수정 후 OutputType.isLazilyConfigurable()은 SURFACE_TEXTURE와 SURFACE_VIEW에 대해서만 true를 반환하도록 API 35+ 분기를 제거했습니다.",
+          "Streams.kt의 SimpleOutputConfig에 internal val outputType: OutputType 필드를 보존하여 비지연 호출자 및 쿼리가 구성된 타입을 검사할 수 있도록 유지했습니다.",
+          "변경 4528274는 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다."
+        ],
+        "background_context": "Camera2의 지연된 세션 구성(Deferred Surface Configuration)은 Surface 생성이 늦어지는 UI 요소(SurfaceView, SurfaceTexture)를 위해 스트림 규격만 선행 선언하고 나중에 실제 Surface를 바인딩하는 기능입니다. 그러나 MediaCodec이나 MediaRecorder 같은 인코더 대상 Surface는 버퍼 할당 및 인코더 내부 상태 머신 특성상 지연 바인딩 시 파이프라인 정지나 버퍼 누락이 발생하기 쉬워, 즉시 유효한 Surface가 요구됩니다.",
+        "hal_driver_impact": "Camera HAL 자체의 버퍼 라우팅 로직이나 드라이버 계약 변경은 없으나, 상위 프레임워크가 유효하지 않은 미디어 서피스 상태에서 세션 생성을 요청하다 발생하는 크래시를 차단합니다. HAL 팀은 비디오 레코딩 결합 세션에서 발생하는 초기화 실패 로그 분석 시 상위 어댑터의 서피스 바인딩 타이밍을 확인하는 기준으로 활용할 수 있습니다.",
+        "action_items": [
+          "API 35 환경에서 MediaCodec 결합 세션 구성 시 서피스 도착 전 캡처 세션이 조기 생성되지 않는지 로그 순서를 확인합니다."
+        ],
+        "team_share_points": "API 35에서 미디어 코덱 및 레코더 스트림을 지연 세션 구성 대상에서 제외하여, 서피스가 완전히 준비된 후 세션이 열리도록 수정되었음을 공유합니다."
+      },
+      "hal_signal_capsule": {
+        "why_now": "API 35 동영상 녹화 결합 세션에서 서피스 지연 바인딩 타이밍으로 인해 발생하던 IllegalArgumentException 크래시 수정이 반영되었기 때문입니다.",
+        "reader_owners": [
+          "camera_hal_owner",
+          "camera_framework_owner",
+          "camerax_app_compat_owner"
+        ],
+        "check_within_2_weeks": "미디어 레코딩 스트림 구성 시 서피스 바인딩 완료 후 세션이 열리는지 확인합니다.",
+        "impact_axes": [
+          "framework_hal_contract",
+          "stream_buffer_metadata",
+          "camerax_app_compatibility"
+        ],
+        "do_not_overstate": [
+          "Camera2 API 35의 OutputConfiguration 규격 폐기가 아니며 Camera2-pipe의 내부 지연 구성 대상 축소입니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "c4528274-1",
+          "text": "API 35에서 OutputConfiguration(Size, Class)으로 MediaCodec/MediaRecorder 클래스를 지정할 수 있지만 Camera2는 이들에 대해 deferred 생성을 지원하지 않아 createCaptureSession 전 addSurface가 없으면 IllegalArgumentException이 발생했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:e02c298d0963ff66da7b"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4528274-2",
+          "text": "기존에는 API 35 이상에서 OutputType.isLazilyConfigurable()이 MEDIA_CODEC과 MEDIA_RECORDER에 대해 true를 반환하여 SurfaceGraph가 실제 인코더 surface 도착 전 세션 생성을 시도하는 크래시 문제가 있었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:e02c298d0963ff66da7b"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4528274-3",
+          "text": "수정 후 OutputType.isLazilyConfigurable()은 SURFACE_TEXTURE와 SURFACE_VIEW에 대해서만 true를 반환하도록 API 35+ 분기를 제거했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:e02c298d0963ff66da7b"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4528274-4",
+          "text": "Streams.kt의 SimpleOutputConfig에 internal val outputType: OutputType 필드를 보존하여 비지연 호출자 및 쿼리가 구성된 타입을 검사할 수 있도록 유지했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:e02c298d0963ff66da7b"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "c4528274-5",
+          "text": "변경 4528274는 androidx-main 브랜치에 2026-12-22 UTC로 병합되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:e02c298d0963ff66da7b"
+          ],
+          "source_urls": [
+            "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+          ],
+          "impact_level": "camera_framework_behavior",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "API 35에서 MediaCodec 결합 시 캡처 세션 생성 전 addSurface 호출 순서를 대조합니다."
+      ],
+      "action_hints": [
+        "레코딩 스트림 세션 구성 시 지연 생성 동작을 확인합니다."
+      ],
+      "action_items": [
+        "API 35 환경에서 MediaCodec 결합 세션 구성 시 서피스 도착 전 캡처 세션이 조기 생성되지 않는지 로그 순서를 확인합니다."
+      ],
+      "is_ai_related": false,
+      "article_type": "aosp_camera_framework",
+      "imageCandidates": [
+        {
+          "url": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceUrl": "https://api.github.com/repos/anthropics/claude-code/releases?per_page=3&page=1",
+          "articleUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Claude Code Changelog",
+          "validationStatus": "ok",
+          "contentLength": 47878
+        }
+      ],
+      "selectedImage": "",
+      "imageSource": "",
+      "imageAttribution": "",
+      "imageAlt": "",
+      "imageLicenseStatus": "none",
+      "imageUsageDecisionReason": "No relevant image candidate provided.",
+      "sources": [
+        {
+          "title": "AndroidX Gerrit Camera - Change 4528274",
+          "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+        }
+      ],
+      "source_candidate_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "camera_change_layers": [
+        "camerax"
+      ],
+      "source_candidate_hash": "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+      "article_group_key": "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "direct_aosp_camera",
+      "editorial_priority": 1,
+      "aosp_camera_directness": 3,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 0,
+      "counts_as_primary_camera_topic": true,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "main",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "AndroidX CameraPipe·Camera Extensions의 병합된 변경을 수집합니다. submitted 날짜와 리비전별 원문으로 동작 변경을 확인하며, 라이브러리 릴리스나 제품 반영으로 해석하지 않습니다. 목록·상세 수집 상한에 걸리면 전체 기간을 조사했다고 표현하지 않습니다.",
+      "resolvedImage": {
+        "url": "../../assets/images/fallback/newsletter-default.svg",
+        "src": "../../assets/images/fallback/newsletter-default.svg",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": true,
+        "reason": "no selected image; local fallback visual used"
+      },
+      "image_recovery": {
+        "article_url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 0,
+        "valid_count": 0,
+        "outcome": "no_image_extracted"
+      },
+      "coverage_type": "fresh"
+    },
+    {
+      "category": "cpp_ai_tooling_fallback",
+      "headline": "Claude Code는 카메라가 멈춘 이유를 로그에서 찾아낼까",
+      "what_changed": "기본 모델로 Claude Opus 5.6 및 Sonnet 5.6 추가(1M context), 서브에이전트 제어 및 백그라운드 세션 워크트리 정리 버그 수정, sandbox.filesystem.ask 권한 제어 도입.",
+      "confirmed_facts": [
+        "Claude Code v2.1.354가 2026-12-21 19:35 UTC에 공식 릴리스되었습니다.",
+        "기본 모델로 1M 컨텍스트를 지원하는 Claude Opus 5.6(claude-opus-5-6) 및 Sonnet 5.6(claude-sonnet-5-6)이 추가되었습니다.",
+        "백그라운드 세션 삭제 시 uncommitted 변경사항이 남아 있던 다른 세션의 워크트리까지 함께 삭제되던 버그가 수정되었습니다.",
+        "여러 서브에이전트가 동시에 종료될 때 워크트리와 브랜치가 잔여물로 남던 현상이 수정되었습니다.",
+        "샌드박스 환경에서 프롬프트 승인 전까지 접근을 차단하는 sandbox.filesystem.ask 설정이 도입되었습니다.",
+        "Anthropic이 소개한 Klarna의 실험은 개발자가 잘못된 단서를 따라가는 데 드는 시간을 짐작하게 합니다. 결제 과정에서 발생한 장애 조사 9건을 골라 결론을 가리고 다시 분석했습니다. 추론 강도(effort)를 Medium으로 맞추자 Opus 5.6은 9건 모두에서 5.5보다 좋은 평가를 받았습니다. 틀렸거나 근거가 부족한 주장은 전작의 약 3분의 1로 줄었습니다. 9건의 원인을 모두 맞혔다는 뜻은 아닙니다.",
+        "JetBrains가 IntelliJ IDEA 저장소에서 확인한 차이는 파일을 고르는 기준에 있었습니다. Opus 5.5는 Bazel의 제외 목록을 따르다가 첫 회귀 테스트에 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.",
+        "JetBrains의 내부 질의응답 평가에서도 Opus 5.5는 220문제 중 192개, 5.6은 217개를 맞혔습니다.",
+        "Claude Code v2.1.354에서 두 모델은 Medium으로 시작합니다. 5.5에서 저장한 추론 강도는 이어지지 않습니다. 계정에서 선택한 모델은 5.6으로 바뀔 수 있지만 설정 파일에 명시한 모델 ID는 유지되므로, 비교 전에 모델 ID와 /effort 설정을 기록해 둡니다.",
+        "Anthropic의 FrontierCode 2.0 그래프에서 Medium으로 평가한 Opus는 5.5의 31%에서 5.6의 56%로, Sonnet은 15%에서 47%로 올랐습니다. 별도 비교표의 FrontierCode 2.0 Main에서 두 5.6 모델을 Xhigh로 실행한 점수는 각각 57.6%와 52.1%였습니다.",
+        "다른 시험에서는 순위보다 변화 방향이 눈에 띕니다. Terminal-Bench 4.1에서 Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 내려갔습니다.",
+        "100만 토큰당 입력·출력 단가는 Opus 5.6이 각각 4달러와 20달러, Sonnet 5.6이 2달러와 10달러입니다.",
+        "FrontierCode 2.0에서 Sonnet 5.6의 실행당 비용은 Medium에서 0.59달러, Low에서 0.48달러였습니다. 점수는 47%에서 42%로 낮아졌습니다. 같은 시험에서 Sonnet 5.5의 Medium 비용은 0.37달러였습니다.",
+        "Factory는 버그 수정과 회귀 테스트에서 Sonnet 5.6의 Medium이 High와 비슷한 양의 작업을 더 빨리 끝내면서 실행당 출력 토큰을 약 45% 적게 썼다고 보고했습니다."
+      ],
+      "evidence_summary": "Claude Code의 모델과 세션 변경, Anthropic의 표·그래프 및 Klarna, JetBrains, Factory 사례를 대조했습니다. 실행 환경 연구는 이전 시험의 배경입니다.",
+      "specificity_checks": [
+        "Source: Claude Code Changelog (GitHub release v2.1.354)",
+        "Release Date: 2026-12-21T19:35:06Z",
+        "Target Component: Claude Code CLI, agent worktree lifecycle, sandbox permissions",
+        "Key Parameter: claude-opus-5-6, claude-sonnet-5-6, 1M context, sandbox.filesystem.ask"
+      ],
+      "source_verification_notes": [
+        "Source URL: https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+        "Evidence ID: source-body:cdb64ca4ba8df7b85869",
+        "Evidence ID: candidate:1609549fe24c1d29:source-summary",
+        "Primary source: GitHub 공식 릴리스 태그 v2.1.354 문서를 열람함. 릴리스 일시와 릴리스 노트를 확인하였으며, 본문 후반부는 truncated 상태임.",
+        "Source URL: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "Evidence ID: source-body:bef58db2f7e0d389932b",
+        "Background URL: https://www.anthropic.com/research/infrastructure-noise",
+        "Evidence ID: source-body:e95b1ae1f4bc6808c042"
+      ],
+      "public_article": {
+        "headline": "Claude Code는 카메라가 멈춘 이유를 로그에서 찾아낼까",
+        "lead": "프리뷰가 멈춘 뒤 남은 로그에서 “버퍼가 늦었다”는 단서를 찾았습니다. 어디서부터 늦었을까요? Claude Opus 5.6과 Sonnet 5.6을 검토하는 카메라 팀이라면 모델이 내놓은 답에서 어떤 가설을 실제 기록으로 반박할 수 있는지부터 살펴볼 만합니다.",
+        "body_markdown": "### 장애 분석에서 틀린 가설을 얼마나 줄였나\n\nAnthropic이 소개한 Klarna의 실험은 개발자가 잘못된 단서를 따라가는 데 드는 시간을 짐작하게 합니다. 결제 과정에서 발생한 장애 조사 9건을 골라 결론을 가리고 다시 분석했습니다. 추론 강도(effort)를 Medium으로 맞추자 Opus 5.6은 9건 모두에서 5.5보다 좋은 평가를 받았습니다. 틀렸거나 근거가 부족한 주장은 전작의 약 3분의 1로 줄었습니다. 9건의 원인을 모두 맞혔다는 뜻은 아닙니다.\n\n카메라 팀도 이미 해결한 프리뷰 멈춤 한 건으로 비슷한 실험을 해볼 수 있습니다. 수정 직전의 코드와 같은 구간의 프레임워크·HAL·커널 로그를 주고, 패치와 장애 보고서의 결론은 가립니다. 먼저 각 로그의 시간 기준을 맞추고 같은 캡처 요청과 출력 버퍼를 추적할 수 있는 식별자를 찾게 합니다.\n\n예컨대 HAL이 결과를 돌려준 시각과 소비자가 버퍼를 읽을 수 있게 된 시각 사이에 지연이 생겼다고 가정해 봅시다. 모델이 HAL의 결과 반환이 늦었다고 답하면 해당 프레임의 반환 기록을 근거로 요구합니다. 반환이 제때 이뤄졌다면 release fence가 언제 신호를 보냈는지 살펴봅니다. 신호 시각을 알 수 없다면 무엇을 추가로 기록해야 두 가설을 가를 수 있는지 묻습니다.\n\n### 큰 저장소에서 빼야 할 파일을 찾는 능력\n\nClaude Code가 지원하는 Opus 5.6과 Sonnet 5.6의 입력 문맥은 모두 100만 토큰입니다. JetBrains가 IntelliJ IDEA 저장소에서 확인한 차이는 파일을 고르는 기준에 있었습니다. Opus 5.5는 Bazel의 제외 목록을 따르다가 첫 회귀 테스트에 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.\n\nJetBrains의 내부 질의응답 평가에서도 Opus 5.5는 220문제 중 192개, 5.6은 217개를 맞혔습니다. Sonnet의 성적이나 HAL 패치 성공률은 이 사례에서 알 수 없습니다. 제품별로 이름이 같은 구현이 여럿인 저장소라면 모델이 지목한 함수가 실제 빌드에 포함됐는지, 그 근거로 어떤 빌드 규칙과 호출 경로를 제시했는지 대조해 볼 만합니다.\n\n### 기본 설정과 최고 점수를 따로 읽는 이유\n\nClaude Code v2.1.354에서 두 모델은 Medium으로 시작합니다. 5.5에서 저장한 추론 강도는 이어지지 않습니다. 계정에서 선택한 모델은 5.6으로 바뀔 수 있지만 설정 파일에 명시한 모델 ID는 유지되므로, 비교 전에 모델 ID와 /effort 설정을 기록해 둡니다.\n\nAnthropic의 FrontierCode 2.0 그래프에서 Medium으로 평가한 Opus는 5.5의 31%에서 5.6의 56%로, Sonnet은 15%에서 47%로 올랐습니다. 별도 비교표의 FrontierCode 2.0 Main에서 두 5.6 모델을 Xhigh로 실행한 점수는 각각 57.6%와 52.1%였습니다.\n\n다른 시험에서는 순위보다 변화 방향이 눈에 띕니다. Terminal-Bench 4.1에서 Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 내려갔습니다. Anthropic은 앞서 Terminal-Bench 2.0에서 실행 환경의 자원 배분에 따라 점수가 달라질 수 있음을 보였습니다. 이 연구로 4.1에서 나타난 0.9%p 하락의 원인까지 알 수는 없습니다.\n\n### 반복 작업과 원인 조사에 쓸 모델을 고른다면\n\n100만 토큰당 입력·출력 단가는 Opus 5.6이 각각 4달러와 20달러, Sonnet 5.6이 2달러와 10달러입니다. FrontierCode 2.0에서 Sonnet 5.6의 실행당 비용은 Medium에서 0.59달러, Low에서 0.48달러였습니다. 점수는 47%에서 42%로 낮아졌습니다. 같은 시험에서 Sonnet 5.5의 Medium 비용은 0.37달러였습니다.\n\nFactory는 버그 수정과 회귀 테스트에서 Sonnet 5.6의 Medium이 High와 비슷한 양의 작업을 더 빨리 끝내면서 실행당 출력 토큰을 약 45% 적게 썼다고 보고했습니다. 총비용이 45% 줄었다는 의미는 아닙니다. 앞의 두 사례와 마찬가지로 Anthropic이 소개한 고객사의 경험입니다.\n\n반복적인 회귀 테스트 작성은 Sonnet Medium부터, 여러 계층의 로그를 대조하는 장애 조사는 Opus Medium부터 시험해 볼 수 있습니다. 같은 결함을 두 모델에 교차로 맡겨 수정 전에는 실패하고 수정 후에는 통과하는 테스트를 만들었는지 확인해 보세요. 근거 없는 가설의 수와 이를 반박하는 데 든 시간까지 기록하면 팀에 맞는 선택 기준이 생깁니다.\n\nv2.1.354는 백그라운드 세션을 삭제할 때 그 작업 트리에서 시작한 다른 중단 세션의 미커밋 변경까지 사라지던 문제도 고쳤습니다. 두 모델의 결과를 나란히 검토하려면 세션을 정리하기 전에 각 작업 트리의 git diff를 보관해 두세요.",
+        "camera_hal_takeaway": "해결한 장애의 결론을 가리고 두 모델에 같은 로그를 주세요. 각 가설을 뒷받침하는 기록과 아직 확인할 수 없는 부분을 구분하는지 비교합니다.",
+        "reader_checkpoints": [
+          "해결한 장애의 결론을 가리고 두 모델에 같은 로그를 주세요. 각 가설을 뒷받침하는 기록과 아직 확인할 수 없는 부분을 구분하는지 비교합니다.",
+          "같은 프레임에서 결과 반환과 release fence 신호 사이의 시간을 대조합니다."
+        ],
+        "source_links": [
+          {
+            "title": "Claude Code v2.1.354",
+            "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+            "source_role": "primary"
+          },
+          {
+            "title": "Claude Opus 5.6 and Claude Sonnet 5.6",
+            "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+            "source_role": "primary"
+          },
+          {
+            "title": "Anthropic Engineering — Quantifying infrastructure noise in agentic coding evals",
+            "url": "https://www.anthropic.com/research/infrastructure-noise",
+            "source_role": "related_context"
+          }
+        ],
+        "story_contract_version": 2,
+        "source_subtitle": "Claude Code v2.1.354 · Anthropic",
+        "editorial_story": {
+          "not_to_overclaim": "고객사의 사례를 Camera HAL에서 측정한 성능으로 일반화할 수 없습니다.",
+          "editor_take": "해결한 장애의 결론을 가리고 두 모델에 같은 로그를 주세요. 각 가설을 뒷받침하는 기록과 아직 확인할 수 없는 부분을 구분하는지 비교합니다."
+        },
+        "decision_metadata": {
+          "impact": "Medium",
+          "scope": [
+            "Tooling"
+          ],
+          "action": [
+            "Watch",
+            "Test"
+          ],
+          "overclaim_risk": "Medium"
+        }
+      },
+      "article_sections": {
+        "verified_facts": [
+          "Claude Code v2.1.354가 2026-12-21 19:35 UTC에 공식 릴리스되었습니다.",
+          "기본 모델로 1M 컨텍스트를 지원하는 Claude Opus 5.6(claude-opus-5-6) 및 Sonnet 5.6(claude-sonnet-5-6)이 추가되었습니다.",
+          "백그라운드 세션 삭제 시 그 내부에서 시작되었던 다른 중단 세션의 uncommitted 변경사항과 워크트리까지 함께 삭제되던 버그가 수정되었습니다.",
+          "여러 서브에이전트가 동시에 종료될 때 워크트리와 브랜치가 잔여물로 남던 현상이 수정되었습니다.",
+          "샌드박스 환경에서 프롬프트 승인 전까지 접근을 차단하는 sandbox.filesystem.ask 설정이 도입되었습니다."
+        ],
+        "background_context": "네이티브 C++ 및 카메라 HAL 코드베이스는 대규모 AOSP 트리와 복잡한 빌드 의존성을 다루므로, 터미널 기반 CLI 에이전트의 컨텍스트 윈도우 크기와 서브에이전트 파일트리 탐색 권한 제어는 개발 및 디버깅 자동화 워크플로의 안정성에 영향을 줍니다. 다만 이는 개발자 호스트 작업 환경에 국한되며 디바이스 카메라 런타임 동작에는 영향을 주지 않습니다.",
+        "hal_driver_impact": "Camera HAL 런타임이나 Android 카메라 서비스와의 직접적인 연관성은 없습니다. 다만 대규모 SoC 및 HAL 네이티브 레포지토리에서 Git 워크트리를 분리해 디버깅하거나 패치를 작성할 때, CLI 에이전트의 잘못된 파일 삭제로 인한 소스 유실을 방지해 줍니다.",
+        "action_items": [
+          "Claude Code 도구를 사용하는 개발 환경에서 v2.1.354로 갱신하고 멀티 워크트리 작업 시 세션 정리 동작을 확인합니다."
+        ],
+        "team_share_points": "Claude Code 최신 버전에서 백그라운드 세션 삭제 시 그 내부에서 시작된 다른 중단 세션의 워크트리까지 함께 삭제되던 버그가 수정되었음을 공유하여 로컬 작업 파일 안정성을 확보하도록 안내합니다."
+      },
+      "hal_signal_capsule": {
+        "why_now": "대규모 네이티브 코드베이스를 다루는 CLI AI 에이전트에서 작업 트리 유실을 초래하던 버그 수정 릴리스가 배포되었기 때문입니다.",
+        "reader_owners": [
+          "native_tooling_owner",
+          "camera_hal_owner"
+        ],
+        "check_within_2_weeks": "호스트 개발 도구 버전 갱신 및 워크트리 세션 삭제 동작을 검토합니다.",
+        "impact_axes": [
+          "native_tooling_workflow"
+        ],
+        "do_not_overstate": [
+          "카메라 런타임 동작이나 디바이스 드라이버 변경이 아니며 호스트 개발 CLI 도구 릴리스입니다."
+        ]
+      },
+      "claims": [
+        {
+          "claim_id": "cclaude-1",
+          "text": "Claude Code v2.1.354가 2026-12-21 19:35 UTC에 공식 릴리스되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "candidate:1609549fe24c1d29:source-summary",
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-2",
+          "text": "기본 모델로 1M 컨텍스트를 지원하는 Claude Opus 5.6(claude-opus-5-6) 및 Sonnet 5.6(claude-sonnet-5-6)이 추가되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "candidate:1609549fe24c1d29:source-summary",
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-3",
+          "text": "백그라운드 세션 삭제 시 uncommitted 변경사항이 남아 있던 다른 세션의 워크트리까지 함께 삭제되던 버그가 수정되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "candidate:1609549fe24c1d29:source-summary",
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-4",
+          "text": "여러 서브에이전트가 동시에 종료될 때 워크트리와 브랜치가 잔여물로 남던 현상이 수정되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "candidate:1609549fe24c1d29:source-summary",
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-5",
+          "text": "샌드박스 환경에서 프롬프트 승인 전까지 접근을 차단하는 sandbox.filesystem.ask 설정이 도입되었습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "candidate:1609549fe24c1d29:source-summary",
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-6",
+          "text": "Anthropic이 소개한 Klarna의 실험은 개발자가 잘못된 단서를 따라가는 데 드는 시간을 짐작하게 합니다. 결제 과정에서 발생한 장애 조사 9건을 골라 결론을 가리고 다시 분석했습니다. 추론 강도(effort)를 Medium으로 맞추자 Opus 5.6은 9건 모두에서 5.5보다 좋은 평가를 받았습니다. 틀렸거나 근거가 부족한 주장은 전작의 약 3분의 1로 줄었습니다. 9건의 원인을 모두 맞혔다는 뜻은 아닙니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-7",
+          "text": "JetBrains가 IntelliJ IDEA 저장소에서 확인한 차이는 파일을 고르는 기준에 있었습니다. Opus 5.5는 Bazel의 제외 목록을 따르다가 첫 회귀 테스트에 실패했습니다. Opus 5.6은 IDE의 파일 인덱스를 참조해 제외 디렉터리에서 삭제된 파일의 변경까지 올바르게 무시했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-8",
+          "text": "JetBrains의 내부 질의응답 평가에서도 Opus 5.5는 220문제 중 192개, 5.6은 217개를 맞혔습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-9",
+          "text": "Claude Code v2.1.354에서 두 모델은 Medium으로 시작합니다. 5.5에서 저장한 추론 강도는 이어지지 않습니다. 계정에서 선택한 모델은 5.6으로 바뀔 수 있지만 설정 파일에 명시한 모델 ID는 유지되므로, 비교 전에 모델 ID와 /effort 설정을 기록해 둡니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-10",
+          "text": "Anthropic의 FrontierCode 2.0 그래프에서 Medium으로 평가한 Opus는 5.5의 31%에서 5.6의 56%로, Sonnet은 15%에서 47%로 올랐습니다. 별도 비교표의 FrontierCode 2.0 Main에서 두 5.6 모델을 Xhigh로 실행한 점수는 각각 57.6%와 52.1%였습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-11",
+          "text": "다른 시험에서는 순위보다 변화 방향이 눈에 띕니다. Terminal-Bench 4.1에서 Opus는 69.2%에서 73.0%로 올랐고 Sonnet은 68.8%에서 67.9%로 내려갔습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-12",
+          "text": "100만 토큰당 입력·출력 단가는 Opus 5.6이 각각 4달러와 20달러, Sonnet 5.6이 2달러와 10달러입니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:cdb64ca4ba8df7b85869"
+          ],
+          "source_urls": [
+            "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-13",
+          "text": "FrontierCode 2.0에서 Sonnet 5.6의 실행당 비용은 Medium에서 0.59달러, Low에서 0.48달러였습니다. 점수는 47%에서 42%로 낮아졌습니다. 같은 시험에서 Sonnet 5.5의 Medium 비용은 0.37달러였습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        },
+        {
+          "claim_id": "cclaude-14",
+          "text": "Factory는 버그 수정과 회귀 테스트에서 Sonnet 5.6의 Medium이 High와 비슷한 양의 작업을 더 빨리 끝내면서 실행당 출력 토큰을 약 45% 적게 썼다고 보고했습니다.",
+          "claim_type": "fact",
+          "evidence_ids": [
+            "source-body:bef58db2f7e0d389932b"
+          ],
+          "source_urls": [
+            "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+          ],
+          "impact_level": "native_tooling_workflow",
+          "overclaim_risk": "low"
+        }
+      ],
+      "camera_hal_checks": [
+        "CLI 도구 버전 갱신 후 백그라운드 세션 워크트리 정리 동작을 확인합니다."
+      ],
+      "action_hints": [
+        "개발 도구 업데이트를 확인합니다."
+      ],
+      "action_items": [
+        "Claude Code 도구를 사용하는 개발 환경에서 v2.1.354로 갱신하고 멀티 워크트리 작업 시 세션 정리 동작을 확인합니다."
+      ],
+      "is_ai_related": true,
+      "article_type": "cpp_ai_tooling_fallback",
+      "imageCandidates": [
+        {
+          "url": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "articleUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceKind": "og",
+          "width": null,
+          "height": null,
+          "alt": "",
+          "contentType": "image/png",
+          "licenseStatus": "unknown",
+          "attribution": "Claude Code Changelog - v2.1.354",
+          "validationStatus": "ok",
+          "contentLength": 47878
+        },
+        {
+          "url": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceUrl": "https://api.github.com/repos/anthropics/claude-code/releases?per_page=3&page=1",
+          "articleUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+          "sourceKind": "og",
+          "licenseStatus": "unknown",
+          "attribution": "Claude Code Changelog",
+          "validationStatus": "ok",
+          "contentType": "image/png",
+          "width": null,
+          "height": null,
+          "alt": ""
+        }
+      ],
+      "selectedImage": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+      "imageSource": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "imageAttribution": "Claude Code Changelog - v2.1.354",
+      "imageAlt": "Claude Code v2.1.354 배포와 워크트리 정리 버그 수정",
+      "imageLicenseStatus": "unknown",
+      "imageUsageDecisionReason": "License status is unknown; omitting image to satisfy publication gate.",
+      "sources": [
+        {
+          "title": "Claude Code Changelog - v2.1.354",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+        },
+        {
+          "title": "Claude Opus 5.6 and Claude Sonnet 5.6",
+          "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+        }
+      ],
+      "source_candidate_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "camera_change_layers": [],
+      "source_candidate_hash": "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3",
+      "article_group_key": "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "tooling_workflow_type": "",
+      "relevance_bucket": "cpp_ai_tooling_fallback",
+      "editorial_priority": 2,
+      "aosp_camera_directness": 0,
+      "driver_stack_relevance": 0,
+      "soc_platform_relevance": 0,
+      "native_tooling_relevance": 3,
+      "counts_as_primary_camera_topic": false,
+      "counts_as_driver_topic": false,
+      "counts_as_soc_topic": false,
+      "finalSelectionEligibility": "short",
+      "source_gap_risk": false,
+      "main_article_readiness": null,
+      "do_not_claim": [],
+      "evidence_origin": "article_text",
+      "source_hint": "Claude Code release note, feature change, bug fix, agentic coding workflow change 확인",
+      "resolvedImage": {
+        "url": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+        "src": "https://opengraph.githubassets.com/3e912f568b265017679c533690e75d662f7cf6592be057e764b48e194780ea7c/anthropics/claude-code/releases/tag/v2.1.354",
+        "originalUrl": "",
+        "originalSrc": "",
+        "usedFallback": false,
+        "reason": ""
+      },
+      "image_recovery": {
+        "article_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+        "page_attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "reason": "ok",
+            "status": 0
+          }
+        ],
+        "validation_failures": [],
+        "extracted_count": 1,
+        "valid_count": 1,
+        "outcome": "available"
+      },
+      "coverage_type": "fresh",
+      "allow_related_context_source_links": true,
+      "related_context_sources": [
+        {
+          "title": "Anthropic Engineering — Quantifying infrastructure noise in agentic coding evals",
+          "url": "https://www.anthropic.com/research/infrastructure-noise",
+          "source_role": "related_context"
+        }
+      ]
+    }
+  ],
+  "action_items": [
+    "SurfaceRequest 5초 지연 도달 환경에서 세션이 정상 오픈되는지 테스트 케이스를 실행합니다.",
+    "물리 서브카메라 스트림 구성 시 stream use case 폴백 동작을 점검합니다.",
+    "Display P3 캡처 시 하드웨어 JPEG 인코더의 APP2 ICC 프로파일 생성 규격을 점검합니다."
+  ],
+  "references": [
+    {
+      "title": "AndroidX Gerrit Camera - Change 4529611",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611"
+    },
+    {
+      "title": "AndroidX Gerrit Camera - Change 4530151",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151"
+    },
+    {
+      "title": "AndroidX Gerrit Camera - Change 4456738",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738"
+    },
+    {
+      "title": "AndroidX Gerrit Camera - Change 4528274",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274"
+    },
+    {
+      "title": "Claude Code Changelog - v2.1.354",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+    },
+    {
+      "title": "Claude Opus 5.6 and Claude Sonnet 5.6",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "title": "Anthropic Engineering — Quantifying infrastructure noise in agentic coding evals",
+      "url": "https://www.anthropic.com/research/infrastructure-noise",
+      "source_role": "related_context"
+    }
+  ],
+  "explicitly_demoted_groups": [],
+  "hard_blocked_groups": [],
+  "selected_group_count": 5,
+  "rendered_group_count": 5,
+  "explicitly_demoted_group_count": 0,
+  "hard_blocked_group_count": 0,
+  "selected_representative_group_keys": [
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+    "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+  ],
+  "rendered_group_keys": [
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+    "article:https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+    "article:https://github.com/anthropics/claude-code/releases/tag/v2.1.354"
+  ],
+  "explicitly_demoted_group_keys": [],
+  "hard_blocked_group_keys": [],
+  "publish_mode": "DEEP",
+  "reference_articles": [
+    {
+      "title": "Preview 없이 VideoCapture와 ImageAnalysis를 함께 쓸 때 녹화가 멈추는 문제",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4535519",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-24",
+      "note": "Galaxy J7 Neo에서는 HAL이 인코더 버퍼를 등록하지 못했고, Redmi Note 12 4G와 Galaxy A05s에서는 스트림 구성 중 카메라 제공자가 종료됐습니다. AndroidX에 병합된 변경은 해당 조합에서 OpenGL을 거쳐 녹화하도록 합니다."
+    },
+    {
+      "title": "Reset OutputDistributor state on capture session start - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4523044",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-23",
+      "note": "AOSP Camera 프레임워크 관련 참고"
+    },
+    {
+      "title": "ResolutionsMerger에 LEGACY용 대체 해상도 추가 - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4509703",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-23",
+      "note": "AOSP Camera 프레임워크 관련 참고"
+    },
+    {
+      "title": "Use targeted onOutputFailure in FrameDistributor.onFailed - platform/frameworks/support",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4524844",
+      "source": "AndroidX Gerrit Camera",
+      "published_date": "2026-12-22",
+      "note": "AOSP Camera 프레임워크 관련 참고"
+    }
+  ],
+  "tags": [
+    "Android",
+    "AI"
+  ],
+  "coverage_week_key": "2026-W52",
+  "coverage_start_date": "2026-12-21",
+  "coverage_end_date": "2026-12-27",
+  "coverage_mode": "iso_week",
+  "generation_anchor_date": "2026-12-28",
+  "intro_letter": "이번 호에서는 카메라 세션 구성 시 서피스 전달 시점에 따라 발생하는 예외와 검증 방식을 먼저 짚어봅니다. 5초 타임아웃 이후 늦게 도착한 Surface로 카메라 세션을 복구하는 처리와 함께, API 35 환경에서 MediaCodec 및 MediaRecorder 스트림의 지연 구성을 차단해 세션 생성 오류를 막는 변경을 살펴봅니다. 아울러 물리 카메라의 정적 메타데이터를 직접 대조해 stream use case를 검증하는 방식과 Display P3 세션에서 VideoCapture 및 JPEG 색 정보를 확인하는 테스트를 정리했습니다. 마지막으로 Claude Code의 Opus 5.6과 Sonnet 5.6을 비교합니다. 과거 장애를 다시 분석한 고객사 사례를 바탕으로 카메라 로그에서 잘못된 가설을 가려내는 방법을 제안합니다.",
+  "intro_letter_source_hash": "sha256:5c9eee21c21c4449b05661b659053a75fec06cdb757d8fcd9eeed2a57ee21e2f",
+  "weekly_key": "2026-W53",
+  "week_start_date": "2026-12-28",
+  "week_end_date": "2027-01-03"
+}

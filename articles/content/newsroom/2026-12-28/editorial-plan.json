@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "stage": "gemini-editorial-plan",
+  "editorial_plans": [
+    {
+      "title": "CameraX Display P3 색공간 통합 및 기기 테스트 스위트 추가",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4456738",
+      "source_candidate_hash": "152563c01644618abf3eb3221683e6b63ff27a3817d5228a2e82ea88e0d91bae",
+      "change_assessment": "AndroidX frameworks/support 저장소의 display P3 색공간 지원 E2E 테스트 및 Robolectric 테스트 스위트 추가 변경으로, DisplayP3DeviceTest 및 DisplayP3IntegrationRobolectricTest를 통해 VideoCapture와의 세션 공존 거부, SDR 색공간 지원 여부, JPEG ICC 프로파일의 CICP/D50 primaries 일치 여부, UltraHDR 및 ImageAnalysis(YUV/RGBA) 색공간 유지 동작을 검증합니다.",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Design Reference",
+      "direct_hal_impact": false,
+      "target_description": "AndroidX CameraX coretestapp 및 색공간 검증 테스트 스위트",
+      "editorial_angle": "Display P3 색공간과 CameraX 캡처 파이프라인의 연동 시나리오에서 VideoCapture와의 세션 제약과 ICC 프로파일 규격을 검증하는 방식 제공",
+      "why_it_matters": "CameraX 응용 프로그램에서 Display P3 색공간을 적용할 때 VideoCapture와의 비호환 경계 및 JPEG/UltraHDR 출력의 메타데이터 유지 여부를 명확히 파악할 수 있습니다.",
+      "reader_takeaway": "Display P3 세션 구성 시 VideoCapture 공존 제한 조건과 JPEG APP2 ICC 세그먼트 파싱 규칙을 검증 테스트 코드를 통해 확인하세요.",
+      "misunderstanding_risks": [
+        "이 패치는 테스트 스위트 추가 변경이며 CameraX 코어 런타임 구현이나 HAL 규격 자체가 이 커밋에서 변경된 것은 아님",
+        "실제 CTS/VTS 요구사항 변경이나 Camera2 framework API 변경으로 확장하지 말 것"
+      ],
+      "source_limitations": [
+        "Android U 이상 버전의 기기 환경 및 coretestapp 내부 테스트 범위로 한정됨"
+      ],
+      "narrative_arc": "Display P3 색공간 지원 테스트 스위트 추가 배경을 짚고, VideoCapture 비호환성 및 ICC 프로파일 검증 범위를 분석한 뒤 한계를 정리합니다.",
+      "subheading_candidates": [
+        "Display P3 테스트 스위트 추가와 검증 범위",
+        "VideoCapture 세션 공존 제약과 메타데이터 확인"
+      ],
+      "policy_review_reason": "Display P3 색공간 지원을 위한 E2E 및 Robolectric 테스트 스위트 추가로, VideoCapture 세션 제약과 JPEG ICC 프로파일 검증 경로를 명확하게 제공하여 가치가 높음."
+    },
+    {
+      "title": "지연된 Surface 제공에 따른 세션 타임아웃 복구 로직 도입",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4529611",
+      "source_candidate_hash": "80a27a48a8b1a834fd9db70e19e43729116f92a461d47e40efc0f280d8d5a422",
+      "change_assessment": "UseCaseSurfaceManager에서 5,000밀리초 Surface 셋업 타임아웃 이후 지연 도착한 Surface를 계속 감시하여 정상 캡처 세션으로 구성을 복구하고 CameraStateAdapter의 ERROR_STREAM_CONFIG를 해제하도록 수정했습니다.",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Direct Impact",
+      "direct_hal_impact": false,
+      "target_description": "AndroidX CameraX camera2/camera-pipe 어댑터 레이어의 SurfaceRequest 생명주기 복구 모듈",
+      "editorial_angle": "Preview/Capture Surface가 지연 제공될 때 발생하는 PENDING_OPEN 상태 정체와 세션 타임아웃 문제를 해결하는 내부 구성 복구 메커니즘 분석",
+      "why_it_matters": "카메라 오픈 및 서피스 준비 지연으로 인해 세션이 락업되거나 에러 상태에 머무는 현상을 방지하고 자동 복구 경로를 제공합니다.",
+      "reader_takeaway": "지연된 Surface 제공 시 타임아웃 후 세션이 재구성되는 조건과 ERROR_STREAM_CONFIG 해제 흐름을 점검하세요.",
+      "misunderstanding_risks": [
+        "카메라 HAL 내부의 버퍼 타임아웃이나 HAL 드라이버 stall 복구가 아니며, CameraX 어댑터 레이어의 SurfaceRequest 생명주기 복구 로직임",
+        "기존의 치명적 카메라 에러까지 무시하고 복구하는 것은 아님"
+      ],
+      "source_limitations": [
+        "치명적 에러 및 closed/stale 그래프는 복구 대상에서 제외됨"
+      ],
+      "narrative_arc": "Surface 셋업 타임아웃으로 인한 카메라 세션 정체 문제를 제기하고, 지연 Surface 감시 및 상태 복구 구현 원리를 설명한 뒤 한계를 짚습니다.",
+      "subheading_candidates": [
+        "Surface setup 타임아웃과 PENDING_OPEN 정체 문제",
+        "지연 서피스 감시를 통한 세션 자동 복구"
+      ],
+      "policy_review_reason": "5초 타임아웃 이후 지연된 Surface 제공 시 세션 구성을 복구하고 ERROR_STREAM_CONFIG를 해제하는 CameraX 어댑터 레이어의 실질적 변경으로 엔지니어에게 유용함."
+    },
+    {
+      "title": "물리 카메라 스트리밍 시 물리 메타데이터 선행 검증 및 폴백 도입",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4530151",
+      "source_candidate_hash": "b492dcb6e18461e8bb2acab597c24762a28acb57caf9b1d9d7fa2c3ea765b8cb",
+      "change_assessment": "setPhysicalCameraId로 물리 카메라 스트리밍 시 논리 카메라 메타데이터 대신 물리 카메라의 SCALER_AVAILABLE_STREAM_USE_CASES를 검증하고, 미지원 혹은 DEFAULT 혼용 시 세션 전체를 null로 폴백하도록 수정했습니다.",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Design Reference",
+      "direct_hal_impact": false,
+      "target_description": "AndroidX CameraX CameraGraphConfigProvider 및 StreamUseCaseUtil 모듈",
+      "editorial_angle": "멀티 카메라 환경에서 물리 서브카메라의 stream use case 메타데이터 불일치로 인한 세션 생성 실패를 방지하는 선행 검증과 폴백 규칙 설명",
+      "why_it_matters": "논리/물리 카메라 혼용 구성에서 서브카메라 특성에 맞지 않는 stream use case가 지정될 때 발생하는 세션 설정 크래시를 방지합니다.",
+      "reader_takeaway": "물리 카메라 ID 지정 시 물리 특성 메타데이터 조회와 DEFAULT 폴백 조건이 적용되는 범위를 확인하세요.",
+      "misunderstanding_risks": [
+        "HAL 내부의 물리 카메라 메타데이터 파싱 규칙을 변경한 것이 아니라, CameraX 프레임워크가 세션 구성 시 물리 메타데이터를 선행 검증하는 로직임",
+        "Android OS 전체의 CameraDeviceImpl 동작을 바꾼 것이 아니며 Camera2-pipe/CameraX 어댑터 범위에 한정됨"
+      ],
+      "source_limitations": [
+        "API 33 이상 환경 및 Camera2-pipe/camera2 어댑터 스택으로 한정됨"
+      ],
+      "narrative_arc": "멀티 카메라 스트리밍 시 발생하던 메타데이터 불일치 문제를 짚고, 물리 메타데이터 기반 검증 및 DEFAULT 폴백 처리 방식을 설명합니다.",
+      "subheading_candidates": [
+        "물리 카메라 stream use case 메타데이터 불일치 문제",
+        "물리 메타데이터 기반 선행 검증과 DEFAULT 폴백"
+      ],
+      "policy_review_reason": "물리 카메라 스트리밍 시 물리 메타데이터를 선행 검증하고 미지원 또는 DEFAULT 혼용 시 세션을 폴백하는 로직을 정확히 구현하여 멀티 카메라 이슈 분석에 직접 기여함."
+    },
+    {
+      "title": "API 35 이상 미디어 인코더 surface의 지연 세션 구성 제외",
+      "url": "https://android-review.googlesource.com/c/platform/frameworks/support/+/4528274",
+      "source_candidate_hash": "104b0a35408645078723ea8ef44d4a0a29b30a274340966ef0ed589a8f0534a0",
+      "change_assessment": "OutputType.isLazilyConfigurable()에서 MEDIA_CODEC과 MEDIA_RECORDER를 제외하여 SURFACE_TEXTURE 및 SURFACE_VIEW만 지연 구성을 허용하도록 수정했습니다.",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Direct Impact",
+      "direct_hal_impact": false,
+      "target_description": "AndroidX Camera2-pipe Streams.kt 및 OutputType 모듈",
+      "editorial_angle": "API 35 이상에서 MediaCodec/MediaRecorder 표면에 대한 지연 세션 구성이 초래하는 예외를 방지하기 위해 지연 가능 타입을 조정하는 변경 분석",
+      "why_it_matters": "레코딩 스트림 결합 시 인코더 surface가 준비되기 전에 캡처 세션이 조기 생성되어 발생하는 IllegalArgumentException 크래시를 방지합니다.",
+      "reader_takeaway": "미디어 인코더 스트림은 생성 전 반드시 addSurface로 등록되어야 하며 지연 구성 대상에서 제외된다는 점을 유의하세요.",
+      "misunderstanding_risks": [
+        "Camera2 API 35 규격 자체에서 Class 기반 OutputConfiguration 생성자가 폐기된 것이 아니라, deferred 세션 구성 대상에서 미디어 인코더 surface를 제외한 프레임워크 구현 패치임",
+        "Camera HAL 내부 버퍼 라우팅 로직 변경은 없음"
+      ],
+      "source_limitations": [
+        "Camera2-pipe 구현 스택 및 API 35 관련 변경으로 한정됨"
+      ],
+      "narrative_arc": "API 35 미디어 인코더 surface 지연 구성 시의 문제점을 설명하고, OutputType 변경을 통한 타이밍 수정 원리를 짚습니다.",
+      "subheading_candidates": [
+        "미디어 인코더 surface 지연 구성 시의 타이밍 문제",
+        "OutputType.isLazilyConfigurable() 수정과 SimpleOutputConfig 유지"
+      ],
+      "policy_review_reason": "API 35 이상에서 MediaCodec/MediaRecorder 인코더 surface를 지연 구성 대상에서 제외하여 타이밍 불일치로 인한 세션 생성 크래시를 방지하는 중요한 프레임워크 변경임."
+    },
+    {
+      "title": "Claude Code v2.1.354 릴리스: Opus 5.6 및 Sonnet 5.6 기본 모델 도입",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "source_candidate_hash": "1609549fe24c1d29c73b18f6b65caaff6dca9a9ceb32ea5b573ebd6d49dfc7c3",
+      "change_assessment": "Claude Code v2.1.354 릴리스로 기본 모델에 Claude Opus 5.6 및 Sonnet 5.6(1M context)이 추가되었으며, 서브에이전트 제어, sandbox.filesystem.ask 권한 제어 도입 및 백그라운드 세션 워크트리 정리 관련 버그가 다수 수정되었습니다.",
+      "mechanical_only": false,
+      "coverage_decision": "main_article",
+      "impact_level": "Trend Watch",
+      "direct_hal_impact": false,
+      "target_description": "Claude Code CLI 및 AI 에이전트 개발 도구 워크플로",
+      "editorial_angle": "대규모 C++/Android 플랫폼 코드베이스에서 CLI 기반 AI 에이전트를 활용할 때 작업 디렉터리 오염 방지 및 워크플로우 도구 관점에서의 변화 분석",
+      "why_it_matters": "멀티 브랜치 및 워크트리 환경에서 백그라운드 세션 정리 시 다른 세션의 미커밋 변경사항이 유실되던 버그가 수정되어 안정적인 개발 작업을 지원합니다.",
+      "reader_takeaway": "신규 5.6 모델 도입과 함께 워크트리 및 서브에이전트 관련 버그픽스 내용을 확인하고 개발 도구 환경을 점검하세요.",
+      "misunderstanding_risks": [
+        "Camera HAL, V4L2 드라이버 또는 타깃 SoC 런타임에 직접적인 영향은 전혀 없는 호스트 개발 환경 도구 변경임",
+        "릴리스 노트 원문이 일부 잘려 있으므로 명시되지 않은 후반부 변경사항에 대해 추정하여 서술하지 말 것"
+      ],
+      "source_limitations": [
+        "GitHub 공식 릴리스 노트 내용으로 한정되며 텍스트 일부가 잘려 있음"
+      ],
+      "narrative_arc": "Claude Code v2.1.354의 주요 모델 업데이트 사항을 소개하고, 워크트리 및 서브에이전트 관련 버그 수정 사항을 정리합니다.",
+      "subheading_candidates": [
+        "Claude Opus 5.6 및 Sonnet 5.6 기본 모델 도입",
+        "워크트리 및 백그라운드 세션 버그 수정"
+      ],
+      "policy_review_reason": "Claude Code v2.1.354 릴리스로 최신 5.6 모델 도입 및 멀티 브랜치 워크트리 세션 정리 버그 수정 등 C++/Android 대규모 코드베이스 관리 도구 관점에서 실질적인 개선을 제공함."
+    }
+  ]
+}

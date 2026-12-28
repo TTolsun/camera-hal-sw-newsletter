@@ -19,6 +19,16 @@ function candidate(overrides = {}) {
   };
 }
 
+test('localizes fallback sizes in the reference label without changing source data', () => {
+  const item = candidate({ title: 'LEGACY fallback sizes' });
+  const [reference] = buildReferenceArticles([item]);
+  assert.equal(reference.title, 'LEGACY 대체 해상도');
+  const [full] = buildReferenceArticles([candidate({ title: 'Add LIMITED fallback sizes in CameraConfig' })]);
+  assert.equal(full.title, 'CameraConfig에 LIMITED용 대체 해상도 추가');
+  assert.equal(reference.url, item.url);
+  assert.equal(item.title, 'LEGACY fallback sizes');
+});
+
 test('planned references cannot recycle an unavailable, undated or already covered event', () => {
   const item = (id, extra) => candidate({ url: 'https://example.org/' + id, hasDatedEvidence: true, ...extra });
   const tag = { source_id: 'aosp-camera-compatibility', source_extraction: { compatibility: {
