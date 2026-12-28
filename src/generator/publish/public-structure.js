@@ -172,7 +172,7 @@ function rootIndexContractErrors(root) {
   if (read.error) return [`root index.html unreadable: ${read.error.message}`];
   const html = read.text;
   const checks = [
-    { label: "fetch('data/newsletters-weekly.json')", pattern: /fetch\(\s*['"]data\/newsletters(?:-weekly)?\.json['"]/ },
+    { label: "fetch('data/homepage.json')", pattern: /fetch\(\s*['"]data\/homepage\.json['"]/ },
     { label: 'loadNewsletters', pattern: /\bloadNewsletters\b/ },
     { label: 'featured-card', pattern: /featured-card/ },
     { label: 'latest-grid', pattern: /latest-grid/ }

@@ -27,7 +27,8 @@ const KNOWN_TOP_LEVEL_URLS = [
   '/sitemap.xml',
   '/data/newsletters.json',
   '/data/newsletters-weekly.json',
-  // index.html이 fetch하는 진입점(이동 후 stranded 회귀 방지). articles/data/에서 평탄화된다.
+  '/data/homepage.json',
+  '/data/homepage-en.json',
   '/data/homepage-headline.json'
 ];
 

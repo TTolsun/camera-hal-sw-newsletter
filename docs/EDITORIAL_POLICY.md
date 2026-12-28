@@ -174,6 +174,7 @@ Android native 개발은 Clang / LLVM / libc++ 중심이라는 점을 반영합�
 ### 뉴스레터 정책 (Newsletter Policy)
 
 - 정본 출처(source of truth): `src/shared/config/newsletter-policy.json`
+- 홈 미리보기는 주제와 정렬 방식별로 최대 6개를 표시합니다. 언어별 홈 JSON은 102400바이트 이하로 생성합니다.
 - 주요 기사 수: 1-5
 - Driver / image pipeline 주제는 주간호의 주요 기사와 참고 자료에서 제외합니다. HAL 동작을 설명하면서 Driver를 언급하는 경우는 허용합니다.
 - 수집 선별: 독립 메인 주제(cpp_ai_tooling_fallback)의 자격을 갖춘 후보가 있으면 주제별 1건을 후속 선정 입력에 보존합니다. 상한이 찼을 때는 더 낮은 편집 우선순위 후보만 대체하며, 최종 기사 선정·품질 검증은 그대로 적용합니다.

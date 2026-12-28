@@ -133,8 +133,7 @@ function rootIndexHtml(extra = '') {
     // 홈 인라인 스크립트가 window.NewsletterArchive 를 쓰므로 실제 index.html 처럼 먼저 로드한다.
     '<script src="assets/js/newsletter-archive.js"></script>',
     '<script>',
-    "async function loadHomepageHeadline() { await fetch('data/homepage-headline.json'); }",
-    "async function loadNewsletters() { const latest = {}; const archive = []; await fetch('data/newsletters-weekly.json'); }",
+    "async function loadNewsletters() { const latest = {}; const archive = []; await fetch('data/homepage.json'); }",
     'loadHomepageHeadline();',
     'loadNewsletters();',
     '</script>',

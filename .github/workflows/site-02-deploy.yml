@@ -23,6 +23,8 @@ on:
       - "index.html"
       - "articles/**"
       - "src/generator/publish/assemble-site.js"
+      - "src/generator/publish/homepage-data.js"
+      - "src/shared/config/newsletter-policy.json"
       - ".github/workflows/site-02-deploy.yml"
   workflow_dispatch:
 

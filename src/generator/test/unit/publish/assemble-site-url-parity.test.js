@@ -186,6 +186,8 @@ test('validateUrlParity passes when every sitemap and top-level URL has a backin
   assert.ok(result.checkedUrls.includes('/archive.html'));
   assert.ok(result.checkedUrls.includes('/data/newsletters.json'));
   assert.ok(result.checkedUrls.includes('/data/homepage-headline.json'));
+  assert.ok(result.checkedUrls.includes('/data/homepage.json'));
+  assert.ok(result.checkedUrls.includes('/data/homepage-en.json'));
   assert.ok(result.checkedUrls.some(url => url === '/newsletters/2026-W23/index.html'));
 });
 
@@ -217,4 +219,26 @@ test('siteFilePath maps "/" to index.html and trailing-slash URLs to index.html'
   assert.equal(siteFilePath(siteDir, '/'), path.join(siteDir, 'index.html'));
   assert.equal(siteFilePath(siteDir, '/newsletters/2026-W23/'), path.join(siteDir, 'newsletters', '2026-W23', 'index.html'));
   assert.equal(siteFilePath(siteDir, '/data/newsletters.json'), path.join(siteDir, 'data', 'newsletters.json'));
+});
+
+test('assembly refreshes the home on publication and rejects oversized previews', () => {
+  const root = tempRoot('homepage-preview-');
+  writePublicLayout(root);
+  const out = path.join(root, '_site_out');
+  const source = path.join(root, 'articles/data/newsletters-weekly.json');
+  const template = '<article id="reader-issue">Loading</article>' + fullFooter();
+  writeText(path.join(root, 'index.html'), template);
+  const first = { weeklyKey: '2026-W01', date: '2026-01-01', title: 'First' };
+  const second = { weeklyKey: '2026-W02', date: '2026-01-08', title: 'Second & latest' };
+  for (const entries of [[first], [first, second]]) {
+    writeJson(source, entries);
+    assembleSite({ root, out });
+    const home = JSON.parse(fs.readFileSync(path.join(out, 'data/homepage.json')));
+    assert.equal(home.issues[0].title, entries.at(-1).title);
+    assert.ok(fs.readFileSync(path.join(out, 'index.html'), 'utf8').includes(entries.at(-1).title.replace('&', '&amp;')));
+    assert.equal(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), template);
+  }
+  const { maxBytes } = require('../../../../shared/config/newsletter-policy.json').homepage;
+  writeJson(source, [{ ...second, title: '가'.repeat(Math.ceil(maxBytes / 3)) }]);
+  assert.throws(() => assembleSite({ root, out }), /exceeds budget/);
 });

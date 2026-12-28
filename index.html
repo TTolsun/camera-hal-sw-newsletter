@@ -22,7 +22,6 @@
   <link rel="stylesheet" href="css/homepage.css?v=reader-context-v2" />
   <script src="assets/js/site-header.js" defer></script>
   <link rel="stylesheet" href="css/site-intro.css" />
-  <script src="assets/js/site-intro.js" defer></script>
   <link rel="alternate" hreflang="ko" href="https://ttolsun.github.io/camera-hal-sw-newsletter/index.html" />
   <link rel="alternate" hreflang="en" href="https://ttolsun.github.io/camera-hal-sw-newsletter/en/index.html" />
   <link rel="alternate" hreflang="x-default" href="https://ttolsun.github.io/camera-hal-sw-newsletter/index.html" />
@@ -44,6 +43,7 @@
   </header>
 
   <main id="main-content" tabindex="-1" class="site-main">
+    <script src="assets/js/site-intro.js"></script>
     <section class="reader-section content-wrap" aria-labelledby="reader-title">
       <article id="reader-issue" class="reader-issue" aria-live="polite">
         <h1 id="reader-title">최신 주간 뉴스레터</h1>
@@ -57,7 +57,7 @@
           <h2 id="latest-title">최신 소식</h2>
         </div>
         <div class="latest-controls">
-          <a class="section-link" href="archive.html">전체 아카이브 보기</a>
+          <a class="section-link" href="archive.html" id="latest-archive">전체 아카이브 보기</a>
           <label class="latest-sort">
             <span class="latest-sort-label">정렬</span>
             <select id="latest-sort" class="nc-sort" aria-label="정렬 순서">
@@ -109,12 +109,11 @@
   </footer>
 
   <script src="assets/js/newsletter-archive.js?v=reader-context-v2"></script>
-  <script src="assets/js/newsletter-home.js"></script>
+  <script src="assets/js/newsletter-home.js?v=preview-v1"></script>
   <script>
     window.NewsletterHome.loadNewsletters({
       locale: 'ko',
-      weekly: () => fetch('data/newsletters-weekly.json', { cache: 'no-store' }),
-      headlineRequest: () => fetch('data/homepage-headline.json', { cache: 'no-store' })
+      homepage: () => fetch('data/homepage.json', { cache: 'no-store' })
     });
   </script>
 </body>
