@@ -77,7 +77,10 @@ function planEdition(entries, locale, headline, matched) {
     });
     for (const sort of ['latest', 'oldest']) {
       const ordered = sort === 'latest' ? rows : archive.sortEntries(rows, sort);
-      overview[sort] = varied(ordered, policy.previewLimit, used);
+      // Diversity determines membership. Restore the requested chronological
+      // order and the original publication order within each issue.
+      const selected = new Set(varied(ordered, policy.previewLimit, used));
+      overview[sort] = ordered.filter(row => selected.has(row));
     }
   }
   return { latest, hero, highlights, overview };

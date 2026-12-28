@@ -109,3 +109,18 @@ test('reading rotates reviewed picks with the publication week, independently of
   assert.deepEqual(read(2), read(2));
   assert.ok(read(3).every(id => !read(2).includes(id)));
 });
+
+test('mixed topics preserve both chronological orders after filling duplicate topics', () => {
+  const rows = ['Android', 'Android', 'AI', 'Android', 'Android', 'AI'].map((tag, index) => {
+    const entry = issue(index);
+    entry.reader_brief.items = [{ ...entry.reader_brief.items[0], tags: [tag], id: String(index) }];
+    return entry;
+  });
+  const home = buildHomepage(rows, null, 'ko');
+  for (const sort of ['latest', 'oldest']) {
+    const cards = home.topics.all[sort].map(([index]) => home.issues[index]);
+    assert.equal(cards.length, homepage.previewLimit);
+    assert.deepEqual(cards, archive.sortEntries(cards, sort));
+    assert.ok(cards.some(card => card.reader_brief.items[0].tags.includes('AI')));
+  }
+});
